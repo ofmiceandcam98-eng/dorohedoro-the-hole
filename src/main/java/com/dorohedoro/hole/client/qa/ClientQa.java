@@ -133,6 +133,10 @@ public final class ClientQa {
             RealmsClientQa.script(mc, t);
             return;
         }
+        if ("militia".equals(MODE)) {
+            MilitiaClientQa.script(mc, t);
+            return;
+        }
         if ("doors".equals(MODE)) {
             DoorsClientQa.script(mc, t);
             return;

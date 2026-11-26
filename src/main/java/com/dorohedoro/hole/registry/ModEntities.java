@@ -70,6 +70,11 @@ public final class ModEntities {
             "cross_eyes", () -> EntityType.Builder.of(com.dorohedoro.hole.entity.CrossEyesEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build("dorohedoro:cross_eyes"));
 
+    /** The rebuilt Hole Militia (dormant until the restoration questline; spawn egg and commands for now). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.dorohedoro.hole.entity.MilitiaMemberEntity>> MILITIA = ENTITIES.register(
+            "militia_member", () -> EntityType.Builder.of(com.dorohedoro.hole.entity.MilitiaMemberEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build("dorohedoro:militia_member"));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
@@ -88,6 +93,7 @@ public final class ModEntities {
         event.put(CAVERN_BURROWER.get(), CavernBurrowerEntity.attributes().build());
         event.put(SPORE_CRAWLER.get(), SporeCrawlerEntity.attributes().build());
         event.put(CROSS_EYES.get(), com.dorohedoro.hole.entity.CrossEyesEntity.attributes().build());
+        event.put(MILITIA.get(), com.dorohedoro.hole.entity.MilitiaMemberEntity.attributes().build());
     }
 
     private static void spawns(RegisterSpawnPlacementsEvent event) {

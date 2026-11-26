@@ -176,6 +176,9 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> CROSS_EYES_SPAWN_EGG = ITEMS.register(
             "cross_eyes_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.CROSS_EYES, 0x2A2B30, 0xB3241F, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> MILITIA_SPAWN_EGG = ITEMS.register(
+            "militia_member_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.MILITIA, 0x7A6B55, 0xC9A43A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SPORE_CRAWLER_SPAWN_EGG = ITEMS.register(
             "spore_crawler_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.SPORE_CRAWLER, 0x534364, 0xADC681, new Item.Properties()));
@@ -199,6 +202,7 @@ public final class ModItems {
                 output.accept(RUST_EATER_BEETLE_SPAWN_EGG.get());
                 output.accept(CAVERN_BURROWER_SPAWN_EGG.get());
                 output.accept(SPORE_CRAWLER_SPAWN_EGG.get());
+                output.accept(MILITIA_SPAWN_EGG.get());
             })
             .build());
 
@@ -213,6 +217,7 @@ public final class ModItems {
         addEggIfMissing(event, RUST_EATER_BEETLE_SPAWN_EGG.get());
         addEggIfMissing(event, CAVERN_BURROWER_SPAWN_EGG.get());
         addEggIfMissing(event, SPORE_CRAWLER_SPAWN_EGG.get());
+        addEggIfMissing(event, MILITIA_SPAWN_EGG.get());
     }
 
     /** Avoid duplicate items if another tab-population hook has already added the egg. */
