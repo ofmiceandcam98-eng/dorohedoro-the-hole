@@ -560,3 +560,29 @@ of §5 (deferred) is lifted by that request.
   - Settlements are the `sorcerer_settlement` structure: 16 building types, including the community-built Exchange.
   - Old saves keep v1.
   - Full details: `docs/sorcerers-world/CLAUDE_HANDOFF.md`. Settlement QA: `bash tools/qa-sorcerers.sh <seed>`.
+
+## 18. The Hole Militia, first step (2026-11-26)
+
+- **What exists:** `entity/MilitiaMemberEntity` (`dorohedoro:militia_member`), drawn by `client/entity/MilitiaRenderer`
+  on the vanilla player model with wide arms.
+  - Five ranks: volunteer, hunter, Old Guard, reformist, captain. Each has three faces, synced as `Rank`/`Face` and
+    saved under those NBT keys.
+  - Skins are an original design in vanilla-style ramps, made by `node tools/ui/gen-militia.mjs` into
+    `textures/entity/militia/<rank>_<face>.png`. Every rank wears a mask or respirator; the owner asked for the
+    captain's.
+  - The owner approved the look on 2026-11-26. Evidence: `docs/evidence/militia/`.
+- **Behaviour:**
+  - They patrol, open doors, defend each other and fight monsters.
+  - Only the Old Guard attacks Cross-Eyes on sight.
+  - Players are targets only after striking first.
+  - They never despawn.
+- **Canon rule:** nothing spawns them naturally. The historical militia is gone when a world starts. For now they come
+  from the spawn egg (`militia_member_spawn_egg`, the tinted vanilla template) and from `/summon` with `{Rank:"..."}`.
+- **Test:** `./gradlew runQaClient -Pqa_mode=militia`, run muted, with `runs/qaclient/saves/*` cleared first. It takes
+  front, back and above shots of all five ranks in two face sets.
+- **Next, per the militia master prompt:**
+  - persistent militia state (stage 0 to 4; Civilian Support, Military Strength, Extremist Influence) with commands,
+    built on `FactionStanding`;
+  - historical records and the ruined headquarters;
+  - recruitment and patrols;
+  - FTB quest chapters through `tools/ftbquests/gen-quests.mjs`.
