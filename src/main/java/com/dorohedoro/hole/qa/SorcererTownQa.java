@@ -118,6 +118,7 @@ public final class SorcererTownQa {
         check.check("sw_settlement_not_in_other_dimensions", elsewhere == 0, elsewhere + " placement(s) outside the Sorcerers' World");
         if (placements.isEmpty() || !(placements.get(0) instanceof RandomSpreadStructurePlacement spread)) return report;
 
+        seedFingerprints();
         List<StructureStart> starts = survey(structure, spread);
         biomeCensus();
         if (starts.isEmpty()) {
@@ -258,6 +259,40 @@ public final class SorcererTownQa {
         check.check("sw_settlements_leave_countryside", settledArea / area < 0.2,
                 String.format("%.1f%% of the surveyed land inside settlements", 100 * settledArea / area));
         return starts;
+    }
+
+    /**
+     * A fingerprint of the Sorcerers' World and Hell for this world seed: surface heights and biomes at 64 points,
+     * straight from each dimension's generator. Two worlds made with different seeds must have different fingerprints
+     * (compared by {@code tools/qa-seed-compare.sh}), proving the creation seed drives both realms.
+     */
+    private void seedFingerprints() {
+        JsonObject out = new JsonObject();
+        for (var key : List.of(RealmBiomes.SORCERERS_WORLD, RealmBiomes.HELL)) {
+            ServerLevel realm = server.getLevel(key);
+            if (realm == null) continue;
+            var generator = realm.getChunkSource().getGenerator();
+            var random = realm.getChunkSource().randomState();
+            long h = 1469598103934665603L;
+            StringBuilder sample = new StringBuilder();
+            for (int i = 0; i < 8; i++) for (int j = 0; j < 8; j++) {
+                int x = i * 512 - 2048, z = j * 512 - 2048;
+                int y = generator.getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, realm, random);
+                String biome = generator.getBiomeSource().getNoiseBiome(x >> 2, 80 >> 2, z >> 2, random.sampler())
+                        .unwrapKey().map(k -> k.location().getPath()).orElse("?");
+                h = (h ^ y) * 1099511628211L;
+                h = (h ^ biome.hashCode()) * 1099511628211L;
+                if (i == 0 && j < 4) sample.append(biome).append('@').append(y).append(' ');
+            }
+            JsonObject r = new JsonObject();
+            r.addProperty("seed", realm.getSeed());
+            r.addProperty("fingerprint", Long.toHexString(h));
+            r.addProperty("sample", sample.toString().trim());
+            out.add(key.location().getPath(), r);
+            check.check("seed_drives_" + key.location().getPath(), realm.getSeed() == server.overworld().getSeed(),
+                    "realm seed " + realm.getSeed() + ", world seed " + server.overworld().getSeed());
+        }
+        report.add("seed_fingerprints", out);
     }
 
     /** What share of the Sorcerers' World surface each biome takes, on a 64-block grid over 4096 x 4096 blocks. */
