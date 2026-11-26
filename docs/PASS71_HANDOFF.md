@@ -673,3 +673,50 @@ Owner decisions this pass:
   - `-Pqa_mode=crosseyes`: 11 of 12. `cleric_has_hole_trades` failed. That check picks 2 of the cleric's 3 starting
     trades at random, so it fails about a third of the time, and nothing in this pass touches villager trades.
 - Evidence: `docs/evidence/militia/qa-patrol-*.png` and `qa-militia-post-*.png`.
+
+## 20. Next: wearable faction drops and a militia headquarters (planned 2026-11-26, not started)
+
+Owner request: militia and Cross-Eyes should drop masks, clothes matching what they wear, and weapons. The militia base
+should look like a headquarters, not four walls. Paused at 95% plan usage, after BETA 0.5 was packaged. No code exists
+yet.
+
+**Wearables.** New art needs owner approval: show client screenshots before committing.
+- One `ArmorMaterial` per look, with textures at `textures/models/armor/<name>_layer_1.png` (64×32).
+  - The top half of a 64×64 player skin uses the same UV layout as armour layer 1. Generate the armour textures in
+    `tools/ui/gen-militia.mjs` from the same drawing code as the skins:
+    - head region: mask or headgear pixels only, the rest transparent;
+    - body and arms: coat, with the skin's overlay merged in.
+  - Militia materials: volunteer, hunter, old_guard, reformist and captain.
+  - Shared militia trousers in `militia_layer_2`.
+  - `cross_eyes`: the scarf on the head; the jacket with the red armband and back cross. Base these on
+    `tools/ui/gen-cross-eyes.mjs`.
+- Items: a mask or headgear (helmet) and a coat (chestplate) per rank, militia trousers, and a Cross-Eyes scarf and
+  jacket. That's 13 items, each with a 16×16 icon drawn from the same palettes.
+  - Leather-tier stats: helmet 1, chest 3, legs 2. Repair with leather.
+- Drops, on a player kill only, in `dropCustomDeathLoot`: headgear about 15%, coat 10%, trousers 8%.
+  - Raise the mainhand weapon drop to about 25% for both factions (`MilitiaMemberEntity.equip`,
+    `CrossEyesEntity.populateDefaultEquipmentSlots`).
+  - Mobs don't need to wear these: `MilitiaRenderer` has no armour layer, and the skins already show the gear.
+- Optional lore hook: `hazard/ToxinExposure` already counts any helmet against Ash-Snow. Respirators could also cut
+  rain toxin for sorcerers.
+
+**Headquarters.** Rework `worldgen/city/MilitiaPost57.paint`. Posts are v57-only and nothing has shipped with v57 worlds
+yet except BETA 0.5, so check whether anyone has played a v57 world before changing it in place. If they have, gate
+the new layout behind v58.
+- Lot minimum: 19 wide by 21 deep.
+- Main building: 15×9, centred against the north wall, three floors.
+  - Floor levels: ground floor at STREET_Y, first floor at GROUND_Y+4, second floor at GROUND_Y+8, roof at GROUND_Y+12
+    with a parapet.
+  - Facade: masonry pilasters, string courses, barred ground-floor windows, a door canopy, a
+    "HOLE MILITIA HEADQUARTERS" sign, and yellow wall banners on the upper floors.
+- Ground floor:
+  - central hall with a straight stair (5 steps at x=cx+2, rising north, with a hole in the floor above);
+  - west armoury (barrels with loot, smithing table, grindstone, anvil);
+  - east mess (tables, stools, smoker).
+- First floor: barracks with 6 bunks. Stair to the second floor: 4 steps at x=cx-2.
+- Second floor: command room (cartography table, lectern, banners) and the captain's quarters.
+- Roof: flagpole, and an antenna made of a lightning rod and iron bars.
+- Courtyard: the gate, watchtowers at both south corners, the quartermaster's stall, dummies and sandbag barricades.
+  The garrison marker goes in the middle of the courtyard.
+- Update the `militia_post_is_built` counts in `MilitiaQa` and the camera positions in
+  `MilitiaClientQa.militiaPost`.
