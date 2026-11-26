@@ -66,10 +66,13 @@ public final class CampMarkerBlock extends BaseEntityBlock {
         if (near == null) return;
         // The marker sits one block under the camp floor; the gang stands on that floor.
         BlockPos center = pos.above(2);
-        int count = 3 + server.getRandom().nextInt(2);
+        // Militia headquarters hold 6 to 8; Cross-Eye camps 3 or 4.
+        boolean militia = state.getValue(MILITIA);
+        int count = militia ? 6 + server.getRandom().nextInt(3) : 3 + server.getRandom().nextInt(2);
         int spawned = 0;
-        for (int i = 0; i < 12 && spawned < count; i++) {
-            BlockPos at = center.offset(server.getRandom().nextInt(9) - 4, 0, server.getRandom().nextInt(9) - 4);
+        for (int i = 0; i < (militia ? 40 : 12) && spawned < count; i++) {
+            int spread = militia ? 6 : 4;
+            BlockPos at = center.offset(server.getRandom().nextInt(spread * 2 + 1) - spread, 0, server.getRandom().nextInt(spread * 2 + 1) - spread);
             // Stand on a solid floor with two clear blocks above, never inside a wall or the fire.
             BlockPos feet = findFeet(server, at);
             if (feet == null) continue;
