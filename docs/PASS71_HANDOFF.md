@@ -720,3 +720,17 @@ the new layout behind v58.
   The garrison marker goes in the middle of the courtyard.
 - Update the `militia_post_is_built` counts in `MilitiaQa` and the camera positions in
   `MilitiaClientQa.militiaPost`.
+
+**Owner additions (2026-11-26, later):**
+- **Bigger garrisons at headquarters:** more than 4. Suggest 6–8 for the militia HQ, led by a captain, with an Old
+  Guard or reformist per floor. The spawn count is in `world/CampMarkerBlock.tick` (`3 + nextInt(2)`); split it by
+  marker kind. **Patrols stay as they are** (up to 4–5 by stage).
+- **The same treatment for the Cross-Eyes:** replace the small camp (`worldgen/city/CrossEyeCamp56`) with a gang
+  headquarters.
+  - Garrison of 6–8 gang members.
+  - Wearable drops: the scarf and jacket above.
+  - Their camps are v56 and BETA 0.4/0.5 worlds may already contain them, so gate the new HQ behind a new detail
+    version (v58) and keep `CrossEyeCamp56` for older worlds.
+  - Suggested look: a fortified, half-ruined warehouse taken over by the gang. Rusted sheet and patchwork walls, red
+    plus-shaped crosses painted on the facade, and a fire-lit ground-floor hall with a loot store. Add a lookout roof
+    with barrels, bunks of bedrolls, and a tribute room where their trader stands.
