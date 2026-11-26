@@ -70,7 +70,7 @@ public final class ModEntities {
             "cross_eyes", () -> EntityType.Builder.of(com.dorohedoro.hole.entity.CrossEyesEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build("dorohedoro:cross_eyes"));
 
-    /** The rebuilt Hole Militia (dormant until the restoration questline; spawn egg and commands for now). */
+    /** The rebuilt Hole Militia: natural patrols in the Hole (militia.MilitiaSpawner), spawn egg and commands. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.dorohedoro.hole.entity.MilitiaMemberEntity>> MILITIA = ENTITIES.register(
             "militia_member", () -> EntityType.Builder.of(com.dorohedoro.hole.entity.MilitiaMemberEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build("dorohedoro:militia_member"));

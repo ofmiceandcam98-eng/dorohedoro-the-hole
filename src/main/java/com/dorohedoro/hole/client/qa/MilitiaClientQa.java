@@ -2,6 +2,7 @@ package com.dorohedoro.hole.client.qa;
 
 import static com.dorohedoro.hole.client.qa.ClientQa.closeScreen;
 import static com.dorohedoro.hole.client.qa.ClientQa.command;
+import static com.dorohedoro.hole.client.qa.ClientQa.log;
 import static com.dorohedoro.hole.client.qa.ClientQa.shot;
 
 import com.dorohedoro.hole.character.CharacterNetwork;
@@ -53,6 +54,165 @@ final class MilitiaClientQa {
             shot(mc, "militia-" + (t == 240 ? "a" : "b") + "-above");
         } else if (t == 480) {
             ClientQa.log("militia look-check complete, quitting");
+            mc.stop();
+        }
+    }
+
+    // ---- -Pqa_mode=patrol: a natural patrol, called by the spawner's own code, must walk its beat together. ----
+
+    private static net.minecraft.world.phys.Vec3 start;
+    private static int squadSize;
+
+    static void patrol(Minecraft mc, int t) {
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamerule doDaylightCycle false");
+            command(mc, "gamerule doWeatherCycle false");
+            command(mc, "weather clear");
+            command(mc, "time set 6000");
+            command(mc, "dorohedoro militia stage 3");
+            command(mc, "dorohedoro militia spawning false");
+            command(mc, "gamemode spectator @a");
+            mc.options.hideGui = true;
+        } else if (t == 80) {
+            command(mc, "execute as @p at @s run dorohedoro militia patrol");
+        } else if (t == 120 || t == 720) {
+            var server = mc.getSingleplayerServer();
+            if (server == null) return;
+            boolean first = t == 120;
+            server.execute(() -> {
+                var members = server.overworld().getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class,
+                        new net.minecraft.world.phys.AABB(server.overworld().getSharedSpawnPos()).inflate(200));
+                if (members.isEmpty()) {
+                    log("FAIL patrol_spawned: no militia found");
+                    return;
+                }
+                net.minecraft.world.phys.Vec3 centre = net.minecraft.world.phys.Vec3.ZERO;
+                double spread = 0;
+                int leaders = 0;
+                for (var m : members) {
+                    centre = centre.add(m.position().scale(1.0 / members.size()));
+                    if (m.isLeader()) leaders++;
+                }
+                for (var m : members) spread = Math.max(spread, m.position().distanceTo(centre));
+                StringBuilder ranks = new StringBuilder();
+                for (var m : members) ranks.append(m.rank().id).append(m.isLeader() ? "*" : "").append(' ');
+                if (first) {
+                    start = centre;
+                    squadSize = members.size();
+                    log((leaders == 1 ? "PASS" : "FAIL") + " patrol_spawned: " + members.size() + " members (" + ranks.toString().trim()
+                            + "), " + leaders + " leader, around " + net.minecraft.core.BlockPos.containing(centre).toShortString());
+                } else {
+                    double moved = centre.distanceTo(start);
+                    log((moved >= 4 ? "PASS" : "FAIL") + " patrol_walks_its_beat: centre moved " + String.format(Locale.ROOT, "%.1f", moved)
+                            + " blocks in 30 seconds");
+                    log((spread <= 14 ? "PASS" : "FAIL") + " patrol_keeps_together: widest member " + String.format(Locale.ROOT, "%.1f", spread)
+                            + " blocks from the centre");
+                    log((members.size() == squadSize ? "PASS" : "FAIL") + " patrol_stays: " + members.size() + " of " + squadSize + " still present");
+                }
+                // Watch from above and behind.
+                String tp = String.format(Locale.ROOT, "tp @p %.1f %.1f %.1f 0 55", centre.x, centre.y + 9, centre.z - 6);
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), tp);
+            });
+        } else if (t == 160) {
+            shot(mc, "patrol-start");
+        } else if (t == 760) {
+            shot(mc, "patrol-30s");
+        } else if (t == 800) {
+            log("patrol check complete, quitting");
+            mc.stop();
+        }
+    }
+
+    // ---- -Pqa_mode=militiapost: the nearest generated militia post, empty, then garrisoned, then trading. ----
+
+    private static com.dorohedoro.hole.worldgen.city.Rect post;
+    private static int feetY;
+
+    static void militiaPost(Minecraft mc, int t) {
+        var server = mc.getSingleplayerServer();
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamerule doDaylightCycle false");
+            command(mc, "gamerule doWeatherCycle false");
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "weather clear");
+            command(mc, "time set 6000");
+            command(mc, "dorohedoro militia spawning false");
+            command(mc, "gamemode creative @a");
+            mc.options.hideGui = true;
+        } else if (t == 60 && server != null) {
+            server.execute(() -> {
+                var level = server.overworld();
+                var player = server.getPlayerList().getPlayers().get(0);
+                if (!(level.getChunkSource().getGenerator() instanceof com.dorohedoro.hole.worldgen.HoleChunkGenerator generator)) return;
+                var spawn = level.getSharedSpawnPos();
+                post = com.dorohedoro.hole.worldgen.city.MilitiaPost57.findNearestLot(generator.plan(level), spawn.getX(), spawn.getZ(), 1500);
+                if (post == null) {
+                    log("FAIL post_found: none within 1500");
+                    return;
+                }
+                var yard = com.dorohedoro.hole.worldgen.city.MilitiaPost57.yardCentre(post);
+                for (int cx = post.x0() >> 4; cx <= post.x1() >> 4; cx++) for (int cz = post.z0() >> 4; cz <= post.z1() >> 4; cz++) level.getChunk(cx, cz);
+                for (int y = level.getMinBuildHeight(); y < level.getMaxBuildHeight(); y++) {
+                    if (level.getBlockState(new net.minecraft.core.BlockPos(yard.getX(), y, yard.getZ())).is(com.dorohedoro.hole.registry.ModBlocks.CAMP_MARKER.get())) feetY = y + 2;
+                }
+                // What is there, for the log: everything above the yard floor, by block.
+                java.util.Map<String, Integer> census = new java.util.TreeMap<>();
+                for (var p : net.minecraft.core.BlockPos.betweenClosed(post.x0(), feetY - 1, post.z0(), post.x1(), feetY + 9, post.z1())) {
+                    var state = level.getBlockState(p);
+                    if (!state.isAir()) census.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                }
+                log("post lot " + post + " feet y " + feetY + " census " + census);
+                log("PASS post_found: " + yard.toShortString() + ", " + (int) Math.sqrt(yard.distSqr(spawn)) + " blocks from spawn");
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.teleportTo(level, yard.getX() + 0.5, feetY + 40, yard.getZ() + 0.5, 0F, 90F);
+            });
+        } else if (t == 140) shot(mc, "militia-post-above");
+        else if (t == 150 && post != null) {
+            int cx = ((post.x0() + 1) + (post.x1() - 1)) >> 1;
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 12", cx, feetY + 1, post.z1() + 8));
+        } else if (t == 270 && server != null && post != null) {
+            server.execute(() -> {
+                var members = server.overworld().getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class,
+                        new net.minecraft.world.phys.AABB(post.x0(), feetY - 3, post.z0(), post.x1() + 1, feetY + 6, post.z1() + 1));
+                long captains = members.stream().filter(m -> m.rank() == com.dorohedoro.hole.entity.MilitiaMemberEntity.Rank.CAPTAIN).count();
+                long homed = members.stream().filter(net.minecraft.world.entity.PathfinderMob::hasRestriction).count();
+                StringBuilder ranks = new StringBuilder();
+                for (var m : members) ranks.append(m.rank().id).append(' ');
+                log((members.size() >= 3 && captains >= 1 && homed == members.size() ? "PASS" : "FAIL") + " post_garrison_arrives: "
+                        + members.size() + " members (" + ranks.toString().trim() + "), " + homed + " tied to the post");
+            });
+        } else if (t == 280) shot(mc, "militia-post-gate");
+        else if (t == 290 && post != null) {
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 15", post.x0() + 6, feetY, post.z0() + 11));
+        } else if (t == 330) shot(mc, "militia-post-yard");
+        else if (t == 340 && post != null) {
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 25", post.x0() + 5, feetY, post.z0() + 5));
+        } else if (t == 380) shot(mc, "militia-post-barracks");
+        else if (t == 390 && post != null) {
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 160 25", post.x1() - 3, feetY + 7, post.z1() - 3));
+        } else if (t == 430) shot(mc, "militia-post-tower");
+        else if (t == 440 && server != null && post != null) {
+            mc.options.hideGui = false;
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().get(0);
+                var members = server.overworld().getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class,
+                        new net.minecraft.world.phys.AABB(post.x0(), feetY - 3, post.z0(), post.x1() + 1, feetY + 6, post.z1() + 1));
+                if (members.isEmpty()) return;
+                var member = members.get(0);
+                player.teleportTo(server.overworld(), member.getX(), member.getY(), member.getZ() + 2, 180F, 10F);
+                member.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                log((player.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu ? "PASS" : "FAIL")
+                        + " post_militia_trade_at_neutral: menu " + player.containerMenu.getClass().getSimpleName());
+            });
+        } else if (t == 480) shot(mc, "militia-post-trading");
+        else if (t == 500) {
+            closeScreen(mc);
+            log("militia post check complete, quitting");
             mc.stop();
         }
     }

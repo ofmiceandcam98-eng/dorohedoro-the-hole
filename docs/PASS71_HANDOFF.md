@@ -576,13 +576,100 @@ of §5 (deferred) is lifted by that request.
   - Only the Old Guard attacks Cross-Eyes on sight.
   - Players are targets only after striking first.
   - They never despawn.
-- **Canon rule:** nothing spawns them naturally. The historical militia is gone when a world starts. For now they come
-  from the spawn egg (`militia_member_spawn_egg`, the tinted vanilla template) and from `/summon` with `{Rank:"..."}`.
 - **Test:** `./gradlew runQaClient -Pqa_mode=militia`, run muted, with `runs/qaclient/saves/*` cleared first. It takes
   front, back and above shots of all five ranks in two face sets.
 - **Next, per the militia master prompt:**
-  - persistent militia state (stage 0 to 4; Civilian Support, Military Strength, Extremist Influence) with commands,
-    built on `FactionStanding`;
   - historical records and the ruined headquarters;
-  - recruitment and patrols;
+  - recruitment;
   - FTB quest chapters through `tools/ftbquests/gen-quests.mjs`.
+
+## 19. Militia world state, patrols, posts, trade and standing (2026-11-26)
+
+Owner decisions this pass:
+- Militia spawn naturally in the Hole. To stay close to canon (the militia is gone when the story starts), stage 0
+  patrols are only one or two volunteers or hunters, the old militia's remnants.
+- The militia get a real base.
+- Killing one drops loot.
+- Trading raises reputation.
+- Siding with the Cross-Eyes costs militia reputation, and the other way round.
+
+**World state** (`militia/MilitiaState`, saved as `data/dorohedoro_militia.dat` in the Hole's folder):
+- Stage 0 to 4: Scattered, Regrouping, Organised, Restored, Mobilised.
+- Civilian Support, Military Strength and Extremist Influence, 0 to 100. New worlds start at 10, 10 and 5.
+- A patrol switch, on by default.
+
+**Commands** (operators):
+- `/dorohedoro militia` shows the state.
+- `/dorohedoro militia stage|support|strength|extremism <n>` sets one value.
+- `/dorohedoro militia spawning true|false` turns natural patrols on or off.
+- `/dorohedoro militia patrol` calls a patrol near you now.
+
+**Patrols** (`militia/MilitiaSpawner`). Every 30 seconds, each player in the Hole may meet one:
+- Where: 32 to 56 blocks away, never within 24 blocks of a player, on a Hole surface district with a solid floor.
+  Never in the undercity, the Sorcerers' World or Hell.
+- How often: a 0.06 + 0.05 × stage + support/400 chance each time.
+- Cap: no new patrol once 2 + 2 × stage members are within 128 blocks.
+- Size by stage: 1–2, 2, 2–3, 3–4 or 3–5 members, plus one at strength 60 or more.
+- Who: volunteers and hunters always. From stage 1, reformists (weighted by support) and the Old Guard (weighted by
+  extremism). From stage 2, captains lead some patrols.
+- Squads follow a leader, who waits for stragglers. If the leader dies, another member takes over.
+- Patrol members despawn when no player is near; egg, command and garrison members stay.
+- Respects `doMobSpawning`.
+
+**Militia posts** (`worldgen/city/MilitiaPost57`). This raises `world_detail_version` to 57 in the preset and the
+`CitySettings` bounds, so old saves keep v56.
+- Placement: one in 10 vacant or rubble lots of at least 17×17, in residential, market, industrial, waterfront or
+  outskirts districts.
+  - At least 96 blocks from spawn.
+  - Never on a Cross-Eye camp lot.
+  - Never on a lot a diagonal boulevard crosses: those lots are left vacant for the road, which is painted after the
+    lots and cut the first posts in half.
+- Layout: a walled yard (masonry posts, galvanised plating, iron bars, lanterns) with a gate under yellow banners and a
+  "HOLE MILITIA" sign.
+  - Barracks: four bunks, a footlocker and a lantern.
+  - Quartermaster's stall: counter, supply barrels, fletching and smithing tables.
+  - Watchtower with ladder and railed platform.
+  - Flagpole and two straw dummies.
+- Loot: `chests/militia_post`.
+- Garrison: the `camp_marker` block gained a `militia` property (false by default, so existing camp markers are
+  unchanged). With it set, the marker brings a garrison of 3–4, led by a captain and tied to the post, the first time a
+  player comes within 32 blocks.
+
+**Standing:** `FactionStanding` now has a third faction, `militia`.
+- Saved as `militia` and `militia_trades_today`. Old saves load at 0. The sync payload is now `faction_2`.
+- The Status tab shows a Militia row.
+- **Opposed gains:** `gainMilitia` and `gainCrossEyes` lower the other faction by the amount gained.
+  - Tribute and trade with the Cross-Eyes use `gainCrossEyes`. Trading with them now also earns +1, sharing the
+    4-a-day tribute cap.
+  - Trading with the militia uses `gainMilitia`: +2 a trade, 5 standing trades a day.
+- **Kills:**
+  - Killing Cross-Eyes: militia +4.
+  - Killing militia: militia −20, residents −10, Cross-Eyes +4, and the world's support and strength −1 each.
+  - Each hit on militia: −5, at most once every 2 seconds.
+- **Hostility and trade:** militia attack players at militia standing −40 or below, or residents −80 or below. They
+  refuse to trade below −20.
+
+**Trade** (`entity/MilitiaTrades`), restocking daily:
+- The militia buy bread, iron, leather and scrap for emeralds.
+- They sell arrows and shields.
+- At standing 20: salve, poultice and crossbow.
+- At standing 60: iron helmet and chestplate.
+
+**Drops** when a player kills one:
+- From the loot table: bread, plus iron nuggets or scrap, with looting.
+- By rank: volunteers torches, hunters arrows and leather, the Old Guard chain, reformists a salve, captains 2–4
+  emeralds.
+- Weapons drop 8.5% of the time, and each kill gives 5 XP.
+
+**Tests:**
+- Headless `HoleQa` → `MilitiaQa`: 24 checks, all passing on seed 12345. They cover:
+  - state round-trip;
+  - patrols at every stage, only on Hole streets, sizes, ranks, leaders, despawn, none in other realms;
+  - the nearest post (475 blocks from spawn): marker, beds, ladders, banners, dummies, loot containers;
+  - opposed gains both ways, the trade cap, hostility, kill drops and the kill standing.
+- Client runs, all muted:
+  - `-Pqa_mode=patrol`: a 4-member patrol walked 14.7 blocks together.
+  - `-Pqa_mode=militiapost`: a post 157 blocks from spawn, a garrison of 4 with a captain, trade opens at neutral.
+  - `-Pqa_mode=crosseyes`: 11 of 12. `cleric_has_hole_trades` failed. That check picks 2 of the cleric's 3 starting
+    trades at random, so it fails about a third of the time, and nothing in this pass touches villager trades.
+- Evidence: `docs/evidence/militia/qa-patrol-*.png` and `qa-militia-post-*.png`.

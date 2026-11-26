@@ -115,6 +115,9 @@ public final class Canvas {
     /** Pass 78: Cross-Eye gang camps. */
     public boolean hasCrossEyeCamps56() { return worldDetailVersion >= 56; }
 
+    /** Militia posts on vacant and rubble lots. */
+    public boolean hasMilitiaPosts57() { return worldDetailVersion >= 57; }
+
     /** The v53 ground patch a position belongs to: ragged cells 3 to 6 blocks across, continuous across chunks. */
     public long patchCell(int x, int y, int z) { return patchHash(x, y, z); }
 

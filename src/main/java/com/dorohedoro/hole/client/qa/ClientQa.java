@@ -137,6 +137,14 @@ public final class ClientQa {
             MilitiaClientQa.script(mc, t);
             return;
         }
+        if ("militiapost".equals(MODE)) {
+            MilitiaClientQa.militiaPost(mc, t);
+            return;
+        }
+        if ("patrol".equals(MODE)) {
+            MilitiaClientQa.patrol(mc, t);
+            return;
+        }
         if ("doors".equals(MODE)) {
             DoorsClientQa.script(mc, t);
             return;

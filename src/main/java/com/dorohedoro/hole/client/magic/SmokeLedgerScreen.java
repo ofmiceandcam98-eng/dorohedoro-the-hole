@@ -315,10 +315,12 @@ public final class SmokeLedgerScreen extends Screen {
         boolean hurt = !"none".equals(SmokeClient.injury);
         row(g, "Condition", hurt ? SmokeClient.injury : "Whole", cx, ry, cw, hurt ? HoleUiTheme.WARNING : HoleUiTheme.ACCENT);
         ry += 19;
-        // How the Hole's residents and the Cross-Eyes regard you. Changes are announced as they happen.
+        // How the Hole's residents, the Cross-Eyes and the militia regard you. Changes are announced as they happen.
         int half = (cw - 3) / 2;
         standing(g, "Residents", com.dorohedoro.hole.faction.FactionStanding.clientResidents, cx, ry, half);
         standing(g, "Cross-Eyes", com.dorohedoro.hole.faction.FactionStanding.clientCrossEyes, cx + half + 3, ry, cw - half - 3);
+        ry += 19;
+        standing(g, "Militia", com.dorohedoro.hole.faction.FactionStanding.clientMilitia, cx, ry, half);
     }
 
     private void standing(GuiGraphics g, String label, int value, int x, int ry, int w) {

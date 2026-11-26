@@ -157,6 +157,8 @@ public final class HoleQa {
             checkRealm(RealmBiomes.HELL);
             // Sorcerers' World cities, towns and hamlets: placement, entrances, rooms, roads, determinism hashes.
             report.add("sorcerer_settlements", SorcererTownQa.run(server, order, this::check));
+            // Hole Militia: saved state, and patrols at every stage on Hole streets only.
+            report.add("militia", MilitiaQa.run(server, this::check));
             if (Boolean.getBoolean(PROPERTY + ".structures")) {
                 report.add("vanilla_structures", StructureQa.run(server, checks));
             }

@@ -48,6 +48,7 @@ final class FactionEvents {
         if (event.getEntity() instanceof CrossEyesEntity) {
             FactionStanding.changeCrossEyes(player, -10, "killed");
             FactionStanding.changeResidents(player, 3, "cross_eyes_killed");
+            FactionStanding.changeMilitia(player, 4, "cross_eyes_killed");
         } else if (event.getEntity() instanceof WanderingTrader) {
             FactionStanding.changeResidents(player, -10, "trader_killed");
         } else if (event.getEntity() instanceof AbstractVillager) {

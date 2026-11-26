@@ -22,16 +22,28 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Hidden under every Cross-Eye camp the city generates. The city writes blocks only, so the gang itself arrives the first
- * time a player comes within 32 blocks: three or four members appear around the camp fire, tied to the camp, and the
+ * Hidden under every Cross-Eye camp and militia post the city generates. The city writes blocks only, so the occupants
+ * arrive the first time a player comes within 32 blocks: three or four members appear in the yard, tied to it, and the
  * marker turns back into the floor block it hides under. It has no item and is never seen.
+ *
+ * {@link #MILITIA} false (the default, and every marker from before it existed): a Cross-Eye gang. True: a militia
+ * garrison, led by a captain, ranks otherwise as the world's militia stage allows.
  */
 public final class CampMarkerBlock extends BaseEntityBlock {
     public static final MapCodec<CampMarkerBlock> CODEC = simpleCodec(CampMarkerBlock::new);
     private static final int WAKE_RADIUS = 32;
 
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty MILITIA =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("militia");
+
     public CampMarkerBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(MILITIA, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(MILITIA);
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
@@ -61,12 +73,24 @@ public final class CampMarkerBlock extends BaseEntityBlock {
             // Stand on a solid floor with two clear blocks above, never inside a wall or the fire.
             BlockPos feet = findFeet(server, at);
             if (feet == null) continue;
-            CrossEyesEntity member = ModEntities.CROSS_EYES.get().create(server);
-            if (member == null) continue;
-            member.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, server.getRandom().nextFloat() * 360F, 0);
-            member.finalizeSpawn(server, server.getCurrentDifficultyAt(feet), MobSpawnType.STRUCTURE, null);
-            member.setCampHome(center);
-            server.addFreshEntityWithPassengers(member);
+            float yaw = server.getRandom().nextFloat() * 360F;
+            if (state.getValue(MILITIA)) {
+                com.dorohedoro.hole.entity.MilitiaMemberEntity member = ModEntities.MILITIA.get().create(server);
+                if (member == null) continue;
+                member.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, yaw, 0);
+                member.finalizeSpawn(server, server.getCurrentDifficultyAt(feet), MobSpawnType.STRUCTURE, null);
+                member.setRank(spawned == 0 ? com.dorohedoro.hole.entity.MilitiaMemberEntity.Rank.CAPTAIN
+                        : com.dorohedoro.hole.militia.MilitiaSpawner.garrisonRank(server.getServer(), server.getRandom()));
+                member.setHome(center);
+                server.addFreshEntityWithPassengers(member);
+            } else {
+                CrossEyesEntity member = ModEntities.CROSS_EYES.get().create(server);
+                if (member == null) continue;
+                member.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, yaw, 0);
+                member.finalizeSpawn(server, server.getCurrentDifficultyAt(feet), MobSpawnType.STRUCTURE, null);
+                member.setCampHome(center);
+                server.addFreshEntityWithPassengers(member);
+            }
             spawned++;
         }
         server.setBlock(pos, marker.floor, Block.UPDATE_ALL);

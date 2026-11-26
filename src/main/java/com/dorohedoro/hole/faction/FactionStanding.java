@@ -21,32 +21,43 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * How two groups in the Hole regard one player, from -100 to 100, saved with the player and kept through death.
+ * How three groups in the Hole regard one player, from -100 to 100, saved with the player and kept through death.
  * <ul>
  *   <li><b>Hole residents</b> (villagers, and any mod's villagers that extend them): starts at 0. Trading raises it a
- *       little each day; defending a village from a raid raises it a lot; killing residents, traders or iron golems
- *       lowers it. Standing moves villager prices (see {@link #priceShift}), and residents who hate a player refuse to
- *       trade at all.</li>
+ *       little each day; defending a village from a raid raises it a lot; killing residents, traders, iron golems or
+ *       militia lowers it. Standing moves villager prices (see {@link #priceShift}), and residents who hate a player
+ *       refuse to trade at all.</li>
  *   <li><b>Cross-Eyes</b> (the sorcerer gang in the Hole's camps): starts at 0, which they treat as hostile. Paying them
  *       tribute in emeralds raises it; attacking or killing them lowers it. At {@link #CROSS_EYES_TOLERATE} they stop
  *       attacking on sight, and at {@link #CROSS_EYES_TRADE} they will trade.</li>
+ *   <li><b>Hole Militia</b>: starts at 0 (neutral). Trading with militia raises it a little each day, and so does
+ *       killing Cross-Eyes; attacking or killing militia lowers it. At {@link #MILITIA_HOSTILE} or below they attack on
+ *       sight, and below {@link #MILITIA_TRADE} they will not trade.</li>
  * </ul>
+ * The militia and the Cross-Eyes are enemies: whatever a player gains with one, they lose with the other (see
+ * {@link #gainCrossEyes} and {@link #gainMilitia}). Siding with one closes the other off.
+ *
  * Nothing here is permanent: every route has a way back, through trade or tribute.
  */
-public record FactionStanding(int residents, int crossEyes, long day, int tradesToday, int tributesToday) {
-    public static final FactionStanding NEUTRAL = new FactionStanding(0, 0, -1, 0, 0);
+public record FactionStanding(int residents, int crossEyes, int militia, long day, int tradesToday, int tributesToday,
+                              int militiaTradesToday) {
+    public static final FactionStanding NEUTRAL = new FactionStanding(0, 0, 0, -1, 0, 0, 0);
     public static final int CROSS_EYES_TOLERATE = 20;
     public static final int CROSS_EYES_TRADE = 40;
     public static final int RESIDENTS_REFUSE = -80;
-    /** At most this much standing a day from trading with residents, and from tribute to the Cross-Eyes. */
-    public static final int DAILY_TRADE_CAP = 5, DAILY_TRIBUTE_CAP = 4;
+    public static final int MILITIA_TRADE = -20;
+    public static final int MILITIA_HOSTILE = -40;
+    /** At most this much standing a day from trading with residents, from tribute, and from trading with militia. */
+    public static final int DAILY_TRADE_CAP = 5, DAILY_TRIBUTE_CAP = 4, DAILY_MILITIA_TRADE_CAP = 5;
 
     public static final Codec<FactionStanding> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("residents").forGetter(FactionStanding::residents),
             Codec.INT.fieldOf("cross_eyes").forGetter(FactionStanding::crossEyes),
+            Codec.INT.optionalFieldOf("militia", 0).forGetter(FactionStanding::militia),
             Codec.LONG.optionalFieldOf("day", -1L).forGetter(FactionStanding::day),
             Codec.INT.optionalFieldOf("trades_today", 0).forGetter(FactionStanding::tradesToday),
-            Codec.INT.optionalFieldOf("tributes_today", 0).forGetter(FactionStanding::tributesToday)
+            Codec.INT.optionalFieldOf("tributes_today", 0).forGetter(FactionStanding::tributesToday),
+            Codec.INT.optionalFieldOf("militia_trades_today", 0).forGetter(FactionStanding::militiaTradesToday)
     ).apply(i, FactionStanding::new));
 
     private static final DeferredRegister<AttachmentType<?>> TYPES =
@@ -63,7 +74,7 @@ public record FactionStanding(int residents, int crossEyes, long day, int trades
     public static FactionStanding of(ServerPlayer player) {
         FactionStanding s = player.getData(STANDING);
         long today = player.level().getDayTime() / 24000L;
-        return s.day == today ? s : new FactionStanding(s.residents, s.crossEyes, today, 0, 0);
+        return s.day == today ? s : new FactionStanding(s.residents, s.crossEyes, s.militia, today, 0, 0, 0);
     }
 
     static void store(ServerPlayer player, FactionStanding standing) {
@@ -71,28 +82,56 @@ public record FactionStanding(int residents, int crossEyes, long day, int trades
         sync(player);
     }
 
+    private FactionStanding withResidents(int v) { return new FactionStanding(v, crossEyes, militia, day, tradesToday, tributesToday, militiaTradesToday); }
+    private FactionStanding withCrossEyes(int v) { return new FactionStanding(residents, v, militia, day, tradesToday, tributesToday, militiaTradesToday); }
+    private FactionStanding withMilitia(int v) { return new FactionStanding(residents, crossEyes, v, day, tradesToday, tributesToday, militiaTradesToday); }
+
     /** Changes Hole resident standing. Returns the applied change after clamping. */
     public static int changeResidents(ServerPlayer player, int delta, String reason) {
         FactionStanding s = of(player);
         int next = clamp(s.residents + delta);
-        store(player, new FactionStanding(next, s.crossEyes, s.day, s.tradesToday, s.tributesToday));
+        store(player, s.withResidents(next));
         report(player, "residents", s.residents, next, reason);
         return next - s.residents;
     }
 
+    /** Changes Cross-Eyes standing only. For gains that should cost militia standing, use {@link #gainCrossEyes}. */
     public static int changeCrossEyes(ServerPlayer player, int delta, String reason) {
         FactionStanding s = of(player);
         int next = clamp(s.crossEyes + delta);
-        store(player, new FactionStanding(s.residents, next, s.day, s.tradesToday, s.tributesToday));
+        store(player, s.withCrossEyes(next));
         report(player, "cross_eyes", s.crossEyes, next, reason);
         return next - s.crossEyes;
+    }
+
+    /** Changes militia standing only. For gains that should cost Cross-Eyes standing, use {@link #gainMilitia}. */
+    public static int changeMilitia(ServerPlayer player, int delta, String reason) {
+        FactionStanding s = of(player);
+        int next = clamp(s.militia + delta);
+        store(player, s.withMilitia(next));
+        report(player, "militia", s.militia, next, reason);
+        return next - s.militia;
+    }
+
+    /** Siding with the Cross-Eyes: raises Cross-Eyes standing, and the militia hears of it and lose as much. */
+    public static int gainCrossEyes(ServerPlayer player, int amount, String reason) {
+        int gained = changeCrossEyes(player, amount, reason);
+        if (gained > 0) changeMilitia(player, -gained, "sided_with_cross_eyes");
+        return gained;
+    }
+
+    /** Siding with the militia: raises militia standing, and the Cross-Eyes lose as much. */
+    public static int gainMilitia(ServerPlayer player, int amount, String reason) {
+        int gained = changeMilitia(player, amount, reason);
+        if (gained > 0) changeCrossEyes(player, -gained, "sided_with_militia");
+        return gained;
     }
 
     /** One more trade today; returns false once today's trade standing is used up. */
     static boolean countTrade(ServerPlayer player) {
         FactionStanding s = of(player);
         if (s.tradesToday >= DAILY_TRADE_CAP) return false;
-        store(player, new FactionStanding(s.residents, s.crossEyes, s.day, s.tradesToday + 1, s.tributesToday));
+        store(player, new FactionStanding(s.residents, s.crossEyes, s.militia, s.day, s.tradesToday + 1, s.tributesToday, s.militiaTradesToday));
         return true;
     }
 
@@ -100,7 +139,15 @@ public record FactionStanding(int residents, int crossEyes, long day, int trades
     public static boolean countTribute(ServerPlayer player) {
         FactionStanding s = of(player);
         if (s.tributesToday >= DAILY_TRIBUTE_CAP) return false;
-        store(player, new FactionStanding(s.residents, s.crossEyes, s.day, s.tradesToday, s.tributesToday + 1));
+        store(player, new FactionStanding(s.residents, s.crossEyes, s.militia, s.day, s.tradesToday, s.tributesToday + 1, s.militiaTradesToday));
+        return true;
+    }
+
+    /** One more militia trade today; returns false once today's militia trade standing is used up. */
+    public static boolean countMilitiaTrade(ServerPlayer player) {
+        FactionStanding s = of(player);
+        if (s.militiaTradesToday >= DAILY_MILITIA_TRADE_CAP) return false;
+        store(player, new FactionStanding(s.residents, s.crossEyes, s.militia, s.day, s.tradesToday, s.tributesToday, s.militiaTradesToday + 1));
         return true;
     }
 
@@ -138,27 +185,30 @@ public record FactionStanding(int residents, int crossEyes, long day, int trades
 
     // ---- Client sync, for the Status tab.
 
-    public record Sync(int residents, int crossEyes) implements CustomPacketPayload {
+    public record Sync(int residents, int crossEyes, int militia) implements CustomPacketPayload {
         public static final Type<Sync> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "faction_standing"));
         public static final StreamCodec<ByteBuf, Sync> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Sync::residents, ByteBufCodecs.VAR_INT, Sync::crossEyes, Sync::new);
+                ByteBufCodecs.VAR_INT, Sync::residents, ByteBufCodecs.VAR_INT, Sync::crossEyes, ByteBufCodecs.VAR_INT, Sync::militia,
+                Sync::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
     /** Last standing the server sent. Client side only. */
-    public static int clientResidents, clientCrossEyes;
+    public static int clientResidents, clientCrossEyes, clientMilitia;
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("faction_1").playToClient(Sync.TYPE, Sync.CODEC, (payload, ctx) -> {
+        // "faction_2": the payload gained the militia field, so old clients are refused rather than misread.
+        event.registrar("faction_2").playToClient(Sync.TYPE, Sync.CODEC, (payload, ctx) -> {
             if (FMLEnvironment.dist == Dist.CLIENT) ctx.enqueueWork(() -> {
                 clientResidents = payload.residents();
                 clientCrossEyes = payload.crossEyes();
+                clientMilitia = payload.militia();
             });
         });
     }
 
     static void sync(ServerPlayer player) {
         FactionStanding s = player.getData(STANDING);
-        PacketDistributor.sendToPlayer(player, new Sync(s.residents, s.crossEyes));
+        PacketDistributor.sendToPlayer(player, new Sync(s.residents, s.crossEyes, s.militia));
     }
 }

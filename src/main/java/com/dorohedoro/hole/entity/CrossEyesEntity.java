@@ -178,7 +178,7 @@ public final class CrossEyesEntity extends Monster implements Merchant {
             return InteractionResult.CONSUME;
         }
         emeralds.consume(1, player);
-        FactionStanding.changeCrossEyes(player, 6, "tribute");
+        FactionStanding.gainCrossEyes(player, 6, "tribute");
         playSound(SoundEvents.PILLAGER_CELEBRATE, 1.0F, 1.0F);
         player.displayClientMessage(Component.translatable("message.dorohedoro.cross_eyes.tribute"), true);
         if (!hostileTo(player)) {
@@ -215,6 +215,8 @@ public final class CrossEyesEntity extends Monster implements Merchant {
     @Override public void overrideOffers(MerchantOffers newOffers) { offers = newOffers; }
     @Override public void notifyTrade(MerchantOffer offer) {
         offer.increaseUses();
+        // Dealing with the gang counts as siding with it (shares the daily tribute cap).
+        if (tradingPlayer instanceof ServerPlayer trader && FactionStanding.countTribute(trader)) FactionStanding.gainCrossEyes(trader, 1, "traded");
         ambientSoundTime = -getAmbientSoundInterval();
         playSound(SoundEvents.PILLAGER_AMBIENT, getSoundVolume(), getVoicePitch());
     }

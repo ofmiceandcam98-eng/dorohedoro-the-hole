@@ -19,7 +19,8 @@ public final class HoleCommands {
         event.getDispatcher().register(Commands.literal(Dorohedoro.MOD_ID)
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("quests")
-                        .then(Commands.literal("install").executes(ctx -> installQuests(ctx.getSource())))));
+                        .then(Commands.literal("install").executes(ctx -> installQuests(ctx.getSource()))))
+                .then(com.dorohedoro.hole.militia.Militia.command()));
     }
 
     /** Copies the optional quest book into FTB Quests' folder and reloads it. Needs FTB Quests installed. */

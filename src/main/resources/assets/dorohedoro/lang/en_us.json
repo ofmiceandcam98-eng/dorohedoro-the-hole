@@ -186,6 +186,8 @@
   "standing.dorohedoro.trusted": "Trusted",
   "message.dorohedoro.standing.residents": "The Hole's residents now regard you as: %s",
   "message.dorohedoro.standing.cross_eyes": "The Cross-Eyes now regard you as: %s",
+  "message.dorohedoro.standing.militia": "The Hole Militia now regard you as: %s",
+  "message.dorohedoro.militia.no_deal": "The militia member waves you off. They don’t deal with their enemies.",
   "message.dorohedoro.standing.refused": "The resident turns away. They won't trade with someone they hate.",
   "message.dorohedoro.cross_eyes.no_deal": "They won't deal with you. Tribute in emeralds might change their minds.",
   "message.dorohedoro.cross_eyes.enough_today": "They've taken enough of your emeralds today.",
