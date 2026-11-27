@@ -179,7 +179,7 @@ final class MilitiaQa {
                 marker == null ? "no marker under the yard" : "militia marker at " + marker.toShortString());
         int base = marker == null ? yard.getY() - 2 : marker.getY() + 1;
         Map<String, Integer> counts = new HashMap<>();
-        for (BlockPos p : BlockPos.betweenClosed(yard.getX() - 26, base, yard.getZ() - 26, yard.getX() + 26, base + 12, yard.getZ() + 26)) {
+        for (BlockPos p : BlockPos.betweenClosed(yard.getX() - 26, base, yard.getZ() - 26, yard.getX() + 26, base + 20, yard.getZ() + 26)) {
             var state = hole.getBlockState(p);
             String key = null;
             if (state.getBlock() instanceof net.minecraft.world.level.block.BedBlock) key = "bed_halves";
@@ -187,6 +187,8 @@ final class MilitiaQa {
             else if (state.is(net.minecraft.world.level.block.Blocks.LANTERN)) key = "lanterns";
             else if (state.is(net.minecraft.world.level.block.Blocks.YELLOW_WALL_BANNER) || state.is(net.minecraft.world.level.block.Blocks.YELLOW_BANNER)) key = "yellow_banners";
             else if (state.is(net.minecraft.world.level.block.Blocks.HAY_BLOCK)) key = "dummies";
+            else if (state.is(net.minecraft.world.level.block.Blocks.STONE_BRICK_STAIRS)) key = "hq_stairs";
+            else if (state.is(net.minecraft.world.level.block.Blocks.LECTERN)) key = "command_lectern";
             else if ((state.is(net.minecraft.world.level.block.Blocks.CHEST) || state.is(net.minecraft.world.level.block.Blocks.BARREL))
                     && hole.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity box
                     && box.getLootTable() != null && box.getLootTable().location().getPath().equals("chests/militia_post")) key = "supply_containers";
@@ -195,9 +197,10 @@ final class MilitiaQa {
         JsonObject blocks = new JsonObject();
         counts.forEach(blocks::addProperty);
         report.add("nearest_post_blocks", blocks);
-        boolean whole = counts.getOrDefault("bed_halves", 0) >= 8 && counts.getOrDefault("ladders", 0) >= 6
+        boolean whole = counts.getOrDefault("bed_halves", 0) >= 14 && counts.getOrDefault("ladders", 0) >= 12
+                && counts.getOrDefault("hq_stairs", 0) >= 9 && counts.getOrDefault("command_lectern", 0) == 1
                 && counts.getOrDefault("lanterns", 0) >= 6 && counts.getOrDefault("yellow_banners", 0) >= 3
-                && counts.getOrDefault("dummies", 0) >= 2 && counts.getOrDefault("supply_containers", 0) >= 3;
+                && counts.getOrDefault("dummies", 0) >= 2 && counts.getOrDefault("supply_containers", 0) >= 7;
         check.check("militia_post_is_built", whole, blocks.toString());
     }
 

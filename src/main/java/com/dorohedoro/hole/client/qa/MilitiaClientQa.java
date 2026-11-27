@@ -183,20 +183,26 @@ final class MilitiaClientQa {
                 long homed = members.stream().filter(net.minecraft.world.entity.PathfinderMob::hasRestriction).count();
                 StringBuilder ranks = new StringBuilder();
                 for (var m : members) ranks.append(m.rank().id).append(' ');
-                log((members.size() >= 3 && captains >= 1 && homed == members.size() ? "PASS" : "FAIL") + " post_garrison_arrives: "
+                log((members.size() >= 6 && captains >= 1 && homed == members.size() ? "PASS" : "FAIL") + " post_garrison_arrives: "
                         + members.size() + " members (" + ranks.toString().trim() + "), " + homed + " tied to the post");
             });
         } else if (t == 280) shot(mc, "militia-post-gate");
         else if (t == 290 && post != null) {
-            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 15", post.x0() + 6, feetY, post.z0() + 11));
-        } else if (t == 330) shot(mc, "militia-post-yard");
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 -8", hqX(), feetY + 1, post.z0() + 17));
+        } else if (t == 330) shot(mc, "militia-hq-front");
         else if (t == 340 && post != null) {
-            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 25", post.x0() + 5, feetY, post.z0() + 5));
-        } else if (t == 380) shot(mc, "militia-post-barracks");
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 15", hqX(), feetY, post.z0() + 9));
+        } else if (t == 380) shot(mc, "militia-hq-hall");
         else if (t == 390 && post != null) {
-            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 160 25", post.x1() - 3, feetY + 7, post.z1() - 3));
-        } else if (t == 430) shot(mc, "militia-post-tower");
-        else if (t == 440 && server != null && post != null) {
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 15", hqX() - 5, feetY + 5, post.z0() + 8));
+        } else if (t == 430) shot(mc, "militia-hq-barracks");
+        else if (t == 440 && post != null) {
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 160 15", hqX() + 3, feetY + 9, post.z0() + 8));
+        } else if (t == 480) shot(mc, "militia-hq-command");
+        else if (t == 490 && post != null) {
+            command(mc, String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 200 25", post.x0() + 2, feetY + 7, post.z1() - 3));
+        } else if (t == 530) shot(mc, "militia-post-tower");
+        else if (t == 540 && server != null && post != null) {
             mc.options.hideGui = false;
             server.execute(() -> {
                 var player = server.getPlayerList().getPlayers().get(0);
@@ -209,12 +215,17 @@ final class MilitiaClientQa {
                 log((player.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu ? "PASS" : "FAIL")
                         + " post_militia_trade_at_neutral: menu " + player.containerMenu.getClass().getSimpleName());
             });
-        } else if (t == 480) shot(mc, "militia-post-trading");
-        else if (t == 500) {
+        } else if (t == 580) shot(mc, "militia-post-trading");
+        else if (t == 600) {
             closeScreen(mc);
             log("militia post check complete, quitting");
             mc.stop();
         }
+    }
+
+    /** The headquarters' centre column: the middle of the walled yard. */
+    private static int hqX() {
+        return ((post.x0() + 1) + (post.x1() - 1)) >> 1;
     }
 
     private static String camera(int a) {
