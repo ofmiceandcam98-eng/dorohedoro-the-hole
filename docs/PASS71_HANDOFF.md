@@ -734,3 +734,9 @@ the new layout behind v58.
   - Suggested look: a fortified, half-ruined warehouse taken over by the gang. Rusted sheet and patchwork walls, red
     plus-shaped crosses painted on the facade, and a fire-lit ground-floor hall with a loot store. Add a lookout roof
     with barrels, bunks of bedrolls, and a tribute room where their trader stands.
+
+**Done (2026-11-27):** all of section 20 is built and tested.
+- Militia HQ: `MilitiaPost57`, v57, garrison 6–8.
+- Cross-Eyes HQ: `CrossEyeHideout58`, v58, garrison 6–8.
+- Clothing drops: `registry/ModWearables`, art approved by the owner; look-check with `-Pqa_mode=wearables`.
+- Shipped in the rebuilt BETA 0.5 jar (commit 23f863c).
