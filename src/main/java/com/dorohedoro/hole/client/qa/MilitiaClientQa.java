@@ -223,6 +223,78 @@ final class MilitiaClientQa {
         }
     }
 
+    // ---- -Pqa_mode=wearables: every faction outfit on an armour stand, front and back, then the icons in the hotbar. ----
+
+    static void wearables(Minecraft mc, int t) {
+        var server = mc.getSingleplayerServer();
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamerule doDaylightCycle false");
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "weather clear");
+            command(mc, "time set 6000");
+            command(mc, "gamemode spectator @a");
+            mc.options.hideGui = true;
+            bx = (int) Math.floor(ClientQa.home.x);
+            bz = (int) Math.floor(ClientQa.home.z);
+            my = (int) Math.floor(ClientQa.home.y) + 30;
+        } else if (t == 60 && server != null) {
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:polished_andesite", bx - 7, my, bz - 3, bx + 7, my, bz + 3));
+            server.execute(() -> {
+                var level = server.overworld();
+                for (int i = 0; i <= RANKS.length; i++) {
+                    var stand = new net.minecraft.world.entity.decoration.ArmorStand(level, bx - 5 + i * 2 + 0.5, my + 1, bz + 0.5);
+                    stand.setYRot(0F);
+                    stand.setNoGravity(true);
+                    if (i < RANKS.length) {
+                        stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(com.dorohedoro.hole.registry.ModWearables.MASKS.get(RANKS[i]).get()));
+                        stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(com.dorohedoro.hole.registry.ModWearables.COATS.get(RANKS[i]).get()));
+                        stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(com.dorohedoro.hole.registry.ModWearables.MILITIA_TROUSERS.get()));
+                    } else {
+                        stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(com.dorohedoro.hole.registry.ModWearables.CROSS_EYES_JACKET.get()));
+                    }
+                    level.addFreshEntity(stand);
+                }
+            });
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 6", bx + 0.5, my + 1.9, bz + 8.5));
+        } else if (t == 120) {
+            shot(mc, "wearables-front");
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 6", bx + 0.5, my + 1.9, bz - 7.5));
+        } else if (t == 180) {
+            shot(mc, "wearables-back");
+            mc.options.hideGui = false;
+            command(mc, "gamemode creative @a");
+            if (server != null) server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().get(0);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                java.util.List<net.minecraft.world.item.Item> items = new java.util.ArrayList<>();
+                for (String r : RANKS) items.add(com.dorohedoro.hole.registry.ModWearables.MASKS.get(r).get());
+                items.add(com.dorohedoro.hole.registry.ModWearables.MILITIA_TROUSERS.get());
+                items.add(com.dorohedoro.hole.registry.ModWearables.CROSS_EYES_JACKET.get());
+                items.add(net.minecraft.world.item.Items.LEATHER_HELMET);
+                items.add(net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+                for (int i = 0; i < 9; i++) player.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(items.get(i)));
+            });
+        } else if (t == 230) {
+            shot(mc, "wearables-icons-1");
+            if (server != null) server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().get(0);
+                for (int i = 0; i < 9; i++) player.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+                int i = 0;
+                for (String r : RANKS) player.getInventory().setItem(i++, new net.minecraft.world.item.ItemStack(com.dorohedoro.hole.registry.ModWearables.COATS.get(r).get()));
+                player.getInventory().setItem(i++, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_LEGGINGS));
+                player.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+            });
+        } else if (t == 280) {
+            shot(mc, "wearables-icons-2");
+        } else if (t == 300) {
+            log("wearables look-check complete, quitting");
+            mc.stop();
+        }
+    }
+
     /** The headquarters' centre column: the middle of the walled yard. */
     private static int hqX() {
         return ((post.x0() + 1) + (post.x1() - 1)) >> 1;

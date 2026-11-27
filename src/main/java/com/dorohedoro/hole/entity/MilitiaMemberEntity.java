@@ -245,6 +245,11 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
             case REFORMIST -> spawnAtLocation(new ItemStack(com.dorohedoro.hole.registry.ModItems.MEDICAL_SALVE.get(), 1));
             case CAPTAIN -> spawnAtLocation(new ItemStack(Items.EMERALD, 2 + r.nextInt(3)));
         }
+        // What they wore: the rank's mask or headgear, its coat, the militia trousers.
+        String id = rank().id;
+        if (r.nextFloat() < 0.15F) spawnAtLocation(new ItemStack(com.dorohedoro.hole.registry.ModWearables.MASKS.get(id).get()));
+        if (r.nextFloat() < 0.10F) spawnAtLocation(new ItemStack(com.dorohedoro.hole.registry.ModWearables.COATS.get(id).get()));
+        if (r.nextFloat() < 0.08F) spawnAtLocation(new ItemStack(com.dorohedoro.hole.registry.ModWearables.MILITIA_TROUSERS.get()));
     }
 
     public Rank rank() {
@@ -289,7 +294,7 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
             case REFORMIST -> ItemStack.EMPTY;
         };
         setItemSlot(EquipmentSlot.MAINHAND, weapon);
-        setDropChance(EquipmentSlot.MAINHAND, 0.085F);
+        setDropChance(EquipmentSlot.MAINHAND, 0.25F);
     }
 
     @Override

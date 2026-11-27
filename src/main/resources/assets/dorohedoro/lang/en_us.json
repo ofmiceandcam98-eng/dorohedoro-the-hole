@@ -209,5 +209,17 @@
   "message.dorohedoro.door_key.incomplete": "Both doors need a complete frame and an empty doorway.",
   "message.dorohedoro.door_key.gone": "The remembered door is no longer there.",
   "message.dorohedoro.door_key.already_linked": "This door is already linked. Break its core to free it.",
-  "item.dorohedoro.door_linking_key.use": "Links two doors you built, one in each world. On a linked door, shows where it leads."
+  "item.dorohedoro.door_linking_key.use": "Links two doors you built, one in each world. On a linked door, shows where it leads.",
+  "item.dorohedoro.militia_volunteer_mask": "Volunteer's Respirator",
+  "item.dorohedoro.militia_volunteer_coat": "Volunteer's Jacket",
+  "item.dorohedoro.militia_hunter_mask": "Hunter's Helmet and Respirator",
+  "item.dorohedoro.militia_hunter_coat": "Hunter's Jacket",
+  "item.dorohedoro.militia_old_guard_mask": "Old Guard Respirator",
+  "item.dorohedoro.militia_old_guard_coat": "Old Guard Coat",
+  "item.dorohedoro.militia_reformist_mask": "Reformist's Mask",
+  "item.dorohedoro.militia_reformist_coat": "Reformist's Jacket",
+  "item.dorohedoro.militia_captain_mask": "Captain's Cap and Respirator",
+  "item.dorohedoro.militia_captain_coat": "Captain's Greatcoat",
+  "item.dorohedoro.militia_trousers": "Militia Trousers",
+  "item.dorohedoro.cross_eyes_jacket": "Cross-Eyes Jacket"
 }

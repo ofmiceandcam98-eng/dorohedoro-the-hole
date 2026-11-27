@@ -173,3 +173,137 @@ for (const [ri, name] of RANKS.entries()) {
 }
 if (preview) sheet.scaled(4).save(path.join(preview, 'militia-sheet-4x.png'));
 console.log('wrote', RANKS.length * 3, 'militia skins');
+
+// ======================= Wearables: what members drop, in exactly the gear the skins show =======================
+// Armour layers (64x32, vanilla's humanoid armour layout, which is the top half of the 64x64 skin layout):
+//   <rank>_layer_1: the mask or headgear (the skin's hat layer) and the jacket (body and right arm, jacket and sleeve
+//                   layers merged, the armband drawn round the sleeve, the bare-hand cuff left clear);
+//   militia_trousers_layer_2: trousers and belt; cross_eyes_layer_1: a dark jacket with the gang's scarf, back cross and
+//                   armband (the Cross-Eyes wear no masks).
+// Icons (16x16): vanilla armour silhouettes, shaded top-light with a darker outline, then the rank's own details.
+const ARMOR = (n) => preview ? path.join(preview, `armor/${n}.png`) : path.join(ROOT, `src/main/resources/assets/dorohedoro/textures/models/armor/${n}.png`);
+const ICON = (n) => preview ? path.join(preview, `item/${n}.png`) : path.join(ROOT, `src/main/resources/assets/dorohedoro/textures/item/${n}.png`);
+const opaque = (img, x, y) => img.get(x, y)[3] > 0;
+function copyRegion(src, dst, x0, y0, w, h, dx = 0, dy = 0) {
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (opaque(src, x, y)) dst.px(x + dx, y + dy, src.get(x, y));
+}
+const darken = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+
+const ARMBAND = { volunteer: YELLOW, hunter: YELLOW, old_guard: RED, reformist: R.white, captain: YELLOW };
+const JACKET = { volunteer: R.canvas, hunter: R.olive, old_guard: R.coat, reformist: R.tan, captain: R.greycoat };
+const MASK = { volunteer: R.cloth, hunter: R.cloth, old_guard: R.black, reformist: R.white, captain: R.coat };
+
+function armourLayer1(name) {
+  const skin = rank(name, 0), out = new Img(64, 32);
+  copyRegion(skin, out, 32, 0, 32, 16);                       // hat layer: mask, straps, helmet or cap
+  copyRegion(skin, out, 16, 16, 24, 16);                      // body
+  copyRegion(skin, out, 16, 32, 24, 16, 0, -16);              // jacket layer over it
+  copyRegion(skin, out, 40, 16, 16, 16);                      // right arm
+  copyRegion(skin, out, 40, 32, 16, 16, 0, -16);              // sleeve layer over it
+  band(out, 'rarm', 2, 3, ARMBAND[name], 21, false);          // the armband, round both sleeves when worn
+  if (name === 'hunter') band(out, 'rarm', 0, 1, R.rust, 41, false);
+  for (const k of ['front', 'right', 'left', 'back']) { const [x, y, w, h] = PARTS.rarm[k]; for (let i = 0; i < w; i++) out.d.fill(0, ((y + h - 1) * 64 + x + i) * 4, ((y + h - 1) * 64 + x + i) * 4 + 4); }
+  for (let j = 16; j < 20; j++) for (let i = 48; i < 52; i++) out.d.fill(0, (j * 64 + i) * 4, (j * 64 + i) * 4 + 4); // arm bottom: hands
+  return out;
+}
+
+function trousersLayer2() {
+  const out = new Img(64, 32);
+  fillPart(out, 'rleg', R.trousers, 71);
+  // Waist: the belt round the body's lower rows, trousers below it.
+  for (const k of ['front', 'right', 'left', 'back']) {
+    const [x, y, w] = PARTS.body[k];
+    for (let i = 0; i < w; i++) { out.px(x + i, y + 8, R.strap[i % 2]); for (let j = 9; j <= 11; j++) out.px(x + i, y + j, pick(R.trousers, x + i, j, 72, 0.3)); }
+  }
+  out.px(23, 28, R.iron[1]); out.px(24, 28, R.iron[1]);
+  return out;
+}
+
+function crossEyesLayer1() {
+  const CE_RED = '#b3241f', CE_RED_DARK = '#7e1a16', SCARF = ['#9a2723', '#7e1c1a', '#5f1412'];
+  const JKT = ['#3a3533', '#302c2a', '#272321', '#1f1c1a'];
+  const out = new Img(64, 32);
+  fillPart(out, 'body', JKT, 81);
+  fillPart(out, 'rarm', JKT, 82);
+  for (const k of ['front', 'right', 'left', 'back']) { const [x, y, w, h] = PARTS.rarm[k]; for (let i = 0; i < w; i++) out.d.fill(0, ((y + h - 1) * 64 + x + i) * 4, ((y + h - 1) * 64 + x + i) * 4 + 4); }
+  for (let j = 16; j < 20; j++) for (let i = 48; i < 52; i++) out.d.fill(0, (j * 64 + i) * 4, (j * 64 + i) * 4 + 4);
+  // Scarf at the collar (top and front), the cross across the back, the armband.
+  for (let x = 22; x <= 25; x++) { out.px(x, 16, SCARF[1]); out.px(x, 17, SCARF[0]); }
+  for (let x = 21; x <= 26; x++) out.px(x, 20, SCARF[1]);
+  for (let x = 22; x <= 25; x++) out.px(x, 21, SCARF[0]);
+  out.px(23, 22, SCARF[1]); out.px(24, 22, SCARF[2]); out.px(23, 23, SCARF[2]);
+  for (let y = 21; y <= 27; y++) { out.px(35, y, CE_RED); out.px(36, y, y % 3 === 0 ? CE_RED_DARK : CE_RED); }
+  for (let x = 33; x <= 38; x++) { out.px(x, 23, CE_RED); out.px(x, 24, x % 3 === 0 ? CE_RED_DARK : CE_RED); }
+  band(out, 'rarm', 2, 3, [CE_RED, CE_RED_DARK], 83, false);
+  return { out, JKT, SCARF, CE_RED };
+}
+
+// Icon silhouettes: '#' fill, 'o' outline. Shaded by row, top light.
+const CHEST = [
+  '................', '..ooo......ooo..', '.o###o....o###o.', '.o####oooo####o.', '.o############o.', '.oo##########oo.',
+  '..o##########o..', '...o########o...', '...o########o...', '...o########o...', '...o########o...', '...o########o...',
+  '...o########o...', '...oooooooooo...', '................', '................'];
+const LEGS = [
+  '................', '..oooooooooooo..', '..o##########o..', '..o##########o..', '..o####oo####o..', '..o###o..o###o..',
+  '..o###o..o###o..', '..o###o..o###o..', '..o###o..o###o..', '..o###o..o###o..', '..o###o..o###o..', '..o###o..o###o..',
+  '..ooooo..ooooo..', '................', '................', '................'];
+const MASKSHAPE = [
+  '................', '................', '................', '................', '................', '................',
+  '................', 'oo............oo', '.oo..oooooo..oo.', '...oo######oo...', '...o########o...', '...o###ff###o...',
+  '...o###ff###o...', '....o######o....', '.....oooooo.....', '................'];
+function icon(shape, ramp, extra) {
+  const img = new Img(16, 16), outline = darken(ramp[ramp.length - 1], 0.7);
+  shape.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === 'o') img.px(x, y, outline);
+    else if (ch === '#') img.px(x, y, ramp[Math.min(ramp.length - 1, Math.floor(y / 16 * ramp.length + hash(x, y, 9) * 0.6))]);
+    else if (ch === 'f') img.px(x, y, R.iron[y % 2 ? 2 : 1]);
+  }));
+  if (extra) extra(img, outline);
+  return img;
+}
+function headgear(name) {
+  return icon(MASKSHAPE, MASK[name], (img) => {
+    if (name === 'hunter') {
+      // A dented iron helmet above the mask.
+      const dome = ['.....oooooo.....', '...oo######oo...', '..o##########o..', '..o##########o..', '..oooooooooooo..'];
+      dome.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') img.px(x, y + 1, ch === 'o' ? darken(R.iron[3], 0.7) : R.iron[Math.min(3, y)]); }));
+      img.px(9, 3, R.iron[3]);
+    }
+    if (name === 'captain') {
+      // A peaked cap with a gold badge, the black peak over the brow.
+      const cap = ['....oooooooo....', '...o########o...', '...o###gg###o...', '..oooooooooooo..', '.obbbbbbbbbbbbo.'];
+      cap.forEach((row, y) => [...row].forEach((ch, x) => {
+        const c = ch === 'o' ? darken(R.greycoat[3], 0.7) : ch === '#' ? R.greycoat[Math.min(3, y)] : ch === 'g' ? GOLD : ch === 'b' ? R.black[1] : null;
+        if (c) img.px(x, y + 1, c);
+      }));
+    }
+  });
+}
+function coat(name) {
+  return icon(CHEST, JACKET[name], (img) => {
+    const btn = name === 'captain' ? GOLD : R.iron[1];
+    for (let y = 5; y <= 11; y += 2) img.px(8, y, btn);
+    // The armband on the item's left sleeve.
+    img.px(2, 4, ARMBAND[name][0]); img.px(3, 4, ARMBAND[name][0]); img.px(4, 4, ARMBAND[name][1] || ARMBAND[name][0]);
+    if (name === 'reformist') img.px(3, 4, GREEN);
+    if (name === 'hunter') { img.px(2, 2, R.rust[0]); img.px(3, 2, R.rust[1]); img.px(12, 2, R.rust[0]); img.px(13, 2, R.rust[1]); }
+    if (name === 'old_guard') for (let x = 4; x <= 11; x++) img.px(x, 6, R.iron[x % 2 ? 2 : 1]);
+    if (name === 'reformist') for (let k = 0; k < 6; k++) img.px(11 - k, 5 + k, R.strap[k % 2]);
+  });
+}
+
+for (const name of RANKS) {
+  armourLayer1(name).save(ARMOR(`militia_${name}_layer_1`));
+  headgear(name).save(ICON(`militia_${name}_mask`));
+  coat(name).save(ICON(`militia_${name}_coat`));
+}
+trousersLayer2().save(ARMOR('militia_trousers_layer_2'));
+icon(LEGS, R.trousers, (img) => { for (let x = 3; x <= 12; x++) img.px(x, 2, R.strap[x % 2]); img.px(7, 2, R.iron[1]); img.px(8, 2, R.iron[1]); }).save(ICON('militia_trousers'));
+const ce = crossEyesLayer1();
+ce.out.save(ARMOR('cross_eyes_layer_1'));
+icon(CHEST, ce.JKT, (img) => {
+  for (let x = 6; x <= 9; x++) { img.px(x, 4, ce.SCARF[0]); img.px(x, 5, ce.SCARF[1]); }
+  img.px(7, 6, ce.SCARF[1]); img.px(8, 6, ce.SCARF[2]);
+  img.px(2, 4, ce.CE_RED); img.px(3, 4, ce.CE_RED); img.px(4, 4, ce.CE_RED);
+}).save(ICON('cross_eyes_jacket'));
+console.log('wrote', RANKS.length * 2 + 2, 'wearable icons and', RANKS.length + 2, 'armour layers');

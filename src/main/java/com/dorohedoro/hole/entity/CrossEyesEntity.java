@@ -119,7 +119,7 @@ public final class CrossEyesEntity extends Monster implements Merchant {
     protected void populateDefaultEquipmentSlots(net.minecraft.util.RandomSource random, DifficultyInstance difficulty) {
         int roll = random.nextInt(10);
         setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(roll < 5 ? Items.IRON_SWORD : roll < 8 ? Items.IRON_AXE : Items.STONE_SWORD));
-        setDropChance(EquipmentSlot.MAINHAND, 0.06F);
+        setDropChance(EquipmentSlot.MAINHAND, 0.25F);
     }
 
     @Override
@@ -129,6 +129,15 @@ public final class CrossEyesEntity extends Monster implements Merchant {
         entityData.set(SKIN, level.getRandom().nextInt(SKIN_COUNT));
         populateDefaultEquipmentSlots(level.getRandom(), difficulty);
         return result;
+    }
+
+    /** A gang member killed by a player may leave the gang's jacket behind. */
+    @Override
+    protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (source.getEntity() instanceof Player && getRandom().nextFloat() < 0.12F) {
+            spawnAtLocation(new ItemStack(com.dorohedoro.hole.registry.ModWearables.CROSS_EYES_JACKET.get()));
+        }
     }
 
     @Override
