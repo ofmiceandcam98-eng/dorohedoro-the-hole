@@ -187,7 +187,38 @@ public final class SmokeDoors {
                 if (fits(level, end, player)) return end;
             }
         }
-        return null;
+        return raisedFar(level, near, player);
+    }
+
+    /**
+     * No ground within reach (open water, forest, steep hills: common now the Sorcerers' World uses Minecraft's own
+     * terrain). Like the crafted doors, the exit then stands on a small stone-brick platform in open air just above the
+     * highest block at the matching spot. The platform is only ever placed into air, and stays when the door dissolves.
+     */
+    @Nullable
+    private static End raisedFar(ServerLevel level, End near, ServerPlayer player) {
+        int x = near.base().getX(), z = near.base().getZ();
+        int top = level.getMinBuildHeight();
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            top = Math.max(top, PortalService.surfaceY(level, Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz));
+        }
+        int y = Math.max(top + 1, level.getSeaLevel() + 1);
+        if (y > level.getMaxBuildHeight() - 6) return null;
+        End end = new End(level.dimension(), new BlockPos(x, y, z), near.axis());
+        java.util.List<BlockPos> floor = new java.util.ArrayList<>();
+        for (int c = -1; c <= 2; c++) for (int side = -1; side <= 1; side++) {
+            BlockPos cell = end.at(c, 0).offset(end.front(side).subtract(end.base())).below();
+            floor.add(cell);
+        }
+        for (BlockPos cell : floor) {
+            if (!level.getBlockState(cell).isAir() || !BlockProtection.mayPlace(player, level, cell)) return null;
+        }
+        for (int c = -1; c <= 2; c++) for (int r = 0; r <= 3; r++) {
+            BlockPos p = end.at(c, r);
+            if (!level.getBlockState(p).isAir() || !BlockProtection.mayPlace(player, level, p)) return null;
+        }
+        for (BlockPos cell : floor) level.setBlock(cell, Blocks.STONE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+        return fits(level, end, player) ? end : null;
     }
 
     private static void build(ServerLevel level, End end) {
@@ -270,6 +301,7 @@ public final class SmokeDoors {
     }
 
     private static void message(ServerPlayer player, String key, Object... args) {
+        com.dorohedoro.hole.Dorohedoro.LOGGER.info("Smoke Door message for {}: {} {}", player.getGameProfile().getName(), key, java.util.Arrays.toString(args));
         player.displayClientMessage(Component.translatable("message.dorohedoro.smoke_door." + key, args), true);
     }
 

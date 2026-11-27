@@ -102,6 +102,8 @@ public final class CrossEyesEntity extends Monster implements Merchant {
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        // The militia are the gang's enemies: they fight on sight.
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, MilitiaMemberEntity.class, 10, true, false, null));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 target -> target instanceof ServerPlayer player && hostileTo(player)));
     }

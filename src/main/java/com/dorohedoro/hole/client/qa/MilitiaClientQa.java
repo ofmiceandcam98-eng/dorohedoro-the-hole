@@ -295,6 +295,45 @@ final class MilitiaClientQa {
         }
     }
 
+    // ---- -Pqa_mode=feud: a militia volunteer and a Cross-Eye on one platform must go for each other unprovoked. ----
+
+    private static boolean militiaTargeted, gangTargeted;
+
+    static void feud(Minecraft mc, int t) {
+        var server = mc.getSingleplayerServer();
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "time set 6000");
+            command(mc, "gamemode spectator @a");
+            mc.options.hideGui = true;
+            bx = (int) Math.floor(ClientQa.home.x);
+            bz = (int) Math.floor(ClientQa.home.z);
+            my = (int) Math.floor(ClientQa.home.y) + 30;
+        } else if (t == 60) {
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:polished_andesite", bx - 8, my, bz - 4, bx + 8, my, bz + 4));
+            command(mc, String.format(Locale.ROOT, "summon dorohedoro:militia_member %d.5 %d %d.5 {PersistenceRequired:1b,Rank:\"volunteer\",Face:0}", bx - 4, my + 1, bz));
+            command(mc, String.format(Locale.ROOT, "summon dorohedoro:cross_eyes %d.5 %d %d.5 {PersistenceRequired:1b}", bx + 4, my + 1, bz));
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 30", bx + 0.5, my + 5.0, bz + 9.5));
+        } else if (t > 60 && t < 360 && t % 10 == 0 && server != null) {
+            server.execute(() -> {
+                var box = new net.minecraft.world.phys.AABB(bx - 10, my - 2, bz - 6, bx + 10, my + 6, bz + 6);
+                for (var m : server.overworld().getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box)) {
+                    if (m.getTarget() instanceof com.dorohedoro.hole.entity.CrossEyesEntity) militiaTargeted = true;
+                }
+                for (var c : server.overworld().getEntitiesOfClass(com.dorohedoro.hole.entity.CrossEyesEntity.class, box)) {
+                    if (c.getTarget() instanceof com.dorohedoro.hole.entity.MilitiaMemberEntity) gangTargeted = true;
+                }
+            });
+        } else if (t == 120) shot(mc, "feud");
+        else if (t == 370) {
+            log((militiaTargeted ? "PASS" : "FAIL") + " militia_attack_cross_eyes_on_sight: " + militiaTargeted);
+            log((gangTargeted ? "PASS" : "FAIL") + " cross_eyes_attack_militia_on_sight: " + gangTargeted);
+            mc.stop();
+        }
+    }
+
     /** The headquarters' centre column: the middle of the walled yard. */
     private static int hqX() {
         return ((post.x0() + 1) + (post.x1() - 1)) >> 1;

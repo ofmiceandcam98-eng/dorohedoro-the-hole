@@ -54,8 +54,8 @@ import net.minecraft.world.item.trading.MerchantOffers;
  * grow with the militia's restoration ({@link com.dorohedoro.hole.militia.MilitiaSpawner}). Spawn eggs and commands
  * also make them.
  *
- * Behaviour: they patrol, open doors, defend themselves and each other, and fight monsters near them. Only the Old Guard
- * attacks Cross-Eyes on sight; the rest leave sorcerers alone unless attacked. Players are targets only if they strike
+ * Behaviour: they patrol, open doors, defend themselves and each other, and fight monsters near them, the Cross-Eyes
+ * included: the militia and the gang attack each other on sight. Players are targets only if they strike
  * first, or if the militia count them as enemies ({@link FactionStanding#MILITIA_HOSTILE}) or the residents hate them.
  * Anyone else may trade with them ({@link MilitiaTrades}); trading raises militia standing.
  *
@@ -132,7 +132,7 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
-                target -> !(target instanceof CrossEyesEntity) || rank() == Rank.OLD_GUARD));
+                target -> true)); // every monster, Cross-Eyes included: the two sides fight on sight
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 target -> target instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator() && hostileTo(p)));
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.8D));

@@ -30,7 +30,7 @@ public final class PortalService {
     static final int COOLDOWN_TICKS = 80;
     private static final int HEIGHT = 5;
     /** How far from the matching spot the far end may stand, and the spacing of the columns tried. */
-    private static final int SEARCH_RADIUS = 32;
+    private static final int SEARCH_RADIUS = 16;
     private static final int SEARCH_STEP = 4;
     private PortalService() {}
 
@@ -67,10 +67,13 @@ public final class PortalService {
         // Final check before modifying either world. A site is only ever cleared of natural ground cover; player blocks,
         // fluids and anything with contents always make a site unusable.
         boolean platform = PLATFORM_SITE.get();
-        if (!(platform ? openAir(target, other) : safeSite(target, other)) || !permitted(target, other, builder)) {
+        if (!(platform ? carvable(target, other) : safeSite(target, other)) || !permitted(target, other, builder)) {
             notify(actor, "The destination is no longer clear."); return;
         }
-        if (platform) buildPlatform(target, other);
+        if (platform) {
+            carve(target, other);
+            buildPlatform(target, other);
+        }
         buildFrame(target, other);
         if (!(target.getBlockEntity(targetPos) instanceof PortalCoreBlockEntity targetCore)) {
             notify(actor, "Failed to create the destination door."); return;
@@ -145,20 +148,45 @@ public final class PortalService {
                 CLAIM_BLOCKED.set(true);
             }
         }
-        // No ground site: stand on a platform just above everything at the matching spot.
-        int top = level.getMinBuildHeight();
-        Frame probe = new Frame(near, axis, kind, true);
-        for (int x = -1; x <= kind.width; x++) for (int side = -1; side <= 1; side++) {
-            BlockPos column = probe.at(x, 0).offset(probe.stand(side).subtract(near));
-            top = Math.max(top, surfaceY(level, Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ()));
-        }
-        int y = Math.max(top + 1, level.getSeaLevel() + 1);
-        if (y > level.getMaxBuildHeight() - HEIGHT - 3) return null;
-        Frame raised = new Frame(new BlockPos(near.getX(), y, near.getZ()), axis, kind, true);
-        if (!openAir(level, raised)) return null;
-        if (!permitted(level, raised, builder)) { CLAIM_BLOCKED.set(true); return null; }
+        // No ready-made ground site: like a Nether portal, the far end is made at the same coordinates anyway, at ground
+        // level (or just above sea level over water). Natural blocks in its way are cleared and a floor is laid under it.
+        int y = Math.max(surfaceY(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ()), level.getSeaLevel() + 1);
+        y = Math.max(level.getMinBuildHeight() + 4, Math.min(y, level.getMaxBuildHeight() - HEIGHT - 3));
+        Frame forced = new Frame(new BlockPos(near.getX(), y, near.getZ()), axis, kind, true);
+        if (!carvable(level, forced)) return null;
+        if (!permitted(level, forced, builder)) { CLAIM_BLOCKED.set(true); return null; }
         PLATFORM_SITE.set(true);
-        return raised.core();
+        return forced.core();
+    }
+
+    /** Every cell the forced far end needs (frame, opening, both landings) can be cleared: no containers or bedrock. */
+    private static boolean carvable(ServerLevel level, Frame frame) {
+        for (BlockPos p : forcedCells(frame)) {
+            if (!level.isInWorldBounds(p)) return false;
+            BlockState state = level.getBlockState(p);
+            if (state.hasBlockEntity() || state.getDestroySpeed(level, p) < 0) return false;
+        }
+        return true;
+    }
+
+    private static java.util.List<BlockPos> forcedCells(Frame frame) {
+        java.util.List<BlockPos> cells = new java.util.ArrayList<>();
+        for (int x = 0; x < frame.kind.width; x++) for (int y = 0; y < HEIGHT; y++) cells.add(frame.at(x, y));
+        for (int side : new int[]{-1, 1}) {
+            for (int x = 0; x < frame.kind.width; x++) {
+                BlockPos feet = frame.at(x, 0).offset(frame.stand(side).subtract(frame.core()));
+                cells.add(feet);
+                cells.add(feet.above());
+            }
+        }
+        return cells;
+    }
+
+    /** Clears the forced far end's cells to air, then lays the floor under it. */
+    private static void carve(ServerLevel level, Frame frame) {
+        for (BlockPos p : forcedCells(frame)) {
+            if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
     }
 
     /**
@@ -426,6 +454,7 @@ public final class PortalService {
     }
 
     static void notify(Player player, String message) {
+        com.dorohedoro.hole.Dorohedoro.LOGGER.info("Door message for {}: {}", player.getGameProfile().getName(), message);
         player.displayClientMessage(Component.literal(message), true);
     }
 }

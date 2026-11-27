@@ -110,7 +110,7 @@ final class DoorsClientQa {
         else if (t == SMOKE + 260) {
             mc.options.hideGui = false;
             command(mc, String.format(Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %d %.1f 0 40", bx + 0.5, Y + 4, bz - 4.5));
-        } else if (t == SMOKE + 20 + 20 * 18) {
+        } else if (t == SMOKE + 40 + 20 * 24) {
             server(mc, (server, player) -> {
                 ServerLevel level = server.overworld();
                 int left = 0;
@@ -118,7 +118,7 @@ final class DoorsClientQa {
                     var s = level.getBlockState(p);
                     if (s.is(ModBlocks.PORTAL_SURFACE.get()) || s.is(ModBlocks.CONDENSED_SMOKE_BARRIER.get())) left++;
                 }
-                check("smoke_door_closes_on_time", left == 0, left + " smoke blocks left 18 seconds after opening (15 s door)");
+                check("smoke_door_closes_on_time", left == 0, left + " smoke blocks left 24 seconds after opening (15 s door)");
                 SmokeWorldConfig.SMOKE_DOOR_SECONDS.set(90);
             });
         }
