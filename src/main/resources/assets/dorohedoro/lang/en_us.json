@@ -221,5 +221,9 @@
   "item.dorohedoro.militia_captain_mask": "Captain's Cap and Respirator",
   "item.dorohedoro.militia_captain_coat": "Captain's Greatcoat",
   "item.dorohedoro.militia_trousers": "Militia Trousers",
-  "item.dorohedoro.cross_eyes_jacket": "Cross-Eyes Jacket"
+  "item.dorohedoro.cross_eyes_jacket": "Cross-Eyes Jacket",
+  "block.dorohedoro.sorcerers_door": "Sorcerers' World Door",
+  "block.dorohedoro.hell_door": "Hell Gate Door",
+  "message.dorohedoro.realm_door.nowhere": "This door leads nowhere from here. It joins the Hole with its own realm.",
+  "message.dorohedoro.realm_door.blocked": "The far side is someone else's land. The door won't open there."
 }

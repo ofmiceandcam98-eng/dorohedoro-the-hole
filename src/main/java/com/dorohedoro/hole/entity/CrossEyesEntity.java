@@ -214,13 +214,36 @@ public final class CrossEyesEntity extends Monster implements Merchant {
         if (offers == null || (!level().isClientSide && day != offersDay)) {
             offersDay = day;
             offers = new MerchantOffers();
-            offers.add(new MerchantOffer(new ItemCost(ModItems.SCRAP_METAL.get(), 10), new ItemStack(Items.EMERALD), 8, 0, 0.05F));
-            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 2), new ItemStack(ModItems.SMOKE_SOAKED_FILTER.get()), 4, 0, 0.05F));
-            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 3), new ItemStack(ModItems.SMOKE_RESIDUE.get()), 4, 0, 0.05F));
-            offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 16), java.util.Optional.of(new ItemCost(Items.GOLD_INGOT, 1)),
-                    new ItemStack(ModItems.DEVIL_SIGIL.get()), 1, 0, 0.05F));
+            switch (dealerRole()) {
+                case 0 -> { // Smoke dealer: the gang's own trade.
+                    offers.add(new MerchantOffer(new ItemCost(ModItems.SCRAP_METAL.get(), 10), new ItemStack(Items.EMERALD), 8, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 2), new ItemStack(ModItems.SMOKE_SOAKED_FILTER.get()), 4, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 3), new ItemStack(ModItems.SMOKE_RESIDUE.get()), 4, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 16), java.util.Optional.of(new ItemCost(Items.GOLD_INGOT, 1)),
+                            new ItemStack(ModItems.DEVIL_SIGIL.get()), 1, 0, 0.05F));
+                }
+                case 1 -> { // Fence: takes what was stolen, sells what was stolen.
+                    offers.add(new MerchantOffer(new ItemCost(Items.GOLD_NUGGET, 12), new ItemStack(Items.EMERALD), 8, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.IRON_INGOT, 5), new ItemStack(Items.EMERALD), 8, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 3), new ItemStack(ModItems.SMOKE_RESIDUE.get()), 4, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 6), new ItemStack(Items.NAME_TAG), 2, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 4), new ItemStack(Items.GOLD_INGOT, 2), 4, 0, 0.05F));
+                }
+                default -> { // Armourer: the gang's blades and its jacket.
+                    offers.add(new MerchantOffer(new ItemCost(Items.LEATHER, 6), new ItemStack(Items.EMERALD), 8, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 3), new ItemStack(Items.IRON_AXE), 3, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 4), new ItemStack(Items.IRON_SWORD), 3, 0, 0.05F));
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 8),
+                            new ItemStack(com.dorohedoro.hole.registry.ModWearables.CROSS_EYES_JACKET.get()), 1, 0, 0.05F));
+                }
+            }
         }
         return offers;
+    }
+
+    /** Which of the gang's dealers this member is (0 smoke dealer, 1 fence, 2 armourer), fixed for life by its UUID. */
+    public int dealerRole() {
+        return (int) Math.floorMod(getUUID().getLeastSignificantBits(), 3L);
     }
 
     @Override public void overrideOffers(MerchantOffers newOffers) { offers = newOffers; }

@@ -189,7 +189,7 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
 
     /** Today's stock, kept across trades so uses add up. Rebuilt by {@link MilitiaTrades} each new day. */
     long stockDay = -1;
-    MerchantOffers baseStock, trustedStock;
+    MerchantOffers baseStock, likedStock, trustedStock;
 
     @Override public void overrideOffers(MerchantOffers newOffers) { offers = newOffers; }
 

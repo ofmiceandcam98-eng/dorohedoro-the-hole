@@ -2,6 +2,7 @@ package com.dorohedoro.hole.entity;
 
 import com.dorohedoro.hole.faction.FactionStanding;
 import com.dorohedoro.hole.registry.ModItems;
+import com.dorohedoro.hole.registry.ModWearables;
 import java.util.Optional;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -11,14 +12,20 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ItemLike;
 
 /**
- * What a militia member trades. The militia buys what a volunteer force runs on (food, iron, leather, scrap) and sells
- * what keeps people alive on the streets. Players the militia like see more; the trusted can buy armour. Stock restocks
+ * What a militia member trades depends on their rank, so it is worth finding different ones:
+ * <ul>
+ *   <li>volunteers keep the force fed: they buy grain and food, and sell bread, torches and rations;</li>
+ *   <li>hunters deal in the hunt: hides and string in, arrows and bows out, a crossbow for friends;</li>
+ *   <li>the Old Guard keep the armoury: iron and scrap in, swords, axes and shields out, iron armour for the trusted;</li>
+ *   <li>reformists run the clinic: Hole remedies' ingredients in, salves and poultices out;</li>
+ *   <li>captains equip the militia: iron in, shields out, and the militia's own clothing for those they trust.</li>
+ * </ul>
+ * Players they like (standing {@value #LIKED}) see more; the trusted ({@value #TRUSTED}) see everything. Stock restocks
  * each day. Every trade raises militia standing (see {@link MilitiaMemberEntity#notifyTrade}).
  */
 final class MilitiaTrades {
     private MilitiaTrades() {}
 
-    /** Standing to see the medicine and crossbow, and the iron armour. */
     static final int LIKED = 20, TRUSTED = 60;
 
     static MerchantOffers forPlayer(MilitiaMemberEntity member, int standing) {
@@ -26,25 +33,62 @@ final class MilitiaTrades {
         if (member.baseStock == null || day != member.stockDay) {
             member.stockDay = day;
             member.baseStock = new MerchantOffers();
-            member.baseStock.add(buy(Items.BREAD, 6, 12));
-            member.baseStock.add(buy(Items.IRON_INGOT, 4, 8));
-            member.baseStock.add(buy(Items.LEATHER, 6, 8));
-            member.baseStock.add(buy(ModItems.SCRAP_METAL.get(), 10, 8));
-            member.baseStock.add(sell(Items.ARROW, 16, 1, 8));
-            member.baseStock.add(sell(Items.SHIELD, 1, 4, 3));
+            member.likedStock = new MerchantOffers();
             member.trustedStock = new MerchantOffers();
-            member.trustedStock.add(sell(ModItems.MEDICAL_SALVE.get(), 1, 2, 6));
-            member.trustedStock.add(sell(ModItems.ANTIDOTE_POULTICE.get(), 2, 3, 4));
-            member.trustedStock.add(sell(Items.CROSSBOW, 1, 3, 2));
-            member.trustedStock.add(sell(Items.IRON_HELMET, 1, 5, 1));
-            member.trustedStock.add(sell(Items.IRON_CHESTPLATE, 1, 9, 1));
+            stock(member);
         }
         MerchantOffers out = new MerchantOffers();
         out.addAll(member.baseStock);
-        // Liked: medicine and the crossbow. Trusted: iron armour as well.
-        if (standing >= LIKED) out.addAll(member.trustedStock.subList(0, 3));
-        if (standing >= TRUSTED) out.addAll(member.trustedStock.subList(3, member.trustedStock.size()));
+        if (standing >= LIKED) out.addAll(member.likedStock);
+        if (standing >= TRUSTED) out.addAll(member.trustedStock);
         return out;
+    }
+
+    private static void stock(MilitiaMemberEntity m) {
+        MerchantOffers base = m.baseStock, liked = m.likedStock, trusted = m.trustedStock;
+        switch (m.rank()) {
+            case VOLUNTEER -> {
+                base.add(buy(Items.WHEAT, 20, 12));
+                base.add(buy(Items.POTATO, 24, 12));
+                base.add(sell(Items.BREAD, 6, 1, 12));
+                base.add(sell(Items.TORCH, 16, 1, 8));
+                liked.add(sell(ModItems.SALTED_RAT_RATION.get(), 4, 2, 8));
+                trusted.add(sell(Items.COOKED_BEEF, 8, 3, 6));
+            }
+            case HUNTER -> {
+                base.add(buy(Items.LEATHER, 6, 10));
+                base.add(buy(Items.STRING, 12, 10));
+                base.add(sell(Items.ARROW, 16, 1, 10));
+                base.add(sell(Items.BOW, 1, 2, 3));
+                liked.add(sell(Items.CROSSBOW, 1, 3, 2));
+                trusted.add(sell(Items.SPECTRAL_ARROW, 8, 3, 4));
+            }
+            case OLD_GUARD -> {
+                base.add(buy(Items.IRON_INGOT, 4, 10));
+                base.add(buy(ModItems.SCRAP_METAL.get(), 10, 10));
+                base.add(sell(Items.IRON_AXE, 1, 3, 3));
+                base.add(sell(Items.SHIELD, 1, 4, 3));
+                liked.add(sell(Items.IRON_SWORD, 1, 4, 3));
+                trusted.add(sell(Items.IRON_HELMET, 1, 5, 1));
+                trusted.add(sell(Items.IRON_CHESTPLATE, 1, 9, 1));
+            }
+            case REFORMIST -> {
+                base.add(buy(ModItems.LEECH_MUCUS.get(), 6, 10));
+                base.add(buy(ModItems.SPORE_SAC.get(), 4, 10));
+                base.add(sell(ModItems.MEDICAL_SALVE.get(), 1, 2, 6));
+                liked.add(sell(ModItems.ANTIDOTE_POULTICE.get(), 2, 3, 4));
+                trusted.add(sell(Items.GOLDEN_CARROT, 4, 3, 4));
+            }
+            case CAPTAIN -> {
+                base.add(buy(Items.IRON_INGOT, 4, 8));
+                base.add(sell(Items.SHIELD, 1, 4, 3));
+                base.add(sell(ModWearables.MILITIA_TROUSERS.get(), 1, 4, 2));
+                liked.add(sell(ModWearables.MASKS.get("volunteer").get(), 1, 3, 2));
+                liked.add(sell(ModWearables.COATS.get("volunteer").get(), 1, 5, 2));
+                trusted.add(sell(ModWearables.MASKS.get("captain").get(), 1, 8, 1));
+                trusted.add(sell(ModWearables.COATS.get("captain").get(), 1, 12, 1));
+            }
+        }
     }
 
     /** The militia buys {@code count} of an item for one emerald. */
