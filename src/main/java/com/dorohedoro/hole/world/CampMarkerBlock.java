@@ -35,15 +35,18 @@ public final class CampMarkerBlock extends BaseEntityBlock {
 
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty MILITIA =
             net.minecraft.world.level.block.state.properties.BooleanProperty.create("militia");
+    /** A headquarters (militia or Cross-Eyes): six to eight occupants instead of three or four. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty HQ =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("hq");
 
     public CampMarkerBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(MILITIA, false));
+        registerDefaultState(stateDefinition.any().setValue(MILITIA, false).setValue(HQ, false));
     }
 
     @Override
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(MILITIA);
+        builder.add(MILITIA, HQ);
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
@@ -68,10 +71,11 @@ public final class CampMarkerBlock extends BaseEntityBlock {
         BlockPos center = pos.above(2);
         // Militia headquarters hold 6 to 8; Cross-Eye camps 3 or 4.
         boolean militia = state.getValue(MILITIA);
-        int count = militia ? 6 + server.getRandom().nextInt(3) : 3 + server.getRandom().nextInt(2);
+        boolean big = militia || state.getValue(HQ);
+        int count = big ? 6 + server.getRandom().nextInt(3) : 3 + server.getRandom().nextInt(2);
         int spawned = 0;
-        for (int i = 0; i < (militia ? 40 : 12) && spawned < count; i++) {
-            int spread = militia ? 6 : 4;
+        for (int i = 0; i < (big ? 40 : 12) && spawned < count; i++) {
+            int spread = big ? 6 : 4;
             BlockPos at = center.offset(server.getRandom().nextInt(spread * 2 + 1) - spread, 0, server.getRandom().nextInt(spread * 2 + 1) - spread);
             // Stand on a solid floor with two clear blocks above, never inside a wall or the fire.
             BlockPos feet = findFeet(server, at);

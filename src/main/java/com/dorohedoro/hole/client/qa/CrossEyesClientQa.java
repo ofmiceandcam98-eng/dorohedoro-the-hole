@@ -109,7 +109,7 @@ final class CrossEyesClientQa {
                         if (s.is(Blocks.RED_CONCRETE)) red++;
                         if (s.is(Blocks.BARREL)) barrels++;
                     }
-                check("camp_built", fires == 1 && red == 10 && barrels >= 2, fires + " camp fire, " + red + " red cross blocks, " + barrels + " barrels");
+                check("camp_built", fires >= 1 && red >= 10 && barrels >= 2, fires + " camp fire, " + red + " red cross blocks, " + barrels + " barrels");
                 if (top != 0) camp = new BlockPos(camp.getX(), top, camp.getZ());
             });
         } else if (t == CAMP + 310 && camp != null) command(mc, String.format(Locale.ROOT, "tp @a %d %d %d 0 62", camp.getX(), camp.getY() + 22, camp.getZ() - 14));
@@ -129,7 +129,7 @@ final class CrossEyesClientQa {
             server(mc, (server, player) -> {
                 List<CrossEyesEntity> gang = gang(server, camp);
                 long hunting = gang.stream().filter(m -> m.getTarget() == player).count();
-                check("gang_arrives", gang.size() >= 3, gang.size() + " members");
+                check("gang_arrives", gang.size() >= 6, gang.size() + " members");
                 check("gang_hostile_at_standing_0", hunting >= 1, hunting + " of " + gang.size() + " targeting the player");
             });
             shot(mc, "crosseyes-07-gang-arrives");

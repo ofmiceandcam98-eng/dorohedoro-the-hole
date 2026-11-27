@@ -43,6 +43,8 @@ public final class CrossEyeCamp56 {
         if (lot.type() != LotType.VACANT && lot.type() != LotType.RUBBLE) return false;
         Rect r = lot.rect();
         if (r.width() < MIN_SIZE || r.depth() < MIN_SIZE) return false;
+        // v58: keep off lots a diagonal boulevard crosses; the boulevard is paved after the lots and cut camps in half.
+        if (plan.settings.worldDetailVersion() >= 58 && DiagonalBoulevards14.intersects(plan.seed, r)) return false;
         District d = lot.district();
         if (d != District.DERELICT && d != District.OUTSKIRTS && d != District.INDUSTRIAL) return false;
         if (CityHash.range(CityHash.of(lot.hash(), SALT), RARITY) != 0) return false;
@@ -68,6 +70,10 @@ public final class CrossEyeCamp56 {
     }
 
     static void paint(Canvas c, Lot lot) {
+        if (c.hasCrossEyeHideouts58()) {
+            CrossEyeHideout58.paint(c, lot);
+            return;
+        }
         Rect r = lot.rect();
         int x0 = r.x0() + 1, x1 = r.x1() - 1, z0 = r.z0() + 1, z1 = r.z1() - 1;
         int cx = (x0 + x1) >> 1, cz = (z0 + z1) >> 1;

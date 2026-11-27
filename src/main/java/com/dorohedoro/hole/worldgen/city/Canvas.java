@@ -118,6 +118,9 @@ public final class Canvas {
     /** Militia posts on vacant and rubble lots. */
     public boolean hasMilitiaPosts57() { return worldDetailVersion >= 57; }
 
+    /** The Cross-Eyes' headquarters in place of their open camps. */
+    public boolean hasCrossEyeHideouts58() { return worldDetailVersion >= 58; }
+
     /** The v53 ground patch a position belongs to: ragged cells 3 to 6 blocks across, continuous across chunks. */
     public long patchCell(int x, int y, int z) { return patchHash(x, y, z); }
 
