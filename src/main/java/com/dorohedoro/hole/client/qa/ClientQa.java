@@ -173,7 +173,7 @@ public final class ClientQa {
             MilitiaClientQa.patrol(mc, t);
             return;
         }
-        if ("hole".equals(MODE)) {
+        if (MODE.equals("hole") || MODE.startsWith("hole:")) {
             HoleClientQa.script(mc, t);
             return;
         }

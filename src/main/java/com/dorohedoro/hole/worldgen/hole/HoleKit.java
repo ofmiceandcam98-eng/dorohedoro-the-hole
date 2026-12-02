@@ -63,8 +63,8 @@ public final class HoleKit {
 
     /** Grey stained concrete with polished andesite trim: the Hole's commonest block. */
     public static Palette concrete() {
-        return new Palette("concrete", mod(ModBlocks.SMOKE_STAINED_CONCRETE), Blocks.LIGHT_GRAY_TERRACOTTA.defaultBlockState(),
-                Blocks.GRAY_TERRACOTTA.defaultBlockState(), Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
+        return new Palette("concrete", mod(ModBlocks.SMOKE_STAINED_CONCRETE), Blocks.ANDESITE.defaultBlockState(),
+                Blocks.TUFF.defaultBlockState(), Blocks.POLISHED_DEEPSLATE.defaultBlockState(),
                 Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.POLISHED_ANDESITE_STAIRS, Blocks.POLISHED_ANDESITE_SLAB,
                 Blocks.ANDESITE_WALL, Blocks.GRAY_STAINED_GLASS_PANE, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_PLANKS, Blocks.STONE_BRICK_STAIRS);
     }
@@ -96,8 +96,8 @@ public final class HoleKit {
 
     /** Green seepage brick by the canals, tuff trim. */
     public static Palette seep() {
-        return new Palette("seep", mod(ModBlocks.SEEPAGE_BRICK), Blocks.MUD_BRICKS.defaultBlockState(),
-                Blocks.GREEN_TERRACOTTA.defaultBlockState(), Blocks.TUFF_BRICKS.defaultBlockState(),
+        return new Palette("seep", mod(ModBlocks.SEEPAGE_BRICK), Blocks.DARK_PRISMARINE.defaultBlockState(),
+                Blocks.DEEPSLATE_BRICKS.defaultBlockState(), Blocks.TUFF_BRICKS.defaultBlockState(),
                 Blocks.POLISHED_TUFF.defaultBlockState(), Blocks.POLISHED_TUFF_STAIRS, Blocks.POLISHED_TUFF_SLAB,
                 Blocks.POLISHED_TUFF_WALL, Blocks.GREEN_STAINED_GLASS_PANE, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS);
     }
@@ -113,7 +113,7 @@ public final class HoleKit {
     /** Corrugated rusted sheet over a brick base: sheds, warehouses, works. */
     public static Palette metal() {
         return new Palette("metal", mod(ModBlocks.RUSTED_INDUSTRIAL_SHEET), mod(ModBlocks.RUSTED_PLATING),
-                mod(ModBlocks.GALVANIZED_PLATING), Blocks.BRICKS.defaultBlockState(),
+                mod(ModBlocks.RUSTED_PLATING), Blocks.BRICKS.defaultBlockState(),
                 Blocks.POLISHED_BLACKSTONE.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.POLISHED_BLACKSTONE_SLAB,
                 Blocks.POLISHED_BLACKSTONE_WALL, Blocks.GRAY_STAINED_GLASS_PANE, Blocks.IRON_DOOR, Blocks.SPRUCE_PLANKS,
                 Blocks.POLISHED_BLACKSTONE_STAIRS);

@@ -293,7 +293,7 @@ public final class HoleTenement {
                 p.bed(x1, y, bz - 1, S, HoleKit.bed(r));
                 p.set(x0, y, bz, Blocks.CRAFTING_TABLE);
                 p.set(x0, y, bz - 1, Painter.facing(Blocks.ANVIL, N));
-                p.set(x0, y, bz - 2, Painter.facing(Blocks.GRINDSTONE, E));
+                p.set(x0, y, bz - 2, HoleShop.grindstone(E));
                 p.set(x0 + 1, y, bz, Blocks.SMITHING_TABLE);
                 p.set(x0 + 1, ceiling - 1, bz - 1, Blocks.CHAIN.defaultBlockState());
                 p.barrel(x0 + 1, y, bz - 2 > z0 ? bz - 2 : bz - 1, Direction.UP, HoleKit.SCRAP);

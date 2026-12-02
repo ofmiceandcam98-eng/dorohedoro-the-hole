@@ -108,3 +108,32 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     to the gallery, up the first flight, and from the landing to the roof. All legs pass on all three.
   - Next: the other types (shophouse, eatery, workshop, warehouse, factory, clinic, bar, apartment block), then the
     landmarks. Jonson goes in Kasukabe's lab when the Hospital is rebuilt.
+- 2026-12-02: the rest of the step 2 catalogue is built: the shophouse row (with its four trades), the clinic, the
+  warehouse, the factory and the apartment block. `HoleBuildings` now takes TENEMENT, SHOP, CLINIC, WAREHOUSE,
+  FACTORY and APARTMENT lots; GUARD_POST and the landmarks are still drawn the old way.
+  - `HoleShop`, a row of shophouses sharing party walls, each 7 to 11 wide:
+    - its trade below: a general store behind a rolled shutter, a gyoza eatery with a noren, a repair workshop open
+      to the street, or a dark bar (at most one to a row);
+    - a canopy, a signboard and a blade sign; a storeroom with the stair behind;
+    - a family's rooms above;
+    - on a lot deeper than 14, a walled back yard behind the building.
+  - The clinic [RECON] is a shophouse with:
+    - a waiting room and reception behind frosted glass, the dispensary behind;
+    - a treatment room (couch, lamp, basin, medicines) and a ward of curtained beds above;
+    - a red cross on the front.
+  - `HoleWorks`, one two-storey hall:
+    - the warehouse has a pitched metal roof with a hoist beam, loading doors (three on a wide front), rows of stacked
+      goods, and a gallery with the clerk's office;
+    - the factory has a sawtooth roof of north lights behind a named parapet, a smoking brick chimney, furnaces,
+      copper boilers, a machine line and a catwalk.
+  - `HoleApartment` has flats either side of an inside corridor on every storey, a stairwell behind a strip of front
+    windows, a lobby with mailboxes, and roof tanks. The front flats are furnished through a painter turned to face the
+    corridor, so the tenement's households work on both sides.
+  - Fixes in the shared pieces:
+    - the concrete and seepage-brick weathering now uses neutral stone instead of pink and green terracotta (the
+      patches looked out of place, indoors most of all);
+    - the rusted-metal walls lose their light galvanised streaks.
+  - The tour takes `-Pqa_mode=hole:TYPE,...` and has views and walk legs for every type. It looks further afield for
+    types rare near spawn (factories), and climbs tall blocks one flight per leg. Evidence is in
+    `docs/evidence/hole/<type>/`.
+  - Next: the landmarks (Hungry Bug first), then the guard post.

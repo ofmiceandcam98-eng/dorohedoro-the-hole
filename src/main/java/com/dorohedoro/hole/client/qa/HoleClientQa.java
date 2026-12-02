@@ -12,8 +12,11 @@ import com.dorohedoro.hole.worldgen.city.CityTerrain40;
 import com.dorohedoro.hole.worldgen.city.Lot;
 import com.dorohedoro.hole.worldgen.city.LotType;
 import com.dorohedoro.hole.worldgen.city.Rect;
+import com.dorohedoro.hole.worldgen.hole.HoleApartment;
 import com.dorohedoro.hole.worldgen.hole.HoleKit;
+import com.dorohedoro.hole.worldgen.hole.HoleShop;
 import com.dorohedoro.hole.worldgen.hole.HoleTenement;
+import com.dorohedoro.hole.worldgen.hole.HoleWorks;
 import com.dorohedoro.hole.worldgen.sorcerer.TownFrame;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -27,29 +30,65 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The Hole rebuild's tour ({@code -Pqa_mode=hole}): the nearest of each hand-designed Hole building to spawn, seen
- * from the street, the corner, the back, inside its gallery and a flat, and from above; then a walkability check, a
- * zombie's path from the street up to the roof.
+ * The Hole rebuild's tour ({@code -Pqa_mode=hole}, or {@code hole:SHOP} for one type): the nearest of each
+ * hand-designed Hole building to spawn, seen from the street, the corner, the back and above and inside; then a
+ * walkability check, a zombie's path in legs from the street through the building and onto its roof.
  */
 final class HoleClientQa {
     private HoleClientQa() {}
 
+    /** The types built so far, in tour order. */
+    private static final LotType[] BUILT = {LotType.TENEMENT, LotType.SHOP, LotType.WAREHOUSE, LotType.FACTORY, LotType.CLINIC,
+            LotType.APARTMENT};
+
     /** One building found: its lot, its frame (as {@code HoleBuildings} builds it) and its ground y. */
-    private record Site(Lot lot, TownFrame f, int y) {}
+    private record Site(Lot lot, TownFrame f, int y) {
+        LotType type() {
+            return lot.type();
+        }
+    }
 
     private static final List<Site> SITES = new ArrayList<>();
-    private static final int SITE_COUNT = 3;
     private static final int VIEW = 110;
-    private static final String[] VIEWS = {"front", "corner", "back", "roof", "gallery", "stair", "kitchen", "bedroom"};
     private static final int START = 120;
-    private static final int PATHS = START + SITE_COUNT * VIEWS.length * VIEW + 40;
+    private static final String[] OUTSIDE = {"front", "corner", "back", "roof"};
+
+    private static String[] views(LotType type) {
+        String[] inside = switch (type) {
+            case TENEMENT -> new String[]{"gallery", "stair", "kitchen", "bedroom"};
+            case SHOP -> new String[]{"shopfront", "shop-1", "shop-2", "shop-3", "storeroom", "upstairs"};
+            case WAREHOUSE, FACTORY -> new String[]{"hall", "gallery", "across"};
+            case CLINIC -> new String[]{"shopfront", "shop-1", "storeroom", "upstairs"};
+            case APARTMENT -> new String[]{"lobby", "corridor", "stairwell", "flat"};
+            default -> new String[0];
+        };
+        String[] all = new String[OUTSIDE.length + inside.length];
+        System.arraycopy(OUTSIDE, 0, all, 0, OUTSIDE.length);
+        System.arraycopy(inside, 0, all, OUTSIDE.length, inside.length);
+        return all;
+    }
+
+    /** The tour's steps: (site, view) for every view of every site, in order. */
+    private static final List<int[]> STEPS = new ArrayList<>();
+    private static int end = Integer.MAX_VALUE;
+
+    private static List<LotType> types() {
+        String mode = ClientQa.MODE;
+        int colon = mode.indexOf(':');
+        if (colon < 0) return List.of(BUILT);
+        List<LotType> out = new ArrayList<>();
+        for (String s : mode.substring(colon + 1).split(",")) out.add(LotType.valueOf(s.trim().toUpperCase(Locale.ROOT)));
+        return out;
+    }
 
     static void script(Minecraft mc, int t) {
         MinecraftServer server = mc.getSingleplayerServer();
@@ -64,15 +103,21 @@ final class HoleClientQa {
             command(mc, "gamemode spectator @a");
             mc.options.hideGui = true;
             if (server != null) server.execute(() -> find(server.overworld()));
-        } else if (t >= START && t < PATHS) {
+        } else if (t >= START && t < end) {
             int k = (t - START) / VIEW, step = (t - START) % VIEW;
-            int s = k / VIEWS.length, v = k % VIEWS.length;
-            if (s >= SITES.size()) return;
+            if (k >= STEPS.size()) {
+                if (end == Integer.MAX_VALUE) end = t + 40;
+                return;
+            }
+            int s = STEPS.get(k)[0];
             Site site = SITES.get(s);
-            if (step == 0 && server != null) server.execute(() -> aim(server, site, VIEWS[v]));
-            else if (step == VIEW - 5 && v == VIEWS.length - 1 && server != null) server.execute(() -> walk(server.overworld(), s, site));
-            else if (step == VIEW - 10) shot(mc, "hole-" + (s + 1) + "-" + site.lot().type().name().toLowerCase(Locale.ROOT) + "-" + VIEWS[v]);
-        } else if (t == PATHS + 40) {
+            String[] views = views(site.type());
+            String view = views[STEPS.get(k)[1]];
+            boolean last = k + 1 >= STEPS.size() || STEPS.get(k + 1)[0] != s;
+            if (step == 0 && server != null) server.execute(() -> aim(server, site, view));
+            else if (step == VIEW - 5 && last && server != null) server.execute(() -> walk(server.overworld(), s, site));
+            else if (step == VIEW - 10) shot(mc, "hole-" + site.type().name().toLowerCase(Locale.ROOT) + "-" + (s + 1) + "-" + view);
+        } else if (t == end) {
             log("hole tour done");
             mc.stop();
         }
@@ -80,39 +125,67 @@ final class HoleClientQa {
 
     private static void find(ServerLevel level) {
         SITES.clear();
+        STEPS.clear();
         if (!(level.getChunkSource().getGenerator() instanceof HoleChunkGenerator generator)) {
             log("FAIL hole_generator: not a Hole world");
             return;
         }
         CityPlan plan = generator.plan(level);
         int hx = (int) Math.floor(ClientQa.home.x), hz = (int) Math.floor(ClientQa.home.z);
+        List<LotType> types = types();
+        Map<Rect, Lot> lots = lots(plan, hx, hz, 24);
+        // Some types are rare near spawn: look further for those.
+        for (LotType type : types)
+            if (lots.values().stream().noneMatch(l -> l.type() == type && fits(type, l.rect().width() - 2, l.rect().depth() - 2))) {
+                lots = lots(plan, hx, hz, 64);
+                break;
+            }
+        int count = types.size() <= 3 ? 3 : 2;
+        for (LotType type : types) {
+            List<Lot> found = lots.values().stream()
+                    .filter(l -> l.type() == type && fits(type, l.rect().width() - 2, l.rect().depth() - 2))
+                    .sorted(Comparator.comparingDouble(l -> Math.hypot(l.rect().centerX() - hx, l.rect().centerZ() - hz)))
+                    .toList();
+            log("hole: " + found.size() + " " + type + " lots that fit");
+            // Prefer different districts, so the palettes vary.
+            List<Lot> picked = new ArrayList<>();
+            for (Lot l : found) if (picked.size() < count && picked.stream().noneMatch(p -> p.district() == l.district())) picked.add(l);
+            for (Lot l : found) if (picked.size() < count && !picked.contains(l)) picked.add(l);
+            for (Lot l : picked) {
+                Rect r = l.rect();
+                TownFrame f = new TownFrame(r.x0() + 1, r.z0() + 1, r.width() - 2, r.depth() - 2, 2);
+                int y = CityPlan.GROUND_Y + CityTerrain40.frontageOffset(plan, r);
+                int index = SITES.size();
+                SITES.add(new Site(l, f, y));
+                String[] vs = views(type);
+                for (int v = 0; v < vs.length; v++) {
+                    boolean outside = v < OUTSIDE.length;
+                    if (outside || inside(SITES.get(index), vs[v]) != null) STEPS.add(new int[]{index, v});
+                }
+                log("hole: " + type + " " + (index + 1) + " " + l.district() + " " + f.w() + "x" + f.d() + " at " + r.centerX() + ", " + y + ", " + r.centerZ());
+            }
+            log((picked.isEmpty() ? "FAIL" : "PASS") + " hole_found_" + type + ": " + picked.size());
+        }
+    }
+
+    private static Map<Rect, Lot> lots(CityPlan plan, int hx, int hz, int radius) {
         Map<Rect, Lot> lots = new LinkedHashMap<>();
-        for (int cx = (hx >> 4) - 24; cx <= (hx >> 4) + 24; cx++)
-            for (int cz = (hz >> 4) - 24; cz <= (hz >> 4) + 24; cz++)
+        for (int cx = (hx >> 4) - radius; cx <= (hx >> 4) + radius; cx++)
+            for (int cz = (hz >> 4) - radius; cz <= (hz >> 4) + radius; cz++)
                 for (Lot lot : plan.lotsIn(new ChunkPos(cx, cz))) lots.putIfAbsent(lot.rect(), lot);
-        List<Lot> tenements = lots.values().stream()
-                .filter(l -> l.type() == LotType.TENEMENT && HoleTenement.fits(l.rect().width() - 2, l.rect().depth() - 2))
-                .sorted(Comparator.comparingDouble(l -> Math.hypot(l.rect().centerX() - hx, l.rect().centerZ() - hz)))
-                .toList();
-        log("hole: " + lots.size() + " lots within 384, " + tenements.size() + " tenements that fit");
-        // Prefer different districts, so the palettes vary.
-        List<Lot> picked = new ArrayList<>();
-        for (Lot l : tenements) {
-            if (picked.size() >= SITE_COUNT) break;
-            if (picked.stream().noneMatch(p -> p.district() == l.district())) picked.add(l);
-        }
-        for (Lot l : tenements) {
-            if (picked.size() >= SITE_COUNT) break;
-            if (!picked.contains(l)) picked.add(l);
-        }
-        for (Lot l : picked) {
-            Rect r = l.rect();
-            TownFrame f = new TownFrame(r.x0() + 1, r.z0() + 1, r.width() - 2, r.depth() - 2, 2);
-            int y = CityPlan.GROUND_Y + CityTerrain40.frontageOffset(plan, r);
-            SITES.add(new Site(l, f, y));
-            log("hole: tenement " + l.district() + " " + f.w() + "x" + f.d() + " at " + r.centerX() + ", " + y + ", " + r.centerZ());
-        }
-        log((SITES.isEmpty() ? "FAIL" : "PASS") + " hole_tenements_found: " + SITES.size());
+        return lots;
+    }
+
+    private static boolean fits(LotType type, int w, int d) {
+        return switch (type) {
+            case TENEMENT -> HoleTenement.fits(w, d);
+            case SHOP -> HoleShop.fits(w, d);
+            case WAREHOUSE -> HoleWorks.warehouseFits(w, d);
+            case FACTORY -> HoleWorks.factoryFits(w, d);
+            case CLINIC -> HoleShop.clinicFits(w, d);
+            case APARTMENT -> HoleApartment.fits(w, d);
+            default -> false;
+        };
     }
 
     /**
@@ -122,17 +195,11 @@ final class HoleClientQa {
     private static void aim(MinecraftServer server, Site s, String view) {
         ServerLevel level = server.overworld();
         TownFrame f = s.f();
-        int w = f.w(), d = f.d(), y = s.y(), SH = HoleKit.SH;
+        int w = f.w(), d = f.d(), y = s.y();
         double minX = f.minX(), maxX = f.maxX() + 1, minZ = f.minZ(), maxZ = f.maxZ() + 1;
         double midX = (minX + maxX) / 2, midZ = (minZ + maxZ) / 2;
         int roof = roofY(level, s);
         double far = Math.max(w, 14) * 0.95 + 6, mid = y + (roof - y) / 2.0;
-        List<int[]> units = HoleTenement.units(w);
-        int[] u = units.get(0);
-        int back = d - 2, doorX = u[0] + 1;
-        int[] parts = HoleTenement.partitions(4, back - 1);
-        int frontEnd = parts[0] > 0 ? parts[0] - 1 : parts[1] > 0 ? parts[1] - 1 : back - 1;
-        int bedroom = parts[1] > 0 ? parts[1] + 1 : 4;
         double[] cam, at;
         boolean outside = true;
         switch (view) {
@@ -141,17 +208,12 @@ final class HoleClientQa {
             case "back" -> { cam = new double[]{midX, y + 6, minZ - far}; at = new double[]{midX, mid, midZ}; }
             case "roof" -> { cam = new double[]{maxX + 6, roof + 14, maxZ + 8}; at = new double[]{midX, roof, midZ}; }
             default -> {
-                outside = false;
-                double[][] pair = switch (view) {
-                    // The second storey's gallery from its local x = 1 end, looking along it.
-                    case "gallery" -> new double[][]{local(f, 1.5, SH, 1.5), local(f, w - 2, SH + 1.2, 1.5)};
-                    // The stair's flight, from the gallery a few steps back.
-                    case "stair" -> new double[][]{local(f, w - 9.5, SH, 2.5), local(f, w - 3, SH + 3, 1.5)};
-                    // Inside the first ground-floor flat's door, looking across its kitchen.
-                    case "kitchen" -> new double[][]{local(f, doorX + 0.5, 0, 4.5), local(f, u[1] + 0.5, 0.5, frontEnd + 0.5)};
-                    // In the doorway of the bedroom, looking to the back wall.
-                    default -> new double[][]{local(f, doorX + 0.5, 0, bedroom + 0.5), local(f, u[1] + 0.5, 0.6, back - 0.5)};
-                };
+                double[][] pair = inside(s, view);
+                if (pair == null) {
+                    log("note: no " + view + " in " + s.type() + " " + w + "x" + d);
+                    return;
+                }
+                outside = view.equals("shopfront");
                 cam = pair[0];
                 at = pair[1];
                 cam[1] += y;
@@ -160,7 +222,8 @@ final class HoleClientQa {
         }
         if (outside) {
             // Clear to the middle and to each top corner of the building.
-            double[][] marks = {at, {minX, roof, minZ}, {maxX, roof, minZ}, {minX, roof, maxZ}, {maxX, roof, maxZ}};
+            double[][] marks = view.equals("shopfront") ? new double[][]{at}
+                    : new double[][]{at, {minX, roof, minZ}, {maxX, roof, minZ}, {minX, roof, maxZ}, {maxX, roof, maxZ}};
             for (int i = 0; i < 16; i++) {
                 boolean any = false;
                 for (double[] m : marks) any |= blocked(level, f, cam, m);
@@ -173,6 +236,99 @@ final class HoleClientQa {
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
         var player = server.getPlayerList().getPlayers().get(0);
         player.teleportTo(level, cam[0], cam[1], cam[2], yaw, pitch);
+    }
+
+    /** The camera and the point it looks at for an inside view, in local coordinates (y from the ground floor). */
+    private static double[][] inside(Site s, String view) {
+        TownFrame f = s.f();
+        int w = f.w(), d = f.d(), SH = HoleKit.SH;
+        switch (s.type()) {
+            case TENEMENT -> {
+                int[] u = HoleTenement.units(w).get(0);
+                int back = d - 2, doorX = u[0] + 1;
+                int[] parts = HoleTenement.partitions(4, back - 1);
+                int frontEnd = parts[0] > 0 ? parts[0] - 1 : parts[1] > 0 ? parts[1] - 1 : back - 1;
+                int bedroom = parts[1] > 0 ? parts[1] + 1 : 4;
+                return switch (view) {
+                    case "gallery" -> new double[][]{local(f, 1.5, SH, 1.5), local(f, w - 2, SH + 1.2, 1.5)};
+                    case "stair" -> new double[][]{local(f, w - 9.5, SH, 2.5), local(f, w - 3, SH + 3, 1.5)};
+                    case "kitchen" -> new double[][]{local(f, doorX + 0.5, 0, 4.5), local(f, u[1] + 0.5, 0.5, frontEnd + 0.5)};
+                    default -> new double[][]{local(f, doorX + 0.5, 0, bedroom + 0.5), local(f, u[1] + 0.5, 0.6, back - 0.5)};
+                };
+            }
+            case APARTMENT -> {
+                int cf = HoleApartment.corridorFront(d), cb = cf + 3, lx = HoleApartment.lobbyX(w);
+                int[] u = HoleTenement.units(w).get(0);
+                return switch (view) {
+                    case "lobby" -> new double[][]{local(f, w - 2.5, 0, 1.5), local(f, 8, 1.5, cf - 1)};
+                    case "corridor" -> new double[][]{local(f, w - 2.5, SH, cf + 1.5), local(f, 1, SH + 1, cf + 1.5)};
+                    case "stairwell" -> new double[][]{local(f, 6.5, SH, 1.5), local(f, 2, SH + 1, cf - 1)};
+                    default -> new double[][]{local(f, u[0] + 1.5, SH, cb + 1.5), local(f, u[1] + 0.5, SH + 0.5, d - 2)};
+                };
+            }
+            case SHOP, CLINIC -> {
+                d = HoleShop.depth(d);
+                List<int[]> units = s.type() == LotType.CLINIC ? List.of(new int[]{0, w - 1}) : HoleShop.units(w);
+                int[] u0 = units.get(0);
+                int ix0 = u0[0] + 1, ix1 = u0[1] - 1, mid0 = (ix0 + ix1) / 2;
+                return switch (view) {
+                    // From across the street, the shopfronts, canopies and signs.
+                    case "shopfront" -> new double[][]{local(f, w / 2.0, 0.5, -4.5), local(f, w / 2.0, 2.5, 0.5)};
+                    case "storeroom" -> new double[][]{local(f, ix0 + 0.5, 0, d - 3.5), local(f, ix1 + 0.5, 0.6, d - 2.5)};
+                    case "upstairs" -> new double[][]{local(f, ix0 + 5.5, SH, d - 2.6), local(f, mid0 + 0.5, SH + 0.6, 1.5)};
+                    default -> {
+                        int n = Integer.parseInt(view.substring(view.indexOf('-') + 1)) - 1;
+                        if (n >= units.size()) yield null;
+                        int[] u = units.get(n);
+                        int m = (u[0] + u[1]) / 2;
+                        yield new double[][]{local(f, m + 0.5, 0, 1.2), local(f, m + 0.5, 0.6, d - 6.5)};
+                    }
+                };
+            }
+            case WAREHOUSE, FACTORY -> {
+                int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
+                return switch (view) {
+                    case "hall" -> new double[][]{local(f, mid + 0.5, 0, 1.3), local(f, mid + 0.5, 2, d - 2)};
+                    case "gallery" -> new double[][]{local(f, w - 3.5, SH, zm + 1.5), local(f, mid + 0.5, 1, 2)};
+                    default -> new double[][]{local(f, 2.5, 2, zm - 2.5), local(f, w - 3, 1.5, 3)};
+                };
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    /** Waypoints a walker must reach in turn, in local coordinates (x, y, z), before the roof. */
+    private static int[][] waypoints(Site s) {
+        TownFrame f = s.f();
+        int w = f.w(), d = f.d(), SH = HoleKit.SH;
+        return switch (s.type()) {
+            case TENEMENT -> {
+                int stairX = w - 6;
+                yield new int[][]{{2, 0, -2}, {stairX - 1, 0, 2}, {stairX - 1, SH, 2}};
+            }
+            case APARTMENT -> {
+                int cf = HoleApartment.corridorFront(d), lx = HoleApartment.lobbyX(w);
+                yield new int[][]{{lx, 0, -2}, {lx, 0, 2}, {lx, 0, cf + 1}, {1, 0, cf - 1}, {6, SH, cf - 1}, {lx, SH, cf + 1}};
+            }
+            case SHOP, CLINIC -> {
+                d = HoleShop.depth(d);
+                int[] u = s.type() == LotType.CLINIC ? new int[]{0, w - 1} : HoleShop.units(w).get(0);
+                int ix0 = u[0] + 1, ix1 = u[1] - 1, m = (ix0 + ix1) / 2;
+                yield new int[][]{{m, 0, -2}, {m, 0, 1}, {ix0, 0, d - 3}, {ix0 + 5, SH, d - 3}};
+            }
+            case WAREHOUSE, FACTORY -> {
+                int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
+                yield new int[][]{{mid, 0, -2}, {mid, 0, 2}, {w - 2, 0, zm - 5}, {w - 3, SH, zm + 1}};
+            }
+            default -> new int[][]{{w / 2, 0, -2}};
+        };
+    }
+
+    /** Whether the walk ends on the roof: the pitched and sawtooth roofs of the works are not for walking. */
+    private static boolean roofWalk(LotType type) {
+        return type == LotType.TENEMENT || type == LotType.SHOP || type == LotType.CLINIC || type == LotType.APARTMENT;
     }
 
     /** World coordinates of a local point (block-fractional) in a south-facing frame. */
@@ -199,95 +355,64 @@ final class HoleClientQa {
     /** The building's roof: the highest smooth stone over the middle of its footprint. */
     private static int roofY(ServerLevel level, Site s) {
         TownFrame f = s.f();
-        int mx = f.worldX(f.w() / 2, f.d() / 2), mz = f.worldZ(f.w() / 2, f.d() / 2), roof = s.y() + 12;
+        int mx = f.worldX(f.w() / 2, depth(s) / 2), mz = f.worldZ(f.w() / 2, depth(s) / 2), roof = s.y() + 12;
         for (int y = s.y(); y < s.y() + 40; y++)
             if (level.getBlockState(new BlockPos(mx, y, mz)).is(Blocks.SMOOTH_STONE)) roof = y;
         return roof;
     }
 
-    private static boolean open(net.minecraft.world.level.block.state.BlockState s) {
+    /** How deep the building itself is: a shophouse on a deep lot leaves the rest of the lot as its yard. */
+    private static int depth(Site s) {
+        return s.type() == LotType.SHOP || s.type() == LotType.CLINIC ? HoleShop.depth(s.f().d()) : s.f().d();
+    }
+
+    private static boolean open(BlockState s) {
         return s.isAir() || s.is(Blocks.SNOW) && s.getValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS) <= 2;
     }
 
-    /** A zombie set down in the street before the door finds a path up through the building and onto its roof. */
+    /**
+     * A zombie, able to open doors, walks the building in legs: from the street through each waypoint in turn and on
+     * to an open cell of the roof. Each leg is its own search, so a long building never runs a search out.
+     */
     private static void walk(ServerLevel level, int index, Site s) {
         TownFrame f = s.f();
-        int w = f.w(), d = f.d();
-        // The roof: the highest smooth stone over the middle of the footprint.
-        int roof = Integer.MIN_VALUE;
-        int mx = f.worldX(w / 2, d / 2), mz = f.worldZ(w / 2, d / 2);
-        for (int y = s.y(); y < s.y() + 40; y++)
-            if (level.getBlockState(new BlockPos(mx, y, mz)).is(Blocks.SMOOTH_STONE)) roof = y;
-        if (roof == Integer.MIN_VALUE) {
-            log("FAIL hole_" + (index + 1) + "_roof: no roof found over " + mx + ", " + mz);
-            return;
-        }
-        // A roof cell with headroom near the middle.
+        String tag = "hole_" + s.type().name().toLowerCase(Locale.ROOT) + "_" + (index + 1);
+        int roof = roofY(level, s);
+        int mx = f.worldX(f.w() / 2, depth(s) / 2), mz = f.worldZ(f.w() / 2, depth(s) / 2);
         BlockPos goal = null;
-        for (int r = 0; r < 6 && goal == null; r++)
+        for (int r = 0; r < 8 && goal == null; r++)
             for (int dx = -r; dx <= r && goal == null; dx++)
                 for (int dz = -r; dz <= r && goal == null; dz++) {
                     BlockPos c = new BlockPos(mx + dx, roof + 1, mz + dz);
                     if (level.getBlockState(c.below()).is(Blocks.SMOOTH_STONE) && open(level.getBlockState(c)) && open(level.getBlockState(c.above()))) goal = c;
                 }
-        BlockPos start = new BlockPos(f.worldX(2, -2), s.y(), f.worldZ(2, -2));
         Zombie z = EntityType.ZOMBIE.create(level);
+        if (!roofWalk(s.type())) goal = BlockPos.ZERO;
         if (z == null || goal == null) {
-            log("FAIL hole_" + (index + 1) + "_walk: " + (goal == null ? "no open roof cell" : "no zombie"));
+            log("FAIL " + tag + "_walk: " + (goal == null ? "no open roof cell" : "no zombie"));
             return;
         }
         z.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(96);
-        z.moveTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0F, 0F);
-        z.setNoAi(false);
-        z.setOnGround(true);
         level.addFreshEntity(z);
-        // The navigator sizes its search from the follow range when it is made: make a new one now the range is raised.
-        var nav = new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(z, level);
-        // Legs: into the gallery, up the first flight, and from the second storey on up.
-        int stairX = w - 6;
-        BlockPos gallery = new BlockPos(f.worldX(stairX - 1, 2), s.y(), f.worldZ(stairX - 1, 2));
-        BlockPos landing = new BlockPos(f.worldX(stairX - 1, 2), s.y() + HoleKit.SH, f.worldZ(stairX - 1, 2));
-        BlockPos[][] legs = {{start, gallery}, {gallery, landing}, {landing, goal}};
-        String[] legNames = {"street_to_gallery", "first_flight", "landing_to_roof"};
-        for (int i = 0; i < legs.length; i++) {
-            z.moveTo(legs[i][0].getX() + 0.5, legs[i][0].getY(), legs[i][0].getZ() + 0.5, 0F, 0F);
-            z.setOnGround(true);
-            Path leg = new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(z, level).createPath(legs[i][1], 0);
-            boolean good = leg != null && leg.canReach();
-            log((good ? "PASS" : "FAIL") + " hole_" + (index + 1) + "_" + legNames[i] + ": " + legs[i][0].toShortString() + " to " + legs[i][1].toShortString()
-                    + (leg == null ? ", no path" : ", ends " + (leg.getEndNode() == null ? "?" : leg.getEndNode().asBlockPos().toShortString())));
+        List<BlockPos> points = new ArrayList<>();
+        for (int[] p : waypoints(s)) points.add(new BlockPos(f.worldX(p[0], p[2]), s.y() + p[1], f.worldZ(p[0], p[2])));
+        // In a tall block, a leg per flight: one search up five storeys of corridor runs out of nodes.
+        if (s.type() == LotType.APARTMENT) {
+            int storeys = (roof - s.y() + 1) / HoleKit.SH, cf = HoleApartment.corridorFront(f.d());
+            for (int k = 2; k < storeys; k++) points.add(new BlockPos(f.worldX(6, cf - 1), s.y() + k * HoleKit.SH, f.worldZ(6, cf - 1)));
         }
-        z.moveTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0F, 0F);
-        z.setOnGround(true);
-        Path path = nav.createPath(goal, 0);
-        boolean ok = path != null && path.canReach();
-        log((ok ? "PASS" : "note: one long search did not finish (the legs above are the check)") + " hole_" + (index + 1) + "_street_to_roof: from " + start.toShortString() + " to " + goal.toShortString()
-                + (path == null ? ", no path" : ", " + path.getNodeCount() + " nodes, ends at " + path.getTarget().toShortString() + (path.getEndNode() == null ? "" : " / " + path.getEndNode().asBlockPos().toShortString())));
-        if (!ok && path != null) {
-            StringBuilder nodes = new StringBuilder();
-            for (int i = 0; i < path.getNodeCount(); i++) nodes.append(path.getNode(i).asBlockPos().toShortString()).append(" | ");
-            log("hole_" + (index + 1) + " path: " + nodes);
-            // The stair bay, storey by storey: local x from stairX - 2 to stairX + 5, rows z = 0..2, y up from each floor.
-            for (int k = 0; k < 3; k++)
-                for (int z0 = 0; z0 <= 2; z0++) {
-                    StringBuilder row = new StringBuilder();
-                    for (int yy = 0; yy < 5; yy++) {
-                        for (int x = stairX - 2; x <= stairX + 5; x++) {
-                            var st = level.getBlockState(new BlockPos(f.worldX(x, z0), s.y() + k * HoleKit.SH + yy, f.worldZ(x, z0)));
-                            row.append(st.isAir() ? '.' : st.getBlock() instanceof net.minecraft.world.level.block.StairBlock ? '/' : st.is(Blocks.IRON_BARS) ? '#' : st.canOcclude() ? 'X' : 'o');
-                        }
-                        row.append(' ');
-                    }
-                    if (k == 0) {
-                        java.util.Set<String> names = new java.util.TreeSet<>();
-                        for (int x = stairX - 2; x <= stairX + 5; x++) {
-                            var st = level.getBlockState(new BlockPos(f.worldX(x, z0), s.y(), f.worldZ(x, z0)));
-                            if (!st.isAir()) names.add(x + "=" + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath());
-                        }
-                        log("hole_" + (index + 1) + " ground z" + z0 + ": " + names);
-                    }
-                    log("hole_" + (index + 1) + " k" + k + " z" + z0 + " (y0..4, x stairX-2..+5): " + row);
-                }
+        if (roofWalk(s.type())) points.add(goal);
+        for (int i = 0; i + 1 < points.size(); i++) {
+            BlockPos from = points.get(i), to = points.get(i + 1);
+            z.moveTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0F, 0F);
+            z.setOnGround(true);
+            // The navigator sizes its search from the follow range when it is made: make one now the range is raised.
+            GroundPathNavigation nav = new GroundPathNavigation(z, level);
+            nav.setCanOpenDoors(true);
+            Path leg = nav.createPath(to, 0);
+            boolean good = leg != null && leg.canReach();
+            log((good ? "PASS" : "FAIL") + " " + tag + "_leg" + (i + 1) + ": " + from.toShortString() + " to " + to.toShortString()
+                    + (leg == null ? ", no path" : ", ends " + (leg.getEndNode() == null ? "?" : leg.getEndNode().asBlockPos().toShortString())));
         }
         z.discard();
     }

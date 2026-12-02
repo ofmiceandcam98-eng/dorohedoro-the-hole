@@ -36,10 +36,59 @@ public final class HoleBuildings {
                 HoleTenement.paint(b, storeys);
                 return true;
             }
+            case SHOP -> {
+                if (!HoleShop.fits(w, d)) return false;
+                HoleKit.Palette pal = residential(rng, lot.district());
+                HoleShop.paint(new HoleKit.B(front(c, frame, d, lot), pal, lot.hash()),
+                        Math.max(2, Math.min(Math.min(3, maxFloors), 2 + rng.nextInt(2))), lot.district());
+                HoleShop.yard(new HoleKit.B(p, pal, lot.hash()), HoleShop.depth(d));
+                return true;
+            }
+            case CLINIC -> {
+                if (!HoleShop.clinicFits(w, d)) return false;
+                HoleKit.Palette pal = HoleKit.pick(rng, HoleKit.plaster(), HoleKit.concrete());
+                HoleShop.clinic(new HoleKit.B(front(c, frame, d, lot), pal, lot.hash()), Math.max(2, Math.min(3, maxFloors)));
+                HoleShop.yard(new HoleKit.B(p, pal, lot.hash()), HoleShop.depth(d));
+                return true;
+            }
+            case APARTMENT -> {
+                if (!HoleApartment.fits(w, d)) return false;
+                HoleKit.Palette pal = residential(rng, lot.district());
+                HoleKit.B b = new HoleKit.B(p, pal, lot.hash());
+                // The front flats are furnished in a frame turned to face the corridor (see HoleApartment).
+                int cf = HoleApartment.corridorFront(d);
+                TownFrame turned = new TownFrame(frame.minX(), frame.minZ() + d - 1 - cf, w, cf + 1, 0);
+                Painter fp = new Painter(turned, CityPlan.GROUND_Y, lot.hash() ^ 0x5EEDL, new CanvasSink(c));
+                int storeys = Math.max(3, Math.min(Math.min(6, maxFloors), 4 + rng.nextInt(3)));
+                HoleApartment.paint(b, new HoleKit.B(fp, pal, lot.hash()), storeys);
+                return true;
+            }
+            case WAREHOUSE -> {
+                if (!HoleWorks.warehouseFits(w, d)) return false;
+                HoleKit.Palette pal = HoleKit.pick(rng, HoleKit.metal(), HoleKit.metal(), HoleKit.brick(), HoleKit.soot());
+                HoleWorks.warehouse(new HoleKit.B(p, pal, lot.hash()));
+                return true;
+            }
+            case FACTORY -> {
+                if (!HoleWorks.factoryFits(w, d)) return false;
+                HoleKit.Palette pal = HoleKit.pick(rng, HoleKit.soot(), HoleKit.soot(), HoleKit.brick(), HoleKit.metal());
+                HoleWorks.factory(new HoleKit.B(p, pal, lot.hash()));
+                return true;
+            }
             default -> {
                 return false;
             }
         }
+    }
+
+    /**
+     * The painter for a shophouse on its lot: the full frame, or on a deep lot a frame cut to the building's depth with
+     * the same front (the rest of the lot is the yard).
+     */
+    private static Painter front(Canvas c, TownFrame frame, int d, Lot lot) {
+        int bd = HoleShop.depth(d);
+        TownFrame f = bd == d ? frame : new TownFrame(frame.minX(), frame.minZ() + (d - bd), frame.w(), bd, frame.facing());
+        return new Painter(f, CityPlan.GROUND_Y, lot.hash(), new CanvasSink(c));
     }
 
     /** A district's housing materials. */
