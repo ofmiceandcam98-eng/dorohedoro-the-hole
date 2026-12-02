@@ -82,6 +82,23 @@ public final class ModEntities {
 
     private ModEntities() {}
 
+    /** The cast, one entity type per character ({@code dorohedoro:shin}, {@code dorohedoro:chidaruma}...). */
+    public static final java.util.Map<com.dorohedoro.hole.entity.CastEntity.Who, DeferredHolder<EntityType<?>, EntityType<com.dorohedoro.hole.entity.CastEntity>>> CAST =
+            new java.util.EnumMap<>(com.dorohedoro.hole.entity.CastEntity.Who.class);
+
+    static {
+        for (com.dorohedoro.hole.entity.CastEntity.Who who : com.dorohedoro.hole.entity.CastEntity.Who.values()) {
+            CAST.put(who, ENTITIES.register(who.id, () -> {
+                EntityType.Builder<com.dorohedoro.hole.entity.CastEntity> b = EntityType.Builder.<com.dorohedoro.hole.entity.CastEntity>of(
+                        (type, level) -> new com.dorohedoro.hole.entity.CastEntity(type, level, who), MobCategory.CREATURE).clientTrackingRange(10);
+                if (who == com.dorohedoro.hole.entity.CastEntity.Who.KIKURAGE) b.sized(0.5F, 0.6F);
+                else b.sized(0.6F * who.scale, 1.95F * who.scale).eyeHeight(1.62F * who.scale);
+                if (who.devil()) b.fireImmune();
+                return b.build("dorohedoro:" + who.id);
+            }));
+        }
+    }
+
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
         modBus.addListener(ModEntities::attributes);
@@ -100,6 +117,7 @@ public final class ModEntities {
         event.put(CROSS_EYES.get(), com.dorohedoro.hole.entity.CrossEyesEntity.attributes().build());
         event.put(MILITIA.get(), com.dorohedoro.hole.entity.MilitiaMemberEntity.attributes().build());
         event.put(EN_GOON.get(), com.dorohedoro.hole.entity.EnGoonEntity.attributes().build());
+        CAST.forEach((who, type) -> event.put(type.get(), com.dorohedoro.hole.entity.CastEntity.attributes(who).build()));
     }
 
     private static void spawns(RegisterSpawnPlacementsEvent event) {

@@ -73,6 +73,11 @@ public final class HellPrison {
         for (int[] d : new int[][]{{13, 30, 7}, {41, 30, 7}, {10, 45, 6}, {44, 45, 6}})
             p.set(d[0], DECK, d[1] - d[2] + 1, Painter.facing(Blocks.SPRUCE_TRAPDOOR, Direction.SOUTH));
         ramp(p);
+        // Hell's lesser Devils keep the prison [CANON: Devils operate Hell's prison]: two at the entrance on the deck,
+        // one at the ramp's foot.
+        p.cast(23, DECK + 1, 24, "devil", 3);
+        p.cast(31, DECK + 1, 24, "devil", 3);
+        p.cast(22, 1, 2, "devil", 3);
         tower(p);
         pipes(p);
         top(p);

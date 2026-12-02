@@ -182,6 +182,25 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> EN_GOON_SPAWN_EGG = ITEMS.register(
             "en_goon_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.EN_GOON, 0x1F1D22, 0xE3DCCB, new Item.Properties()));
+    /** Shin's claw hammer [CANON: his weapon of choice besides his magic]. */
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> CLAW_HAMMER = ITEMS.register("claw_hammer",
+            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.9F))));
+    /** A spawn egg for each of the cast, in their own colours. */
+    public static final java.util.Map<com.dorohedoro.hole.entity.CastEntity.Who, DeferredItem<DeferredSpawnEggItem>> CAST_EGGS =
+            new java.util.EnumMap<>(com.dorohedoro.hole.entity.CastEntity.Who.class);
+    private static final int[][] CAST_EGG_COLOURS = {
+            {0x3A3236, 0xB3261E}, {0x1D1D22, 0xE8D27A}, {0x653C98, 0x1E1C22}, {0x1F1F22, 0x7C4FA8}, {0x4F5B33, 0xB52A22},
+            {0xE6E2DA, 0xB8722E}, {0xE7A3B5, 0xA82A2A}, {0x3D5FAE, 0xE8E2D0}, {0x5E5A42, 0xCBB994}, {0xE6DFCF, 0x8C1F1F},
+            {0xA08A62, 0xA8282C}, {0x2E2622, 0xE6E4DE}, {0x3D5A80, 0xD9CFB8}, {0x3D3A3E, 0x1A1716}};
+
+    static {
+        for (com.dorohedoro.hole.entity.CastEntity.Who who : com.dorohedoro.hole.entity.CastEntity.Who.values()) {
+            int[] c = CAST_EGG_COLOURS[who.ordinal()];
+            CAST_EGGS.put(who, ITEMS.register(who.id + "_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.CAST.get(who), c[0], c[1], new Item.Properties())));
+        }
+    }
+
     public static final DeferredItem<DeferredSpawnEggItem> SPORE_CRAWLER_SPAWN_EGG = ITEMS.register(
             "spore_crawler_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.SPORE_CRAWLER, 0x534364, 0xADC681, new Item.Properties()));

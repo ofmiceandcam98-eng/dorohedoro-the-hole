@@ -25,6 +25,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 
 /**
  * One of Hell's landmarks as a structure. The {@code landmark} field picks which ({@link Landmark}); placement and
@@ -37,6 +39,8 @@ public final class HellLandmarkStructure extends Structure {
     public enum Landmark {
         PRISON("prison", HellPrison.SIZE, HellPrison::paint, false, 34, 24, 0),
         STORE("store", HellStore.SIZE, HellStore::paint, false, 34, 24, 0),
+        /** The Devils' Hall, where Hell's Devils party; the named Devils live here. */
+        PARTY("party", HellPartyHall.SIZE, HellPartyHall::paint, false, 28, 20, 0),
         /**
          * The Devil Church on its own. It no longer generates alone (no structure set): it stands inside En's Mansion
          * [CANON]. Kept so worlds that already have one still load it.
@@ -82,6 +86,7 @@ public final class HellLandmarkStructure extends Structure {
 
     public static final ResourceKey<Structure> PRISON_KEY = key("hell_prison");
     public static final ResourceKey<Structure> STORE_KEY = key("hell_store");
+    public static final ResourceKey<Structure> PARTY_KEY = key("hell_party");
     public static final ResourceKey<Structure> CHURCH_KEY = key("hell_church");
     public static final ResourceKey<Structure> EN_MANSION_KEY = key("en_mansion");
 
@@ -110,6 +115,7 @@ public final class HellLandmarkStructure extends Structure {
         boolean hell = source instanceof com.dorohedoro.hole.worldgen.HellBiomeSource;
         if (landmark.sorcerersWorld ? !sorcerers : !hell) return Optional.empty();
         ChunkPos chunk = context.chunkPos();
+        if (crowded(context.seed(), chunk)) return Optional.empty();
         int x0 = chunk.getMinBlockX() - landmark.offset, z0 = chunk.getMinBlockZ() - landmark.offset, n = landmark.size - 1;
         int sum = 0, count = 0, min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
         for (int[] at : new int[][]{{0, 0}, {n, 0}, {0, n}, {n, n}, {n / 2, n / 2}}) {
@@ -125,6 +131,42 @@ public final class HellLandmarkStructure extends Structure {
         long seed = context.seed() ^ chunk.toLong() * 0x9E3779B97F4A7C15L;
         return Optional.of(new GenerationStub(new BlockPos(chunk.getMinBlockX(), floorY, chunk.getMinBlockZ()),
                 builder -> builder.addPiece(new Piece(landmark, x0, z0, floorY, seed))));
+    }
+
+    /**
+     * Hell's landmarks in order of precedence, with their placements: these mirror {@code structure_set/hell_*.json}.
+     * Vanilla allows one exclusion zone per set, so a later landmark (the Store, then the Devils' Hall) gives way here
+     * to any earlier one whose possible start would bring the two within {@link #CLEARANCE} blocks of each other.
+     */
+    private static final Landmark[] PRECEDENCE = {Landmark.PRISON, Landmark.STORE, Landmark.PARTY};
+    private static final RandomSpreadStructurePlacement[] PLACEMENTS = {
+            spread(40, 18, 66601234), spread(36, 16, 66601777), spread(40, 18, 66609413)};
+    private static final int CLEARANCE = 12;
+
+    private static RandomSpreadStructurePlacement spread(int spacing, int separation, int salt) {
+        return new RandomSpreadStructurePlacement(spacing, separation, RandomSpreadType.LINEAR, salt);
+    }
+
+    private boolean crowded(long seed, ChunkPos chunk) {
+        int rank = java.util.Arrays.asList(PRECEDENCE).indexOf(landmark);
+        if (rank <= 0) return false;
+        int ax = chunk.getMinBlockX() - landmark.offset, az = chunk.getMinBlockZ() - landmark.offset;
+        for (int i = 0; i < rank; i++) {
+            Landmark other = PRECEDENCE[i];
+            RandomSpreadStructurePlacement placement = PLACEMENTS[i];
+            int spacing = placement.spacing();
+            int cx = Math.floorDiv(chunk.x, spacing), cz = Math.floorDiv(chunk.z, spacing);
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    ChunkPos start = placement.getPotentialStructureChunk(seed, (cx + dx) * spacing, (cz + dz) * spacing);
+                    int bx = start.getMinBlockX() - other.offset, bz = start.getMinBlockZ() - other.offset;
+                    boolean apartX = ax + landmark.size + CLEARANCE <= bx || bx + other.size + CLEARANCE <= ax;
+                    boolean apartZ = az + landmark.size + CLEARANCE <= bz || bz + other.size + CLEARANCE <= az;
+                    if (!apartX && !apartZ) return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The whole landmark as one piece; it paints only the part inside each chunk as that chunk generates. */

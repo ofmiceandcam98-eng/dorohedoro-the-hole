@@ -59,12 +59,29 @@ Code: `worldgen/hell/HellChurch.java`.
 - Its Hell Door is in the basement, and the En Family Door (to the Hole) stands behind it, both real realm doors
   (2026-12-02). Both still have to move with the church into the En estate.
 
+### The Devils' Hall: Built [RECON]
+
+Code: `worldgen/hell/HellPartyHall.java`.
+
+It is the Devils' social place: their parties and dancing are [CANON], the building is [RECON].
+
+**What it has:**
+- A reception, a stage, a bar, a dance floor, a dining room, a lounge, a kitchen with fryers (Devils like salty,
+  greasy food [CANON]), and Beelzebub's mask workshop.
+- The six named Devils and six lesser ones at their places.
+- Party chests that can hold Moroku's, Beelzebub's and Duston's masks.
+
+**Tested:** the Hell tour's census (fryers, masks, chests) and the Devils at home. Screenshots are in
+`docs/evidence/hell/cast/`.
+
+**Gaps:**
+- The forecourt's edge meets Hell's natural overhangs.
+
 ### Not built yet
 
 - The Black House (moving).
 - Chidaruma's places.
 - The Devil Exam grounds.
-- Devil social areas.
 
 ## Sorcerers' World
 

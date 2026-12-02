@@ -50,6 +50,17 @@ public final class WorldSink implements Painter.Sink {
     }
 
     @Override
+    public void cast(BlockPos pos, String who, int radius) {
+        var type = com.dorohedoro.hole.registry.ModEntities.CAST.get(com.dorohedoro.hole.entity.CastEntity.Who.byId(who));
+        var e = type.get().create(level.getLevel());
+        if (e == null) return;
+        e.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360F, 0F);
+        e.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+        e.post(pos, radius);
+        level.addFreshEntityWithPassengers(e);
+    }
+
+    @Override
     public boolean inside(BlockPos pos) {
         return clip.isInside(pos);
     }

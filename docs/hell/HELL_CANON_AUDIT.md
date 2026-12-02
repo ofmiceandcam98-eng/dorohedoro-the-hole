@@ -73,6 +73,8 @@ Sources (read 2026-12-02 in the built-in browser; the wiki refuses automated fet
   the dead by chewing them up and spitting them out.
 - **[CANON] Beelzebub:** makes special masks for sorcerers. Stitched luchador mask with horns and a long tongue, denim
   sleeves, a black shirt, knee-length pinstriped trousers, hairy hooved legs and a tail. Quiet, master of any art.
+- **[GAME]** All six are in the mod as `CastEntity` characters, living in the Devils' Hall [RECON]. Their masks follow
+  the notes above. Moroku's, Beelzebub's and Duston's are also wearable items, from the Hall's party chests.
 - **[UNVERIFIED]** Asu (named in the spec) was not researched this pass. The wiki mentions him losing his Devilhood to
   Chidaruma.
 

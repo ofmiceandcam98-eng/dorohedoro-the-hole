@@ -11,6 +11,7 @@ public final class HoleEntityRenderers {
     public static void register(IEventBus modBus) {
         modBus.addListener(HoleEntityRenderers::renderers);
         modBus.addListener(HoleEntityRenderers::layers);
+        CastMaskModel.register(modBus);
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -26,6 +27,10 @@ public final class HoleEntityRenderers {
         event.registerEntityRenderer(ModEntities.CROSS_EYES.get(), CrossEyesRenderer::new);
         event.registerEntityRenderer(ModEntities.MILITIA.get(), MilitiaRenderer::new);
         event.registerEntityRenderer(ModEntities.EN_GOON.get(), EnGoonRenderer::new);
+        ModEntities.CAST.forEach((who, type) -> {
+            if (who == com.dorohedoro.hole.entity.CastEntity.Who.KIKURAGE) event.registerEntityRenderer(type.get(), KikurageRenderer::new);
+            else event.registerEntityRenderer(type.get(), ctx -> new CastRenderer(ctx, who));
+        });
     }
 
     private static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -40,5 +45,7 @@ public final class HoleEntityRenderers {
         event.registerLayerDefinition(CrossEyesRenderer.LAYER, CrossEyesRenderer::createBodyLayer);
         event.registerLayerDefinition(MilitiaRenderer.LAYER, MilitiaRenderer::createBodyLayer);
         event.registerLayerDefinition(EnGoonRenderer.LAYER, MilitiaRenderer::createBodyLayer);
+        event.registerLayerDefinition(CastModel.LAYER, CastModel::createBodyLayer);
+        event.registerLayerDefinition(KikurageRenderer.LAYER, KikurageRenderer::createBodyLayer);
     }
 }

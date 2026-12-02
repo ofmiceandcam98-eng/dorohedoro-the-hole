@@ -86,7 +86,9 @@ final class HellClientQa {
             blood(mc, server, t - mansionWait - BLOOD);
         } else if (t - mansionWait >= LIMBS && t - mansionWait < LIMBS + 200 && server != null) {
             limbs(mc, server, t - mansionWait - LIMBS);
-        } else if (t - mansionWait == LIMBS + 210) {
+        } else if (t - mansionWait >= CASTS && t - mansionWait < CASTS + CastClientQa.LENGTH && server != null) {
+            CastClientQa.run(mc, server, t - mansionWait - CASTS, mx, my, mz);
+        } else if (t - mansionWait == CASTS + CastClientQa.LENGTH + 10) {
             log("hell tour complete, quitting");
             mc.stop();
         }
@@ -98,6 +100,7 @@ final class HellClientQa {
     private static final int CHURCH = MANSION + 1110;
     private static final int BLOOD = CHURCH + 490;
     private static final int LIMBS = BLOOD + 210;
+    private static final int CASTS = LIMBS + 210;
 
     /**
      * A lost leg, as a friend saw it in multiplayer: the leg drops and stays on the ground (its owner cannot snatch it

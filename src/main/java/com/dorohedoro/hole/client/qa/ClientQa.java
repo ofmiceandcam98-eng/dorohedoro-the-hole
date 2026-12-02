@@ -157,6 +157,10 @@ public final class ClientQa {
             RealmDoorsClientQa.script(mc, t);
             return;
         }
+        if ("masks".equals(MODE)) {
+            CastClientQa.masks(mc, t);
+            return;
+        }
         if ("wearables".equals(MODE)) {
             MilitiaClientQa.wearables(mc, t);
             return;

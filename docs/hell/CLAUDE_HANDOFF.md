@@ -21,6 +21,10 @@ guarded per realm.
 | Hell's Prison | Hell's outer biomes | `HellPrison` | `reference/prison_manga_panel.png` |
 | The Store | Hell | `HellStore` | `reference/store_manga_panel.webp` |
 | Devil Church | Sorcerers' World | `HellChurch` | `reference/devil_church_manga_panel.jpg` |
+| The Devils' Hall [RECON] | Hell | `HellPartyHall` | the Devils' parties and dancing [CANON] |
+
+The three Hell landmarks keep clear of each other in code (`HellLandmarkStructure.crowded`: a structure set allows
+only one exclusion zone), in the order Prison, Store, Hall.
 
 The Devil Church will move into En's mansion; see `../sorcerers-world/EN_MANSION_PLAN.md`. `LandmarkGuard` keeps spires
 and craters off landmark chunks.
@@ -36,6 +40,20 @@ old gate frames. A Hell Door joins the Hole with Hell, and a Hell Door in the So
 (`PortalKind.target`). The Hell Door you come out of from the Sorcerers' World is recorded in `portal/HellDoorLinks`
 and leads back there. The Devil Church's basement has a Hell Door [AU]. The En Family Door behind the church is a
 Sorcerers' Door to the Hole [CANON door, RECON look].
+
+**The cast** (`entity/CastEntity`). En's family (En, Shin, Noi, Ebisu, Fujita, Turkey and Kikurage) live in En's
+Mansion. The named Devils (Chidaruma, Haru, Duston, Moroku, GuraGura and Beelzebub) and six lesser Devils are at home
+in the Devils' Hall. The landmarks place them and spawn eggs make more; none spawn naturally. Devils are invulnerable
+[CANON]. Struck, they answer with their own magic, and Chidaruma just flicks you away. The family turn on whoever
+strikes one of them. Their looks, the model parts and the masks all come from one generator:
+`node tools/ui/gen-cast.mjs` writes the skins, `CastParts.java` and `MaskParts.java`. Run it again after any change.
+
+**The masks** (`ModWearables.CAST_MASKS`, `client/entity/CastMaskModel`). The nine canon masks are wearable helmets:
+En, Shin, Noi, Ebisu, Fujita, Turkey, Moroku, Beelzebub and Duston.
+- Each is its own 3D model: the character's mask parts on a head cube, painted by the same strokes as the skin.
+- The family wear theirs in the helmet slot and drop it when they fall.
+- The Devils' three come from the Hall's party chests, since Beelzebub makes masks [CANON].
+- Look-check: `./gradlew runQaClient -Pqa_mode=masks` (stands at four turns, a zombie, En, the icons, a player).
 
 **Generated biome data.** `src/generated/.../worldgen/*` is edited by hand to match `datagen/RealmBiomeData.java`. If
 you change one, change the other.
@@ -80,6 +98,11 @@ rm -r runs/qaclient/saves/clientqa-8675309; ./gradlew runQaClient -Pqa_mode=hell
   for five seconds), the client must know it is gone, and a third-person shot must show one leg with no legging or
   boot standing in for it. The kit then sews it back on, using up the kit and the leg.
 - **Blood:** a lake is found, the bucket fills, it pours, and blood flows.
+- **The cast** (`CastClientQa`):
+  - En's family at home, with a portrait of each, and the family rallying on whoever strikes one;
+  - the Devils' Hall built, with its fryers, masks and chests;
+  - the Devils at their places;
+  - Devils taking no harm, and Chidaruma flicking the striker away.
 
 The results go in `PRISON_WALKTHROUGH.md` and `docs/evidence/hell/`.
 
@@ -99,8 +122,8 @@ The results go in `PRISON_WALKTHROUGH.md` and `docs/evidence/hell/`.
 
 1. **En's mansion** (`../sorcerers-world/EN_MANSION_PLAN.md`): more reference research first, then the palace-city
    with the church in its grounds.
-2. **Named Devils as NPCs:** Haru, Duston, Moroku and GuraGura; the Store in his shop; Chidaruma as an event. Prisoners
-   are villager stand-ins until then.
+2. **Done:** the named Devils and En's family (see The cast). **Still to do:** the Store in his shop, Chidaruma as an
+   event. Prisoners are still villager stand-ins.
 3. **The rest of Hell:** the Black House (moving), the Exam grounds, Devil social areas.
 4. The FTB "Hell" chapters.
 5. Raise the remaining landmarks to the directive, in the order in `../LANDMARK_AUDIT.md`. Hungry Bug is first in the

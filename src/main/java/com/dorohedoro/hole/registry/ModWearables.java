@@ -38,7 +38,15 @@ public final class ModWearables {
     public static final DeferredItem<ArmorItem> MILITIA_TROUSERS;
     public static final DeferredItem<ArmorItem> CROSS_EYES_JACKET;
 
+    /**
+     * The masks of En's family and the named Devils [CANON looks], by character id: worn as helmets, each its own 3D
+     * model (client: {@code CastMaskModel}); the family drop theirs when they fall.
+     */
+    public static final List<String> CAST_MASK_IDS = List.of("en", "shin", "noi", "ebisu", "fujita", "turkey", "moroku", "beelzebub", "duston");
+    public static final Map<String, DeferredItem<ArmorItem>> CAST_MASKS = new LinkedHashMap<>();
+
     static {
+        for (String id : CAST_MASK_IDS) CAST_MASKS.put(id, item(id + "_mask", material(id + "_mask"), ArmorItem.Type.HELMET));
         for (String rank : RANKS) {
             String id = "militia_" + rank;
             LOOKS.put(rank, material(id));

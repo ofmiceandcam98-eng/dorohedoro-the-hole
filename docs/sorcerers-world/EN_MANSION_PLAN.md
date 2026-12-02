@@ -169,9 +169,15 @@ within a structure start's 8-chunk reach.
 - the En Family Door shut at 10:00, and at noon taking a player to the Hole;
 - screenshots in `docs/evidence/sorcerers-world/`.
 
+**En's family** (`entity/CastEntity`) live in the palace. En holds court in the reception room, Shin and Noi are in
+the lounge, Ebisu and Fujita at dinner, Turkey in the kitchen, and Kikurage follows En and mends the family. Each wears
+their canon mask, and drops it as a wearable helmet when they fall. Strike one and the family and the goons turn on you.
+The Hell tour checks this (`CastClientQa`): the census, portraits, and the rally. Screenshots are in
+`docs/evidence/sorcerers-world/cast/`.
+
 **Still lacking:**
-- **Named characters:** En, Shin and Noi, Ebisu, Fujita, Chidaruma at the Black House. They wait on the HakiCraft-level
-  NPC work.
+- **Named characters:** Chidaruma at the Black House. (En, Shin, Noi, Ebisu, Fujita, Turkey and Kikurage now live in
+  the palace; see below.)
 - **The festival itself:** the ground stands ready, but no Blue Night event runs yet (blue beetles, the contract
   ceremony, the three nights).
 

@@ -118,6 +118,15 @@ public final class EnMansion {
         p.goon(71, 13, 84, "steward");
         p.goon(91, 1, 84, "doorman");
         p.goon(92, 1, 89, "guard");
+        // The family at home [CANON people, RECON places]: En by his throne with Kikurage, Turkey in her kitchen, Ebisu
+        // and Fujita in the dining hall, Shin and Noi in the officers' lounge on the third tier.
+        p.cast(56, 2, 100, "en", 2);
+        p.cast(54, 2, 100, "kikurage", 3);
+        p.cast(40, 1, 76, "turkey", 4);
+        p.cast(70, 1, 80, "ebisu", 2);
+        p.cast(79, 1, 83, "fujita", 2);
+        p.cast(56, 55, 74, "shin", 4);
+        p.cast(57, 55, 77, "noi", 4);
     }
 
     /** The estate's own trees and giant mushrooms, in city coordinates: the park. The tree tidy-up leaves these alone. */

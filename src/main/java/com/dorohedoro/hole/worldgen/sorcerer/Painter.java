@@ -52,6 +52,9 @@ public final class Painter {
         /** An En Family goon posted here ({@code role}: guard, steward or doorman). Ignored outside real painting. */
         default void goon(BlockPos pos, String role) {}
 
+        /** One of the cast ({@code who}: an id of {@code CastEntity.Who}) posted here, keeping within {@code radius}. */
+        default void cast(BlockPos pos, String who, int radius) {}
+
         /** The world box this sink writes into, if it has one: fills and painters outside it are skipped whole. */
         default net.minecraft.world.level.levelgen.structure.BoundingBox bounds() { return null; }
     }
@@ -144,6 +147,12 @@ public final class Painter {
     public void goon(int x, int y, int z, String role) {
         BlockPos p = pos(x, y, z);
         if (sink.inside(p)) sink.goon(p, role);
+    }
+
+    /** Posts one of the cast (En's family, a Devil, Kikurage) at a local cell. */
+    public void cast(int x, int y, int z, String who, int radius) {
+        BlockPos p = pos(x, y, z);
+        if (sink.inside(p)) sink.cast(p, who, radius);
     }
 
     public void fill(int x0, int y0, int z0, int x1, int y1, int z1, Block block) {
