@@ -19,7 +19,7 @@ final class WinterPavement17 {
                 if (!plan.isColdDistrict(x,z)) continue;
                 // Keep the center of roads clear and do not build solid snow walls on paths.
                 if (CityHash.range(canvas.hash(x, 417, z), 17) != 0) continue;
-                if (!canvas.get(x, GROUND_Y, z).isAir()) continue;
+                if (!canvas.get(x, GROUND_Y, z).isAir() || canvas.roofed59(x, z)) continue;
                 BlockState floor = canvas.get(x, STREET_Y, z);
                 if (floor.is(Blocks.STONE_BRICKS) || floor.is(Blocks.COBBLESTONE)
                         || floor.is(Blocks.GRAY_CONCRETE) || floor.is(Blocks.POLISHED_ANDESITE)) {

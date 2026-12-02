@@ -55,7 +55,7 @@ public final class CityTerrain40 {
      * This is a local improvement, NOT a guarantee that all rear service
      * entrances, side alleys, or bridges are accessible on every seed.
      */
-    static int frontageOffset(CityPlan plan, Rect lot) {
+    public static int frontageOffset(CityPlan plan, Rect lot) {
         return offset(plan, lot.centerX(), lot.z1() + 1);
     }
 

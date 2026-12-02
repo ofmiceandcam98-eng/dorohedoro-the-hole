@@ -173,6 +173,10 @@ public final class ClientQa {
             MilitiaClientQa.patrol(mc, t);
             return;
         }
+        if ("hole".equals(MODE)) {
+            HoleClientQa.script(mc, t);
+            return;
+        }
         if ("doors".equals(MODE)) {
             DoorsClientQa.script(mc, t);
             return;

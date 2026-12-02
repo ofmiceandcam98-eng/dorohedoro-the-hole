@@ -31,6 +31,9 @@ final class LotPainter {
             boolean camp = CrossEyeCamp56.eligible(c, plan, lot);
             // v57: another such lot may be a militia post instead.
             boolean post = !camp && MilitiaPost57.eligible(c, plan, lot);
+            // v59: the Hole's hand-designed buildings, where the catalogue has one for the lot. They bring their own
+            // yards, so none of the older yard passes below run on them.
+            if (!camp && !post && c.hasHoleBuildings59() && com.dorohedoro.hole.worldgen.hole.HoleBuildings.paint(c, plan, lot)) return;
             switch (lot.type()) {
             case PLAZA -> {
                 if (plan.isRegionalStartingPlaza(lot)) Landmarks.regionalLanding(c, lot, plan.regionAt(lot.rect().centerX(), lot.rect().centerZ()));

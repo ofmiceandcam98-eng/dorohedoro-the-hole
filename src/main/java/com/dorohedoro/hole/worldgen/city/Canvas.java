@@ -121,6 +121,16 @@ public final class Canvas {
     /** The Cross-Eyes' headquarters in place of their open camps. */
     public boolean hasCrossEyeHideouts58() { return worldDetailVersion >= 58; }
 
+    /** v59: lots with a hand-designed Hole building ({@code worldgen/hole/HoleBuildings}) are drawn from that catalogue. */
+    public boolean hasHoleBuildings59() { return worldDetailVersion >= 59; }
+
+    /** v59: true if something solid hangs over a ground cell (a gallery, an arcade, a porch), where no snow falls. */
+    public boolean roofed59(int x, int z) {
+        if (!hasHoleBuildings59()) return false;
+        for (int y = CityPlan.GROUND_Y + 2; y <= CityPlan.GROUND_Y + 12; y++) if (get(x, y, z).isSolid()) return true;
+        return false;
+    }
+
     /** The v53 ground patch a position belongs to: ragged cells 3 to 6 blocks across, continuous across chunks. */
     public long patchCell(int x, int y, int z) { return patchHash(x, y, z); }
 
@@ -590,6 +600,32 @@ public final class Canvas {
         tag.put("front_text", side);
         tag.putBoolean("is_waxed", true);
         chunk.setBlockEntityNbt(tag);
+    }
+
+    /**
+     * Writes a block entity's data at a cell whose block was already set (canvas y, before relief), replacing the
+     * placeholder {@link #set} left there. {@code body} holds everything but the position.
+     */
+    public void blockEntity(int x, int y, int z, CompoundTag body) {
+        if (!contains(x, z)) return;
+        int adjustedY = worldY(x, y, z);
+        if (protectsVanillaWrite(x, adjustedY, z) || isOceanCityWrite(x, adjustedY, z)) return;
+        CompoundTag tag = body.copy();
+        tag.putInt("x", x);
+        tag.putInt("y", adjustedY);
+        tag.putInt("z", z);
+        chunk.setBlockEntityNbt(tag);
+    }
+
+    /** Loot seed for a container at a cell: the same in every chunk that paints it. */
+    public long lootSeed(int x, int y, int z) {
+        return hash(x, y, z);
+    }
+
+    /** Lets a fence, pane, wall or stair settle its connections when the chunk is finished. */
+    public void settle(int x, int y, int z) {
+        if (!contains(x, z)) return;
+        chunk.markPosForPostprocessing(cursor.set(x, worldY(x, y, z), z));
     }
 
     private static CompoundTag positioned(int x, int y, int z) {

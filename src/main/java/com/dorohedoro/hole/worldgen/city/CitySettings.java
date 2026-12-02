@@ -23,8 +23,8 @@ public record CitySettings(float density, int maxFloors, boolean terrainRelief, 
     public static final CitySettings DEFAULT = new CitySettings(0.92F, 11, false, false, SewerBranchPolicy.LEGACY_CAVE_FREQUENCY, 0, 0);
 
     public CitySettings {
-        if (worldDetailVersion < 0 || worldDetailVersion > 58) {
-            throw new IllegalArgumentException("worldDetailVersion must be 0..58");
+        if (worldDetailVersion < 0 || worldDetailVersion > 59) {
+            throw new IllegalArgumentException("worldDetailVersion must be 0..59");
         }
         if (sewerCavernVersion < 0 || sewerCavernVersion > 5) {
             throw new IllegalArgumentException("sewerCavernVersion must be 0..5");
@@ -43,7 +43,7 @@ public record CitySettings(float density, int maxFloors, boolean terrainRelief, 
                     .forGetter(CitySettings::sewerCaveFrequency),
             Codec.intRange(0, 5).optionalFieldOf("sewer_cavern_version", 0)
                     .forGetter(CitySettings::sewerCavernVersion),
-            Codec.intRange(0, 58).optionalFieldOf("world_detail_version", 0)
+            Codec.intRange(0, 59).optionalFieldOf("world_detail_version", 0)
                     .forGetter(CitySettings::worldDetailVersion)
     ).apply(instance, CitySettings::new));
 }

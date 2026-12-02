@@ -49,7 +49,7 @@ final class ColdHazards56 {
     /** An Ash-Snow drift on pavement against a solid wall. Neighbors outside this chunk read as air, so never count. */
     private static void drift(Canvas canvas, int x, int z) {
         if (!canvas.get(x, GROUND_Y, z).isAir() && !canvas.get(x, GROUND_Y, z).is(Blocks.SNOW)) return;
-        if (!paving(canvas.get(x, STREET_Y, z))) return;
+        if (!paving(canvas.get(x, STREET_Y, z)) || canvas.roofed59(x, z)) return;
         boolean wall = false;
         for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
             int nx = x + d[0], nz = z + d[1];
