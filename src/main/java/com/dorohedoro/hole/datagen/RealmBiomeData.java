@@ -73,6 +73,9 @@ final class RealmBiomeData {
     private static final ResourceKey<ConfiguredFeature<?, ?>> CRATER_C = configured("hell_crater");
     private static final ResourceKey<PlacedFeature> CRATERS = placed("hell_craters");
 
+    private static final ResourceKey<ConfiguredFeature<?, ?>> BLOOD_LAKE_C = configured("hell_blood_lake");
+    private static final ResourceKey<PlacedFeature> BLOOD_LAKES = placed("hell_blood_lakes");
+
     private RealmBiomeData() {}
 
     private static ResourceKey<ConfiguredFeature<?, ?>> configured(String name) {
@@ -93,6 +96,9 @@ final class RealmBiomeData {
         ore(context, HELL_GOLD_C, Blocks.DEEPSLATE_GOLD_ORE, 9);
         ore(context, HELL_REDSTONE_C, Blocks.DEEPSLATE_REDSTONE_ORE, 8);
         ore(context, HELL_DIAMOND_C, Blocks.DEEPSLATE_DIAMOND_ORE, 7);
+        FeatureUtils.register(context, BLOOD_LAKE_C, Feature.LAKE, new net.minecraft.world.level.levelgen.feature.LakeFeature.Configuration(
+                BlockStateProvider.simple(com.dorohedoro.hole.fluid.ModFluids.BLOOD_BLOCK.get()),
+                BlockStateProvider.simple(ModBlocks.HELL_ROCK.get())));
         FeatureUtils.register(context, CRATER_C, com.dorohedoro.hole.registry.ModWorldgen.HELL_CRATER.get(),
                 net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE);
         FeatureUtils.register(context, HORN_SPIRE_C, com.dorohedoro.hole.registry.ModWorldgen.HORN_SPIRE.get(),
@@ -115,6 +121,9 @@ final class RealmBiomeData {
         // About one crater in every two chunks, on every open Hell surface.
         PlacementUtils.register(context, CRATERS, features.getOrThrow(CRATER_C), List.of(
                 net.minecraft.world.level.levelgen.placement.RarityFilter.onAverageOnceEvery(2), InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome()));
+        PlacementUtils.register(context, BLOOD_LAKES, features.getOrThrow(BLOOD_LAKE_C), List.of(
+                net.minecraft.world.level.levelgen.placement.RarityFilter.onAverageOnceEvery(6), InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome()));
         spires(context, features, HORN_SPIRES_DENSE, 3);
         spires(context, features, HORN_SPIRES_SCATTERED, 9);
@@ -327,6 +336,7 @@ final class RealmBiomeData {
         generation.addFeature(GenerationStep.Decoration.FLUID_SPRINGS, MiscOverworldPlacements.SPRING_LAVA);
         if (spires != null) {
             // Craters first, so spires stand on the pitted ground rather than being carved by it.
+            generation.addFeature(GenerationStep.Decoration.LAKES, BLOOD_LAKES);
             generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, CRATERS);
             generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, spires);
         }

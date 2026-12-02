@@ -35,3 +35,16 @@ Central tower:
 - Hazard-striped (diagonal) barriers either side of the entrance.
 
 Top: scaffolding, cranes and antenna masts.
+
+## devil_church_manga_panel.jpg: the Devil Church (wiki image, in En's mansion)
+
+The canon Devil Church stands in En's mansion, in the Sorcerers' World. A patched-together cluster of three mismatched
+buildings on barren, rubble-strewn ground:
+- **Left:** a two-storey half-timbered house (Tudor style): black walls framed in pale timber, a railed balcony across
+  the upper storey, a steep tiled gable roof with a small cross on the apex.
+- **Centre:** a tall, narrow dark tower. A timber-framed lantern cabin sits near its top, under a scaled cone roof topped
+  by a cross. Its lower walls are patched with boards nailed in X shapes.
+- **Right:** a taller dark block with pairs of arched windows on each floor, a steep roof, pointed pinnacles and a
+  finial with a ringed cross.
+- **Front right:** the steel front wall, plates riveted in rows, with a tall pointed-arch double door, an inverted cross
+  high on the wall, and X-board patches.

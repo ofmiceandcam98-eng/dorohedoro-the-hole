@@ -7,23 +7,23 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * The Store [CANON: a butchery near the gates of Hell, kept by Store, a creature neither Devil nor sorcerer whom only
- * Devils can see and who only ever shouts "NANANANA". It butchers Devils who have fallen from Chidaruma's grace and
- * sells the parts to Devils, who feed them to Devil Exam candidates]. The building is our reconstruction [RECON]:
+ * The Store [CANON: a butchery near the gates of Hell, kept by Store, whom only Devils can see and who only ever shouts
+ * "NANANANA"; it butchers Devils who fell from Chidaruma's grace and sells the parts]. Drawn from the manga panel the
+ * owner supplied ({@code docs/hell/reference/store_manga_panel.webp}): a modest, ordinary-looking one-storey shop on a
+ * tufted mound among the horns, under the rain of the dead and black smoke. Its ordinariness is the joke.
  * <ul>
- *   <li>a tall, black, patched shopfront under a steep tiled roof, with a sign that says what it sells, display windows
- *       hung with meat, and a curtain of chains in the doorway;</li>
- *   <li>the shop floor: a long counter, chopping blocks, rows of meat hung from the ceiling, and drains in the floor;</li>
- *   <li>the cold room: packed ice and frost, more meat on chains;</li>
- *   <li>the knife workshop: whetstones, anvils, and blades racked on the wall [CANON: knives grow on Store's back once
- *       every ten thousand years; the Kitchen Knife is the only thing that can kill a Devil];</li>
- *   <li>a hidden cellar under a trapdoor in the workshop, where the best of the stock is kept.</li>
+ *   <li>Outside: pale boxy walls, big shop windows, double doors, a lower side wing, a flat roof with a parapet, and on
+ *       the roof a sign box with a cross ("+") sign standing on it and a satellite dish. Dark lumps lie on the mound.
+ *       </li>
+ *   <li>Inside it is a butchery [RECON]: a counter, meat hung in rows, a chilled display, a back room of knives
+ *       [CANON: knives grow on Store's back every ten thousand years], and a hidden cellar with the best stock.</li>
  * </ul>
- * Meat is shown with nether wart blocks (flesh) and bone blocks; no gore beyond that.
+ * Meat is shown with nether wart blocks and bone blocks.
  */
 public final class HellStore {
     private HellStore() {}
@@ -32,175 +32,149 @@ public final class HellStore {
     public static final ResourceKey<LootTable> STOCK = ResourceKey.create(Registries.LOOT_TABLE,
             ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "chests/hell_store"));
 
-    private static final BlockState BRICK = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-    private static final BlockState WOOD = Blocks.DARK_OAK_PLANKS.defaultBlockState();
-    private static final BlockState POST = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();
-    private static final BlockState FLOOR = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+    private static final BlockState WALL = Blocks.WHITE_TERRACOTTA.defaultBlockState();
+    private static final BlockState TRIM = Blocks.SMOOTH_STONE.defaultBlockState();
     private static final BlockState MEAT = Blocks.NETHER_WART_BLOCK.defaultBlockState();
+    private static final int M = 2; // the mound's height under the shop floor
 
     public static void paint(Painter p) {
         int n = SIZE - 1;
-        p.air(0, 1, 0, n, 26, n);
+        p.air(0, 1, 0, n, 24, n);
+        mound(p, n);
+        int x0 = 8, x1 = 22, z0 = 9, z1 = 18;
+        shop(p, x0, x1, z0, z1);
+        wing(p, x0 - 5, x0, z0 + 3, z1);
+        roof(p, x0, x1, z0, z1);
+        interior(p, x0, x1, z0, z1);
+        cellar(p, x1 - 3, z1 - 3);
+        lumpsAndSmoke(p);
+    }
+
+    /** A low grassy mound, highest under the shop, scattered with tufts. */
+    private static void mound(Painter p, int n) {
+        double cx = n / 2.0, cz = n / 2.0 + 1;
         for (int x = 0; x <= n; x++) for (int z = 0; z <= n; z++) {
-            p.set(x, 0, z, (x + z * 3) % 7 == 0 ? Blocks.BLACKSTONE.defaultBlockState() : FLOOR);
-            p.foundation(x, z, -1, BRICK);
+            double d = Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz)) / (n / 2.0);
+            int h = d < 0.55 ? M : d < 0.8 ? 1 : 0;
+            p.foundation(x, z, -1, Blocks.DIRT.defaultBlockState());
+            p.fill(x, 0, z, x, h - 1, z, Blocks.DIRT);
+            p.set(x, h, z, Blocks.GRASS_BLOCK);
+            if (d < 1.0 && (x * 31 + z * 17) % 5 == 0) p.set(x, h + 1, z, Blocks.SHORT_GRASS);
         }
-        int x0 = 3, x1 = 25, z0 = 4, z1 = 20;
-        shell(p, x0, x1, z0, z1);
-        front(p, x0, x1, z0);
-        shopFloor(p, x0, x1, z0);
-        coldRoom(p, x0 + 1, 12, 12, z1 - 1);
-        workshop(p, 14, x1 - 1, 12, z1 - 1);
-        cellar(p, 19, 15);
-        hookRack(p, 6, 1);
-        hookRack(p, 20, 1);
     }
 
-    private static void shell(Painter p, int x0, int x1, int z0, int z1) {
-        p.walls(x0, z0, x1, z1, 1, 3, BRICK);
-        p.walls(x0, z0, x1, z1, 4, 9, WOOD);
-        for (int x = x0; x <= x1; x += 4) {
-            p.fill(x, 1, z0, x, 9, z0, POST);
-            p.fill(x, 1, z1, x, 9, z1, POST);
-        }
-        for (int z = z0; z <= z1; z += 4) {
-            p.fill(x0, 1, z, x0, 9, z, POST);
-            p.fill(x1, 1, z, x1, 9, z, POST);
-        }
-        // Patched boards where the walls were mended.
-        for (int[] s : new int[][]{{x0 + 2, 6, z1}, {x0 + 9, 7, z1}, {x1, 5, z0 + 6}, {x0, 7, z0 + 10}})
-            p.set(s[0], s[1], s[2], Blocks.SPRUCE_PLANKS);
-        p.fill(x0 + 1, 0, z0 + 1, x1 - 1, 0, z1 - 1, FLOOR);
-        p.fill(x0 + 1, 10, z0 + 1, x1 - 1, 10, z1 - 1, WOOD);
-        // A steep roof of deepslate tiles, rising from both long sides to a ridge.
-        for (int k = 0; k <= 8; k++) {
-            int za = z0 - 1 + k, zb = z1 + 1 - k, y = 10 + k;
-            if (za > zb) break;
-            for (int x = x0 - 1; x <= x1 + 1; x++) {
-                p.set(x, y, za, Painter.stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.SOUTH, false));
-                p.set(x, y, zb, Painter.stair(Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH, false));
-                if (za + 1 < zb) p.fill(x, y, za + 1, x, y, zb - 1, Blocks.AIR);
-            }
-            if (za + 1 <= zb - 1) {
-                p.fill(x0 - 1, y, za + 1, x0 - 1, y, zb - 1, WOOD);
-                p.fill(x1 + 1, y, za + 1, x1 + 1, y, zb - 1, WOOD);
-            }
-        }
-        // A chimney for the smokehouse, smoking.
-        p.fill(x1 - 3, 11, z1 - 3, x1 - 3, 19, z1 - 3, BRICK);
-        p.set(x1 - 3, 20, z1 - 3, Blocks.CAMPFIRE);
-    }
-
-    private static void front(Painter p, int x0, int x1, int z0) {
+    private static void shop(Painter p, int x0, int x1, int z0, int z1) {
+        int f = M, top = M + 5;
+        p.fill(x0, f, z0, x1, f, z1, TRIM);
+        p.walls(x0, z0, x1, z1, f + 1, top, WALL);
+        p.fill(x0, top, z0, x1, top, z1, WALL);
+        // A plinth line of trim along the bottom, the way small shops are built.
+        p.walls(x0, z0, x1, z1, f + 1, f + 1, TRIM);
         int mid = (x0 + x1) / 2;
-        // The doorway, three wide, hung with a curtain of chains.
-        p.air(mid - 1, 1, z0, mid + 1, 4, z0);
-        for (int x = mid - 1; x <= mid + 1; x++) p.fill(x, 3, z0, x, 4, z0, Blocks.CHAIN);
-        // Display windows either side, with meat hanging in them.
-        for (int wx : new int[]{mid - 7, mid + 4}) {
-            p.fill(wx, 2, z0, wx + 3, 4, z0, Blocks.GLASS_PANE);
-            p.set(wx + 1, 4, z0 + 1, Blocks.CHAIN);
-            p.set(wx + 1, 3, z0 + 1, MEAT);
-            p.set(wx + 2, 4, z0 + 1, Blocks.CHAIN);
-            p.set(wx + 2, 3, z0 + 1, Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.Y));
-        }
-        // The sign over the door, and the shop's one word.
-        p.sign(mid, 6, z0 - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "THE STORE", "Devil parts", "fresh daily", "");
-        p.sign(mid - 3, 2, z0 - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "NANANANA", "NANANANA", "NANANANA", "");
-        p.sign(mid + 3, 2, z0 - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "Devils only.", "Everyone else", "sees a", "shadow.");
-        p.lantern(mid - 2, 5, z0 - 1, false);
-        p.lantern(mid + 2, 5, z0 - 1, false);
-        p.set(mid - 2, 4, z0 - 1, POST);
-        p.set(mid + 2, 4, z0 - 1, POST);
+        // Double doors under a lintel, and big shop windows either side.
+        p.door(mid, f + 1, z0, Blocks.BIRCH_DOOR, Direction.NORTH, false);
+        p.door(mid + 1, f + 1, z0, Blocks.BIRCH_DOOR, Direction.NORTH, true);
+        p.fill(mid - 1, f + 4, z0, mid + 2, f + 4, z0, TRIM);
+        for (int wx : new int[]{x0 + 2, mid + 3}) p.fill(wx, f + 2, z0, wx + 3, f + 3, z0, Blocks.GLASS_PANE);
+        for (int z = z0 + 2; z <= z1 - 2; z += 4) p.fill(x1, f + 2, z, x1, f + 3, z + 1, Blocks.GLASS_PANE);
+        p.sign(mid - 1, f + 3, z0 - 1, Blocks.BIRCH_WALL_SIGN, Direction.NORTH, "OPEN", "", "Devils only", "");
+        p.sign(mid + 2, f + 3, z0 - 1, Blocks.BIRCH_WALL_SIGN, Direction.NORTH, "NANANANA", "NANANANA", "NANANANA", "");
     }
 
-    private static void shopFloor(Painter p, int x0, int x1, int z0) {
-        // The counter, chopping blocks behind it, meat in rows overhead, drains in the floor.
-        for (int x = x0 + 3; x <= x1 - 3; x++) p.set(x, 1, z0 + 4, Painter.slab(Blocks.SMOOTH_STONE_SLAB, true));
-        p.air((x0 + x1) / 2, 1, z0 + 4, (x0 + x1) / 2, 1, z0 + 4);
-        for (int x : new int[]{x0 + 5, x0 + 11, x1 - 5}) {
-            p.set(x, 1, z0 + 5, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y));
-            p.set(x, 2, z0 + 5, Blocks.IRON_TRAPDOOR);
-        }
-        for (int x = x0 + 2; x <= x1 - 2; x += 3) {
-            for (int z : new int[]{z0 + 1, z0 + 3}) {
-                p.fill(x, 8, z, x, 9, z, Blocks.CHAIN);
-                p.set(x, 7, z, (x + z) % 2 == 0 ? MEAT : Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.Y));
-            }
-        }
-        for (int x : new int[]{x0 + 4, (x0 + x1) / 2, x1 - 4}) {
-            p.set(x, 0, z0 + 2, Painter.facing(Blocks.IRON_TRAPDOOR, Direction.NORTH));
-            p.set(x + 1, 0, z0 + 2, Blocks.NETHER_WART_BLOCK);
-        }
-        p.lantern(x0 + 6, 9, z0 + 4, true);
-        p.lantern(x1 - 6, 9, z0 + 4, true);
-        p.barrel(x0 + 1, 1, z0 + 5, Direction.UP, STOCK);
-        p.barrel(x1 - 1, 1, z0 + 5, Direction.UP, null);
-        // A partition between the shop and the back rooms, with doorways.
-        p.fill(x0 + 1, 1, 11, x1 - 1, 9, 11, WOOD);
-        p.air(8, 1, 11, 8, 2, 11);
-        p.air(19, 1, 11, 19, 2, 11);
-        p.fill(13, 1, 12, 13, 9, 19, WOOD);
+    /** The lower side wing, a storeroom with its own small window. */
+    private static void wing(Painter p, int x0, int x1, int z0, int z1) {
+        int f = M, top = M + 4;
+        p.fill(x0, f, z0, x1, f, z1, TRIM);
+        p.walls(x0, z0, x1, z1, f + 1, top, WALL);
+        p.fill(x0, top, z0, x1, top, z1, TRIM);
+        p.fill(x0 + 1, f + 2, z0, x0 + 2, f + 3, z0, Blocks.GLASS_PANE);
+        p.air(x1, f + 1, z0 + 2, x1, f + 2, z0 + 2);
+        p.barrel(x0 + 1, f + 1, z1 - 1, Direction.UP, STOCK);
+        p.barrel(x0 + 2, f + 1, z1 - 1, Direction.UP, null);
+        p.fill(x0 + 1, f + 1, z0 + 2, x0 + 1, f + 2, z0 + 2, Blocks.CHAIN);
     }
 
-    private static void coldRoom(Painter p, int x0, int x1, int z0, int z1) {
-        p.fill(x0, 0, z0, x1, 0, z1, Blocks.PACKED_ICE);
-        for (int z = z0; z <= z1; z++) {
-            p.set(x0, 1, z, Blocks.PACKED_ICE);
-            p.set(x0, 2, z, Blocks.PACKED_ICE);
+    /** The flat roof: a parapet, the sign box with its cross, and the satellite dish. */
+    private static void roof(Painter p, int x0, int x1, int z0, int z1) {
+        int r = M + 6;
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
+            if (edge) p.set(x, r, z, Painter.slab(Blocks.SMOOTH_STONE_SLAB, false));
         }
-        for (int x = x0 + 1; x <= x1 - 1; x += 2) {
-            for (int z = z0 + 1; z <= z1 - 1; z += 3) {
-                p.fill(x, 7, z, x, 9, z, Blocks.CHAIN);
-                p.set(x, 6, z, MEAT);
-                p.set(x, 5, z, MEAT);
-            }
+        int mid = (x0 + x1) / 2;
+        // The sign box: a white panel with a dark frame, facing the approach.
+        p.fill(mid - 3, r, z0 + 2, mid + 4, r + 2, z0 + 3, Blocks.WHITE_CONCRETE);
+        for (int x = mid - 3; x <= mid + 4; x++) {
+            p.set(x, r, z0 + 2, Blocks.BLACK_CONCRETE);
+            p.set(x, r + 2, z0 + 2, Blocks.BLACK_CONCRETE);
         }
-        p.chest(x1, 1, z1, Direction.WEST, STOCK);
-        p.set(x0 + 1, 1, z1, Blocks.POWDER_SNOW_CAULDRON);
-        p.lantern(x0 + 3, 9, z0 + 3, true);
+        p.fill(mid - 3, r, z0 + 2, mid - 3, r + 2, z0 + 2, Blocks.BLACK_CONCRETE);
+        p.fill(mid + 4, r, z0 + 2, mid + 4, r + 2, z0 + 2, Blocks.BLACK_CONCRETE);
+        // The cross standing on the box: a plain white plus.
+        int cx = mid, base = r + 3;
+        p.fill(cx, base, z0 + 2, cx + 1, base + 4, z0 + 2, Blocks.WHITE_CONCRETE);
+        p.fill(cx - 1, base + 2, z0 + 2, cx + 2, base + 3, z0 + 2, Blocks.WHITE_CONCRETE);
+        // The satellite dish on its pole, by the roof's west edge.
+        p.fill(x0 + 2, r, z0 + 4, x0 + 2, r + 1, z0 + 4, Blocks.IRON_BARS);
+        p.set(x0 + 2, r + 2, z0 + 4, Blocks.WHITE_CONCRETE);
+        p.set(x0 + 1, r + 2, z0 + 4, Painter.facing(Blocks.IRON_TRAPDOOR, Direction.WEST));
+        p.set(x0 + 2, r + 3, z0 + 4, Painter.facing(Blocks.IRON_TRAPDOOR, Direction.NORTH));
+        p.set(x0 + 2, r + 2, z0 + 3, Blocks.LIGHTNING_ROD);
     }
 
-    private static void workshop(Painter p, int x0, int x1, int z0, int z1) {
-        p.set(x0 + 1, 1, z0 + 1, Blocks.GRINDSTONE);
-        p.set(x0 + 3, 1, z0 + 1, Blocks.GRINDSTONE);
-        p.set(x0 + 5, 1, z0 + 1, Blocks.SMITHING_TABLE);
-        p.set(x0 + 7, 1, z0 + 1, Blocks.ANVIL);
-        p.set(x1, 1, z0 + 3, Blocks.BLAST_FURNACE);
-        // Blades racked along the back wall: steel plates on hooks.
-        for (int x = x0 + 1; x <= x1 - 1; x += 2) {
-            p.set(x, 4, z1, Painter.facing(Blocks.IRON_TRAPDOOR, Direction.NORTH));
-            p.set(x, 3, z1, Painter.facing(Blocks.IRON_TRAPDOOR, Direction.NORTH));
+    /** Inside: the butchery behind the ordinary front. */
+    private static void interior(Painter p, int x0, int x1, int z0, int z1) {
+        int f = M + 1, mid = (x0 + x1) / 2;
+        // The counter across the shop, a gap to pass, and the chilled display of meat on ice.
+        for (int x = x0 + 2; x <= x1 - 2; x++) if (x != mid && x != mid + 1) p.set(x, f, z0 + 4, Painter.slab(Blocks.SMOOTH_STONE_SLAB, true));
+        for (int x = x0 + 2; x <= x0 + 5; x++) {
+            p.set(x, f, z0 + 2, Blocks.PACKED_ICE);
+            p.set(x, f + 1, z0 + 2, (x % 2 == 0) ? MEAT : Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.X));
         }
-        p.sign(x0 + 5, 3, z1 - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "Knives grow", "back. Every", "ten thousand", "years.");
-        p.lantern(x0 + 5, 9, z0 + 4, true);
+        // Meat hung in rows from the ceiling behind the counter.
+        for (int x = x0 + 2; x <= x1 - 2; x += 2) {
+            p.set(x, f + 3, z0 + 6, Blocks.CHAIN);
+            p.set(x, f + 2, z0 + 6, (x / 2) % 2 == 0 ? MEAT : Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.Y));
+        }
+        p.set(x1 - 2, f, z0 + 5, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y));
+        p.set(x1 - 2, f + 1, z0 + 5, Blocks.IRON_TRAPDOOR);
+        // The back room: knives racked on the wall, whetstones, the stock.
+        p.fill(x0 + 1, f, z0 + 7, x1 - 1, f + 3, z0 + 7, WALL);
+        p.air(mid, f, z0 + 7, mid, f + 1, z0 + 7);
+        for (int x = x0 + 2; x <= x1 - 2; x += 2) p.set(x, f + 2, z1 - 1, Painter.facing(Blocks.IRON_TRAPDOOR, Direction.NORTH));
+        p.set(x0 + 2, f, z1 - 1, Blocks.GRINDSTONE);
+        p.set(x0 + 4, f, z1 - 1, Blocks.SMITHING_TABLE);
+        p.chest(x0 + 6, f, z1 - 1, Direction.NORTH, STOCK);
+        p.sign(x0 + 3, f + 1, z1 - 1, Blocks.BIRCH_WALL_SIGN, Direction.NORTH, "Knives grow", "back. Every", "ten thousand", "years.");
+        p.lantern(mid, f + 3, z0 + 3, true);
+        p.lantern(mid, f + 3, z1 - 2, true);
     }
 
-    /** A hidden cellar under a trapdoor in the workshop floor: the best of the stock. */
+    /** A hidden cellar under a trapdoor in the back room: the best of the stock. */
     private static void cellar(Painter p, int x, int z) {
-        p.set(x, 0, z, Painter.facing(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH));
-        for (int y = -1; y >= -6; y--) p.set(x, y, z + 1, Painter.facing(Blocks.LADDER, Direction.NORTH));
-        p.fill(x - 3, -7, z - 2, x + 3, -7, z + 4, BRICK);
-        p.fill(x - 3, -6, z - 2, x + 3, -2, z + 4, BRICK);
-        p.air(x - 2, -6, z - 1, x + 2, -3, z + 3);
-        p.air(x, -6, z + 1, x, -1, z + 1);
-        for (int y = -1; y >= -6; y--) p.set(x, y, z + 2, BRICK);
-        for (int y = -1; y >= -6; y--) p.set(x, y, z + 1, Painter.facing(Blocks.LADDER, Direction.NORTH));
-        p.chest(x - 2, -6, z - 1, Direction.SOUTH, STOCK);
-        p.chest(x + 2, -6, z - 1, Direction.SOUTH, STOCK);
-        p.set(x - 2, -6, z + 3, Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.X));
-        p.set(x + 2, -6, z + 3, Blocks.CANDLE);
-        p.set(x, -6, z - 1, Blocks.CANDLE);
+        int f = M;
+        BlockState stone = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        p.fill(x - 3, f - 7, z - 3, x + 2, f - 1, z + 2, stone);
+        p.air(x - 2, f - 6, z - 2, x + 1, f - 3, z + 1);
+        p.set(x, f, z, Painter.facing(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH));
+        for (int y = f - 1; y >= f - 6; y--) p.set(x, y, z, Painter.facing(Blocks.LADDER, Direction.NORTH));
+        p.set(x, f - 1, z + 1, stone);
+        p.chest(x - 2, f - 6, z - 2, Direction.SOUTH, STOCK);
+        p.chest(x - 2, f - 6, z + 1, Direction.NORTH, STOCK);
+        p.set(x + 1, f - 6, z - 2, MEAT);
+        p.set(x + 1, f - 5, z - 2, Blocks.CANDLE);
     }
 
-    /** A gallows-like rail of meat hooks outside, chains and carcasses hanging from it. */
-    private static void hookRack(Painter p, int x, int z) {
-        p.fill(x, 1, z, x, 5, z, POST);
-        p.fill(x + 3, 1, z, x + 3, 5, z, POST);
-        p.fill(x, 6, z, x + 3, 6, z, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
-        p.set(x + 1, 5, z, Blocks.CHAIN);
-        p.set(x + 1, 4, z, MEAT);
-        p.set(x + 2, 5, z, Blocks.CHAIN);
-        p.set(x + 2, 4, z, Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.Y));
+    /** Dark lumps on the mound, and two smouldering fires sending up black smoke. */
+    private static void lumpsAndSmoke(Painter p) {
+        for (int[] l : new int[][]{{4, 6}, {6, 22}, {24, 7}, {25, 20}, {14, 25}, {3, 15}, {20, 4}}) {
+            // A low dark heap: a block with a slab beside it.
+            p.set(l[0], 1, l[1], (l[0] + l[1]) % 3 == 0 ? Blocks.BLACK_TERRACOTTA.defaultBlockState() : Blocks.COAL_BLOCK.defaultBlockState());
+            p.set(l[0] + 1, 1, l[1], Painter.slab(Blocks.BLACKSTONE_SLAB, false));
+        }
+        for (int[] s : new int[][]{{2, 2}, {26, 25}}) {
+            p.set(s[0], 0, s[1], Blocks.HAY_BLOCK);
+            p.set(s[0], 1, s[1], Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
+        }
     }
 }

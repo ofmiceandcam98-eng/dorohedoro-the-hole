@@ -35,18 +35,22 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public final class HellLandmarkStructure extends Structure {
     /** The landmarks, their square size, and their painters. */
     public enum Landmark {
-        PRISON("prison", HellPrison.SIZE, HellPrison::paint),
-        STORE("store", HellStore.SIZE, HellStore::paint),
-        CHURCH("church", HellChurch.SIZE, HellChurch::paint);
+        PRISON("prison", HellPrison.SIZE, HellPrison::paint, false),
+        STORE("store", HellStore.SIZE, HellStore::paint, false),
+        /** The Devil Church stands in the Sorcerers' World [CANON: in En's mansion], not Hell. */
+        CHURCH("church", HellChurch.SIZE, HellChurch::paint, true);
 
         public final String id;
         public final int size;
         final Consumer<Painter> painter;
+        /** True for landmarks of the Sorcerers' World; the rest belong to Hell. */
+        public final boolean sorcerersWorld;
 
-        Landmark(String id, int size, Consumer<Painter> painter) {
+        Landmark(String id, int size, Consumer<Painter> painter, boolean sorcerersWorld) {
             this.id = id;
             this.size = size;
             this.painter = painter;
+            this.sorcerersWorld = sorcerersWorld;
         }
 
         static Landmark byId(String id) {
@@ -81,6 +85,12 @@ public final class HellLandmarkStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        // Each landmark generates only in its own world, whatever biomes a tag might list.
+        var source = context.biomeSource();
+        boolean sorcerers = source instanceof com.dorohedoro.hole.worldgen.SorcererVanillaBiomeSource
+                || source instanceof com.dorohedoro.hole.worldgen.SorcererBiomeSource;
+        boolean hell = source instanceof com.dorohedoro.hole.worldgen.HellBiomeSource;
+        if (landmark.sorcerersWorld ? !sorcerers : !hell) return Optional.empty();
         ChunkPos chunk = context.chunkPos();
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), n = landmark.size - 1;
         int sum = 0, count = 0, min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
