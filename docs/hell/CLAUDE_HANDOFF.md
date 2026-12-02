@@ -59,12 +59,16 @@ rm -r runs/qaclient/saves/clientqa-8675309; ./gradlew runQaClient -Pqa_mode=hell
   - a walkthrough of shots: approach, street, entry hall, cells, stairs, shaft, control room, stores drum, holding pen,
     gallows frame.
 - **Store:** front, shop floor and roof.
-- **Church**, in the Sorcerers' World:
+- **En's Mansion**, in the Sorcerers' World (`worldgen/sorcerer/EnMansion`):
+  - a census: windows, spire finials, gold crosses, beds, lanterns, the En Family Door and the church's Hell Door;
+  - shots: distant, avenue, atrium, reception room, film room, the En Family Door;
+  - **walkability**: the same survival-movement search, from the gate, must reach 22 places;
+  - a walk through the En Family Door, which must arrive at a Sorcerers' Door in the Hole.
+- **Church**, inside En's Mansion:
   - front, nave and corner;
   - the basement and its Hell Door (and no gate stone left anywhere in the church);
   - a **walk through the Hell Door** with the door's own code, which must arrive in Hell at a door that leads back;
   - **the walk back**, which must arrive at the church door;
-  - the En Family Door, and a walk through it, which must arrive at a Sorcerers' Door in the Hole.
 - **Limbs:** a leg is cut off a player in iron armour. The leg must stay on the ground (its owner cannot pick it up
   for five seconds), the client must know it is gone, and a third-person shot must show one leg with no legging or
   boot standing in for it. The kit then sews it back on, using up the kit and the leg.

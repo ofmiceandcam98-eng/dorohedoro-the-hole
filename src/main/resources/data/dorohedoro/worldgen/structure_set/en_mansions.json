@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "dorohedoro:en_mansion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 32,
+    "salt": 51137204,
+    "exclusion_zone": {
+      "other_set": "dorohedoro:sorcerer_settlements",
+      "chunk_count": 10
+    }
+  }
+}

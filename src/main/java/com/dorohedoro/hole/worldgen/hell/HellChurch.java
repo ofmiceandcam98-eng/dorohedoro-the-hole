@@ -57,40 +57,8 @@ public final class HellChurch {
         tower(p, 15, 19, 10);
         house(p, 20, 28, 9, 21);
         rubble(p);
-        enFamilyDoor(p, 18, 24, 24, 29);
     }
 
-    /**
-     * The En Family Door, the Sorcerers' Door to the Hole [CANON: En's family keeps its own door to the Hole at the
-     * mansion, kept under guard by his men, who book its use]. Here it stands behind the church [RECON: where in the
-     * grounds it stands, its porch, the guard's post and the board are not shown]. A dark timber frame with a slab
-     * porch, a lantern post, the guard's stool and two signs. It is a real Sorcerers' Door: walk through it and you
-     * come out of a matching door in the Hole.
-     */
-    private static void enFamilyDoor(Painter p, int x0, int x1, int z0, int z1) {
-        int dx = (x0 + x1) / 2, dz = (z0 + z1) / 2;
-        p.air(x0, 1, z0, x1, 6, z1);
-        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
-            p.set(x, 0, z, (x + z) % 3 == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState());
-        // The frame: dark oak posts either side, a beam over the door, a slab porch roof over both faces.
-        p.fill(dx - 1, 1, dz, dx - 1, 3, dz, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y));
-        p.fill(dx + 1, 1, dz, dx + 1, 3, dz, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y));
-        p.set(dx, 3, dz, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
-        p.fill(dx - 2, 4, dz - 1, dx + 2, 4, dz + 1, Painter.slab(Blocks.DARK_OAK_SLAB, false));
-        p.set(dx - 2, 4, dz, Painter.axis(Blocks.DARK_OAK_LOG, Direction.Axis.X));
-        p.set(dx + 2, 4, dz, Painter.axis(Blocks.DARK_OAK_LOG, Direction.Axis.X));
-        p.set(dx, 4, dz, Blocks.RED_MUSHROOM_BLOCK);
-        p.door(dx, 1, dz, com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get(), Direction.NORTH, false);
-        // The signs on the posts, facing the church.
-        p.sign(dx - 1, 2, dz - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "EN FAMILY", "DOOR", "To the Hole.", "Family only.");
-        p.sign(dx + 1, 2, dz - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "Use of the door", "is booked.", "Ask the man", "on duty.");
-        // The guard's post: a stool, a lantern on a fence, a barrel.
-        p.set(x1, 1, z0 + 1, Painter.stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, false));
-        p.set(x1, 1, z0, Blocks.BARREL);
-        p.set(x0, 1, z0 + 1, Blocks.DARK_OAK_FENCE);
-        p.lantern(x0, 2, z0 + 1, false);
-        p.set(x0, 1, z1 - 1, Blocks.POTTED_RED_MUSHROOM);
-    }
 
     /** The half-timbered house: x0..x1 by z0..z1, two storeys, gable to the front, a balcony on the upper floor. */
     private static void house(Painter p, int x0, int x1, int z0, int z1) {

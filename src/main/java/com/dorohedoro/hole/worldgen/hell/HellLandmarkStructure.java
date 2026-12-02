@@ -35,22 +35,32 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public final class HellLandmarkStructure extends Structure {
     /** The landmarks, their square size, and their painters. */
     public enum Landmark {
-        PRISON("prison", HellPrison.SIZE, HellPrison::paint, false),
-        STORE("store", HellStore.SIZE, HellStore::paint, false),
-        /** The Devil Church stands in the Sorcerers' World [CANON: in En's mansion], not Hell. */
-        CHURCH("church", HellChurch.SIZE, HellChurch::paint, true);
+        PRISON("prison", HellPrison.SIZE, HellPrison::paint, false, 34, 24),
+        STORE("store", HellStore.SIZE, HellStore::paint, false, 34, 24),
+        /**
+         * The Devil Church on its own. It no longer generates alone (no structure set): it stands inside En's Mansion
+         * [CANON]. Kept so worlds that already have one still load it.
+         */
+        CHURCH("church", HellChurch.SIZE, HellChurch::paint, true, 46, 24),
+        /** En's Mansion, the En Family's walled estate, with the Devil Church and the En Family Door inside. */
+        EN_MANSION("en_mansion", com.dorohedoro.hole.worldgen.sorcerer.EnMansion.SIZE,
+                com.dorohedoro.hole.worldgen.sorcerer.EnMansion::paint, true, com.dorohedoro.hole.worldgen.sorcerer.EnMansion.HEIGHT + 2, 36);
 
         public final String id;
         public final int size;
         final Consumer<Painter> painter;
         /** True for landmarks of the Sorcerers' World; the rest belong to Hell. */
         public final boolean sorcerersWorld;
+        /** How far above the floor the landmark reaches, and the most the ground may rise across its site. */
+        public final int height, maxRise;
 
-        Landmark(String id, int size, Consumer<Painter> painter, boolean sorcerersWorld) {
+        Landmark(String id, int size, Consumer<Painter> painter, boolean sorcerersWorld, int height, int maxRise) {
             this.id = id;
             this.size = size;
             this.painter = painter;
             this.sorcerersWorld = sorcerersWorld;
+            this.height = height;
+            this.maxRise = maxRise;
         }
 
         static Landmark byId(String id) {
@@ -66,6 +76,7 @@ public final class HellLandmarkStructure extends Structure {
     public static final ResourceKey<Structure> PRISON_KEY = key("hell_prison");
     public static final ResourceKey<Structure> STORE_KEY = key("hell_store");
     public static final ResourceKey<Structure> CHURCH_KEY = key("hell_church");
+    public static final ResourceKey<Structure> EN_MANSION_KEY = key("en_mansion");
 
     private static ResourceKey<Structure> key(String name) {
         return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, name));
@@ -102,7 +113,7 @@ public final class HellLandmarkStructure extends Structure {
             min = Math.min(min, h);
             max = Math.max(max, h);
         }
-        if (max - min > 24) return Optional.empty();
+        if (max - min > landmark.maxRise) return Optional.empty();
         int floorY = sum / count;
         long seed = context.seed() ^ chunk.toLong() * 0x9E3779B97F4A7C15L;
         return Optional.of(new GenerationStub(new BlockPos(x0, floorY, z0),
@@ -117,7 +128,7 @@ public final class HellLandmarkStructure extends Structure {
 
         public Piece(Landmark landmark, int x0, int z0, int floorY, long seed) {
             super(HellStructures.LANDMARK_PIECE.get(), 0, new BoundingBox(x0 - 2, floorY - 22, z0 - 2,
-                    x0 + landmark.size + 1, floorY + 34, z0 + landmark.size + 1));
+                    x0 + landmark.size + 1, floorY + landmark.height, z0 + landmark.size + 1));
             this.landmark = landmark;
             this.x0 = x0;
             this.z0 = z0;
@@ -125,6 +136,11 @@ public final class HellLandmarkStructure extends Structure {
             this.seed = seed;
             setOrientation(null);
         }
+
+        public Landmark landmark() { return landmark; }
+        public int x0() { return x0; }
+        public int z0() { return z0; }
+        public int floorY() { return floorY; }
 
         public Piece(CompoundTag tag) {
             super(HellStructures.LANDMARK_PIECE.get(), tag);

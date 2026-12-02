@@ -122,12 +122,17 @@ public final class RealmDoorBlock extends DoorBlock {
     @Nullable
     private BlockPos makeDoor(ServerLevel dest, BlockPos center, BlockState like, ServerPlayer player) {
         Direction facing = like.getValue(FACING);
-        for (int r = 0; r <= SEARCH; r += 2) {
-            for (int dx = -r; dx <= r; dx += 2) for (int dz = -r; dz <= r; dz += 2) {
-                if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
-                int x = center.getX() + dx, z = center.getZ() + dz;
-                BlockPos at = new BlockPos(x, PortalService.surfaceY(dest, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-                if (ground(dest, at, facing) && permitted(dest, at, facing, player)) return place(dest, at, like);
+        // First look for a clearing three wide, so the door stands free; only then settle for any gap it fits in.
+        // In Hell's spires the first open spot is often a one-block gully, and you step out facing a rock wall.
+        for (boolean roomy : new boolean[]{true, false}) {
+            for (int r = 0; r <= SEARCH; r += 2) {
+                for (int dx = -r; dx <= r; dx += 2) for (int dz = -r; dz <= r; dz += 2) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    int x = center.getX() + dx, z = center.getZ() + dz;
+                    BlockPos at = new BlockPos(x, PortalService.surfaceY(dest, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                    if (ground(dest, at, facing) && (!roomy || roomy(dest, at, facing)) && permitted(dest, at, facing, player))
+                        return place(dest, at, like);
+                }
             }
         }
         int y = Math.max(PortalService.surfaceY(dest, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ()),
@@ -169,6 +174,17 @@ public final class RealmDoorBlock extends DoorBlock {
         if (!level.isInWorldBounds(at) || !level.isInWorldBounds(at.above(2))) return false;
         for (BlockPos p : cells(at, facing)) if (!PortalService.clearable(level, p)) return false;
         for (BlockPos p : floor(at, facing)) if (!level.getBlockState(p).isFaceSturdy(level, p, Direction.UP)) return false;
+        return true;
+    }
+
+    /** Open ground three wide and five deep through the door, two blocks high, on a sturdy floor: room to step out. */
+    private static boolean roomy(ServerLevel level, BlockPos at, Direction facing) {
+        Direction side = facing.getClockWise();
+        for (int w = -1; w <= 1; w++) for (int k = -2; k <= 2; k++) {
+            BlockPos p = at.relative(side, w).relative(facing, k);
+            if (!PortalService.clearable(level, p) || !PortalService.clearable(level, p.above())) return false;
+            if (!level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) return false;
+        }
         return true;
     }
 

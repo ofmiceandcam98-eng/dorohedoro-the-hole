@@ -57,6 +57,7 @@ public final class SettlementTidy {
     private static void tidy(ServerLevel level, ChunkPos chunk) {
         BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ(),
                 chunk.getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getMaxBlockZ());
+        tidyLandmarks(level, chunk, box);
         for (StructureStart start : level.structureManager().startsForStructure(chunk, s -> s instanceof SorcererTownStructure)) {
             for (StructurePiece piece : start.getPieces()) {
                 if (!piece.getBoundingBox().intersects(box)) continue;
@@ -78,6 +79,27 @@ public final class SettlementTidy {
                         if (box.isInside(x, box.minY(), z)) clear(level, x, z, plot.floorY() - plot.walk(), plot.floorY() + plot.walk() + 16);
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * The same for the Sorcerers' World's landmark structures (En's Mansion): every tree block over the site goes,
+     * except in the estate's own park, whose trees are part of the build.
+     */
+    private static void tidyLandmarks(ServerLevel level, ChunkPos chunk, BoundingBox box) {
+        for (StructureStart start : level.structureManager().startsForStructure(chunk,
+                s -> s instanceof com.dorohedoro.hole.worldgen.hell.HellLandmarkStructure)) {
+            for (StructurePiece piece : start.getPieces()) {
+                if (!(piece instanceof com.dorohedoro.hole.worldgen.hell.HellLandmarkStructure.Piece lp) || !lp.landmark().sorcerersWorld) continue;
+                BoundingBox b = piece.getBoundingBox();
+                if (!b.intersects(box)) continue;
+                boolean estate = lp.landmark() == com.dorohedoro.hole.worldgen.hell.HellLandmarkStructure.Landmark.EN_MANSION;
+                for (int x = Math.max(b.minX(), box.minX()); x <= Math.min(b.maxX(), box.maxX()); x++)
+                    for (int z = Math.max(b.minZ(), box.minZ()); z <= Math.min(b.maxZ(), box.maxZ()); z++) {
+                        if (estate && EnMansion.ownGreenery(x - lp.x0(), z - lp.z0())) continue;
+                        clear(level, x, z, lp.floorY(), lp.floorY() + lp.landmark().height);
+                    }
             }
         }
     }

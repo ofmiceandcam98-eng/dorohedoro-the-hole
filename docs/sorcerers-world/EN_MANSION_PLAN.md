@@ -1,6 +1,7 @@
 # En's Mansion: research and build plan
 
-**Status:** not built yet. This is the next major landmark under `docs/ARCHITECTURE_QUALITY_DIRECTIVE.md`.
+**Status:** first build done (2026-12-02), `worldgen/sorcerer/EnMansion.java`. See "Built" below for what it has and
+what it still lacks.
 **Tags:** [CANON] means a wiki or manga source is cited. [RECON] means a believable extension. [AU] means a deliberate
 change, documented.
 
@@ -92,6 +93,65 @@ The Devil Church now has:
 - **the En Family Door** behind the church [CANON: the family's own door to the Hole, kept under guard]: a real
   Sorcerers' Door to the Hole in a dark timber frame, with a porch, a guard's stool, a lantern and signs. Where it
   stands and how it looks are [RECON]. It moves into the gatehouse when the estate is built.
+
+## Built (2026-12-02)
+
+`worldgen/sorcerer/EnMansion.java`, generated as the `en_mansion` landmark structure
+(`worldgen/structure/en_mansion.json`, `structure_set/en_mansions.json`). At most one per 64-chunk region, never
+within 10 chunks of a town, in settlement biomes. The standalone Devil Church no longer generates: it stands inside the
+estate.
+
+**References used:**
+- the manga panel (`reference/en_manor_manga_panel.jpg`): pale stacked blocks, rows of small dark windows, obelisks,
+  ducts, smoke, and the draped figure in front;
+- an anime frame (`reference/en_mansion_anime_spires.jpg`, an establishing shot from the 2020 anime). Reviews of
+  episode 11 mention "the spires of En's estate". [INTERPRETATION] I read this frame as the estate, but no caption
+  names it.
+
+**What it has** (112 × 112, about 104 tall):
+- **The wall:** a pale wall with a stone plinth and crenels, corner towers with spires, and a gatehouse with a pointed
+  arch, a raised portcullis, obelisks and signs.
+- **The grounds** [CANON: houses, cafés, parks, storage]:
+  - the avenue, plaza, cross lane, side lanes and back lane, with lamp posts;
+  - the park with its pond, benches, trees and three giant mushrooms [RECON: En's magic];
+  - the west row: an eatery, townhouses, a mask shop, a smoke parlour and a clinic;
+  - the east row: the goons' boarding house, a workshop, a tenement and a townhouse.
+  - The rows are the existing Sorcerers' World buildings.
+- **The draped figure** [CANON: in the panel, unexplained]: a ribbed tuff cone with a skull face, on the avenue axis.
+- **The palace:**
+  - four stacked tiers of pale sandstone, banded at every floor, with rows of small black windows, pilasters, ducts
+    with collars, chimneys with smoke;
+  - obelisk spires on every terrace;
+  - two cross-topped obelisks at the door, and a great spire with a gold cross [CANON look; RECON layout].
+- **Inside:**
+  - a seven-storey atrium with galleries, chandeliers and a giant mushroom in a pool;
+  - stairs up its west side, with guard rails, to the hall over it;
+  - ground floor: the vestibule, the goons' guardroom, the bookings office, kitchens, the dining hall, En's reception
+    room (dais, throne, banners, mushrooms), a strongroom and En's study;
+  - upper floors: officers' quarters, the film room ("MY YOUTH IN HELL") [CANON: En's film], a library, the stores,
+    the ballroom with doors to the terraces, and guest floors.
+- **The Devil Church** with its Hell Door, in the north-east of the grounds.
+- **The En Family Door** in its own gatehouse on the east lane: the door on a dais, the guards' desk and ledger, the
+  timetable, benches.
+- **People:** villagers as stand-ins: goons, a clerk, a cook and a cleric in the palace, plus the row buildings' own.
+- **Loot:** the existing town tables.
+
+**Tested** (Hell tour, `HellClientQa.mansion`):
+- the build census;
+- a survival-movement walk from the gate that reaches 22 places, the guest floors and the hall over the atrium
+  included;
+- the En Family Door taking a player to the Hole;
+- screenshots in `docs/evidence/sorcerers-world/`.
+
+**Still lacking:**
+- **Scale:** canon's mansion holds "a city"; this is a walled block of about 12 buildings. A second ring of streets is
+  the next step.
+- **Fidelity:** the palace is one stacked mass. Canon's is "hundreds of buildings" over its outside.
+- **The top:** the upper tiers past the hall over the atrium are reachable only by flying.
+- **People:** no named characters or goon NPCs, only villagers.
+- **The door's timetable:** the En Family Door has no opening times yet.
+- **Loot:** no dedicated loot.
+- **The Blue Night festival ground.**
 
 ## Open research
 

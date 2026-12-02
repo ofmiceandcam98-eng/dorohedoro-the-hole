@@ -45,7 +45,7 @@ Code: `worldgen/hell/HellStore.java`.
 - No shopkeeper NPC (the Store is a named Devil in canon).
 - The surroundings are thin.
 
-### Devil Church: Partial, in the wrong setting
+### Devil Church: Partial, now inside En's Mansion
 
 Code: `worldgen/hell/HellChurch.java`.
 
@@ -54,7 +54,8 @@ Code: `worldgen/hell/HellChurch.java`.
 - Inside: the nave, an altar and quarters.
 
 **Gaps:**
-- It generates on its own in Sorcerers' World towns. Canon puts it **in En's mansion setting**, which doesn't exist yet.
+- It used to generate on its own in Sorcerers' World towns. Since 2026-12-02 it stands inside En's Mansion [CANON]
+  and no longer generates alone.
 - Its Hell Door is in the basement, and the En Family Door (to the Hole) stands behind it, both real realm doors
   (2026-12-02). Both still have to move with the church into the En estate.
 
@@ -81,7 +82,8 @@ Code: `worldgen/sorcerer/SorcererBuildings.java`. There are 15 original types pl
 
 ### Not built yet
 
-- En's Mansion and its grounds (the top priority in this realm).
+- ~~En's Mansion and its grounds~~: first build done 2026-12-02 (see `docs/sorcerers-world/EN_MANSION_PLAN.md`,
+  "Built"). It is Partial: the scale and the "hundreds of buildings" are still to come.
 - Hydra Forest settlements.
 - Cross-Eyes hideouts in this realm.
 
