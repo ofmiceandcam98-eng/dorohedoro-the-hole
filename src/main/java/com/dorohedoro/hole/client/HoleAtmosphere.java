@@ -35,6 +35,29 @@ public final class HoleAtmosphere {
     private static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
         // The vanilla dimension-type key is used because the Hole is the actual Overworld.
         event.register(ResourceLocation.withDefaultNamespace("overworld"), new SmokeCoveredOverworld());
+        // Hell: no sun, moon, stars or clouds, only the biome's haze as the sky, as in the Nether.
+        event.register(ResourceLocation.fromNamespaceAndPath(com.dorohedoro.hole.Dorohedoro.MOD_ID, "hell"), new HellHaze());
+    }
+
+    /** Hell's sky: a heavy haze in the biome's fog colour, with nothing in it but the falling dead. */
+    private static final class HellHaze extends DimensionSpecialEffects {
+        private HellHaze() {
+            super(Float.NaN, true, SkyType.NONE, false, false);
+        }
+
+        @Override
+        public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
+            return fogColor;
+        }
+
+        @Override
+        public boolean isFoggyAt(int x, int y) {
+            return false;
+        }
+    }
+
+    private static boolean isHell(ClientLevel level) {
+        return level != null && level.dimension().equals(com.dorohedoro.hole.worldgen.RealmBiomes.HELL);
     }
 
     private static boolean isHole(ClientLevel level, net.minecraft.core.BlockPos at) {
@@ -63,6 +86,14 @@ public final class HoleAtmosphere {
     /** Pollution should obscure the distance, not make the player's next five blocks invisible. */
     private static void fogDistance(ViewportEvent.RenderFog event) {
         var minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (isHell(minecraft.level) && event.getType() == FogType.NONE) {
+            // Hell's haze: the spires fade out at middle distance, so the land always feels close and smothered.
+            float far = Math.min(112.0F, event.getFarPlaneDistance());
+            event.setNearPlaneDistance(far * 0.15F);
+            event.setFarPlaneDistance(far);
+            event.setCanceled(true);
+            return;
+        }
         if (minecraft.level == null || !isHole(minecraft.level, event.getCamera().getBlockPosition())) return;
         if (event.getType() != FogType.NONE) return;
         float far = Math.min(120.0F, event.getFarPlaneDistance());

@@ -1,13 +1,13 @@
 {
   "carvers": {},
-  "downfall": 0.0,
+  "downfall": 0,
   "effects": {
     "fog_color": 3814706,
     "foliage_color": 4077614,
     "grass_color": 4867128,
     "mood_sound": {
       "block_search_extent": 8,
-      "offset": 2.0,
+      "offset": 2,
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000
     },
@@ -24,7 +24,9 @@
   "features": [
     [],
     [],
-    [],
+    [
+      "dorohedoro:hell_horn_spires_scattered"
+    ],
     [],
     [],
     [],

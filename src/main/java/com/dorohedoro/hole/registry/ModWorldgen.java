@@ -34,11 +34,18 @@ public final class ModWorldgen {
     public static final Supplier<MapCodec<HellBiomeSource>> HELL_REALMS =
             BIOME_SOURCES.register("hell_realms", () -> HellBiomeSource.CODEC);
 
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+            DeferredRegister.create(Registries.FEATURE, Dorohedoro.MOD_ID);
+    /** Hell's horn-like mountains. */
+    public static final Supplier<com.dorohedoro.hole.worldgen.hell.HornSpireFeature> HORN_SPIRE = FEATURES.register("horn_spire",
+            () -> new com.dorohedoro.hole.worldgen.hell.HornSpireFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+
     private ModWorldgen() {}
 
     public static void register(IEventBus modBus) {
         CHUNK_GENERATORS.register(modBus);
         BIOME_SOURCES.register(modBus);
+        FEATURES.register(modBus);
         // Sorcerers' World cities, towns and hamlets.
         com.dorohedoro.hole.worldgen.sorcerer.SorcererStructures.register(modBus);
     }
