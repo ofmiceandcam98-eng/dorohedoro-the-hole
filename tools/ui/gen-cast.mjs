@@ -805,38 +805,41 @@ function kikurage() {
 // the shell]. His own model (JonsonParts.java, written here) and his own 128x128 sheet, life size: 43 pixels tall.
 // Model space as the vanilla mobs': y down, the feet at y = 24, the front is -z.
 // ---------------------------------------------------------------------------------------------------------------
-const spike = (name, y, side = -1) => N(name, 0, 0, side < 0 ? [-2, -0.5, -0.5, 2, 1, 1] : [0, -0.5, -0.5, 2, 1, 1], [side * 1, y, 0], [0, 0, side * 30]);
-const claw = name => N(name, 0, 0, [-1, 0, -0.5, 2, 2, 1], [0, 7, 0], [0, 0, 0], {}, [
+const spike = (name, y, off = 1, side = -1) => N(name, 0, 0, side < 0 ? [-2, -0.5, -0.5, 2, 1, 1] : [0, -0.5, -0.5, 2, 1, 1], [side * off, y, 0], [0, 0, side * 30]);
+const claw = name => N(name, 0, 0, [-1, 0, -1, 2, 2, 2], [0, 7, 0], [0, 0, 0], {}, [
   N(name + '_hook', 0, 0, [-0.5, 0, -0.5, 1, 3, 1], [-0.6, 1.8, 0], [0, 0, 28]),
   N(name + '_hook2', 0, 0, [-0.5, 0, -0.5, 1, 3, 1], [0.6, 1.8, 0], [0, 0, -28]),
 ]);
-const arm = (name, pivot, up, fore) => N(name, 0, 0, [-1, 0, -1, 2, 7, 2], pivot, [0, 0, up], {}, [
-  spike(name + '_spike', 3.5),
-  N(name + '_fore', 0, 0, [-1, 0, -1, 2, 7, 2], [0, 7, 0], [0, 0, fore], {}, [spike(name + '_fore_spike', 2), spike(name + '_fore_spike2', 5), claw(name + '_claw')]),
+/** An arm: the upper segment (3 thick) and forearm (2 thick), each turned by its own [x, y, z] rotation. */
+const arm = (name, pivot, upper, fore) => N(name, 0, 0, [-1.5, 0, -1.5, 3, 7, 3], pivot, upper, {}, [
+  spike(name + '_spike', 3.5, 1.5),
+  N(name + '_fore', 0, 0, [-1, 0, -1, 2, 7, 2], [0, 7, 0], fore, {}, [spike(name + '_fore_spike', 2), spike(name + '_fore_spike2', 5), claw(name + '_claw')]),
 ]);
 const JONSON = [
-  // The shell, an upright egg: its widest about the middle, tapering to the shoulders and to a point between the legs.
-  N('body', 0, 0, [-8, -5, -3.5, 16, 10, 7], [0, 0, 0], [0, 0, 0], {}, [
-    N('shell_cap', 0, 0, [-3, -13, -2, 6, 2, 4]),
-    N('shell_top', 0, 0, [-5.5, -11, -2.5, 11, 3, 5]),
-    N('shell_upper', 0, 0, [-7, -8, -3, 14, 3, 6]),
-    N('shell_lower', 0, 0, [-7, 5, -3, 14, 3, 6]),
-    N('shell_low', 0, 0, [-5.5, 8, -2.5, 11, 3, 5]),
-    N('shell_tip', 0, 0, [-3.5, 11, -2, 7, 3, 4]),
-    N('shell_point', 0, 0, [-1.5, 14, -1.5, 3, 2, 3]),
-    N('cercus_r', 0, 0, [-1, 0, -1, 2, 7, 2], [-4.5, 10.5, 1.5], [0, 0, 25], {}, [N('cercus_r_tip', 0, 0, [-0.5, 0, -0.5, 1, 3, 1], [0, 7, 0])]),
-    arm('arm_a_r', [-6, -9, -1], 120, 50),
-    arm('arm_b_r', [-7.5, -2, -1], 100, -60),
+  // The shell, an upright egg: widest about the middle, tapering to the shoulders and to a point between the legs. He
+  // stands hunched, leaning forward over his feet, the head carried with the shell.
+  N('body', 0, 0, [-9, -5, -5, 18, 10, 10], [0, 0, 0], [10, 0, 0], {}, [
+    N('shell_cap', 0, 0, [-4, -13, -3, 8, 2, 6]),
+    N('shell_top', 0, 0, [-6, -11, -4, 12, 3, 8]),
+    N('shell_upper', 0, 0, [-8, -8, -4.5, 16, 3, 9]),
+    N('shell_lower', 0, 0, [-8, 5, -4.5, 16, 3, 9]),
+    N('shell_low', 0, 0, [-6, 8, -4, 12, 3, 8]),
+    N('shell_tip', 0, 0, [-4, 11, -3, 8, 3, 6]),
+    N('shell_point', 0, 0, [-2, 14, -2, 4, 2, 4]),
+    N('cercus_r', 0, 0, [-1, 0, -1, 2, 7, 2], [-5.5, 10.5, 2], [0, 0, 25], {}, [N('cercus_r_tip', 0, 0, [-0.5, 0, -0.5, 1, 3, 1], [0, 7, 0])]),
+    // The top pair reach forward, claws ready; the lower pair hang at the sides, a little forward.
+    arm('arm_a_r', [-6.5, -8.5, -2], [-70, 0, 25], [45, 0, -10]),
+    arm('arm_b_r', [-9, -2, -1.5], [-25, 0, 32], [-25, 0, -22]),
+    N('head', 0, 0, [-3.5, -7, -3.5, 7, 7, 7], [0, -13, -2], [-10, 0, 0], {}, [
+      N('jaw', 0, 0, [-2.5, 0, -4.5, 5, 3, 4], [0, -0.5, -0.5]),
+    ]),
   ]),
-  N('head', 0, 0, [-3, -6, -3, 6, 6, 6], [0, -13, -1.5], [0, 0, 0], {}, [
-    N('jaw', 0, 0, [-2, 0, -4, 4, 3, 4], [0, -0.5, 0]),
-  ]),
-  N('leg_r', 0, 0, [-1, 0, -1, 2, 8, 2], [-3.5, 4.4, 1], [0, 0, 18], {}, [
-    spike('leg_r_spike', 4),
-    N('leg_r_shin', 0, 0, [-1, 0, -1, 2, 6, 2], [0, 8, 0], [0, 0, -18], {}, [
-      spike('leg_r_shin_spike', 1.5), spike('leg_r_shin_spike2', 4),
-      N('leg_r_sock', 0, 0, [-1.5, 0, -1.5, 3, 3, 3], [0, 6, 0], [0, 0, 0], {}, [
-        N('leg_r_shoe', 0, 0, [-2, 0, -4.5, 4, 3, 6], [0, 3, 0]),
+  N('leg_r', 0, 0, [-1.5, 0, -1.5, 3, 8, 3], [-3.5, 4.4, 1], [0, 0, 18], {}, [
+    spike('leg_r_spike', 4, 1.5),
+    N('leg_r_shin', 0, 0, [-1.5, 0, -1.5, 3, 6, 3], [0, 8, 0], [0, 0, -18], {}, [
+      spike('leg_r_shin_spike', 1.5, 1.5), spike('leg_r_shin_spike2', 4, 1.5),
+      N('leg_r_sock', 0, 0, [-2, 0, -2, 4, 3, 4], [0, 6, 0], [0, 0, 0], {}, [
+        N('leg_r_shoe', 0, 0, [-2.5, 0, -5, 5, 3, 7], [0, 3, 0]),
       ]),
     ]),
   ]),

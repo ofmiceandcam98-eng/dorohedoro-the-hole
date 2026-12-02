@@ -31,12 +31,12 @@ public final class JonsonRenderer extends MobRenderer<CastEntity, JonsonRenderer
 
     public static final class Model extends HierarchicalModel<CastEntity> {
         private final ModelPart root, body, head, legR, legL, armAR, armAL, armBR, armBL, foreAR, foreAL, foreBR, foreBL;
-        private final float armARz, armALz, armBRz, armBLz, foreARz, foreALz, foreBRz, foreBLz;
+        private final float armARz, armALz, armBRz, armBLz, foreARz, foreALz, foreBRz, foreBLz, armAx, foreAx, headX;
 
         public Model(ModelPart root) {
             this.root = root;
             body = root.getChild("body");
-            head = root.getChild("head");
+            head = body.getChild("head");
             legR = root.getChild("leg_r");
             legL = root.getChild("leg_l");
             armAR = body.getChild("arm_a_r");
@@ -55,6 +55,9 @@ public final class JonsonRenderer extends MobRenderer<CastEntity, JonsonRenderer
             foreALz = foreAL.zRot;
             foreBRz = foreBR.zRot;
             foreBLz = foreBL.zRot;
+            armAx = armAR.xRot;
+            foreAx = foreAR.xRot;
+            headX = head.xRot;
         }
 
         @Override
@@ -65,7 +68,7 @@ public final class JonsonRenderer extends MobRenderer<CastEntity, JonsonRenderer
         @Override
         public void setupAnim(CastEntity e, float limbSwing, float amount, float age, float yaw, float pitch) {
             head.yRot = yaw * Mth.DEG_TO_RAD * 0.6F;
-            head.xRot = pitch * Mth.DEG_TO_RAD * 0.6F;
+            head.xRot = headX + pitch * Mth.DEG_TO_RAD * 0.6F;
             // A heavy, bow-legged waddle: the legs swing, the shell rocks from side to side.
             float walk = limbSwing * 0.5F;
             legR.xRot = Mth.cos(walk) * 0.9F * amount;
@@ -74,12 +77,15 @@ public final class JonsonRenderer extends MobRenderer<CastEntity, JonsonRenderer
             // The arms never quite hold still, as an insect's don't; they reach when he walks or attacks.
             float twitch = Mth.sin(age * 0.18F) * 0.08F;
             float reach = attackTime > 0 ? Mth.sin(attackTime * Mth.PI) * 0.6F : 0F;
-            armAR.zRot = armARz + twitch - reach;
-            armAL.zRot = armALz - twitch + reach;
+            // The top pair strike forward and up when he attacks.
+            armAR.zRot = armARz + twitch;
+            armAL.zRot = armALz - twitch;
+            armAR.xRot = armAL.xRot = armAx - reach + Mth.cos(walk) * 0.1F * amount;
             armBR.zRot = armBRz - twitch * 0.7F + Mth.cos(walk) * 0.15F * amount;
             armBL.zRot = armBLz + twitch * 0.7F + Mth.cos(walk) * 0.15F * amount;
-            foreAR.zRot = foreARz + Mth.sin(age * 0.23F + 1F) * 0.1F + reach * 0.8F;
-            foreAL.zRot = foreALz - Mth.sin(age * 0.23F + 2F) * 0.1F - reach * 0.8F;
+            foreAR.zRot = foreARz + Mth.sin(age * 0.23F + 1F) * 0.1F;
+            foreAL.zRot = foreALz - Mth.sin(age * 0.23F + 2F) * 0.1F;
+            foreAR.xRot = foreAL.xRot = foreAx - reach * 0.8F;
             foreBR.zRot = foreBRz + Mth.sin(age * 0.2F + 3F) * 0.1F;
             foreBL.zRot = foreBLz - Mth.sin(age * 0.2F + 4F) * 0.1F;
         }
