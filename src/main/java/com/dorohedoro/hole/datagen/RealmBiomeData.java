@@ -70,6 +70,9 @@ final class RealmBiomeData {
     private static final ResourceKey<PlacedFeature> HORN_SPIRES_SCATTERED = placed("hell_horn_spires_scattered");
     private static final ResourceKey<PlacedFeature> HORN_SPIRES_RARE = placed("hell_horn_spires_rare");
 
+    private static final ResourceKey<ConfiguredFeature<?, ?>> CRATER_C = configured("hell_crater");
+    private static final ResourceKey<PlacedFeature> CRATERS = placed("hell_craters");
+
     private RealmBiomeData() {}
 
     private static ResourceKey<ConfiguredFeature<?, ?>> configured(String name) {
@@ -90,6 +93,8 @@ final class RealmBiomeData {
         ore(context, HELL_GOLD_C, Blocks.DEEPSLATE_GOLD_ORE, 9);
         ore(context, HELL_REDSTONE_C, Blocks.DEEPSLATE_REDSTONE_ORE, 8);
         ore(context, HELL_DIAMOND_C, Blocks.DEEPSLATE_DIAMOND_ORE, 7);
+        FeatureUtils.register(context, CRATER_C, com.dorohedoro.hole.registry.ModWorldgen.HELL_CRATER.get(),
+                net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE);
         FeatureUtils.register(context, HORN_SPIRE_C, com.dorohedoro.hole.registry.ModWorldgen.HORN_SPIRE.get(),
                 net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE);
     }
@@ -107,6 +112,10 @@ final class RealmBiomeData {
         vein(context, features, HELL_GOLD, HELL_GOLD_C, 8, -60, 70);
         vein(context, features, HELL_REDSTONE, HELL_REDSTONE_C, 8, -60, 40);
         vein(context, features, HELL_DIAMOND, HELL_DIAMOND_C, 5, -60, 24);
+        // About one crater in every two chunks, on every open Hell surface.
+        PlacementUtils.register(context, CRATERS, features.getOrThrow(CRATER_C), List.of(
+                net.minecraft.world.level.levelgen.placement.RarityFilter.onAverageOnceEvery(2), InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome()));
         spires(context, features, HORN_SPIRES_DENSE, 3);
         spires(context, features, HORN_SPIRES_SCATTERED, 9);
         spires(context, features, HORN_SPIRES_RARE, 24);
@@ -316,7 +325,11 @@ final class RealmBiomeData {
             generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, vein);
         }
         generation.addFeature(GenerationStep.Decoration.FLUID_SPRINGS, MiscOverworldPlacements.SPRING_LAVA);
-        if (spires != null) generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, spires);
+        if (spires != null) {
+            // Craters first, so spires stand on the pitted ground rather than being carved by it.
+            generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, CRATERS);
+            generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, spires);
+        }
         return generation;
     }
 }

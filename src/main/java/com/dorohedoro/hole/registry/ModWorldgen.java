@@ -40,6 +40,10 @@ public final class ModWorldgen {
     public static final Supplier<com.dorohedoro.hole.worldgen.hell.HornSpireFeature> HORN_SPIRE = FEATURES.register("horn_spire",
             () -> new com.dorohedoro.hole.worldgen.hell.HornSpireFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
 
+    /** Hell's craters, strewn with the dead and sometimes En's mushrooms. */
+    public static final Supplier<com.dorohedoro.hole.worldgen.hell.HellCraterFeature> HELL_CRATER = FEATURES.register("hell_crater",
+            () -> new com.dorohedoro.hole.worldgen.hell.HellCraterFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+
     private ModWorldgen() {}
 
     public static void register(IEventBus modBus) {
