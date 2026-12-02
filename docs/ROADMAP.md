@@ -1,22 +1,36 @@
-# Roadmap (status as of Pass 78, 2026-11-26)
+# Roadmap (status as of BETA 0.5.1, 2026-12-02)
 
-The current handoff is `docs/PASS71_HANDOFF.md`. Older checkpoint notes are under History at the end of this file.
+The current handoffs are `docs/HANDOFF_NEXT_ASSISTANT.md` (start here) and `docs/PASS71_HANDOFF.md` (§18 to §20 cover the
+militia, headquarters, clothing and doors). Older checkpoint notes are under History at the end of this file.
 
-The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified` and `server_verified`. Evidence for anything past `implemented` is in `docs/TEST_RESULTS.md`.
+The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified` and `server_verified`. Evidence for anything past `implemented` is in `docs/TEST_RESULTS.md` and `docs/evidence/`.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project audit | Done, see `docs/PROJECT_AUDIT.md` |
-| 2 | Hole sandbox foundation | **client_verified, server_verified** (city at world_detail_version 56; server QA on seeds 8675309, 12345 and 42 in Pass 78). Continuing |
-| 3 | Sorcerers' World and Hell generation | Hell: **client_verified** (Pass 78: biomes, no rain, ores, Hell Rock mines and drops). Sorcerers' World: new worlds use vanilla Overworld terrain and biomes (old saves keep v1). Never rains. Settlements (cities, towns, hamlets, rare capitals) with 16 building types, including the community-built Exchange. Server QA verified on two seeds; seen in the client. See `docs/sorcerers-world/` |
-| 4 | Portals | Artificial Door, Devil Gate, Smoke Door, Door Linking Key, return travel and door reopening: **client_verified** (Pass 78, `-Pqa_mode=doors`, 8 of 8). En Family Door: **planned** |
-| 5 | Resources, crafting, wood sources, gyoza | Planned |
-| 6 | Structures, NPCs, trading, environment | Partly implemented: Cross-Eye camps, faction standing and villager trades are **client_verified** (Pass 78) |
-| 7 | Combat, magic, masks, hostile sorcerers | In progress through the queued magic system (see `docs/PASS71_HANDOFF.md`) |
-| 8 | Optimization and full survival testing | Planned |
-| Deferred | Ash-Snow, Sludge-Ice, environmental poisoning, Cross-Eye camps, faction/villager overhaul | **Implemented and client_verified** (Pass 78, `docs/PASS78_DEFERRED_FEATURES.md`) |
-| Deferred | FTB Quests integration | **Implemented and client_verified** with the real FTB mods (Pass 78, `docs/FTB_QUESTS_INTEGRATION.md`) |
+| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 58: v57 adds militia headquarters, v58 the Cross-Eyes headquarters; older worlds keep their own version. Continuing |
+| 2.5 | Sewer–cave hybrid | **Implemented only.** Still to verify in the real client (see below) |
+| 3 | Sorcerers' World and Hell generation | Hell: **client_verified**. Sorcerers' World: vanilla Overworld terrain, never rains, its own cities, towns, hamlets and capitals in place of villages (16 building types, including the community-built Exchange). **server_verified** on two seeds, seen in the client. World seeds drive both realms |
+| 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). **En Family Door: planned** |
+| 5 | Resources, crafting, wood sources, gyoza | **Planned** |
+| 6 | Structures, NPCs, trading, environment | **Mostly client_verified:** Cross-Eyes headquarters (gang of 6 to 8); the Hole Militia (5 ranks, patrols that grow with the restoration stage, headquarters with garrisons of 6 to 8); faction standing for residents, the Cross-Eyes and the militia, with opposed gains; trades that differ by rank and dealer role; faction clothing drops; a Factions tab in the menu. Still open: militia restoration quests, historical records, a ruined original headquarters, recruitment |
+| 7 | Combat, magic, masks, hostile sorcerers | **In progress** through the queued magic system. Open: sorcerer masks, hostile sorcerers, rare powers, smoke equipment, magic types beyond the first six |
+| 8 | Optimization and full survival testing | **Planned** |
+| Deferred | Ash-Snow, Sludge-Ice, environmental poisoning, faction and villager overhaul | **Implemented and client_verified** (Pass 78, `docs/PASS78_DEFERRED_FEATURES.md`) |
+| Deferred | FTB Quests integration | First batch (30 quests, 4 chapters) **client_verified**. Open: grow to about 150 to 200 quests in 15 chapters, including the militia restoration |
 | Queued | Complete magic system. Expands Phase 7 | In progress |
+
+## Open items, in rough order of size
+
+1. **Phase 5:** resources, crafting chains, wood sources in the Hole, and gyoza. The quest book is waiting on these.
+2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
+3. **The militia's own content:** restoration quests, so the stage moves through play, not only by command
+   (`/dorohedoro militia stage`); historical records; a ruined original headquarters; recruitment.
+4. **The quest book:** from 30 to about 150 to 200 quests.
+5. **The En Family Door.**
+6. **Phase 8:** optimization and a full survival playthrough.
+7. **Checks still owed:** verify Phase 2.5 in the real client. The server QA checks `multiple_districts` and
+   `resource_sugar_cane` have always failed on the small test map.
 
 ## Queued: complete magic system
 
