@@ -1,0 +1,8 @@
+{
+  "type": "dorohedoro:hell_landmark",
+  "landmark": "church",
+  "biomes": "#dorohedoro:has_structure/hell_church",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

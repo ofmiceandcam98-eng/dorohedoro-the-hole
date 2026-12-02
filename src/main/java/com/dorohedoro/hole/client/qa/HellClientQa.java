@@ -77,7 +77,9 @@ final class HellClientQa {
             prison(mc, server, t - PRISON);
         } else if (t >= STORE && t < STORE + 300 && server != null) {
             store(mc, server, t - STORE);
-        } else if (t == STORE + 310) {
+        } else if (t >= CHURCH && t < CHURCH + 300 && server != null) {
+            church(mc, server, t - CHURCH);
+        } else if (t == CHURCH + 310) {
             log("hell tour complete, quitting");
             mc.stop();
         }
@@ -85,6 +87,48 @@ final class HellClientQa {
 
     private static final int PRISON = START + STOPS.length * STEP + 10;
     private static final int STORE = PRISON + 470;
+    private static final int CHURCH = STORE + 310;
+    private static int cx, cz, cy;
+    private static boolean churchFound;
+
+    /** A Devil Church: find the nearest, check its crosses, altar and garden, photograph the front, nave and roof. */
+    private static void church(Minecraft mc, MinecraftServer server, int phase) {
+        if (phase == 0) server.execute(() -> {
+            ServerLevel hell = server.getLevel(RealmBiomes.HELL);
+            var registry = hell.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+            var holder = registry.getHolderOrThrow(com.dorohedoro.hole.worldgen.hell.HellLandmarkStructure.CHURCH_KEY);
+            var near = hell.getChunkSource().getGenerator().findNearestMapStructure(hell, net.minecraft.core.HolderSet.direct(holder),
+                    new BlockPos(0, 80, 0), 100, false);
+            if (near == null) { log("FAIL hell_church_found: none within 1600 blocks"); churchFound = false; return; }
+            BlockPos at = near.getFirst();
+            var start = hell.structureManager().getStartForStructure(net.minecraft.core.SectionPos.of(at), holder.value(), hell.getChunk(at));
+            if (start == null || !start.isValid()) { log("FAIL hell_church_found: no start at " + at.toShortString()); churchFound = false; return; }
+            var box = start.getBoundingBox();
+            cx = box.minX() + 2;
+            cz = box.minZ() + 2;
+            cy = box.minY() + 22;
+            for (int dx = -1; dx <= 3; dx++) for (int dz = -1; dz <= 3; dz++) hell.getChunk((cx >> 4) + dx, (cz >> 4) + dz);
+            int gold = 0, fruit = 0, glass = 0, offerings = 0;
+            for (BlockPos p : BlockPos.betweenClosed(cx, cy - 2, cz - 1, cx + 30, cy + 42, cz + 30)) {
+                var st = hell.getBlockState(p);
+                if (st.is(Blocks.GOLD_BLOCK)) gold++;
+                else if (st.is(Blocks.SHROOMLIGHT)) fruit++;
+                else if (st.is(Blocks.RED_STAINED_GLASS_PANE) || st.is(Blocks.BLACK_STAINED_GLASS_PANE)) glass++;
+                else if (st.is(Blocks.CHEST) && hell.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
+                        && c.getLootTable() != null && c.getLootTable().location().getPath().equals("chests/hell_church")) offerings++;
+            }
+            churchFound = true;
+            log((gold >= 10 && fruit >= 4 && glass >= 40 && offerings >= 1 ? "PASS" : "FAIL") + " hell_church_built: at " + cx + ", " + cy + ", " + cz
+                    + "; " + gold + " gold blocks, " + fruit + " glowing fruit, " + glass + " window panes, " + offerings + " offerings chest");
+            server.getPlayerList().getPlayers().get(0).teleportTo(hell, cx + 15.5, cy + 6, cz - 14.5, 0F, 2F);
+        });
+        if (!churchFound) return;
+        if (phase == 100) shot(mc, "hell-church-front");
+        else if (phase == 110) tp(server, cx + 15.5, cy + 2, cz + 8.5, 0F, 4F);
+        else if (phase == 180) shot(mc, "hell-church-nave");
+        else if (phase == 190) tp(server, cx + 22.5, cy + 37, cz + 21.5, -135F, 25F);
+        else if (phase == 260) shot(mc, "hell-church-roof-garden");
+    }
     private static int sx, sz, sy;
     private static boolean storeFound;
 

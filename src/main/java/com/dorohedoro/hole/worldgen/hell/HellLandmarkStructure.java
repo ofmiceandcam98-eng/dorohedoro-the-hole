@@ -36,7 +36,8 @@ public final class HellLandmarkStructure extends Structure {
     /** The landmarks, their square size, and their painters. */
     public enum Landmark {
         PRISON("prison", HellPrison.SIZE, HellPrison::paint),
-        STORE("store", HellStore.SIZE, HellStore::paint);
+        STORE("store", HellStore.SIZE, HellStore::paint),
+        CHURCH("church", HellChurch.SIZE, HellChurch::paint);
 
         public final String id;
         public final int size;
@@ -60,6 +61,7 @@ public final class HellLandmarkStructure extends Structure {
 
     public static final ResourceKey<Structure> PRISON_KEY = key("hell_prison");
     public static final ResourceKey<Structure> STORE_KEY = key("hell_store");
+    public static final ResourceKey<Structure> CHURCH_KEY = key("hell_church");
 
     private static ResourceKey<Structure> key(String name) {
         return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, name));
