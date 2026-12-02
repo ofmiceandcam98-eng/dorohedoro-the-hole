@@ -44,7 +44,8 @@ Sorcerers' Door to the Hole [CANON door, RECON look].
 **The cast** (`entity/CastEntity`). En's family (En, Shin, Noi, Ebisu, Fujita, Turkey and Kikurage) live in En's
 Mansion. The named Devils (Chidaruma, Haru, Duston, Moroku, GuraGura and Beelzebub) and six lesser Devils are at home
 in the Devils' Hall. The landmarks place them and spawn eggs make more; none spawn naturally. Devils are invulnerable
-[CANON]. Struck, they answer with their own magic, and Chidaruma just flicks you away. The family turn on whoever
+[CANON]. Struck, they answer with their own magic, and Chidaruma just flicks you away. Jonson, Kasukabe's giant cockroach
+[CANON], is one of the cast too, with his own life-size model; he belongs in the Hole. The family turn on whoever
 strikes one of them. Their looks, the model parts and the masks all come from one generator:
 `node tools/ui/gen-cast.mjs` writes the skins, `CastParts.java` and `MaskParts.java`. Run it again after any change.
 

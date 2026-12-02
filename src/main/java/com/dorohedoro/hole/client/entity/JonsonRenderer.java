@@ -1,0 +1,87 @@
+package com.dorohedoro.hole.client.entity;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.entity.CastEntity;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+/**
+ * Jonson [CANON: Professor Kasukabe's assistant, a Hole sewer cockroach grown to 268 cm on the smoke in the waste water;
+ * upright on his hind legs, a grey oval shell, two pairs of spiked arms, a glossy black head over a mouth of human teeth,
+ * ripped red high-tops]. Life size; the model and its UVs come from {@code tools/ui/gen-cast.mjs} ({@link JonsonParts}).
+ */
+public final class JonsonRenderer extends MobRenderer<CastEntity, JonsonRenderer.Model> {
+    public static final ModelLayerLocation LAYER =
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "jonson"), "main");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "textures/entity/cast/jonson.png");
+
+    public JonsonRenderer(EntityRendererProvider.Context context) {
+        super(context, new Model(context.bakeLayer(LAYER)), 0.8F);
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(CastEntity entity) {
+        return TEXTURE;
+    }
+
+    public static final class Model extends HierarchicalModel<CastEntity> {
+        private final ModelPart root, body, head, legR, legL, armAR, armAL, armBR, armBL, foreAR, foreAL, foreBR, foreBL;
+        private final float armARz, armALz, armBRz, armBLz, foreARz, foreALz, foreBRz, foreBLz;
+
+        public Model(ModelPart root) {
+            this.root = root;
+            body = root.getChild("body");
+            head = root.getChild("head");
+            legR = root.getChild("leg_r");
+            legL = root.getChild("leg_l");
+            armAR = body.getChild("arm_a_r");
+            armAL = body.getChild("arm_a_l");
+            armBR = body.getChild("arm_b_r");
+            armBL = body.getChild("arm_b_l");
+            foreAR = armAR.getChild("arm_a_r_fore");
+            foreAL = armAL.getChild("arm_a_l_fore");
+            foreBR = armBR.getChild("arm_b_r_fore");
+            foreBL = armBL.getChild("arm_b_l_fore");
+            armARz = armAR.zRot;
+            armALz = armAL.zRot;
+            armBRz = armBR.zRot;
+            armBLz = armBL.zRot;
+            foreARz = foreAR.zRot;
+            foreALz = foreAL.zRot;
+            foreBRz = foreBR.zRot;
+            foreBLz = foreBL.zRot;
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(CastEntity e, float limbSwing, float amount, float age, float yaw, float pitch) {
+            head.yRot = yaw * Mth.DEG_TO_RAD * 0.6F;
+            head.xRot = pitch * Mth.DEG_TO_RAD * 0.6F;
+            // A heavy, bow-legged waddle: the legs swing, the shell rocks from side to side.
+            float walk = limbSwing * 0.5F;
+            legR.xRot = Mth.cos(walk) * 0.9F * amount;
+            legL.xRot = Mth.cos(walk + Mth.PI) * 0.9F * amount;
+            body.zRot = Mth.cos(walk) * 0.06F * amount;
+            // The arms never quite hold still, as an insect's don't; they reach when he walks or attacks.
+            float twitch = Mth.sin(age * 0.18F) * 0.08F;
+            float reach = attackTime > 0 ? Mth.sin(attackTime * Mth.PI) * 0.6F : 0F;
+            armAR.zRot = armARz + twitch - reach;
+            armAL.zRot = armALz - twitch + reach;
+            armBR.zRot = armBRz - twitch * 0.7F + Mth.cos(walk) * 0.15F * amount;
+            armBL.zRot = armBLz + twitch * 0.7F + Mth.cos(walk) * 0.15F * amount;
+            foreAR.zRot = foreARz + Mth.sin(age * 0.23F + 1F) * 0.1F + reach * 0.8F;
+            foreAL.zRot = foreALz - Mth.sin(age * 0.23F + 2F) * 0.1F - reach * 0.8F;
+            foreBR.zRot = foreBRz + Mth.sin(age * 0.2F + 3F) * 0.1F;
+            foreBL.zRot = foreBLz - Mth.sin(age * 0.2F + 4F) * 0.1F;
+        }
+    }
+}

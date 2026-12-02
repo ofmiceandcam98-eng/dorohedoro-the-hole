@@ -92,6 +92,7 @@ public final class ModEntities {
                 EntityType.Builder<com.dorohedoro.hole.entity.CastEntity> b = EntityType.Builder.<com.dorohedoro.hole.entity.CastEntity>of(
                         (type, level) -> new com.dorohedoro.hole.entity.CastEntity(type, level, who), MobCategory.CREATURE).clientTrackingRange(10);
                 if (who == com.dorohedoro.hole.entity.CastEntity.Who.KIKURAGE) b.sized(0.5F, 0.6F);
+                else if (who == com.dorohedoro.hole.entity.CastEntity.Who.JONSON) b.sized(1.2F, 2.7F).eyeHeight(2.45F);
                 else b.sized(0.6F * who.scale, 1.95F * who.scale).eyeHeight(1.62F * who.scale);
                 if (who.devil()) b.fireImmune();
                 return b.build("dorohedoro:" + who.id);

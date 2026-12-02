@@ -75,8 +75,14 @@ const GROUPS = {
   // Fujita's tengu nose and his ushanka's flaps [CANON].
   tengu: { parent: 'head', parts: [N('tengu_nose', 116, 31, [-0.5, -0.5, -4, 1, 1, 4], [0, -4.5, -4.4], [-12, 0, 0])] },
   flaps: { parent: 'head', both: true, parts: [N('flap_r', 110, 42, [-0.5, 0, -2, 1, 4, 4], [-4.6, -5.5, 0], [0, 0, 6])] },
-  // Shin's heart-shaped mask: the two lobes over the brow [CANON shape, RECON detail].
-  heart: { parent: 'head', both: true, parts: [N('lobe_r', 110, 38, [-1.5, -2, -0.5, 3, 2, 1], [-2, -7.6, -4.7], [0, 0, -14])] },
+  // Shin's mask is a human heart over his whole head [CANON: anime]: the great vessels stand up out of the crown (the
+  // aorta, the pulmonary trunk, the vena cava) and the atria bulge at the upper sides.
+  heart: { parent: 'head', parts: [
+    N('aorta', 64, 100, [-1.5, -5, -1.5, 3, 5, 3], [-0.8, -7.6, 0.4], [-14, 0, 10]),
+    N('pulmonary', 76, 100, [-1, -4, -1, 2, 4, 2], [2.0, -7.6, -1.0], [8, 0, -24]),
+    N('cava', 84, 100, [-1, -3, -1, 2, 3, 2], [1.2, -7.6, 2.6], [-25, 0, -8]),
+  ] },
+  auricles: { parent: 'head', both: true, parts: [N('auricle_r', 92, 100, [-1.6, -2, -2, 2, 4, 4], [-4.2, -6.0, -0.5], [0, 0, 10])] },
   // Ebisu's skull mask with horns out of both sides [CANON: manga].
   side_horns: { parent: 'head', both: true, parts: [N('side_horn_r', 118, 38, [-3, -0.5, -0.5, 3, 1, 1], [-4.4, -5.5, -2.5], [0, 0, 0], {},
     [N('side_horn_r_tip', 122, 41, [-0.5, -2, -0.5, 1, 2, 1], [-3, 0, 0], [0, 0, -15])])] },
@@ -173,7 +179,7 @@ if (!preview) fs.writeFileSync(path.join(ROOT, 'src/main/java/com/dorohedoro/hol
 // MaskParts.java; the textures and item icons are painted in section 3 from the same mask art as the skins.
 // ---------------------------------------------------------------------------------------------------------------
 const MASK_GROUPS = {
-  en: ['muzzle', 'filters'], shin: ['heart'], noi: [], ebisu: ['side_horns'], fujita: ['tengu', 'flaps'],
+  en: ['muzzle', 'filters'], shin: ['heart', 'auricles'], noi: [], ebisu: ['side_horns'], fujita: ['tengu', 'flaps'],
   turkey: ['turkey'], moroku: [], beelzebub: ['horns', 'tongue'], duston: ['cone'],
 };
 /** How far the mask's head cube stands off the head: just outside the hat layer (0.5), inside a helmet (1.0). */
@@ -372,12 +378,27 @@ const MASKS = {
     m.extra('filters', ['#4a474c', '#3c3a3e', '#2c2a2e'], (f, i, j) => (f === 'front' ? ((i + j) % 2 ? '#1e1c1f' : '#5a565c') : null));
   },
   // Shin: the black leather heart with its stitched rim and eyeholes, its lobes over the brow, a strap round the back.
+  // Shin: a human heart over the whole head, red and veined, eyes peering out of dark-ringed holes, a notch at the
+  // chin; the great vessels out of the crown and the atria at the sides [CANON: anime].
   shin: m => {
-    const K = '#1a1719', k = '#3d3639', r = '#b8b0a8';
-    m.art('front', ['.kk..kk.', 'kKKKKKKk', 'KKKKKKKK', 'K..KK..K', 'KKrKKrKK', '.KKKKKK.', '..kKKk..', '...kk...'], { K, k, r }, 'hat');
-    for (const s of ['right', 'left', 'back']) for (let i = 0; i < 8; i++) m.px(s, i, 3, '#141213', 'hat');
-    m.px('back', 3, 3, '#6a6470', 'hat'); m.px('back', 4, 3, '#6a6470', 'hat');
-    m.extra('heart', [K, '#221e20'], (f, i, j, w, h) => (f === 'front' && (j === 0 || i === 0 || i === w - 1) ? k : null));
+    const RED = ['#a8303a', '#a02d36', '#972a32'], V = '#5a1820', v = '#7a2129';
+    m.fill(RED, 'base');
+    // Veins: a few wandering lines down every face, branching now and then.
+    for (const [face, n] of [['front', 2], ['right', 1], ['left', 1], ['back', 2], ['top', 1]]) {
+      for (let k = 0; k < n; k++) {
+        let i = Math.floor(hash(k * 5 + face.length, 3, 41) * 8);
+        for (let j = 0; j < 8; j++) {
+          m.px(face, i, j, j % 3 ? V : v, 'base');
+          const step = hash(i + k * 11, j + face.length * 7, 42);
+          i = Math.max(0, Math.min(7, i + (step < 0.3 ? -1 : step > 0.7 ? 1 : 0)));
+        }
+      }
+    }
+    m.art('front', ['........', '........', '.kk..kk.', '.HH..HH.', '........', '...nn...', '........', '...sw...'],
+      { k: '#2a0a0e', n: '#5a1a20', s: '#3a0c10', w: '#e8e4dc' }, 'base');
+    // The vessels: paler, their open ends dark.
+    m.extra('heart', ['#bb3d46', '#b13a43', '#a6363f'], (f, i, j, w, h) => (f === 'top' ? '#3a0c10' : f === 'front' && i === 0 ? '#cf5a62' : null));
+    m.extra('auricles', RED, (f, i, j, w) => (f === 'front' && i === w - 1 ? v : null));
   },
   // Noi: the whole-head gimp mask, red-lit eyeholes, the skeletal mouth, duct tape over the crown, a zip down the back.
   noi: m => {
@@ -471,8 +492,9 @@ CAST.en = () => {
 CAST.shin = () => {
   const sk = new Skin(202), H = ['#e8d27a', '#d4bb5f', '#bfa548'];
   sk.fill('head', R.skinPale); hair(sk, H, 2, 6);
-  sk.art('head', 'front', ['HHHHHHHH', '........', '........', '.wb..bw.', '........', '........', '...mm...', '........'], { H: H[1], w: '#eef0f2', b: '#3f6fb8', m: '#b07c70' });
   MASKS.shin(onSkin(sk));
+  // His blue eyes, looking out of the heart's eyeholes.
+  sk.art('head', 'front', ['........', '........', '........', '.wb..bw.', '........', '........', '........', '........'], { w: '#eef0f2', b: '#3f6fb8' });
   // A black suit, white shirt and a dark tie; stitches across the forearms and hands.
   for (const p of ['body', ...ARMS, ...LEGS]) sk.fill(p, R.suit);
   sk.art('body', 'front', ['..wwww..', '..wtTw..', '.l.tT.l.', '...tT...', '...tT...', '...tT...', '...tT...', '....T...', '........', '........', '........', '........'], { w: '#e6e2da', t: '#2a1418', T: '#3a1c22', l: '#111013' });
@@ -774,6 +796,169 @@ function kikurage() {
   return sk.img;
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Jonson [CANON: a Hole sewer cockroach grown huge on the smoke in the waste water, 268 cm and 271 kg; he stands on his
+// hind legs, an oval shell grey in the anime (brown in the manga) with its segmented belly to the front, two pairs of
+// spiked arms with hooked claws, a small round glossy black head over a beak-like mouth of human teeth, the shell's
+// two dark spikes at its foot; he wears ripped red high-top sneakers over white socks with blue stripes; wings under
+// the shell]. His own model (JonsonParts.java, written here) and his own 128x128 sheet, life size: 43 pixels tall.
+// Model space as the vanilla mobs': y down, the feet at y = 24, the front is -z.
+// ---------------------------------------------------------------------------------------------------------------
+const spike = (name, y, side = -1) => N(name, 0, 0, side < 0 ? [-2, -0.5, -0.5, 2, 1, 1] : [0, -0.5, -0.5, 2, 1, 1], [side * 1, y, 0], [0, 0, side * 30]);
+const claw = name => N(name, 0, 0, [-1, 0, -0.5, 2, 2, 1], [0, 7, 0], [0, 0, 0], {}, [
+  N(name + '_hook', 0, 0, [-0.5, 0, -0.5, 1, 3, 1], [-0.6, 1.8, 0], [0, 0, 28]),
+  N(name + '_hook2', 0, 0, [-0.5, 0, -0.5, 1, 3, 1], [0.6, 1.8, 0], [0, 0, -28]),
+]);
+const arm = (name, pivot, up, fore) => N(name, 0, 0, [-1, 0, -1, 2, 7, 2], pivot, [0, 0, up], {}, [
+  spike(name + '_spike', 3.5),
+  N(name + '_fore', 0, 0, [-1, 0, -1, 2, 7, 2], [0, 7, 0], [0, 0, fore], {}, [spike(name + '_fore_spike', 2), spike(name + '_fore_spike2', 5), claw(name + '_claw')]),
+]);
+const JONSON = [
+  // The shell, an upright egg: its widest about the middle, tapering to the shoulders and to a point between the legs.
+  N('body', 0, 0, [-8, -5, -3.5, 16, 10, 7], [0, 0, 0], [0, 0, 0], {}, [
+    N('shell_cap', 0, 0, [-3, -13, -2, 6, 2, 4]),
+    N('shell_top', 0, 0, [-5.5, -11, -2.5, 11, 3, 5]),
+    N('shell_upper', 0, 0, [-7, -8, -3, 14, 3, 6]),
+    N('shell_lower', 0, 0, [-7, 5, -3, 14, 3, 6]),
+    N('shell_low', 0, 0, [-5.5, 8, -2.5, 11, 3, 5]),
+    N('shell_tip', 0, 0, [-3.5, 11, -2, 7, 3, 4]),
+    N('shell_point', 0, 0, [-1.5, 14, -1.5, 3, 2, 3]),
+    N('cercus_r', 0, 0, [-1, 0, -1, 2, 7, 2], [-4.5, 10.5, 1.5], [0, 0, 25], {}, [N('cercus_r_tip', 0, 0, [-0.5, 0, -0.5, 1, 3, 1], [0, 7, 0])]),
+    arm('arm_a_r', [-6, -9, -1], 120, 50),
+    arm('arm_b_r', [-7.5, -2, -1], 100, -60),
+  ]),
+  N('head', 0, 0, [-3, -6, -3, 6, 6, 6], [0, -13, -1.5], [0, 0, 0], {}, [
+    N('jaw', 0, 0, [-2, 0, -4, 4, 3, 4], [0, -0.5, 0]),
+  ]),
+  N('leg_r', 0, 0, [-1, 0, -1, 2, 8, 2], [-3.5, 4.4, 1], [0, 0, 18], {}, [
+    spike('leg_r_spike', 4),
+    N('leg_r_shin', 0, 0, [-1, 0, -1, 2, 6, 2], [0, 8, 0], [0, 0, -18], {}, [
+      spike('leg_r_shin_spike', 1.5), spike('leg_r_shin_spike2', 4),
+      N('leg_r_sock', 0, 0, [-1.5, 0, -1.5, 3, 3, 3], [0, 6, 0], [0, 0, 0], {}, [
+        N('leg_r_shoe', 0, 0, [-2, 0, -4.5, 4, 3, 6], [0, 3, 0]),
+      ]),
+    ]),
+  ]),
+];
+// Both sides: every *_r part has its mirror.
+const withMirrors = parts => parts.flatMap(p => (p.name.endsWith('_r') ? [p, mirror(p)] : [{ ...p, kids: withMirrors(p.kids) }]));
+const JONSON_PARTS = withMirrors(JONSON);
+// Shelf-pack every box on the 128x128 sheet; a mirrored part reuses its original's UVs.
+{
+  let x = 0, y = 0, row = 0;
+  const uv = {};
+  const place = n => {
+    const key = n.name.replace(/_l(?=_|$)/g, '_r');
+    if (!uv[key]) {
+      const [, , , w, h, d] = n.box, fw = Math.ceil(2 * (w + d)), fh = Math.ceil(d + h);
+      if (x + fw > 128) { x = 0; y += row; row = 0; }
+      uv[key] = [x, y]; x += fw; row = Math.max(row, fh);
+      if (y + fh > 128) throw new Error('Jonson sheet full');
+    }
+    [n.u, n.v] = uv[key];
+    n.kids.forEach(place);
+  };
+  JONSON_PARTS.forEach(place);
+}
+{
+  let jj = '', m = 0;
+  const go = (n, parentVar) => {
+    const v = 'j' + (m++);
+    const [x, y, z, w, h, d] = n.box;
+    jj += `        PartDefinition ${v} = ${parentVar}.addOrReplaceChild("${n.name}", CubeListBuilder.create().texOffs(${n.u}, ${n.v})${n.mirror ? '.mirror()' : ''}\n`
+      + `                .addBox(${f(x)}, ${f(y)}, ${f(z)}, ${f(w)}, ${f(h)}, ${f(d)}),\n`
+      + `                PartPose.offsetAndRotation(${f(n.pivot[0])}, ${f(n.pivot[1])}, ${f(n.pivot[2])}, ${f(n.rot[0])} * D, ${f(n.rot[1])} * D, ${f(n.rot[2])} * D));\n`;
+    n.kids.forEach(k => go(k, v));
+  };
+  JONSON_PARTS.forEach(p => go(p, 'root'));
+  const jf = `package com.dorohedoro.hole.client.entity;
+
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+
+/** GENERATED by {@code tools/ui/gen-cast.mjs}; edit the table there and run it again. Jonson's model, life size. */
+public final class JonsonParts {
+    private JonsonParts() {}
+
+    private static final float D = (float) (Math.PI / 180.0);
+
+    @SuppressWarnings("unused")
+    public static LayerDefinition create() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+${jj}        return LayerDefinition.create(mesh, 128, 128);
+    }
+}
+`;
+  if (!preview) fs.writeFileSync(path.join(ROOT, 'src/main/java/com/dorohedoro/hole/client/entity/JonsonParts.java'), jf);
+}
+
+function jonson() {
+  const sk = new Skin(1515);
+  const GREY = ['#a7a9b0', '#9d9fa6', '#93959c', '#898b92'], SEAM = '#5f6168', EDGE = '#6e7077';
+  const LIMB = ['#b4b6bd', '#a8aab1', '#9c9ea5'], DARK = ['#3a3b40', '#2e2f33'];
+  const each = (fn) => { const go = n => { fn(n); n.kids.forEach(go); }; JONSON_PARTS.forEach(go); };
+  const done = new Set();
+  each(n => {
+    const key = n.name.replace(/_l(?=_|$)/g, '_r');
+    if (done.has(key)) return;
+    done.add(key);
+    const [, , , w, h, d] = n.box, name = n.name;
+    let ramp = LIMB, fn = null;
+    if (/^(body|shell_)/.test(name)) {
+      ramp = GREY;
+      // The belly to the front in plates, a seam down the middle; the back's shell smooth with the wings' split.
+      fn = (face, i, j, fw, fh) => {
+        if (face === 'front') return (j % 3 === 2) ? SEAM : (i === Math.floor(fw / 2) ? EDGE : (i === 0 || i === fw - 1) ? EDGE : null);
+        if (face === 'back') return i === Math.floor(fw / 2) || i === Math.floor(fw / 2) - 1 ? SEAM : (j % 5 === 4 ? EDGE : null);
+        if (face === 'right' || face === 'left') return (j % 3 === 2) ? EDGE : null;
+        return null;
+      };
+    } else if (/cercus|spike|hook/.test(name)) {
+      ramp = DARK;
+    } else if (name === 'head') {
+      ramp = ['#1c1c21', '#222228', '#18181c'];
+      fn = (face, i, j) => (face === 'front' && i === 1 && j === 1 ? '#e8e8ec' : face === 'front' && i === 2 && j === 1 ? '#8a8a92'
+        : face === 'top' && i === 1 && j === 4 ? '#5a5a62' : (face === 'right' || face === 'left') && j === 1 && i === 2 ? '#4a4a52' : null);
+    } else if (name === 'jaw') {
+      ramp = ['#c4687c', '#b55c70', '#a65264'];
+      // Human teeth in pink gums: a top row and a bottom row.
+      fn = (face, i, j, fw, fh) => {
+        if (face === 'front') return j === 0 || j === 2 ? (i % 2 ? '#d6ceba' : '#ece6d6') : j === 1 ? '#3a1418' : null;
+        if ((face === 'right' || face === 'left') && j !== 1 && i < 2) return '#ece6d6';
+        return null;
+      };
+    } else if (/antenna/.test(name)) {
+      ramp = ['#2a2a30', '#36363c'];
+    } else if (/claw$/.test(name)) {
+      ramp = ['#8e9097', '#7e8087'];
+    } else if (/sock/.test(name)) {
+      ramp = ['#ecebe6', '#dedcd6', '#d2d0ca'];
+      fn = (face, i, j) => (face !== 'top' && face !== 'bottom' && j === 1 ? '#3a5fae' : null);
+    } else if (/shoe/.test(name)) {
+      ramp = ['#b3302a', '#a62c27', '#972822'];
+      // A red high-top: white rubber sole and toe cap, white laces, a white star on the outer side; ripped at the heel.
+      fn = (face, i, j, fw, fh) => {
+        if (face === 'bottom') return '#e6e2d8';
+        if (face !== 'top' && j === fh - 1) return '#e6e2d8';
+        if (face === 'front' && j >= 1) return '#ece8de';
+        if (face === 'top') return i >= 1 && i <= 2 && j % 2 === 0 ? '#f0ece4' : (j === fh - 1 ? '#7a1c18' : null);
+        if (face === 'right' && i >= 2 && i <= 3 && j === 1) return '#f4f0e8';
+        if (face === 'back' && j === 0 && i === 1) return '#3a1210';
+        return null;
+      };
+    } else if (/^leg/.test(name) || /^arm/.test(name)) {
+      fn = (face, i, j, fw, fh) => (j === 0 || j === fh - 1 ? EDGE : null);
+    }
+    sk.box(n.u, n.v, w, h, d, ramp, fn, name);
+  });
+  return sk.img;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 fs.mkdirSync(TEX, { recursive: true });
 const ids = Object.keys(CAST);
@@ -785,6 +970,7 @@ for (const [n, id] of ids.entries()) {
   for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = img.get(x, y); if (c[3]) sheet.px(n * 64 + x, y, c); }
 }
 kikurage().save(path.join(TEX, 'kikurage.png'));
+jonson().save(path.join(TEX, 'jonson.png'));
 
 // ---------------------------------------------------------------------------------------------------------------
 // 3. The wearable masks: each mask's 64x64 sheet (painted by the same MASKS strokes as the characters), and its item
@@ -849,7 +1035,7 @@ function texel(img, c, face, rx, ry, rz) {
 
 /** Ray-casts the mask in a three-quarter view at `res` pixels; returns rows of [r,g,b,a] (a=0 for none). */
 function renderMask(img, mask, res, yaw = -32, pitch = 22, opts = {}) {
-  const cubes = maskCubes(mask);
+  const cubes = opts.cubes || maskCubes(mask);
   // View: model space turned so the face looks out at the viewer, a little from the model's right and from above.
   const view = p => rotX(rotY([p[0], -p[1], p[2]], rad(yaw)), rad(-pitch)); // y up in view space
   const unview = p => { const q = rotY(rotX(p, rad(pitch)), -rad(yaw)); return [q[0], -q[1], q[2]]; };
@@ -920,7 +1106,7 @@ function framed(img, mask, res, yaw, pitch, opts = {}) {
   return renderMask(img, mask, res, yaw, pitch, { ...opts, frame: [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y0 - y1) * 1.02] });
 }
 /** Masks that are only a plate over the face: their icons leave out the straps round the head. */
-const PLATES = ['en', 'shin', 'ebisu'];
+const PLATES = ['en', 'ebisu'];
 
 /** A 16x16 icon: rendered 4x over, each pixel the commonest colour of its 16 samples, the silhouette's edge darkened. */
 function maskIcon(img, mask) {
@@ -999,4 +1185,13 @@ if (preview) {
   h.save(preview ? path.join(preview, 'claw_hammer.png') : path.join(ROOT, 'src/main/resources/assets/dorohedoro/textures/item/claw_hammer.png'));
 }
 if (preview) sheet.scaled(4).save(path.join(preview, 'cast-sheet-4x.png'));
+// For review: Jonson from the front three-quarter, the side and the back.
+if (preview) {
+  const img = jonson(), cubes = [];
+  const go = (n, chain) => { const c = [...chain, [n.pivot, n.rot]]; cubes.push({ u: n.u, v: n.v, box: n.box, grow: 0, mirror: n.mirror, chain: c }); n.kids.forEach(k => go(k, c)); };
+  JONSON_PARTS.forEach(n => go(n, []));
+  const C = 320, out = new Img(C * 3, C);
+  [[-25, 12], [-90, 5], [155, 15]].forEach(([yaw, pitch], k) => { const r = framed(img, null, C, yaw, pitch, { cubes }); for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) if (r[y][x][3]) out.px(C * k + x, y, r[y][x]); });
+  out.save(path.join(preview, 'jonson-review.png'));
+}
 console.log('wrote', ids.length, 'cast skins,', Object.keys(EYES).length, 'eye sheets, Kikurage' + (preview ? '' : ', and CastParts.java'));

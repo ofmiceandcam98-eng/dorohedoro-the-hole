@@ -29,6 +29,7 @@ public final class HoleEntityRenderers {
         event.registerEntityRenderer(ModEntities.EN_GOON.get(), EnGoonRenderer::new);
         ModEntities.CAST.forEach((who, type) -> {
             if (who == com.dorohedoro.hole.entity.CastEntity.Who.KIKURAGE) event.registerEntityRenderer(type.get(), KikurageRenderer::new);
+            else if (who == com.dorohedoro.hole.entity.CastEntity.Who.JONSON) event.registerEntityRenderer(type.get(), JonsonRenderer::new);
             else event.registerEntityRenderer(type.get(), ctx -> new CastRenderer(ctx, who));
         });
     }
@@ -47,5 +48,6 @@ public final class HoleEntityRenderers {
         event.registerLayerDefinition(EnGoonRenderer.LAYER, MilitiaRenderer::createBodyLayer);
         event.registerLayerDefinition(CastModel.LAYER, CastModel::createBodyLayer);
         event.registerLayerDefinition(KikurageRenderer.LAYER, KikurageRenderer::createBodyLayer);
+        event.registerLayerDefinition(JonsonRenderer.LAYER, JonsonParts::create);
     }
 }

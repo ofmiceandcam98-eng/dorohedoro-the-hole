@@ -73,7 +73,7 @@ public final class CastEntity extends PathfinderMob {
     /** Every character: id (the entity type's path and skin name), name, kind, size, health, damage, speed, parts. */
     public enum Who {
         EN("en", "En", Kind.FAMILY, 0.92F, 120, 7, 0.28, "spikes", "muzzle", "filters"),
-        SHIN("shin", "Shin", Kind.FAMILY, 0.99F, 90, 8, 0.3, "heart"),
+        SHIN("shin", "Shin", Kind.FAMILY, 0.99F, 90, 8, 0.3, "heart", "auricles"),
         NOI("noi", "Noi", Kind.FAMILY, 1.06F, 130, 10, 0.3),
         EBISU("ebisu", "Ebisu", Kind.FAMILY, 0.78F, 24, 2, 0.32, "side_horns", "scythes"),
         FUJITA("fujita", "Fujita", Kind.FAMILY, 0.86F, 30, 3, 0.3, "tengu", "flaps", "backpack"),
@@ -85,7 +85,9 @@ public final class CastEntity extends PathfinderMob {
         MOROKU("moroku", "Moroku", Kind.DEVIL, 1.26F, 300, 10, 0.3, "horns", "fedora", "scarf", "robe"),
         GURAGURA("guragura", "GuraGura", Kind.DEVIL, 1.28F, 300, 10, 0.3, "snout", "ears", "tail"),
         BEELZEBUB("beelzebub", "Beelzebub", Kind.DEVIL, 1.25F, 300, 8, 0.27, "horns", "tongue", "tail"),
-        DEVIL("devil", "Devil", Kind.DEVIL, 1.22F, 200, 9, 0.28, "horns", "tail");
+        DEVIL("devil", "Devil", Kind.DEVIL, 1.22F, 200, 9, 0.28, "horns", "tail"),
+        /** [CANON] Kasukabe's assistant, a giant sewer cockroach. His own model (life size), not a humanoid's. */
+        JONSON("jonson", "Jonson", Kind.PET, 1.0F, 120, 9, 0.3);
 
         public final String id, display;
         public final Kind kind;
@@ -149,8 +151,9 @@ public final class CastEntity extends PathfinderMob {
                 .add(Attributes.MOVEMENT_SPEED, who.speed)
                 .add(Attributes.ATTACK_DAMAGE, Math.max(1, who.attack))
                 .add(Attributes.ATTACK_KNOCKBACK, who.devil() ? 1.2D : 0.3D)
-                .add(Attributes.KNOCKBACK_RESISTANCE, who.devil() ? 1.0D : 0.3D)
-                .add(Attributes.ARMOR, who.kind == Kind.FAMILY ? 6.0D : 0.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, who.devil() ? 1.0D : who == Who.JONSON ? 0.8D : 0.3D)
+                // [CANON] Jonson's shell broke Kaiman's knife.
+                .add(Attributes.ARMOR, who == Who.JONSON ? 14.0D : who.kind == Kind.FAMILY ? 6.0D : 0.0D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 
@@ -184,7 +187,8 @@ public final class CastEntity extends PathfinderMob {
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.5D, who == Who.CHIDARUMA ? 0.002F : 0.02F));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10.0F, 0.6F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        if (who.kind == Kind.FAMILY) targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        // Jonson is docile now [CANON: Kasukabe trained him], but he bites back.
+        if (who.kind == Kind.FAMILY || who == Who.JONSON) targetSelector.addGoal(1, new HurtByTargetGoal(this));
     }
 
     @Override
@@ -218,6 +222,12 @@ public final class CastEntity extends PathfinderMob {
         return false;
     }
 
+    /** [CANON] Jonson has wings under his shell: a fall is a short flight for him. */
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return who != Who.JONSON && super.causeFallDamage(distance, multiplier, source);
+    }
+
     @Override
     public boolean fireImmune() {
         return who.devil() || super.fireImmune();
@@ -241,7 +251,7 @@ public final class CastEntity extends PathfinderMob {
             return false;
         }
         boolean hurt = super.hurt(source, amount);
-        if (hurt && attacker != null && who.kind != Kind.DEVIL && !level().isClientSide) rally(attacker);
+        if (hurt && attacker != null && who.kind != Kind.DEVIL && who != Who.JONSON && !level().isClientSide) rally(attacker);
         return hurt;
     }
 
@@ -428,6 +438,8 @@ public final class CastEntity extends PathfinderMob {
                     "Ebisu, stop wandering off!", "One day they'll make me a cleaner too."};
             case TURKEY -> new String[]{"Hold still. I'm measuring you for a doll.", "My dolls go looking for people. They always find them.",
                     "Supper's roasting. So am I, in this mask.", "The mittens stay on. Magic's hot work.", "Don't ask what's under the mask."};
+            case JONSON -> new String[]{"Shocking!", "*Jonson clicks his human teeth together.", "*Jonson tilts his black head at you.", "Shocking!",
+                    "*Jonson scuffs a ripped red sneaker on the ground."};
             case KIKURAGE -> new String[]{"*Kikurage pants, tongue out.", "*Kikurage wags its devil tail.", "*Kikurage sniffs you and loses interest."};
             case CHIDARUMA -> new String[]{"...Hm? Oh. A sorcerer. Or not. Whatever.", "I'm bored. Entertain me or go away.", "I made all of this. Mostly I sleep now.",
                     "The band practises tonight. Haru sings.", "Make a wish? Nah. You'd want something sensible."};

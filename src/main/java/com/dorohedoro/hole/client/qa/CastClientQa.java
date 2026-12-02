@@ -232,7 +232,7 @@ final class CastClientQa {
             // Go there first, so the chunks are loaded before the platform is laid.
             ClientQa.command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 0", kx + 0.5, ky + 1.0, kz + 4.0));
         } else if (t == 100 && server != null) {
-            ClientQa.command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:polished_andesite", kx - 10, ky, kz - 3, kx + 18, ky, kz + 3));
+            ClientQa.command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:polished_andesite", kx - 10, ky, kz - 3, kx + 25, ky, kz + 3));
             server.execute(() -> {
                 ServerLevel level = server.overworld();
                 STANDS.clear();
@@ -262,6 +262,18 @@ final class CastClientQa {
                     level.addFreshEntity(en);
                     log("masks: En wears " + en.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem());
                 }
+                // Shin in his heart, and Jonson.
+                for (Object[] o : new Object[][]{{Who.SHIN, 16.5}, {Who.JONSON, 21.5}}) {
+                    var c = com.dorohedoro.hole.registry.ModEntities.CAST.get((Who) o[0]).get().create(level);
+                    if (c == null) continue;
+                    c.moveTo(kx + (double) o[1], ky + 1, kz + 0.5, 0F, 0F);
+                    c.finalizeSpawn(level, level.getCurrentDifficultyAt(c.blockPosition()), net.minecraft.world.entity.MobSpawnType.COMMAND, null);
+                    c.setNoAi(true);
+                    c.setYHeadRot(0F);
+                    c.setYBodyRot(0F);
+                    level.addFreshEntity(c);
+                    log("masks: placed " + c.getName().getString());
+                }
             });
         } else if (t >= 160 && t < 160 + TURNS.length * 100 && server != null) {
             int k = (t - 160) / 100, step = (t - 160) % 100;
@@ -283,10 +295,10 @@ final class CastClientQa {
             }
             if (step % 25 == 24 && step / 25 < 3) shot(mc, "masks-" + TURN_NAMES[k] + "-" + (step / 25 + 1));
         } else if (t == 560) {
-            ClientQa.command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 4", kx + 13.5, ky + 1.1, kz + 3.4));
+            ClientQa.command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 4", kx + 14.5, ky + 1.1, kz + 4.2));
         } else if (t == 590) {
             shot(mc, "masks-worn-by-mobs");
-            ClientQa.command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 4", kx + 13.5, ky + 1.1, kz - 2.6));
+            ClientQa.command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 4", kx + 14.5, ky + 1.1, kz - 3.4));
         } else if (t == 620) {
             shot(mc, "masks-worn-by-mobs-back");
             mc.options.hideGui = false;
@@ -312,6 +324,18 @@ final class CastClientQa {
         } else if (t == 720) {
             shot(mc, "masks-on-player");
         } else if (t == 740) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            ClientQa.command(mc, "gamemode spectator @a");
+            ClientQa.command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 -6", kx + 21.5, ky + 0.6, kz + 6.0));
+        } else if (t == 780) {
+            shot(mc, "jonson-front");
+            ClientQa.command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 90 -4", kx + 27.0, ky + 0.8, kz + 0.5));
+        } else if (t == 820) {
+            shot(mc, "jonson-side");
+            ClientQa.command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f -30 0", kx + 18.5, ky + 1.4, kz - 4.0));
+        } else if (t == 860) {
+            shot(mc, "jonson-back");
+        } else if (t == 880) {
             log("masks look-check complete, quitting");
             mc.stop();
         }
