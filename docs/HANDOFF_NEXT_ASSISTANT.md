@@ -50,6 +50,7 @@ This file is for whoever picks up the mod next: Claude, ChatGPT, or the owner. R
   - Behaves like a Nether portal: walking through an open door goes to the same coordinates in the other world. It uses
     the nearest door of that kind within 16 blocks, found through the point-of-interest manager, or builds one there.
   - Art: `tools/ui/gen-realm-doors.mjs`, approved by the owner.
+- **Factions tab:** `client/magic/SmokeLedgerScreen` (Tab.FACTIONS) with `FactionStanding.Sync`, which also carries the world's militia state. Check it with `-Pqa_mode=factions`.
 - **Varied trades:** `entity/MilitiaTrades.java` by rank, and `CrossEyesEntity.getOffers` by `dealerRole()`
   (0 smoke dealer, 1 fence, 2 armourer, chosen from the UUID).
 - **Earlier the same day:**
