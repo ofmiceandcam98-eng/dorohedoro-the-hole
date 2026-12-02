@@ -75,6 +75,11 @@ public final class ModEntities {
             "militia_member", () -> EntityType.Builder.of(com.dorohedoro.hole.entity.MilitiaMemberEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build("dorohedoro:militia_member"));
 
+    /** The En Family's goons: placed by En's Mansion (worldgen.sorcerer.EnMansion), spawn egg and commands. No natural spawns. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.dorohedoro.hole.entity.EnGoonEntity>> EN_GOON = ENTITIES.register(
+            "en_goon", () -> EntityType.Builder.of(com.dorohedoro.hole.entity.EnGoonEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build("dorohedoro:en_goon"));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
@@ -94,6 +99,7 @@ public final class ModEntities {
         event.put(SPORE_CRAWLER.get(), SporeCrawlerEntity.attributes().build());
         event.put(CROSS_EYES.get(), com.dorohedoro.hole.entity.CrossEyesEntity.attributes().build());
         event.put(MILITIA.get(), com.dorohedoro.hole.entity.MilitiaMemberEntity.attributes().build());
+        event.put(EN_GOON.get(), com.dorohedoro.hole.entity.EnGoonEntity.attributes().build());
     }
 
     private static void spawns(RegisterSpawnPlacementsEvent event) {

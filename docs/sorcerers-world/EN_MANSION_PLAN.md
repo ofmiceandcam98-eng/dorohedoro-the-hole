@@ -96,10 +96,12 @@ The Devil Church now has:
 
 ## Built (2026-12-02)
 
-`worldgen/sorcerer/EnMansion.java`, generated as the `en_mansion` landmark structure
+`worldgen/sorcerer/EnMansion.java` (the inner ward and palace), `EnPalaceTop.java` (the top of the palace) and
+`EnCity.java` (the city round it), generated as the `en_mansion` landmark structure
 (`worldgen/structure/en_mansion.json`, `structure_set/en_mansions.json`). At most one per 64-chunk region, never
-within 10 chunks of a town, in settlement biomes. The standalone Devil Church no longer generates: it stands inside the
-estate.
+within 16 chunks of a town, in settlement biomes. The standalone Devil Church no longer generates: it stands inside the
+estate. The structure's start chunk sits near the city's centre (`Landmark.offset`), so the whole 208-block city stays
+within a structure start's 8-chunk reach.
 
 **References used:**
 - the manga panel (`reference/en_manor_manga_panel.jpg`): pale stacked blocks, rows of small dark windows, obelisks,
@@ -108,50 +110,70 @@ estate.
   episode 11 mention "the spires of En's estate". [INTERPRETATION] I read this frame as the estate, but no caption
   names it.
 
-**What it has** (112 × 112, about 104 tall):
-- **The wall:** a pale wall with a stone plinth and crenels, corner towers with spires, and a gatehouse with a pointed
-  arch, a raised portcullis, obelisks and signs.
-- **The grounds** [CANON: houses, cafés, parks, storage]:
-  - the avenue, plaza, cross lane, side lanes and back lane, with lamp posts;
-  - the park with its pond, benches, trees and three giant mushrooms [RECON: En's magic];
-  - the west row: an eatery, townhouses, a mask shop, a smoke parlour and a clinic;
-  - the east row: the goons' boarding house, a workshop, a tenement and a townhouse.
-  - The rows are the existing Sorcerers' World buildings.
-- **The draped figure** [CANON: in the panel, unexplained]: a ribbed tuff cone with a skull face, on the avenue axis.
+**What it has** (a 208 × 208 walled city, about 104 tall at the great spire):
+- **The city** [CANON: it holds "a large city": houses, cafés, parks, storage; RECON: the plan]:
+  - an outer wall, twelve high and crenellated, with sixteen towers and spires, and a great gate on the north side
+    (pointed arch, raised portcullis, obelisks, signs, two guards);
+  - a ring street and an inner boulevard, kerbed and lamp-lit, with the avenue running from the great gate to the
+    inner ward's gate across both;
+  - both rings lined on all four sides with the Sorcerers' World's own buildings (townhouses, tenements, eateries, mask
+    shops, smoke parlours, workshops, a clinic, villas, market stalls, gardens), with lanes through the inner rows.
+    Their residents are thinned to one building in three.
+- **The Blue Night festival ground** on the south side [CANON: every four years, three days; carnival game tents,
+  shows and food stands; RECON: this standing set-up between festivals]: eight blue-and-white game tents (targets,
+  fortunes, ring toss, prizes), a curtained stage with benches, ten food stands, picnic tables, soul-lantern posts.
+- **The Black House** on the festival ground [CANON: where partners sign their contracts, and Chidaruma opens their
+  chests]: black stone, a dark spire, the signing table, the partners' chests on a dais.
+- **The inner ward**, walled, with its own gate: the avenue, plaza, lanes, the park with its pond and three giant
+  mushrooms [RECON: En's magic], the west and east rows, the draped figure [CANON: in the panel, unexplained].
 - **The palace:**
   - four stacked tiers of pale sandstone, banded at every floor, with rows of small black windows, pilasters, ducts
     with collars, chimneys with smoke;
-  - obelisk spires on every terrace;
-  - two cross-topped obelisks at the door, and a great spire with a gold cross [CANON look; RECON layout].
+  - **small houses packed on the first and second tiers' terraces** [CANON: "hundreds of buildings over its
+    outside"], against the wall of the tier above, a walk left along each parapet;
+  - obelisk spires on every terrace, two cross-topped obelisks at the door, and the great spire with a gold cross
+    [CANON look; RECON layout].
 - **Inside:**
   - a seven-storey atrium with galleries, chandeliers and a giant mushroom in a pool;
-  - stairs up its west side, with guard rails, to the hall over it;
   - ground floor: the vestibule, the goons' guardroom, the bookings office, kitchens, the dining hall, En's reception
     room (dais, throne, banners, mushrooms), a strongroom and En's study;
   - upper floors: officers' quarters, the film room ("MY YOUTH IN HELL") [CANON: En's film], a library, the stores,
-    the ballroom with doors to the terraces, and guest floors.
-- **The Devil Church** with its Hell Door, in the north-east of the grounds.
-- **The En Family Door** in its own gatehouse on the east lane: the door on a dais, the guards' desk and ledger, the
-  timetable, benches.
-- **People:** villagers as stand-ins: goons, a clerk, a cook and a cleric in the palace, plus the row buildings' own.
-- **Loot:** the existing town tables.
+    the ballroom with doors to the terraces, and guest floors;
+  - **the top, all on foot** [RECON]: the atrium's stairs carry on through the third tier (En's private apartments,
+    the officers' lounge) to a stair head-house on its roof that opens into the fourth tier (the meeting room, the map
+    room); two flights there reach the roof deck; a spiral stair inside the great spire climbs to its gallery of arches.
+    The third tier's hall has doors out onto the second terrace, and the fourth tier onto the third's roof.
+- **The Devil Church** with its Hell Door, in the north-east of the inner ward.
+- **The En Family Door** in its own gatehouse on the east lane: the door on a dais, the doorman's desk and ledger,
+  the timetable board, benches.
+- **The timetable** [CANON: guarded and timetabled by goons; RECON: the hours]: the door opens for departures in three
+  slots a day by the world's clock, morning (06:00-09:00), noon (12:00-14:00) and dusk (18:00-20:00). Outside them it
+  stays shut and says when it next opens; the doorman says the same. Coming back from the Hole is never refused
+  (`portal/EnFamilyDoor`).
+- **The En Family's goons** (`entity/EnGoonEntity`, a new NPC): guards with swords at the gates, the palace door,
+  the vestibule, the guardroom, the reception room and the festival ground; stewards in the bookings office, the
+  kitchens, the officers' floor and the film room; the doorman at the En Family Door. They keep to their posts, look at
+  whoever comes near, answer when spoken to, and fight back together if one is struck. They never spawn naturally
+  (no mob spam); a spawn egg makes more. Their look is [RECON]: the family's dark suits and ties, a plain pale cloth
+  mask, a red mushroom pin; skins from `tools/ui/gen-en-goons.mjs`.
+- **Loot** (`loot_table/chests/en_mansion/`): the strongroom, En's private rooms, the officers, the bookings office,
+  the kitchens, the goons, the Black House and the festival's prizes, each holding what that room would. Smoke goods
+  stay scarce; a Door Linking Key is a rare find in the strongroom.
 
-**Tested** (Hell tour, `HellClientQa.mansion`):
-- the build census;
-- a survival-movement walk from the gate that reaches 22 places, the guest floors and the hall over the atrium
-  included;
-- the En Family Door taking a player to the Hole;
+**Tested** (Hell tour, `HellClientQa.mansion`, on a fresh world):
+- the build census of the inner ward and of the city;
+- the goons at their posts, by role;
+- a survival-movement walk from under the great gate that reaches 36 places: the rings, a lane, the festival ground, a
+  game tent, the Black House, every floor of the palace, both terraces, the third tier's roof, the roof deck and the
+  great spire's gallery;
+- the En Family Door shut at 10:00, and at noon taking a player to the Hole;
 - screenshots in `docs/evidence/sorcerers-world/`.
 
 **Still lacking:**
-- **Scale:** canon's mansion holds "a city"; this is a walled block of about 12 buildings. A second ring of streets is
-  the next step.
-- **Fidelity:** the palace is one stacked mass. Canon's is "hundreds of buildings" over its outside.
-- **The top:** the upper tiers past the hall over the atrium are reachable only by flying.
-- **People:** no named characters or goon NPCs, only villagers.
-- **The door's timetable:** the En Family Door has no opening times yet.
-- **Loot:** no dedicated loot.
-- **The Blue Night festival ground.**
+- **Named characters:** En, Shin and Noi, Ebisu, Fujita, Chidaruma at the Black House. They wait on the HakiCraft-level
+  NPC work.
+- **The festival itself:** the ground stands ready, but no Blue Night event runs yet (blue beetles, the contract
+  ceremony, the three nights).
 
 ## Open research
 

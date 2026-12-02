@@ -59,11 +59,18 @@ rm -r runs/qaclient/saves/clientqa-8675309; ./gradlew runQaClient -Pqa_mode=hell
   - a walkthrough of shots: approach, street, entry hall, cells, stairs, shaft, control room, stores drum, holding pen,
     gallows frame.
 - **Store:** front, shop floor and roof.
-- **En's Mansion**, in the Sorcerers' World (`worldgen/sorcerer/EnMansion`):
-  - a census: windows, spire finials, gold crosses, beds, lanterns, the En Family Door and the church's Hell Door;
-  - shots: distant, avenue, atrium, reception room, film room, the En Family Door;
-  - **walkability**: the same survival-movement search, from the gate, must reach 22 places;
-  - a walk through the En Family Door, which must arrive at a Sorcerers' Door in the Hole.
+- **En's Mansion**, in the Sorcerers' World (`worldgen/sorcerer/EnMansion`, `EnPalaceTop`, `EnCity`):
+  - a census of the inner ward (windows, spire finials, gold crosses, beds, lanterns, the En Family Door and the
+    church's Hell Door) and of the city (doors in the rings, soul lanterns, tent wool, Black House chests, terrace
+    houses, the great spire's stair);
+  - the goons at their posts, by role;
+  - shots: distant, avenue, atrium, reception room, film room, a city street, the Blue Night ground, the Black House,
+    the view from the great spire, the En Family Door;
+  - **walkability**: the same survival-movement search, from under the great gate, must reach 36 places, the great
+    spire's gallery included;
+  - the timetable: at 10:00 the En Family Door must stay shut; at noon a walk through it must arrive at a Sorcerers'
+    Door in the Hole;
+  - the census generates the whole city and stalls the server, so every later stage waits for it (`mansionWait`).
 - **Church**, inside En's Mansion:
   - front, nave and corner;
   - the basement and its Hell Door (and no gate stone left anywhere in the church);

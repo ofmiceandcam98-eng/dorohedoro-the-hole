@@ -77,15 +77,16 @@ final class HellClientQa {
             prison(mc, server, t - PRISON);
         } else if (t >= STORE && t < STORE + 300 && server != null) {
             store(mc, server, t - STORE);
-        } else if (t >= MANSION && t < MANSION + 1100 && server != null) {
+        } else if (t >= MANSION && t - mansionWait < MANSION + 1100 && server != null) {
             mansion(mc, server, t - MANSION);
-        } else if (t >= CHURCH && t < CHURCH + 480 && server != null) {
-            church(mc, server, t - CHURCH);
-        } else if (t >= BLOOD && t < BLOOD + 200 && server != null) {
-            blood(mc, server, t - BLOOD);
-        } else if (t >= LIMBS && t < LIMBS + 200 && server != null) {
-            limbs(mc, server, t - LIMBS);
-        } else if (t == LIMBS + 210) {
+        } else if (t - mansionWait >= CHURCH && t - mansionWait < CHURCH + 480 && server != null) {
+            // From here on the clock runs late by however long the estate's census stalled the server.
+            church(mc, server, t - mansionWait - CHURCH);
+        } else if (t - mansionWait >= BLOOD && t - mansionWait < BLOOD + 200 && server != null) {
+            blood(mc, server, t - mansionWait - BLOOD);
+        } else if (t - mansionWait >= LIMBS && t - mansionWait < LIMBS + 200 && server != null) {
+            limbs(mc, server, t - mansionWait - LIMBS);
+        } else if (t - mansionWait == LIMBS + 210) {
             log("hell tour complete, quitting");
             mc.stop();
         }
@@ -212,15 +213,16 @@ final class HellClientQa {
     private static int mx, my, mz;
     private static boolean mansionFound;
     private static int mansionWait;
+    private static volatile boolean mansionDone;
 
     /**
      * En's Mansion: find the estate, check what it holds, photograph it from afar and inside, walk it from the gate to
      * every room, and walk through the En Family Door to the Hole.
      */
     private static void mansion(Minecraft mc, MinecraftServer server, int phase) {
-        // The census below generates ~100 chunks and stalls the server for seconds, while this client clock runs on; the
-        // later phases wait for it (mansionFound) and run from the tick after it lands.
-        if (phase > 0 && !mansionFound) { mansionWait++; return; }
+        // The census below generates a few hundred chunks and stalls the server for many seconds, while this client clock
+        // runs on; the later phases (and the later stages, see script) wait for it and run from the tick after it lands.
+        if (phase > 0 && !mansionDone) { mansionWait++; return; }
         phase -= mansionWait;
         if (phase == 0) server.execute(() -> {
             ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
@@ -228,74 +230,129 @@ final class HellClientQa {
             var holder = registry.getHolderOrThrow(com.dorohedoro.hole.worldgen.hell.HellLandmarkStructure.EN_MANSION_KEY);
             var near = sw.getChunkSource().getGenerator().findNearestMapStructure(sw, net.minecraft.core.HolderSet.direct(holder),
                     new BlockPos(0, 80, 0), 100, false);
-            if (near == null) { log("FAIL en_mansion_found: none found"); mansionFound = false; return; }
+            if (near == null) { log("FAIL en_mansion_found: none found"); mansionFound = false; mansionDone = true; return; }
             BlockPos at = near.getFirst();
             var start = sw.structureManager().getStartForStructure(net.minecraft.core.SectionPos.of(at), holder.value(), sw.getChunk(at));
-            if (start == null || !start.isValid()) { log("FAIL en_mansion_found: no start at " + at.toShortString()); mansionFound = false; return; }
+            if (start == null || !start.isValid()) { log("FAIL en_mansion_found: no start at " + at.toShortString()); mansionFound = false; mansionDone = true; return; }
             var box = start.getBoundingBox();
-            mx = box.minX() + 2;
-            mz = box.minZ() + 2;
+            int ring = com.dorohedoro.hole.worldgen.sorcerer.EnMansion.RING, city = com.dorohedoro.hole.worldgen.sorcerer.EnMansion.CITY;
+            // mx, mz: the inner ward's corner (estate coordinates below); the city starts RING further out.
+            mx = box.minX() + 2 + ring;
+            mz = box.minZ() + 2 + ring;
             my = box.minY() + 22;
-            // The estate and the ground north of it, where the distant view is taken from.
-            for (int dx = -1; dx <= 8; dx++) for (int dz = -7; dz <= 8; dz++) sw.getChunk((mx >> 4) + dx, (mz >> 4) + dz);
+            int cx0 = mx - ring, cz0 = mz - ring;
+            // The whole city and the ground north of it, where the distant view is taken from.
+            for (int x = (cx0 >> 4) - 1; x <= ((cx0 + city) >> 4) + 1; x++)
+                for (int z = (cz0 >> 4) - 5; z <= ((cz0 + city) >> 4) + 1; z++) sw.getChunk(x, z);
             com.dorohedoro.hole.worldgen.sorcerer.SettlementTidy.flush(sw);
-            mansionFound = true;
-            int windows = 0, rods = 0, gold = 0, beds = 0, lanterns = 0;
-            for (BlockPos p : BlockPos.betweenClosed(mx, my, mz, mx + 111, my + 104, mz + 111)) {
+            int windows = 0, rods = 0, gold = 0, beds = 0, lanterns = 0, cityDoors = 0, soul = 0, blue = 0, blackChests = 0, roofs = 0;
+            for (BlockPos p : BlockPos.betweenClosed(cx0, my - 1, cz0, cx0 + city - 1, my + 104, cz0 + city - 1)) {
                 var st = sw.getBlockState(p);
-                if (st.is(Blocks.BLACK_STAINED_GLASS_PANE)) windows++;
+                if (st.isAir()) continue;
+                boolean estate = p.getX() >= mx && p.getX() < mx + 112 && p.getZ() >= mz && p.getZ() < mz + 112;
+                if (st.is(Blocks.BLACK_STAINED_GLASS_PANE)) { if (estate) windows++; }
                 else if (st.is(Blocks.LIGHTNING_ROD)) rods++;
-                else if (st.is(Blocks.GOLD_BLOCK)) gold++;
-                else if (st.getBlock() instanceof net.minecraft.world.level.block.BedBlock) beds++;
+                else if (st.is(Blocks.GOLD_BLOCK)) { if (estate) gold++; }
+                else if (st.getBlock() instanceof net.minecraft.world.level.block.BedBlock) { if (estate) beds++; }
                 else if (st.is(Blocks.LANTERN)) lanterns++;
+                else if (st.is(Blocks.SOUL_LANTERN)) soul++;
+                else if (st.is(Blocks.BLUE_WOOL)) blue++;
+                else if (st.is(Blocks.DEEPSLATE_TILE_SLAB)) { if (estate) roofs++; }
+                else if (!estate && st.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
+                        && st.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) cityDoors++;
+                else if (st.is(Blocks.CHEST) && sw.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
+                        && c.getLootTable() != null && c.getLootTable().location().getPath().equals("chests/en_mansion/black_house")) blackChests++;
             }
             BlockPos en = new BlockPos(mx + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_X, my + 1,
                     mz + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_Z);
             boolean enDoor = sw.getBlockState(en).is(com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get());
+            boolean enDoorKnown = com.dorohedoro.hole.portal.EnFamilyDoor.is(sw, en);
             boolean church = sw.getBlockState(new BlockPos(mx + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.CHURCH_X + 8, my - 5,
                     mz + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.CHURCH_Z + 22)).is(com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get());
-            boolean ok = windows >= 1200 && rods >= 16 && gold >= 18 && beds >= 30 && lanterns >= 150 && enDoor && church;
-            log((ok ? "PASS" : "FAIL") + " en_mansion_built: at " + mx + ", " + my + ", " + mz + "; " + windows + " windows, " + rods
+            boolean spiral = sw.getBlockState(new BlockPos(mx + 55, my + 76, mz + 77)).is(Blocks.SHROOMLIGHT);
+            boolean ok = windows >= 1200 && rods >= 30 && gold >= 18 && beds >= 30 && lanterns >= 200 && enDoor && enDoorKnown && church;
+            log((ok ? "PASS" : "FAIL") + " en_mansion_built: at " + mx + ", " + my + ", " + mz + "; " + windows + " palace windows, " + rods
                     + " spire finials, " + gold + " gold cross blocks, " + beds + " beds (lower parts and heads), " + lanterns
-                    + " lanterns, En Family Door " + enDoor + ", Devil Church with its Hell Door " + church);
+                    + " lanterns, En Family Door " + enDoor + " (known by the timetable " + enDoorKnown + "), Devil Church with its Hell Door " + church);
+            boolean cityOk = cityDoors >= 40 && soul >= 15 && blue >= 300 && blackChests >= 3 && roofs >= 300 && spiral;
+            log((cityOk ? "PASS" : "FAIL") + " en_mansion_city: " + cityDoors + " doors in the city ring, " + soul + " soul lanterns, " + blue
+                    + " blue wool (tents and stands), " + blackChests + " Black House chests, " + roofs + " terrace-house roof slabs, spire stair " + spiral);
+            mansionFound = true;
+            mansionDone = true;
         });
         if (!mansionFound) return;
-        if (phase == 20) swTp(server, mx + 56, my + 40, mz - 70, 0F, 12F);
+        if (phase == 20) swTp(server, mx + 56, my + 58, mz - 66, 0F, 24F);
         else if (phase == 200) shot(mc, "en-mansion-distant");
         else if (phase == 210) swTp(server, mx + 55.5, my + 3, mz + 9.5, 0F, -6F);
-        else if (phase == 280) shot(mc, "en-mansion-avenue");
-        else if (phase == 290) swTp(server, mx + 46.5, my + 20, mz + 66.5, -40F, 22F);
-        else if (phase == 350) shot(mc, "en-mansion-atrium");
-        else if (phase == 360) swTp(server, mx + 55.5, my + 2, mz + 93.5, 0F, 6F);
-        else if (phase == 420) shot(mc, "en-mansion-reception");
-        else if (phase == 430) swTp(server, mx + 70.5, my + 14, mz + 77.5, -90F, 4F);
-        else if (phase == 490) shot(mc, "en-mansion-film-room");
-        else if (phase == 500) server.execute(() -> {
-            mansionWalk(server.getLevel(RealmBiomes.SORCERERS_WORLD));
-            var player = server.getPlayerList().getPlayers().get(0);
-            player.teleportTo(server.getLevel(RealmBiomes.SORCERERS_WORLD), mx + 89.5, my + 2, mz + 86.5, -90F, 8F);
+        else if (phase == 270) shot(mc, "en-mansion-avenue");
+        else if (phase == 280) swTp(server, mx + 46.5, my + 20, mz + 66.5, -40F, 22F);
+        else if (phase == 340) shot(mc, "en-mansion-atrium");
+        else if (phase == 350) swTp(server, mx + 55.5, my + 2, mz + 93.5, 0F, 6F);
+        else if (phase == 410) shot(mc, "en-mansion-reception");
+        else if (phase == 412) server.execute(() -> {
+            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
+            var goons = sw.getEntitiesOfClass(com.dorohedoro.hole.entity.EnGoonEntity.class,
+                    new net.minecraft.world.phys.AABB(mx - 4, my - 4, mz - 4, mx + 116, my + 40, mz + 116));
+            int guards = 0, stewards = 0, doormen = 0;
+            for (var g : goons) switch (g.role()) { case GUARD -> guards++; case STEWARD -> stewards++; default -> doormen++; }
+            log((goons.size() >= 12 && stewards >= 3 && doormen >= 1 ? "PASS" : "FAIL") + " en_mansion_goons: " + goons.size()
+                    + " goons in the inner ward (" + guards + " guards, " + stewards + " stewards, " + doormen + " doormen)");
         });
-        else if (phase == 560) shot(mc, "en-mansion-en-family-door");
-        else if (phase == 570) server.execute(() -> {
-            var player = server.getPlayerList().getPlayers().get(0);
-            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-            walkThrough(server.getLevel(RealmBiomes.SORCERERS_WORLD), new BlockPos(mx + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_X,
+        else if (phase == 420) swTp(server, mx + 70.5, my + 14, mz + 77.5, -90F, 4F);
+        else if (phase == 480) shot(mc, "en-mansion-film-room");
+        else if (phase == 490) swTp(server, mx - 26.5, my + 5, mz + 48.5, 0F, 6F);
+        else if (phase == 550) shot(mc, "en-mansion-city-street");
+        else if (phase == 560) swTp(server, mx + 22.5, my + 16, mz + 138.5, -111F, 22F);
+        else if (phase == 620) shot(mc, "en-mansion-blue-night");
+        else if (phase == 630) swTp(server, mx + 52.5, my + 3, mz + 146.5, -15F, 12F);
+        else if (phase == 690) shot(mc, "en-mansion-black-house");
+        else if (phase == 700) server.execute(() -> {
+            mansionWalk(server.getLevel(RealmBiomes.SORCERERS_WORLD));
+            server.getPlayerList().getPlayers().get(0).teleportTo(server.getLevel(RealmBiomes.SORCERERS_WORLD), mx + 55.5, my + 91, mz + 72.5, 180F, 30F);
+        });
+        else if (phase == 760) shot(mc, "en-mansion-from-the-spire");
+        else if (phase == 770) swTp(server, mx + 89.5, my + 2, mz + 86.5, -90F, 8F);
+        else if (phase == 830) shot(mc, "en-mansion-en-family-door");
+        else if (phase == 840) server.execute(() -> {
+            // The timetable: at 10:00, between the morning and noon slots, the door stays shut.
+            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
+            server.overworld().setDayTime(4000);
+            server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            walkThrough(sw, new BlockPos(mx + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_X,
                     my + 1, mz + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_Z), -90F, server);
         });
-        else if (phase == 620) server.execute(() -> {
+        else if (phase == 890) server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().get(0);
+            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
+            boolean stayed = player.level().dimension().equals(RealmBiomes.SORCERERS_WORLD);
+            log((stayed && !com.dorohedoro.hole.portal.EnFamilyDoor.open(sw) ? "PASS" : "FAIL") + " en_family_door_timetable: at 10:00 the player "
+                    + (stayed ? "stays" : "was taken through") + "; the door says \"" + com.dorohedoro.hole.portal.EnFamilyDoor.status(sw) + "\"");
+        });
+        else if (phase == 900) server.execute(() -> {
+            // Noon: the slot is open.
+            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
+            server.overworld().setDayTime(6000);
+            walkThrough(sw, new BlockPos(mx + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_X,
+                    my + 1, mz + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_Z), -90F, server);
+        });
+        else if (phase == 950) server.execute(() -> {
             var player = server.getPlayerList().getPlayers().get(0);
             boolean inHole = player.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD);
             BlockPos far = inHole ? nearDoor((ServerLevel) player.level(), player.blockPosition(), com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get()) : null;
-            log((inHole && far != null ? "PASS" : "FAIL") + " en_family_door_travels: player now in " + player.level().dimension().location()
+            log((inHole && far != null ? "PASS" : "FAIL") + " en_family_door_travels: at noon, player now in " + player.level().dimension().location()
                     + " at " + player.blockPosition().toShortString() + ", far door " + (far == null ? "none" : far.toShortString()));
         });
-        else if (phase == 660) shot(mc, "en-family-door-far-side");
-        else if (phase == 680) server.execute(() -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
+        else if (phase == 990) shot(mc, "en-family-door-far-side");
+        else if (phase == 1010) server.execute(() -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
     }
 
-    /** Walkability of the estate: the same survival-movement search as the prison's, from just inside the gate. */
+    /**
+     * Walkability of the city: the same survival-movement search as the prison's, from under the great gate, to the
+     * rings, the festival ground and the Black House, every floor of the palace, the roof and the great spire's gallery.
+     */
     private static void mansionWalk(ServerLevel sw) {
-        int lx = mx - 4, ly = my - 8, lz = mz - 4, sx = 120, sy = 72, sz = 120;
+        int ring = com.dorohedoro.hole.worldgen.sorcerer.EnMansion.RING, city = com.dorohedoro.hole.worldgen.sorcerer.EnMansion.CITY;
+        int lx = mx - ring - 4, ly = my - 8, lz = mz - ring - 4, sx = city + 8, sy = 104, sz = city + 8;
         java.util.BitSet seen = new java.util.BitSet(sx * sy * sz);
         java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
         java.util.function.Function<BlockPos, Integer> idx = q -> {
@@ -306,7 +363,7 @@ final class HellClientQa {
             int i = idx.apply(q);
             if (i >= 0 && !seen.get(i)) { seen.set(i); queue.add(q); }
         };
-        visit.accept(new BlockPos(mx + 55, my + 1, mz + 3));
+        visit.accept(new BlockPos(mx + 56, my + 1, mz - 44));
         while (!queue.isEmpty()) {
             BlockPos c = queue.poll();
             if (climbable(sw, c) && open(sw, c.above()) && open(sw, c.above(2))) visit.accept(c.above());
@@ -324,19 +381,23 @@ final class HellClientQa {
             }
         }
         Object[][] rooms = {
+                {"ring street (west)", -27, 1, 56}, {"lane through the inner row", 14, 1, -16}, {"boulevard (south)", 56, 1, 118},
+                {"Blue Night stage", 55, 1, 130}, {"a game tent", 12, 1, 127}, {"the Black House", 53, 1, 148},
                 {"avenue", 55, 1, 30}, {"plaza", 45, 1, 46}, {"park", 6, 1, 14}, {"vestibule", 52, 1, 57}, {"guardroom", 40, 1, 58},
                 {"bookings office", 70, 1, 55}, {"kitchens", 40, 1, 75}, {"dining hall", 70, 1, 76}, {"atrium", 48, 1, 70},
                 {"reception room", 50, 1, 96}, {"strongroom", 36, 1, 98}, {"study", 72, 1, 99},
                 {"officers' floor", 40, 7, 58}, {"library", 35, 13, 70}, {"film room", 71, 13, 80}, {"stores floor", 40, 19, 58},
-                {"ballroom", 40, 25, 62}, {"terrace", 33, 25, 70}, {"guest floor 1", 45, 31, 62}, {"guest floor 2", 45, 37, 62},
-                {"hall over the atrium", 50, 43, 70}, {"En Family Door", 91, 1, 86}};
+                {"ballroom", 40, 25, 62}, {"first terrace", 31, 25, 70}, {"guest floor 1", 45, 31, 62}, {"guest floor 2", 45, 37, 62},
+                {"hall over the atrium", 50, 43, 70}, {"second terrace", 38, 43, 70}, {"En's apartments", 51, 49, 75},
+                {"officers' lounge", 56, 55, 76}, {"third tier's roof", 55, 61, 67}, {"meeting room", 57, 61, 78},
+                {"map room", 55, 67, 80}, {"roof deck", 51, 73, 73}, {"great spire's gallery", 54, 88, 76}, {"En Family Door", 91, 1, 86}};
         StringBuilder missed = new StringBuilder();
         for (Object[] r : rooms) {
             int i = idx.apply(new BlockPos(mx + (int) r[1], my + (int) r[2], mz + (int) r[3]));
             if (i < 0 || !seen.get(i)) missed.append(missed.length() == 0 ? "" : ", ").append(r[0]);
         }
         log((missed.length() == 0 ? "PASS" : "FAIL") + " en_mansion_walkable: " + (missed.length() == 0
-                ? "all " + rooms.length + " places reached on foot from the gate (" + seen.cardinality() + " standing spots)"
+                ? "all " + rooms.length + " places reached on foot from the great gate (" + seen.cardinality() + " standing spots)"
                 : "not reached: " + missed));
     }
 

@@ -78,12 +78,14 @@ Code: `worldgen/sorcerer/SorcererBuildings.java`. There are 15 original types pl
 **Gaps against the directive:**
 - The palette leans light. The directive wants dark masonry, elaborate roofs, towers and ornate windows.
 - There is no wealth contrast between districts.
-- No canon places: En's Mansion, Mastema, Zagan and Berith are missing.
+- Canon places: En's Mansion is built (a walled city, see below); Mastema, Zagan and Berith are still missing.
 
 ### Not built yet
 
 - ~~En's Mansion and its grounds~~: first build done 2026-12-02 (see `docs/sorcerers-world/EN_MANSION_PLAN.md`,
-  "Built"). It is Partial: the scale and the "hundreds of buildings" are still to come.
+  "Built"). Since the second pass the same day it is a 208-block walled city with two rings of streets, the Blue Night
+  ground and the Black House, terrace houses on the palace, the whole palace reachable on foot, the En Family's goons,
+  the door's timetable and its own loot. Still lacking: named characters and the festival event itself.
 - Hydra Forest settlements.
 - Cross-Eyes hideouts in this realm.
 

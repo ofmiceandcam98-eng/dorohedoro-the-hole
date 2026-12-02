@@ -12,7 +12,7 @@
     "salt": 51137204,
     "exclusion_zone": {
       "other_set": "dorohedoro:sorcerer_settlements",
-      "chunk_count": 10
+      "chunk_count": 16
     }
   }
 }

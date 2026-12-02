@@ -68,6 +68,12 @@ public final class RealmDoorBlock extends DoorBlock {
 
     private void travel(ServerLevel source, BlockPos lower, BlockState state, ServerPlayer player) {
         if (state.getBlock() != this) return;
+        // The En Family Door keeps the goons' timetable: shut outside its slots.
+        if (kind == PortalKind.ARTIFICIAL && source.dimension().equals(com.dorohedoro.hole.worldgen.RealmBiomes.SORCERERS_WORLD)
+                && !EnFamilyDoor.open(source) && EnFamilyDoor.is(source, lower)) {
+            player.displayClientMessage(Component.literal(EnFamilyDoor.status(source)).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            return;
+        }
         long tick = source.getServer().getTickCount();
         if (PortalService.TRAVEL_COOLDOWNS.getOrDefault(player.getUUID(), 0L) > tick) return;
         PortalService.TRAVEL_COOLDOWNS.put(player.getUUID(), tick + PortalService.COOLDOWN_TICKS);

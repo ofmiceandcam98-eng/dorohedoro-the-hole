@@ -21,12 +21,21 @@ import net.minecraft.world.level.block.state.BlockState;
  *   <li>[RECON] The layout: the wall, gate, avenue, plaza, lanes and the rooms inside. En's mushroom motif in the park,
  *       the atrium and his reception room (En's magic turns people into mushrooms).</li>
  * </ul>
- * Local frame: 112 square, the gate in the north wall (low z), the palace at the back. y 0 is the paving.
+ * Two frames. The city ({@link #CITY} square) is the whole landmark: an outer wall, two rings of streets lined with
+ * houses, shops and storage, and the Blue Night festival ground with the Black House ({@link EnCity}). The estate
+ * ({@link #SIZE} square, {@link #RING} in from the city's edge) is the walled inner ward: the palace, its plaza and park,
+ * the Devil Church and the En Family Door. Estate coordinates: the gate in the north wall (low z), the palace at the
+ * back. y 0 is the paving.
  */
 public final class EnMansion {
     private EnMansion() {}
 
+    /** The walled inner ward round the palace. */
     public static final int SIZE = 112;
+    /** The city's ring round the inner ward, on every side, and the whole landmark's square. */
+    public static final int RING = 48, CITY = SIZE + 2 * RING;
+    /** How far the city's origin lies west and north of the structure's start chunk: the start sits near its centre. */
+    public static final int ORIGIN_OFFSET = 96;
     /** The tallest block (the gold cross on the great spire) above the paving. */
     public static final int HEIGHT = 104;
     /** Where the Devil Church stands inside the estate (its own 31 square frame's corner). */
@@ -39,15 +48,36 @@ public final class EnMansion {
     // The atrium: open from the paving to the floor of the third tier.
     static final int AX0 = 44, AX1 = 67, AZ0 = 64, AZ1 = 91, ATOP = 41;
 
-    private static final BlockState BODY = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
-    private static final BlockState BAND = Blocks.CUT_SANDSTONE.defaultBlockState();
-    private static final BlockState PLINTH = Blocks.STONE_BRICKS.defaultBlockState();
-    private static final BlockState DARK = Blocks.DEEPSLATE_TILES.defaultBlockState();
-    private static final BlockState WINDOW = Blocks.BLACK_STAINED_GLASS_PANE.defaultBlockState();
-    private static final BlockState FLOOR = Blocks.DARK_OAK_PLANKS.defaultBlockState();
-    private static final BlockState PAVE = Blocks.POLISHED_ANDESITE.defaultBlockState();
+    static final BlockState BODY = Blocks.SMOOTH_SANDSTONE.defaultBlockState();
+    static final BlockState BAND = Blocks.CUT_SANDSTONE.defaultBlockState();
+    static final BlockState PLINTH = Blocks.STONE_BRICKS.defaultBlockState();
+    static final BlockState DARK = Blocks.DEEPSLATE_TILES.defaultBlockState();
+    static final BlockState WINDOW = Blocks.BLACK_STAINED_GLASS_PANE.defaultBlockState();
+    static final BlockState FLOOR = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+    static final BlockState PAVE = Blocks.POLISHED_ANDESITE.defaultBlockState();
 
-    public static void paint(Painter p) {
+    // The mansion's own loot, under data/dorohedoro/loot_table/chests/en_mansion/.
+    static net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> loot(String name) {
+        return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.dorohedoro.hole.Dorohedoro.MOD_ID, "chests/en_mansion/" + name));
+    }
+    static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> STRONGROOM = loot("strongroom"),
+            OFFICERS = loot("officers"), PRIVATE = loot("private"), BOOKINGS = loot("bookings"), KITCHEN = loot("kitchen"),
+            GOONS = loot("goons"), BLACK_HOUSE = loot("black_house"), FESTIVAL = loot("festival");
+
+    /** The En Family Door's lower half in the world, for the city whose origin is (x0, z0) at paving height floorY. */
+    public static net.minecraft.core.BlockPos enDoor(int x0, int floorY, int z0) {
+        return new net.minecraft.core.BlockPos(x0 + RING + EN_DOOR_X, floorY + EN_DOOR_Y, z0 + RING + EN_DOOR_Z);
+    }
+
+    /** The whole landmark: the city ring first, then the estate inside it. {@code c} is in city coordinates. */
+    public static void paint(Painter c) {
+        EnCity.paint(c);
+        if (c.touches(RING - 2, RING - 2, RING + SIZE + 1, RING + SIZE + 1, 4)) paintEstate(sub(c, RING, RING, SIZE, SIZE, 0, 0));
+    }
+
+    /** The walled inner ward. {@code p} is in estate coordinates. */
+    static void paintEstate(Painter p) {
         int n = SIZE - 1;
         p.air(0, 1, 0, n, HEIGHT, n);
         for (int x = 0; x <= n; x++) for (int z = 0; z <= n; z++) {
@@ -65,10 +95,35 @@ public final class EnMansion {
         eastRow(p);
         enFamilyDoor(p, 88, 100, 80, 92);
         lamps(p);
+        goons(p);
     }
 
-    /** The estate's own trees and giant mushrooms: the park. The tree tidy-up leaves these alone. */
+    /**
+     * The family's goons at their posts [CANON: goons live and serve in the mansion and keep the En Family Door]: the
+     * gate, the palace door, the vestibule and guardroom, En's reception room, the bookings office, the kitchens, the
+     * officers' floor, the film room, and the door's gatehouse.
+     */
+    private static void goons(Painter p) {
+        p.goon(51, 1, 7, "guard");
+        p.goon(60, 1, 7, "guard");
+        p.goon(51, 1, 50, "guard");
+        p.goon(60, 1, 50, "guard");
+        p.goon(58, 1, 60, "guard");
+        p.goon(40, 1, 59, "guard");
+        p.goon(52, 2, 100, "guard");
+        p.goon(59, 2, 100, "guard");
+        p.goon(70, 1, 60, "steward");
+        p.goon(36, 1, 77, "steward");
+        p.goon(36, 7, 70, "steward");
+        p.goon(71, 13, 84, "steward");
+        p.goon(91, 1, 84, "doorman");
+        p.goon(92, 1, 89, "guard");
+    }
+
+    /** The estate's own trees and giant mushrooms, in city coordinates: the park. The tree tidy-up leaves these alone. */
     public static boolean ownGreenery(int x, int z) {
+        x -= RING;
+        z -= RING;
         return x >= 2 && x <= 27 && z >= 5 && z <= 35;
     }
 
@@ -134,7 +189,7 @@ public final class EnMansion {
         mushroom(p, 14, 32, 4, Blocks.RED_MUSHROOM_BLOCK);
     }
 
-    private static void tree(Painter p, int x, int z) {
+    static void tree(Painter p, int x, int z) {
         p.fill(x, 1, z, x, 4, z, Painter.axis(Blocks.DARK_OAK_LOG, Direction.Axis.Y));
         BlockState leaves = Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int y = 4; y <= 6; y++) {
@@ -144,7 +199,7 @@ public final class EnMansion {
     }
 
     /** A giant mushroom: a stem and a domed cap. */
-    private static void mushroom(Painter p, int x, int z, int h, Block cap) {
+    static void mushroom(Painter p, int x, int z, int h, Block cap) {
         p.fill(x, 1, z, x, h, z, Blocks.MUSHROOM_STEM);
         int r = h >= 6 ? 3 : 2;
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
@@ -237,7 +292,7 @@ public final class EnMansion {
         for (int x = 8; x <= 104; x += 12) if (x < 44 || x > 67) lampPost(p, x, 36);
     }
 
-    private static void lampPost(Painter p, int x, int z) {
+    static void lampPost(Painter p, int x, int z) {
         p.set(x, 1, z, Blocks.POLISHED_ANDESITE);
         p.fill(x, 2, z, x, 3, z, Blocks.DARK_OAK_FENCE);
         p.lantern(x, 4, z, false);
@@ -273,10 +328,11 @@ public final class EnMansion {
         for (int[] s : t1) spire(p, s[0], s[1], 3, 25, 26, false);
         int[][] t2 = {{37, 59}, {72, 59}, {37, 94}, {72, 94}};
         for (int[] s : t2) spire(p, s[0], s[1], 3, 43, 22, false);
-        int[][] t3 = {{43, 65}, {66, 65}, {43, 88}, {66, 88}};
+        int[][] t3 = {{43, 65}, {66, 65}, {66, 88}};
         for (int[] s : t3) spire(p, s[0], s[1], 3, 61, 17, false);
         greatSpire(p, 53, 75, 73);
         chimneys(p);
+        EnPalaceTop.paint(p);
     }
 
     /** One tier: pale walls with bands at every floor, rows of small dark windows, pilasters, ducts; floors inside. */
@@ -290,8 +346,9 @@ public final class EnMansion {
         // Floors inside on every floor line, and the deck on top.
         for (int y = y0 - 1; y < top; y++) if (y % 6 == 0 && y > 0) p.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, FLOOR);
         p.fill(x0, top, z0, x1, top, z1, BODY);
+        // A continuous parapet, so no one steps off a terrace through a gap.
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
-            if ((x == x0 || x == x1 || z == z0 || z == z1) && (x + z) % 2 == 0) p.set(x, top + 1, z, Blocks.SANDSTONE_WALL);
+            if (x == x0 || x == x1 || z == z0 || z == z1) p.set(x, top + 1, z, (x + z) % 4 == 0 ? Blocks.CHISELED_SANDSTONE : Blocks.SANDSTONE_WALL);
         // Ducts along the sides and back, a storey below the deck, with collars [CANON: ducts in the panel].
         int dy = top - 2;
         for (int x = x0 + 1; x < x1; x++) p.set(x, dy, z1 + 1, x % 7 == 0 ? Painter.axis(Blocks.BIRCH_LOG, Direction.Axis.X)
@@ -315,7 +372,7 @@ public final class EnMansion {
     }
 
     /** Windows on a plain block (the wall towers and the gatehouse): two-high, every third column. */
-    private static void facadeWindows(Painter p, int x0, int x1, int z0, int z1, int y0, int y1) {
+    static void facadeWindows(Painter p, int x0, int x1, int z0, int z1, int y0, int y1) {
         for (int y = y0; y <= y1; y++) {
             int r = Math.floorMod(y, 6);
             if (r != 2 && r != 3) continue;
@@ -328,7 +385,7 @@ public final class EnMansion {
      * An obelisk spire [CANON: the manga's obelisks; the anime's dark spires]: a pale shaft with bands and slit windows,
      * a dark pointed cap, a needle and a copper finial, or a gold cross when {@code cross}.
      */
-    private static void spire(Painter p, int x0, int z0, int w, int y0, int h, boolean cross) {
+    static void spire(Painter p, int x0, int z0, int w, int y0, int h, boolean cross) {
         int top = y0 + h - 1;
         for (int y = y0; y <= top; y++) for (int i = 0; i < w; i++) for (int j = 0; j < w; j++) {
             boolean slit = (i == w / 2 && (j == 0 || j == w - 1) || j == w / 2 && (i == 0 || i == w - 1)) && Math.floorMod(y - y0, 6) == 3;
@@ -354,9 +411,18 @@ public final class EnMansion {
         for (int y = y0; y <= top; y++) for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) {
             boolean edge = i == 0 || i == 4 || j == 0 || j == 4;
             boolean opening = edge && (i == 2 || j == 2) && y >= top - 4 && y <= top - 2;
-            BlockState core = y < top - 5 ? FLOOR : y == top - 5 || y == top ? BAND : Blocks.AIR.defaultBlockState();
+            BlockState core = y == top - 5 || y == top ? BAND : Blocks.AIR.defaultBlockState();
             p.set(x0 + i, y, z0 + j, opening ? Blocks.AIR.defaultBlockState() : edge ? (y % 5 == 0 ? BAND : BODY) : core);
         }
+        // Inside: a spiral stair round a post from the roof to the gallery (shroomlights in the post), the gallery's
+        // openings railed, a door on the west face.
+        int cx = x0 + 2, cz = z0 + 2, rise = top - 5 - y0;
+        int[][] ring = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
+        for (int y = y0; y < top - 5; y++) p.set(cx, y, cz, (y - y0) % 4 == 3 ? Blocks.SHROOMLIGHT.defaultBlockState() : FLOOR);
+        for (int k = 0; k < rise; k++) p.set(cx + ring[k % 8][0], y0 + k, cz + ring[k % 8][1], FLOOR);
+        for (int k = rise - 3; k < rise; k++) p.set(cx + ring[k % 8][0], top - 5, cz + ring[k % 8][1], Blocks.AIR);
+        p.air(x0, y0, cz, x0, y0 + 1, cz);
+        for (int[] o : new int[][]{{2, 0}, {2, 4}, {0, 2}, {4, 2}}) p.set(x0 + o[0], top - 4, z0 + o[1], Blocks.DARK_OAK_FENCE);
         for (int[] c : new int[][]{{0, 0}, {4, 0}, {0, 4}, {4, 4}}) p.fill(x0 + c[0], top + 1, z0 + c[1], x0 + c[0], top + 3, z0 + c[1], DARK);
         int y = top + 1;
         p.fill(x0, y, z0, x0 + 4, y, z0 + 4, DARK);
@@ -429,28 +495,25 @@ public final class EnMansion {
         p.set(36, 2, 59, Blocks.DARK_OAK_PRESSURE_PLATE);
         p.set(35, 1, 59, Painter.stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, false));
         p.set(37, 1, 59, Painter.stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, false));
-        p.chest(31, 1, 61, Direction.EAST, TownLoot.HOUSE);
+        p.chest(31, 1, 61, Direction.EAST, GOONS);
         p.set(31, 1, 60, Blocks.BARREL);
         p.set(46, 1, 61, Painter.facing(Blocks.SMITHING_TABLE, Direction.NORTH));
-        p.villager(40, 1, 59, VillagerProfession.NONE);
 
         // Bookings office: a counter, lecterns, ledgers [CANON: entrepreneurs come to sell to the family].
         for (int x = 64; x <= 78; x++) p.set(x, 1, 58, x == 71 ? Blocks.AIR.defaultBlockState() : Blocks.DARK_OAK_PLANKS.defaultBlockState());
         p.set(66, 2, 58, Painter.facing(Blocks.LECTERN, Direction.NORTH));
         p.set(75, 2, 58, Blocks.CANDLE);
         for (int x = 64; x <= 79; x += 3) p.set(x, 1, 61, Blocks.BOOKSHELF);
-        p.chest(79, 1, 54, Direction.WEST, TownLoot.STUDY);
-        p.villager(70, 1, 60, VillagerProfession.LIBRARIAN);
+        p.chest(79, 1, 54, Direction.WEST, BOOKINGS);
 
         // Kitchens.
         for (int z = 65; z <= 90; z += 2) p.set(31, 1, z, z % 4 == 1 ? Painter.facing(Blocks.SMOKER, Direction.EAST) : Painter.facing(Blocks.FURNACE, Direction.EAST));
         p.fill(35, 1, 68, 35, 1, 86, Blocks.SMOOTH_STONE_SLAB);
         p.fill(38, 1, 68, 38, 1, 86, Blocks.SMOOTH_STONE_SLAB);
         for (int z = 68; z <= 86; z += 6) { p.set(35, 2, z, Blocks.CAULDRON); p.set(38, 2, z + 2, Blocks.CANDLE); }
-        p.barrel(42, 1, 66, Direction.WEST, TownLoot.KITCHEN);
+        p.barrel(42, 1, 66, Direction.WEST, KITCHEN);
         p.barrel(42, 1, 89, Direction.WEST, TownLoot.PANTRY);
-        p.chest(32, 1, 91, Direction.NORTH, TownLoot.PANTRY);
-        p.villager(36, 1, 77, VillagerProfession.BUTCHER);
+        p.chest(32, 1, 91, Direction.NORTH, KITCHEN);
 
         // Dining hall: one long table, chairs both sides, candles.
         p.fill(74, 1, 67, 75, 1, 88, Blocks.DARK_OAK_PLANKS);
@@ -486,14 +549,14 @@ public final class EnMansion {
         p.sign(58, 3, 102, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "Petitions to", "the Boss.", "Kneel, then", "speak.");
 
         // The back corners: a strongroom and En's private study.
-        for (int x = 31; x <= 42; x += 2) p.barrel(x, 1, 102, Direction.NORTH, TownLoot.WORKSHOP);
-        p.chest(42, 1, 94, Direction.WEST, TownLoot.STUDY);
+        for (int x = 31; x <= 42; x += 2) p.barrel(x, 1, 102, Direction.NORTH, x % 4 == 1 ? STRONGROOM : TownLoot.WORKSHOP);
+        p.chest(42, 1, 94, Direction.WEST, STRONGROOM);
         for (int x = 69; x <= 80; x++) p.set(x, 1, 102, Blocks.BOOKSHELF);
         for (int x = 69; x <= 80; x++) p.set(x, 2, 102, Blocks.BOOKSHELF);
         p.set(74, 1, 97, Painter.facing(Blocks.LECTERN, Direction.SOUTH));
         p.set(75, 1, 97, Blocks.DARK_OAK_PLANKS);
         p.set(75, 2, 97, Blocks.POTTED_BROWN_MUSHROOM);
-        p.chest(80, 1, 94, Direction.WEST, TownLoot.STUDY);
+        p.chest(80, 1, 94, Direction.WEST, PRIVATE);
 
         lights(p, 31, 80, 53, 102, 5);
     }
@@ -514,12 +577,11 @@ public final class EnMansion {
         int f = 6;
         for (int z = 55; z <= 100; z += 5) {
             p.bed(32, f + 1, z, Direction.WEST, Blocks.RED_BED);
-            p.chest(31, f + 1, z + 2, Direction.EAST, TownLoot.HOUSE);
+            p.chest(31, f + 1, z + 2, Direction.EAST, z % 10 == 5 ? OFFICERS : TownLoot.HOUSE);
             p.bed(79, f + 1, z, Direction.EAST, Blocks.BLUE_BED);
-            p.chest(80, f + 1, z + 2, Direction.WEST, TownLoot.HOUSE);
+            p.chest(80, f + 1, z + 2, Direction.WEST, z % 10 == 0 ? OFFICERS : TownLoot.HOUSE);
         }
         for (int x = 34; x <= 77; x += 6) { p.set(x, f + 1, 54, Blocks.BOOKSHELF); p.set(x, f + 1, 101, Blocks.BOOKSHELF); }
-        p.villager(36, f + 1, 70, VillagerProfession.CLERIC);
 
         // Storey 2 (floor y 12): the film room on the east side [CANON: En makes a film about his youth in Hell], and the
         // library on the west.
@@ -557,7 +619,7 @@ public final class EnMansion {
             p.set(74, f + 1, z + 2, Blocks.BARREL);
         }
         // Tier 3 (floors y 42 and 48): an empty hall of pillars over the atrium, still lit.
-        for (int x = 45; x <= 66; x += 7) for (int z = 67; z <= 88; z += 7) p.fill(x, 43, z, x, 47, z, BAND);
+        for (int x = 48; x <= 66; x += 6) for (int z = 67; z <= 85; z += 6) p.fill(x, 43, z, x, 47, z, BAND);
 
         for (int fl = 6; fl <= 36; fl += 6) {
             int[] t = fl < 24 ? TIERS[0] : TIERS[1];
@@ -584,7 +646,7 @@ public final class EnMansion {
      * storeys climb south, odd ones north, so the flights never stack in each other's headroom.
      */
     private static void stairs(Painter p) {
-        for (int k = 0; k * 6 <= 36; k++) {
+        for (int k = 0; k * 6 <= 54; k++) {
             int f = k * 6;
             boolean south = k % 2 == 0;
             int zs = south ? 66 : 89;
@@ -596,10 +658,10 @@ public final class EnMansion {
                 }
             }
             // A rail on the atrium side of every step, and rails closing the void past the top and before the foot.
-            for (int i = 0; i < 6; i++) p.set(AX0 + 2, f + 2 + i, south ? zs + i : zs - i, Blocks.DARK_OAK_FENCE);
+            for (int i = 0; i < 6; i++) if (f + 2 + i <= 60) p.set(AX0 + 2, f + 2 + i, south ? zs + i : zs - i, Blocks.DARK_OAK_FENCE);
             int past = south ? zs + 6 : zs - 6, before = south ? zs - 1 : zs + 1;
             for (int x = AX0; x <= AX0 + 2; x++) {
-                p.set(x, f + 7, past, Blocks.DARK_OAK_FENCE);
+                if (f + 7 <= 60) p.set(x, f + 7, past, Blocks.DARK_OAK_FENCE);
                 if (f > 0) p.set(x, f + 1, before, Blocks.DARK_OAK_FENCE);
             }
         }
@@ -706,13 +768,12 @@ public final class EnMansion {
         p.fill(x0 + 2, 1, z0 + 2, x0 + 4, 1, z0 + 2, Blocks.DARK_OAK_PLANKS);
         p.set(x0 + 3, 2, z0 + 2, Painter.facing(Blocks.LECTERN, Direction.NORTH));
         p.set(x0 + 3, 1, z0 + 3, Painter.stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, false));
-        p.sign(x0 + 3, 3, z0 + 1, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "TIMETABLE", "Officers: any", "time. Goons:", "booked slots.");
-        p.sign(x0 + 5, 3, z0 + 1, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "No booking,", "no door.", "Blood on the", "floor? Report it.");
+        p.sign(x0 + 3, 3, z0 + 1, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "TIMETABLE", "Morning 06-09", "Noon 12-14", "Dusk 18-20");
+        p.sign(x0 + 5, 3, z0 + 1, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "Outside the", "slots the door", "stays shut.", "Ask the doorman.");
         for (int x = x0 + 2; x <= x0 + 5; x++) p.set(x, 1, z1 - 2, Painter.stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, false));
-        p.barrel(x1 - 1, 1, z0 + 1, Direction.WEST, TownLoot.HOUSE);
+        p.barrel(x1 - 1, 1, z0 + 1, Direction.WEST, GOONS);
         p.set(x1 - 1, 1, z1 - 1, Blocks.BARREL);
         p.lantern(x0 + 3, 9, z0 + 6, true);
         p.lantern(x1 - 3, 9, z1 - 3, true);
-        p.villager(x0 + 3, 1, z0 + 4, VillagerProfession.NONE);
     }
 }

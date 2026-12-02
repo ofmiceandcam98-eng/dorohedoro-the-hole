@@ -25,6 +25,7 @@ public final class HoleEntityRenderers {
         event.registerEntityRenderer(ModEntities.ASH_SNOWBALL.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.CROSS_EYES.get(), CrossEyesRenderer::new);
         event.registerEntityRenderer(ModEntities.MILITIA.get(), MilitiaRenderer::new);
+        event.registerEntityRenderer(ModEntities.EN_GOON.get(), EnGoonRenderer::new);
     }
 
     private static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -38,5 +39,6 @@ public final class HoleEntityRenderers {
         event.registerLayerDefinition(SporeCrawlerModel.LAYER, SporeCrawlerModel::createBodyLayer);
         event.registerLayerDefinition(CrossEyesRenderer.LAYER, CrossEyesRenderer::createBodyLayer);
         event.registerLayerDefinition(MilitiaRenderer.LAYER, MilitiaRenderer::createBodyLayer);
+        event.registerLayerDefinition(EnGoonRenderer.LAYER, MilitiaRenderer::createBodyLayer);
     }
 }

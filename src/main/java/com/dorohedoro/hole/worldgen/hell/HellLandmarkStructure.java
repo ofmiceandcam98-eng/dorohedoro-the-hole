@@ -35,16 +35,20 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public final class HellLandmarkStructure extends Structure {
     /** The landmarks, their square size, and their painters. */
     public enum Landmark {
-        PRISON("prison", HellPrison.SIZE, HellPrison::paint, false, 34, 24),
-        STORE("store", HellStore.SIZE, HellStore::paint, false, 34, 24),
+        PRISON("prison", HellPrison.SIZE, HellPrison::paint, false, 34, 24, 0),
+        STORE("store", HellStore.SIZE, HellStore::paint, false, 34, 24, 0),
         /**
          * The Devil Church on its own. It no longer generates alone (no structure set): it stands inside En's Mansion
          * [CANON]. Kept so worlds that already have one still load it.
          */
-        CHURCH("church", HellChurch.SIZE, HellChurch::paint, true, 46, 24),
-        /** En's Mansion, the En Family's walled estate, with the Devil Church and the En Family Door inside. */
-        EN_MANSION("en_mansion", com.dorohedoro.hole.worldgen.sorcerer.EnMansion.SIZE,
-                com.dorohedoro.hole.worldgen.sorcerer.EnMansion::paint, true, com.dorohedoro.hole.worldgen.sorcerer.EnMansion.HEIGHT + 2, 36);
+        CHURCH("church", HellChurch.SIZE, HellChurch::paint, true, 46, 24, 0),
+        /**
+         * En's Mansion: the walled city of the En Family, its palace in the inner ward, the Devil Church and the En Family
+         * Door inside. Its start chunk sits near its centre, so the whole city stays within a start's reach of 8 chunks.
+         */
+        EN_MANSION("en_mansion", com.dorohedoro.hole.worldgen.sorcerer.EnMansion.CITY,
+                com.dorohedoro.hole.worldgen.sorcerer.EnMansion::paint, true, com.dorohedoro.hole.worldgen.sorcerer.EnMansion.HEIGHT + 2, 36,
+                com.dorohedoro.hole.worldgen.sorcerer.EnMansion.ORIGIN_OFFSET);
 
         public final String id;
         public final int size;
@@ -53,8 +57,11 @@ public final class HellLandmarkStructure extends Structure {
         public final boolean sorcerersWorld;
         /** How far above the floor the landmark reaches, and the most the ground may rise across its site. */
         public final int height, maxRise;
+        /** How far west and north of its start chunk's corner the landmark's own origin lies. */
+        public final int offset;
 
-        Landmark(String id, int size, Consumer<Painter> painter, boolean sorcerersWorld, int height, int maxRise) {
+        Landmark(String id, int size, Consumer<Painter> painter, boolean sorcerersWorld, int height, int maxRise, int offset) {
+            this.offset = offset;
             this.id = id;
             this.size = size;
             this.painter = painter;
@@ -103,7 +110,7 @@ public final class HellLandmarkStructure extends Structure {
         boolean hell = source instanceof com.dorohedoro.hole.worldgen.HellBiomeSource;
         if (landmark.sorcerersWorld ? !sorcerers : !hell) return Optional.empty();
         ChunkPos chunk = context.chunkPos();
-        int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), n = landmark.size - 1;
+        int x0 = chunk.getMinBlockX() - landmark.offset, z0 = chunk.getMinBlockZ() - landmark.offset, n = landmark.size - 1;
         int sum = 0, count = 0, min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
         for (int[] at : new int[][]{{0, 0}, {n, 0}, {0, n}, {n, n}, {n / 2, n / 2}}) {
             int h = context.chunkGenerator().getFirstOccupiedHeight(x0 + at[0], z0 + at[1], Heightmap.Types.WORLD_SURFACE_WG,
@@ -116,7 +123,7 @@ public final class HellLandmarkStructure extends Structure {
         if (max - min > landmark.maxRise) return Optional.empty();
         int floorY = sum / count;
         long seed = context.seed() ^ chunk.toLong() * 0x9E3779B97F4A7C15L;
-        return Optional.of(new GenerationStub(new BlockPos(x0, floorY, z0),
+        return Optional.of(new GenerationStub(new BlockPos(chunk.getMinBlockX(), floorY, chunk.getMinBlockZ()),
                 builder -> builder.addPiece(new Piece(landmark, x0, z0, floorY, seed))));
     }
 

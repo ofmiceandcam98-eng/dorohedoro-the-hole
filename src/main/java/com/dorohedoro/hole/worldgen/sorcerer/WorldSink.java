@@ -35,6 +35,21 @@ public final class WorldSink implements Painter.Sink {
     }
 
     @Override
+    public BoundingBox bounds() {
+        return clip;
+    }
+
+    @Override
+    public void goon(BlockPos pos, String role) {
+        var goon = com.dorohedoro.hole.registry.ModEntities.EN_GOON.get().create(level.getLevel());
+        if (goon == null) return;
+        goon.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360F, 0F);
+        goon.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+        goon.post(com.dorohedoro.hole.entity.EnGoonEntity.Role.byId(role), pos);
+        level.addFreshEntityWithPassengers(goon);
+    }
+
+    @Override
     public boolean inside(BlockPos pos) {
         return clip.isInside(pos);
     }

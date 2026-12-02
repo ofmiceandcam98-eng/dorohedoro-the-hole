@@ -48,6 +48,12 @@ public final class Painter {
 
         /** QA marker: a room's floor centre, the door, the walk end. Ignored by real painting. */
         default void probe(String kind, BlockPos pos) {}
+
+        /** An En Family goon posted here ({@code role}: guard, steward or doorman). Ignored outside real painting. */
+        default void goon(BlockPos pos, String role) {}
+
+        /** The world box this sink writes into, if it has one: fills and painters outside it are skipped whole. */
+        default net.minecraft.world.level.levelgen.structure.BoundingBox bounds() { return null; }
     }
 
     public final TownFrame frame;
@@ -104,9 +110,40 @@ public final class Painter {
     }
 
     public void fill(int x0, int y0, int z0, int x1, int y1, int z1, BlockState state) {
-        for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
-            for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++)
-                for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) set(x, y, z, state);
+        int ax = Math.min(x0, x1), bx = Math.max(x0, x1), ay = Math.min(y0, y1), by = Math.max(y0, y1), az = Math.min(z0, z1), bz = Math.max(z0, z1);
+        var clip = sink.bounds();
+        if (clip != null) {
+            // Skip fills wholly outside the chunk being painted; in the unrotated frame, clamp to it.
+            int wx0 = frame.worldX(ax, az), wx1 = frame.worldX(bx, bz), wz0 = frame.worldZ(ax, az), wz1 = frame.worldZ(bx, bz);
+            if (Math.max(wx0, wx1) < clip.minX() || Math.min(wx0, wx1) > clip.maxX() || Math.max(wz0, wz1) < clip.minZ()
+                    || Math.min(wz0, wz1) > clip.maxZ() || floorY + by < clip.minY() || floorY + ay > clip.maxY()) return;
+            if (frame.facing() == 0) {
+                ax = Math.max(ax, clip.minX() - frame.minX());
+                bx = Math.min(bx, clip.maxX() - frame.minX());
+                az = Math.max(az, clip.minZ() - frame.minZ());
+                bz = Math.min(bz, clip.maxZ() - frame.minZ());
+                ay = Math.max(ay, clip.minY() - floorY);
+                by = Math.min(by, clip.maxY() - floorY);
+            }
+        }
+        for (int y = ay; y <= by; y++)
+            for (int z = az; z <= bz; z++)
+                for (int x = ax; x <= bx; x++) set(x, y, z, state);
+    }
+
+    /** True if the local rectangle (any rotation), widened by {@code margin}, reaches into the box being painted. */
+    public boolean touches(int x0, int z0, int x1, int z1, int margin) {
+        var clip = sink.bounds();
+        if (clip == null) return true;
+        int wx0 = frame.worldX(x0, z0), wx1 = frame.worldX(x1, z1), wz0 = frame.worldZ(x0, z0), wz1 = frame.worldZ(x1, z1);
+        return Math.max(wx0, wx1) + margin >= clip.minX() && Math.min(wx0, wx1) - margin <= clip.maxX()
+                && Math.max(wz0, wz1) + margin >= clip.minZ() && Math.min(wz0, wz1) - margin <= clip.maxZ();
+    }
+
+    /** Posts an En Family goon at a local cell. */
+    public void goon(int x, int y, int z, String role) {
+        BlockPos p = pos(x, y, z);
+        if (sink.inside(p)) sink.goon(p, role);
     }
 
     public void fill(int x0, int y0, int z0, int x1, int y1, int z1, Block block) {

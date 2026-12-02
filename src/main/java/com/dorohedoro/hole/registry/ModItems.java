@@ -179,6 +179,9 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> MILITIA_SPAWN_EGG = ITEMS.register(
             "militia_member_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.MILITIA, 0x7A6B55, 0xC9A43A, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> EN_GOON_SPAWN_EGG = ITEMS.register(
+            "en_goon_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.EN_GOON, 0x1F1D22, 0xE3DCCB, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SPORE_CRAWLER_SPAWN_EGG = ITEMS.register(
             "spore_crawler_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.SPORE_CRAWLER, 0x534364, 0xADC681, new Item.Properties()));
