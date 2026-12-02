@@ -109,7 +109,12 @@ public final class HoleShop {
     }
 
     public static void paint(B b, int storeys, District district) {
-        build(b, storeys, district, false);
+        build(b, storeys, district, false, null);
+    }
+
+    /** A shophouse that follows the given trade in every unit (a landmark's neighbours, where the trade is chosen). */
+    public static void paint(B b, int storeys, Trade trade) {
+        build(b, storeys, District.RESIDENTIAL, false, trade);
     }
 
     /**
@@ -118,14 +123,14 @@ public final class HoleShop {
      * room over it and a small ward on top; a red cross on the front.
      */
     public static void clinic(B b, int storeys) {
-        build(b, storeys, District.RESIDENTIAL, true);
+        build(b, storeys, District.RESIDENTIAL, true, null);
     }
 
     public static boolean clinicFits(int w, int d) {
         return w >= 8 && w <= 14 && d >= 11;
     }
 
-    private static void build(B b, int storeys, District district, boolean clinic) {
+    private static void build(B b, int storeys, District district, boolean clinic, Trade forced) {
         Painter p = b.p;
         TownRandom r = b.r;
         int w = b.w, d = b.d;
@@ -144,7 +149,7 @@ public final class HoleShop {
         boolean barYet = false;
         for (int i = 0; i < units.size(); i++) {
             int[] u = units.get(i);
-            Trade t = clinic ? Trade.CLINIC : trade(r, district, d, barYet);
+            Trade t = clinic ? Trade.CLINIC : forced != null ? forced : trade(r, district, d, barYet);
             barYet |= t == Trade.BAR;
             shop(b, t, u[0], u[1]);
             for (int k = 1; k < storeys; k++) {

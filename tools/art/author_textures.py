@@ -669,6 +669,102 @@ def chitin_plating():
     ])
 
 
+# Hung meat: cross sprites like cave vines and hanging roots, in the pinks of vanilla's pig and raw porkchop.
+# A dressed carcass hangs by its hind legs from a gambrel bar over two blocks; a ham and a string of sausages
+# hang from single hooks. Light comes from the left, as on vanilla items.
+MEAT = {'.': None, 'k': '#3b3b41', 'K': '#6e6e76', 'P': '#eba7a0', 'p': '#d68c86', 'q': '#b06c69',
+        'R': '#c8504a', 'r': '#94302f', 'F': '#f2dcc8', 'f': '#d8bca6', 'b': '#e9e2cf', 'z': '#c27471',
+        'c': '#6e3a25', 'C': '#a0583a', 'D': '#b8704a', 's': '#a3553c', 'S': '#6f3626', 't': '#bfae84'}
+
+
+@texture('hung_meat_carcass_top')
+def hung_meat_carcass_top():
+    return grid('hung_meat_carcass_top', MEAT, [
+        '.......kK.......',
+        '.......kK.......',
+        '....kkkkKKkk....',
+        '....k......k....',
+        '....b......b....',
+        '...pPp....pPq...',
+        '...pPp....pPq...',
+        '...pPpq..qpPq...',
+        '...qpPPppPPpq...',
+        '..qpPFfrrfFPpq..',
+        '..qpPFrRRrFPpq..',
+        '..qpPfrbbrfPpq..',
+        '..qpPFrRRrFPpq..',
+        '..qpPfrbbrfPpq..',
+        '..qpPFrRRrFPpq..',
+        '..qpPfrbbrfPpq..',
+    ])
+
+
+@texture('hung_meat_carcass_bottom')
+def hung_meat_carcass_bottom():
+    return grid('hung_meat_carcass_bottom', MEAT, [
+        '..qpPfrbbrfPpq..',
+        '..qpPFrRRrFPpq..',
+        '..qpPfrbbrfPpq..',
+        '..qpPFrRRrFPpq..',
+        '..qpPFfrrfFPpq..',
+        '...qpPFffFPpq...',
+        '...qpPPPPPPpq...',
+        '..pq.pPPPPp.qp..',
+        '..pq.qpPPpq.qp..',
+        '..b...qpPq...b..',
+        '......qPPq......',
+        '.....qpPPpq.....',
+        '.....pPPPPp.....',
+        '.....qpzzpq.....',
+        '......qppq......',
+        '................',
+    ])
+
+
+@texture('hung_meat_ham')
+def hung_meat_ham():
+    return grid('hung_meat_ham', MEAT, [
+        '.......kK.......',
+        '.......kK.......',
+        '........K.......',
+        '.......kK.......',
+        '.......bb.......',
+        '......cbbc......',
+        '......cDCc......',
+        '.....cDCCCc.....',
+        '.....cDCcCc.....',
+        '....cDCCCCCc....',
+        '....cDCCcCCc....',
+        '....cDCCCCcc....',
+        '....cDCCCCCc....',
+        '.....cFRRFc.....',
+        '.....cfRrfc.....',
+        '......cccc......',
+    ])
+
+
+@texture('hung_meat_sausages')
+def hung_meat_sausages():
+    return grid('hung_meat_sausages', MEAT, [
+        '.......kK.......',
+        '.......kK.......',
+        '....tttttttt....',
+        '....t...t..t....',
+        '...sS..sS.sS....',
+        '...sS..sS.sS....',
+        '...sS..sS.sS....',
+        '....t...t..t....',
+        '...sS..sS.sS....',
+        '...sS..sS.sS....',
+        '...sS..sS.sS....',
+        '....t...t..t....',
+        '...sS..sS.......',
+        '...sS..sS.......',
+        '...sS...t.......',
+        '................',
+    ])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=ROOT)

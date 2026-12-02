@@ -64,9 +64,25 @@ public final class Painter {
     public final TownRandom rng;
     private final Sink sink;
     private final Rotation rotation;
+    /** True: local x runs the other way along the front, and every state is mirrored to match (see {@link #mirrored}). */
+    private final boolean mirror;
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
     public Painter(TownFrame frame, int floorY, long seed, Sink sink) {
+        this(frame, floorY, seed, sink, false);
+    }
+
+    /**
+     * A painter whose local x is mirrored: x = 0 is at the other end of the front. A design drawn as seen from the street
+     * (x = 0 at the viewer's left) comes out that way round in a south-facing frame, where unmirrored x = 0 is at the
+     * viewer's right.
+     */
+    public static Painter mirrored(TownFrame frame, int floorY, long seed, Sink sink) {
+        return new Painter(frame, floorY, seed, sink, true);
+    }
+
+    private Painter(TownFrame frame, int floorY, long seed, Sink sink, boolean mirror) {
+        this.mirror = mirror;
         this.frame = frame;
         this.floorY = floorY;
         this.rng = new TownRandom(seed);
@@ -79,6 +95,11 @@ public final class Painter {
         };
     }
 
+    /** The unmirrored local x of a design x. */
+    private int mx(int x) {
+        return mirror ? frame.w() - 1 - x : x;
+    }
+
     public int w() {
         return frame.w();
     }
@@ -88,7 +109,7 @@ public final class Painter {
     }
 
     public BlockPos pos(int x, int y, int z) {
-        return new BlockPos(frame.worldX(x, z), floorY + y, frame.worldZ(x, z));
+        return new BlockPos(frame.worldX(mx(x), z), floorY + y, frame.worldZ(mx(x), z));
     }
 
     public Sink sink() {
@@ -98,8 +119,9 @@ public final class Painter {
     // ------------------------------------------------------------ primitives
 
     public void set(int x, int y, int z, BlockState state) {
-        cursor.set(frame.worldX(x, z), floorY + y, frame.worldZ(x, z));
+        cursor.set(frame.worldX(mx(x), z), floorY + y, frame.worldZ(mx(x), z));
         if (!sink.inside(cursor)) return;
+        if (mirror) state = state.mirror(net.minecraft.world.level.block.Mirror.FRONT_BACK);
         sink.set(cursor.immutable(), state.rotate(rotation));
     }
 
@@ -117,10 +139,10 @@ public final class Painter {
         var clip = sink.bounds();
         if (clip != null) {
             // Skip fills wholly outside the chunk being painted; in the unrotated frame, clamp to it.
-            int wx0 = frame.worldX(ax, az), wx1 = frame.worldX(bx, bz), wz0 = frame.worldZ(ax, az), wz1 = frame.worldZ(bx, bz);
+            int wx0 = frame.worldX(mx(ax), az), wx1 = frame.worldX(mx(bx), bz), wz0 = frame.worldZ(mx(ax), az), wz1 = frame.worldZ(mx(bx), bz);
             if (Math.max(wx0, wx1) < clip.minX() || Math.min(wx0, wx1) > clip.maxX() || Math.max(wz0, wz1) < clip.minZ()
                     || Math.min(wz0, wz1) > clip.maxZ() || floorY + by < clip.minY() || floorY + ay > clip.maxY()) return;
-            if (frame.facing() == 0) {
+            if (frame.facing() == 0 && !mirror) {
                 ax = Math.max(ax, clip.minX() - frame.minX());
                 bx = Math.min(bx, clip.maxX() - frame.minX());
                 az = Math.max(az, clip.minZ() - frame.minZ());
@@ -138,7 +160,7 @@ public final class Painter {
     public boolean touches(int x0, int z0, int x1, int z1, int margin) {
         var clip = sink.bounds();
         if (clip == null) return true;
-        int wx0 = frame.worldX(x0, z0), wx1 = frame.worldX(x1, z1), wz0 = frame.worldZ(x0, z0), wz1 = frame.worldZ(x1, z1);
+        int wx0 = frame.worldX(mx(x0), z0), wx1 = frame.worldX(mx(x1), z1), wz0 = frame.worldZ(mx(x0), z0), wz1 = frame.worldZ(mx(x1), z1);
         return Math.max(wx0, wx1) + margin >= clip.minX() && Math.min(wx0, wx1) - margin <= clip.maxX()
                 && Math.max(wz0, wz1) + margin >= clip.minZ() && Math.min(wz0, wz1) - margin <= clip.maxZ();
     }

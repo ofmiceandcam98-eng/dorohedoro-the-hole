@@ -13,6 +13,7 @@ import com.dorohedoro.hole.worldgen.city.Lot;
 import com.dorohedoro.hole.worldgen.city.LotType;
 import com.dorohedoro.hole.worldgen.city.Rect;
 import com.dorohedoro.hole.worldgen.hole.HoleApartment;
+import com.dorohedoro.hole.worldgen.hole.HoleHungryBug;
 import com.dorohedoro.hole.worldgen.hole.HoleKit;
 import com.dorohedoro.hole.worldgen.hole.HoleShop;
 import com.dorohedoro.hole.worldgen.hole.HoleTenement;
@@ -48,7 +49,7 @@ final class HoleClientQa {
 
     /** The types built so far, in tour order. */
     private static final LotType[] BUILT = {LotType.TENEMENT, LotType.SHOP, LotType.WAREHOUSE, LotType.FACTORY, LotType.CLINIC,
-            LotType.APARTMENT};
+            LotType.APARTMENT, LotType.HUNGRY_BUG};
 
     /** One building found: its lot, its frame (as {@code HoleBuildings} builds it) and its ground y. */
     private record Site(Lot lot, TownFrame f, int y) {
@@ -69,6 +70,7 @@ final class HoleClientQa {
             case WAREHOUSE, FACTORY -> new String[]{"hall", "gallery", "across"};
             case CLINIC -> new String[]{"shopfront", "shop-1", "storeroom", "upstairs"};
             case APARTMENT -> new String[]{"lobby", "corridor", "stairwell", "flat"};
+            case HUNGRY_BUG -> new String[]{"shopfront", "passage", "dining", "kitchen", "upstairs"};
             default -> new String[0];
         };
         String[] all = new String[OUTSIDE.length + inside.length];
@@ -140,6 +142,8 @@ final class HoleClientQa {
                 lots = lots(plan, hx, hz, 64);
                 break;
             }
+        // Hungry Bug stands on the north side of the first plaza, at the world's middle.
+        if (types.contains(LotType.HUNGRY_BUG)) lots.putAll(lots(plan, 0, 0, 4));
         int count = types.size() <= 3 ? 3 : 2;
         for (LotType type : types) {
             List<Lot> found = lots.values().stream()
@@ -166,6 +170,9 @@ final class HoleClientQa {
             }
             log((picked.isEmpty() ? "FAIL" : "PASS") + " hole_found_" + type + ": " + picked.size());
         }
+        // The first shot comes straight after the long trip from spawn, before the far chunks have drawn: take it again
+        // at the end (same file).
+        if (!STEPS.isEmpty()) STEPS.add(STEPS.get(0));
     }
 
     private static Map<Rect, Lot> lots(CityPlan plan, int hx, int hz, int radius) {
@@ -184,6 +191,7 @@ final class HoleClientQa {
             case FACTORY -> HoleWorks.factoryFits(w, d);
             case CLINIC -> HoleShop.clinicFits(w, d);
             case APARTMENT -> HoleApartment.fits(w, d);
+            case HUNGRY_BUG -> HoleHungryBug.fits(w, d);
             default -> false;
         };
     }
@@ -285,6 +293,18 @@ final class HoleClientQa {
                     }
                 };
             }
+            case HUNGRY_BUG -> {
+                // Hungry Bug is drawn from the viewer's left: its cell (x, z) is the lot's (w - 1 - (X + x), z + 1), and a
+                // point x along it is the lot's w - (X + x).
+                double X = HoleHungryBug.X0, G = HoleHungryBug.G;
+                return switch (view) {
+                    case "shopfront" -> new double[][]{local(f, w - X - 5.5, 0.5, -5.5), local(f, w - X - 5.5, 3, 1.5)};
+                    case "passage" -> new double[][]{local(f, w - X + 1, 0.5, -5.5), local(f, w - X + 1, 2, 9)};
+                    case "dining" -> new double[][]{local(f, w - X - 7.5, 0, 2.3), local(f, w - X - 2, 1.2, 6)};
+                    case "kitchen" -> new double[][]{local(f, w - X - 8.5, 0, 11.3), local(f, w - X - 3, 1.8, 7.5)};
+                    default -> new double[][]{local(f, w - X - 8.5, G, 9.3), local(f, w - X - 1.5, G + 0.5, 2.5)};
+                };
+            }
             case WAREHOUSE, FACTORY -> {
                 int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
                 return switch (view) {
@@ -322,13 +342,20 @@ final class HoleClientQa {
                 int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
                 yield new int[][]{{mid, 0, -2}, {mid, 0, 2}, {w - 2, 0, zm - 5}, {w - 3, SH, zm + 1}};
             }
+            case HUNGRY_BUG -> {
+                // The street, the dining room, the kitchen, the stair, Nikaido's room, the storeys above.
+                int X = w - 1 - HoleHungryBug.X0, G = HoleHungryBug.G;
+                yield new int[][]{{X - 7, 0, -2}, {X - 7, 0, 2}, {X - 8, 0, 7}, {X - 8, 0, 11}, {X - 8, G, 11},
+                        {X - 6, G, 3}, {X - 7, G + SH, 11}, {X - 7, G + 2 * SH, 11}};
+            }
             default -> new int[][]{{w / 2, 0, -2}};
         };
     }
 
     /** Whether the walk ends on the roof: the pitched and sawtooth roofs of the works are not for walking. */
     private static boolean roofWalk(LotType type) {
-        return type == LotType.TENEMENT || type == LotType.SHOP || type == LotType.CLINIC || type == LotType.APARTMENT;
+        return type == LotType.TENEMENT || type == LotType.SHOP || type == LotType.CLINIC || type == LotType.APARTMENT
+                || type == LotType.HUNGRY_BUG;
     }
 
     /** World coordinates of a local point (block-fractional) in a south-facing frame. */

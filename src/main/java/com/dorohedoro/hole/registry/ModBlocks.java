@@ -176,6 +176,11 @@ public final class ModBlocks {
             ignored -> new com.dorohedoro.hole.world.CampMarkerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT)
                     .strength(0.5F).sound(SoundType.GRAVEL).noOcclusion().noLootTable()));
 
+    /** Pork hung from a hook in an eatery's kitchen (Hungry Bug's above all); no item, drops raw pork. */
+    public static final DeferredBlock<com.dorohedoro.hole.world.HungMeatBlock> HUNG_MEAT = BLOCKS.register("hung_meat",
+            ignored -> new com.dorohedoro.hole.world.HungMeatBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK)
+                    .strength(0.5F).sound(SoundType.WOOL).noCollission().noOcclusion()));
+
     private ModBlocks() {}
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {

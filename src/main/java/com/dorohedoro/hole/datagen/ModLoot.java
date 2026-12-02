@@ -62,6 +62,21 @@ final class ModLoot {
             dropSelf(ModBlocks.CHITIN_PLATING.get());
             dropSelf(ModBlocks.GALVANIZED_PLATING.get());
             dropSelf(ModBlocks.CAVERN_LAMP.get());
+            // Hung meat comes down as raw pork: a carcass half gives most.
+            Block meat = ModBlocks.HUNG_MEAT.get();
+            add(meat, LootTable.lootTable().withPool(LootPool.lootPool()
+                    .add(net.minecraft.world.level.storage.loot.entries.AlternativesEntry.alternatives(
+                            LootItem.lootTableItem(Items.PORKCHOP).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 3)))
+                                    .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                            .hasBlockStateProperties(meat).setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate
+                                                    .Builder.properties().hasProperty(com.dorohedoro.hole.world.HungMeatBlock.KIND,
+                                                            com.dorohedoro.hole.world.HungMeatBlock.Kind.CARCASS_TOP))),
+                            LootItem.lootTableItem(Items.PORKCHOP).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 3)))
+                                    .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                            .hasBlockStateProperties(meat).setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate
+                                                    .Builder.properties().hasProperty(com.dorohedoro.hole.world.HungMeatBlock.KIND,
+                                                            com.dorohedoro.hole.world.HungMeatBlock.Kind.CARCASS_BOTTOM))),
+                            LootItem.lootTableItem(Items.PORKCHOP).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))))));
             dropSelf(ModBlocks.SMOKE_STAINED_CONCRETE.get());
             dropSelf(ModBlocks.WATER_DAMAGED_PLASTER.get());
             dropSelf(ModBlocks.SOOT_BLACKENED_BRICK.get());

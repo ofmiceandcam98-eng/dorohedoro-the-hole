@@ -137,3 +137,26 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     types rare near spawn (factories), and climbs tall blocks one flight per leg. Evidence is in
     `docs/evidence/hole/<type>/`.
   - Next: the landmarks (Hungry Bug first), then the guard post.
+- 2026-12-02: Hungry Bug rebuilt from canon (`HoleHungryBug`; the HUNGRY_BUG lot on the first plaza's north side).
+  - Sources looked at: the wiki's Hungry Bug page and its images: the Curse 154 title page (the front), a Chapter 2
+    page (the kitchen), the colour frontispiece of Caiman at the counter (the dining room).
+  - [CANON] A narrow block four storeys high, pale and cracked, with a passage on its left:
+    - across the ground storey a box sign: the target-man emblem, "HUNGRY BUG" over 空腹虫, a めし panel;
+    - a sign hung out on a bracket; meat hung in the window at the left; a pale door at the right;
+    - rubbish bags at the passage mouth;
+    - above: a storey of windows with an air conditioner, a balcony with its shutters down and hoses hung over the
+      rail, two windows on top, junk on the roof.
+  - [CANON] Inside: a dining counter with steamers and seats; the kitchen behind it with stoves, the pot, the sink and
+    a floor hatch on green-and-white tiles; big pipes under the ceiling hung with pork carcasses, hams and sausages.
+    The ground storey is five high, so a carcass clears the floor.
+  - New block `dorohedoro:hung_meat` (carcass top and bottom, ham, sausages). It uses cross sprites like cave vines,
+    authored in `tools/art/author_textures.py`, and is walked through. It drops raw pork and has no item. Its loot table
+    is hand-written in `src/main/resources`, because `runData` fails on this branch: `sorcerers_door` has no loot table.
+  - [RECON] Nikaido's room on the first storey (her name on the door), a storeroom behind the balcony, a junk room on
+    top. [INTERPRETATION] The neighbours, a store and a workshop, stand in for those in Curse 154.
+  - `Painter.mirrored`: a painter whose local x runs from the viewer's left. A south-facing frame otherwise puts
+    x = 0 at the viewer's right, which drew the first Hungry Bug the wrong way round.
+  - Tour: `-Pqa_mode=hole:HUNGRY_BUG`, with shopfront, passage, dining, kitchen and upstairs views. The walk goes from
+    the street through the dining room, the kitchen, the stair, Nikaido's room and each storey to the roof. Evidence is
+    in `docs/evidence/hole/hungry_bug/`.
+  - Next: the Hospital's Magic Victim Ward with Kasukabe's lab and Jonson.

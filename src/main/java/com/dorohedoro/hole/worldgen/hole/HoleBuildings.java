@@ -75,6 +75,11 @@ public final class HoleBuildings {
                 HoleWorks.factory(new HoleKit.B(p, pal, lot.hash()));
                 return true;
             }
+            case HUNGRY_BUG -> {
+                if (!HoleHungryBug.fits(w, d)) return false;
+                HoleHungryBug.paint(c, frame, lot, maxFloors);
+                return true;
+            }
             default -> {
                 return false;
             }

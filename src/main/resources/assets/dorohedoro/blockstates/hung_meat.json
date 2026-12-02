@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "kind=carcass_top": { "model": "dorohedoro:block/hung_meat_carcass_top" },
+    "kind=carcass_bottom": { "model": "dorohedoro:block/hung_meat_carcass_bottom" },
+    "kind=ham": { "model": "dorohedoro:block/hung_meat_ham" },
+    "kind=sausages": { "model": "dorohedoro:block/hung_meat_sausages" }
+  }
+}
