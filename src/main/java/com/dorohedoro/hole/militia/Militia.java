@@ -39,6 +39,7 @@ public final class Militia {
         MilitiaState state = MilitiaState.get(player.server);
         state.setStrength(state.strength() - 1);
         state.setSupport(state.support() - 1);
+        FactionStanding.syncAll(player.server);
     }
 
     /** {@code militia ...}, attached under {@code /dorohedoro}. */
@@ -63,6 +64,7 @@ public final class Militia {
     }
 
     private static int show(CommandSourceStack source) {
+        FactionStanding.syncAll(source.getServer());
         String line = "Hole Militia: " + MilitiaState.get(source.getServer()).describe();
         source.sendSuccess(() -> Component.literal(line), false);
         return 1;

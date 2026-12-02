@@ -27,7 +27,8 @@ public final class SmokeLedgerScreen extends Screen {
         STATUS("Status", "status", "Who you are in the Hole: origin, smoke, rank, condition and standing.", false),
         TECHNIQUES("Techniques", "techniques", "Practice your family's smoke techniques and equip them to your keys.", true),
         LOADOUTS("Loadouts", "loadouts", "Nine quick-cast sets of three techniques. R cycles them, Shift+R goes back.", true),
-        BODY("Body", "body", "Your wounds and severed limbs, and what will put you back together.", false);
+        BODY("Body", "body", "Your wounds and severed limbs, and what will put you back together.", false),
+        FACTIONS("Factions", "factions", "Where you stand with the Hole's residents, the Cross-Eyes and the militia, and how far the militia has been rebuilt.", false);
 
         final String title, icon, reason;
         final boolean sorcererOnly;
@@ -44,6 +45,12 @@ public final class SmokeLedgerScreen extends Screen {
     private Tab tab = remembered;
     private int chosenSlot, skillPage;
     private int x, y, w, h;
+
+    /** Opens the menu on a given tab by its name (for the client checks). */
+    public static SmokeLedgerScreen onTab(String name) {
+        remembered = Tab.valueOf(name);
+        return new SmokeLedgerScreen();
+    }
 
     public SmokeLedgerScreen() {
         super(Component.literal("The Hole - Character Record"));
@@ -249,6 +256,7 @@ public final class SmokeLedgerScreen extends Screen {
                 case TECHNIQUES -> techniques(g, cx, cw);
                 case LOADOUTS -> loadouts(g, cx, cw);
                 case BODY -> body(g, cx, cw);
+                case FACTIONS -> factions(g, cx, cw);
             }
         }
         tabTooltip(g, mx, my);
@@ -321,6 +329,60 @@ public final class SmokeLedgerScreen extends Screen {
         standing(g, "Cross-Eyes", com.dorohedoro.hole.faction.FactionStanding.clientCrossEyes, cx + half + 3, ry, cw - half - 3);
         ry += 19;
         standing(g, "Militia", com.dorohedoro.hole.faction.FactionStanding.clientMilitia, cx, ry, half);
+    }
+
+    /** One faction: name, standing word and number, a bar from -100 to 100, and what it means for you right now. */
+    private int faction(GuiGraphics g, String name, int value, String meaning, int cx, int ry, int cw) {
+        String band = com.dorohedoro.hole.faction.FactionStanding.band(value);
+        String word = net.minecraft.client.resources.language.I18n.get("standing.dorohedoro." + band);
+        int color = value <= -20 ? HoleUiTheme.WARNING : value >= 20 ? HoleUiTheme.ACCENT : HoleUiTheme.TEXT;
+        g.drawString(font, name, cx + 2, ry, HoleUiTheme.TEXT, true);
+        String v = word + " (" + (value > 0 ? "+" : "") + value + ")";
+        g.drawString(font, v, cx + cw - 2 - font.width(v), ry, color, true);
+        HoleUiTheme.gauge(g, cx + 2, ry + 10, cw - 4, 7, (value + 100) / 200f, color);
+        g.fill(cx + 2 + (cw - 4) / 2, ry + 10, cx + 3 + (cw - 4) / 2, ry + 17, HoleUiTheme.LINE);
+        g.drawString(font, HoleUiTheme.fit(font, meaning, cw - 4), cx + 2, ry + 19, HoleUiTheme.MUTED, true);
+        return ry + 31;
+    }
+
+    private void factions(GuiGraphics g, int cx, int cw) {
+        int ry = contentY();
+        int res = com.dorohedoro.hole.faction.FactionStanding.clientResidents;
+        int ce = com.dorohedoro.hole.faction.FactionStanding.clientCrossEyes;
+        int mil = com.dorohedoro.hole.faction.FactionStanding.clientMilitia;
+        float shift = com.dorohedoro.hole.faction.FactionStanding.priceShift(res);
+        String resMeaning = res <= com.dorohedoro.hole.faction.FactionStanding.RESIDENTS_REFUSE ? "They won't trade with you, and the militia hunt you."
+                : shift < 0 ? "Villagers sell to you " + Math.round(-shift * 100) + "% cheaper."
+                : shift > 0 ? "Villagers charge you " + Math.round(shift * 100) + "% more." : "Villagers charge you their normal prices.";
+        ry = faction(g, "Hole residents", res, resMeaning, cx, ry, cw);
+        String ceMeaning = ce < com.dorohedoro.hole.faction.FactionStanding.CROSS_EYES_TOLERATE ? "They attack you on sight. Tribute (emeralds) calms them."
+                : ce < com.dorohedoro.hole.faction.FactionStanding.CROSS_EYES_TRADE ? "They leave you alone. At +40 they will trade."
+                : "They trade with you.";
+        ry = faction(g, "Cross-Eyes", ce, ceMeaning, cx, ry, cw);
+        String milMeaning = mil <= com.dorohedoro.hole.faction.FactionStanding.MILITIA_HOSTILE ? "They attack you on sight."
+                : mil < com.dorohedoro.hole.faction.FactionStanding.MILITIA_TRADE ? "They won't trade with you."
+                : mil >= 60 ? "They trust you with everything they sell."
+                : mil >= 20 ? "They trade with you and show you more. +60 for all of it." : "They trade with you. +20 for more wares.";
+        ry = faction(g, "Hole Militia", mil, milMeaning, cx, ry, cw);
+        g.drawString(font, HoleUiTheme.fit(font, "Siding with the militia or Cross-Eyes angers the other.", cw - 4),
+                cx + 2, ry, HoleUiTheme.BRASS, true);
+        ry += 13;
+        int stage = com.dorohedoro.hole.faction.FactionStanding.clientMilitiaStage;
+        String[] names = com.dorohedoro.hole.militia.MilitiaState.STAGE_NAMES;
+        row(g, "Militia restoration", "Stage " + stage + " of 4: " + names[Math.max(0, Math.min(names.length - 1, stage))], cx, ry, cw, HoleUiTheme.ACCENT);
+        ry += 19;
+        int third = (cw - 6) / 3;
+        mini(g, "Support", com.dorohedoro.hole.faction.FactionStanding.clientMilitiaSupport, cx, ry, third, 0xFF69CFC2);
+        mini(g, "Strength", com.dorohedoro.hole.faction.FactionStanding.clientMilitiaStrength, cx + third + 3, ry, third, HoleUiTheme.BRASS);
+        mini(g, "Extremism", com.dorohedoro.hole.faction.FactionStanding.clientMilitiaExtremism, cx + 2 * (third + 3), ry, third, HoleUiTheme.BLOOD);
+    }
+
+    /** A small labelled 0-100 gauge, three to a row. */
+    private void mini(GuiGraphics g, String label, int value, int x, int ry, int w, int color) {
+        g.drawString(font, label, x + 2, ry, HoleUiTheme.MUTED, true);
+        String v = Integer.toString(value);
+        g.drawString(font, v, x + w - 2 - font.width(v), ry, HoleUiTheme.TEXT, true);
+        HoleUiTheme.gauge(g, x + 2, ry + 10, w - 4, 7, value / 100f, color);
     }
 
     private void standing(GuiGraphics g, String label, int value, int x, int ry, int w) {

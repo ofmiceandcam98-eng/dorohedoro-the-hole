@@ -185,30 +185,46 @@ public record FactionStanding(int residents, int crossEyes, int militia, long da
 
     // ---- Client sync, for the Status tab.
 
-    public record Sync(int residents, int crossEyes, int militia) implements CustomPacketPayload {
+    /** Standing with the three factions, and the world's militia restoration (stage and its three measures). */
+    public record Sync(int residents, int crossEyes, int militia, int stage, int support, int strength, int extremism)
+            implements CustomPacketPayload {
         public static final Type<Sync> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "faction_standing"));
-        public static final StreamCodec<ByteBuf, Sync> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Sync::residents, ByteBufCodecs.VAR_INT, Sync::crossEyes, ByteBufCodecs.VAR_INT, Sync::militia,
-                Sync::new);
+        public static final StreamCodec<ByteBuf, Sync> CODEC = StreamCodec.of((buf, v) -> {
+            for (int n : new int[]{v.residents, v.crossEyes, v.militia, v.stage, v.support, v.strength, v.extremism}) ByteBufCodecs.VAR_INT.encode(buf, n);
+        }, buf -> new Sync(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
     /** Last standing the server sent. Client side only. */
     public static int clientResidents, clientCrossEyes, clientMilitia;
+    /** The world's militia restoration as last sent. Client side only. */
+    public static int clientMilitiaStage, clientMilitiaSupport, clientMilitiaStrength, clientMilitiaExtremism;
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         // "faction_2": the payload gained the militia field, so old clients are refused rather than misread.
-        event.registrar("faction_2").playToClient(Sync.TYPE, Sync.CODEC, (payload, ctx) -> {
+        // "faction_3": the payload gained the militia's world state.
+        event.registrar("faction_3").playToClient(Sync.TYPE, Sync.CODEC, (payload, ctx) -> {
             if (FMLEnvironment.dist == Dist.CLIENT) ctx.enqueueWork(() -> {
                 clientResidents = payload.residents();
                 clientCrossEyes = payload.crossEyes();
                 clientMilitia = payload.militia();
+                clientMilitiaStage = payload.stage();
+                clientMilitiaSupport = payload.support();
+                clientMilitiaStrength = payload.strength();
+                clientMilitiaExtremism = payload.extremism();
             });
         });
     }
 
     static void sync(ServerPlayer player) {
         FactionStanding s = player.getData(STANDING);
-        PacketDistributor.sendToPlayer(player, new Sync(s.residents, s.crossEyes, s.militia));
+        var m = com.dorohedoro.hole.militia.MilitiaState.get(player.server);
+        PacketDistributor.sendToPlayer(player, new Sync(s.residents, s.crossEyes, s.militia, m.stage(), m.support(), m.strength(), m.extremism()));
+    }
+
+    /** Sends everyone their standing again, after the world's militia state changed. */
+    public static void syncAll(net.minecraft.server.MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) sync(p);
     }
 }

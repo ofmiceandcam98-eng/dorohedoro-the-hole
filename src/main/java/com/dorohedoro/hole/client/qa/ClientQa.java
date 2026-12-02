@@ -141,6 +141,10 @@ public final class ClientQa {
             MilitiaClientQa.feud(mc, t);
             return;
         }
+        if ("factions".equals(MODE)) {
+            FactionsClientQa.script(mc, t);
+            return;
+        }
         if ("recipes".equals(MODE)) {
             RecipesClientQa.script(mc, t);
             return;

@@ -368,6 +368,25 @@ const TAB_ICONS = {
     '................'],
     { O: '#0f1112', L: '#9aa09c', T: '#5fb3a5', R: '#b5201f', G: '#d48a2f', I: '#454b4d', W: '#666d6c', D: '#11181a' }],
   // A severed arm, stitched: your body, injuries and how to mend them.
+  // Two banners: the militia's yellow with its watchtower, the Cross-Eyes' red with their cross. Factions.
+  factions: [[
+    '................',
+    '.OOOOOO..OOOOOO.',
+    '.OYYYYO..ORRRRO.',
+    '.OYDDYO..ORDRRO.',
+    '.OYDDYO..ODDDRO.',
+    '.OYDYDO..ORDRRO.',
+    '.OYDYDO..ORDRRO.',
+    '.OYYYYO..ORRRRO.',
+    '.OYYYYO..ORRRRO.',
+    '.OyyyyO..OrrrrO.',
+    '.OyOOyO..OrOOrO.',
+    '.OO..OO..OO..OO.',
+    '.P......P.......',
+    '.P......P.......',
+    '.P......P.......',
+    '................'],
+    { O: '#2a2420', Y: '#c9a43a', y: '#a8882e', D: '#2b2b2b', R: '#9c2a24', r: '#7e211c', P: '#6b4a2b' }],
   body: [[
     '............OO..',
     '...........OSSO.',
