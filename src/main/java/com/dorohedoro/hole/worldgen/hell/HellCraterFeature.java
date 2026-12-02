@@ -30,7 +30,7 @@ public final class HellCraterFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos origin = context.origin();
-        if (!level.getBlockState(origin.below()).isSolid()) return false;
+        if (!level.getBlockState(origin.below()).isSolid() || LandmarkGuard.nearLandmark(level, origin)) return false;
         int radius = 4 + random.nextInt(6);
         int depth = 2 + random.nextInt(3);
         boolean mushrooms = random.nextInt(3) == 0;

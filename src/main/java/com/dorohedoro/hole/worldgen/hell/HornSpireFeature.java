@@ -32,7 +32,7 @@ public final class HornSpireFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos origin = context.origin();
-        if (!level.getBlockState(origin.below()).isSolid()) return false;
+        if (!level.getBlockState(origin.below()).isSolid() || LandmarkGuard.nearLandmark(level, origin)) return false;
         BlockState rock = ModBlocks.HELL_ROCK.get().defaultBlockState();
         BlockState band = Blocks.BLACKSTONE.defaultBlockState();
         BlockState bandEdge = Blocks.POLISHED_BLACKSTONE.defaultBlockState();

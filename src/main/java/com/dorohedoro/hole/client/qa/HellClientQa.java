@@ -75,13 +75,57 @@ final class HellClientQa {
             else if (phase == 200) shot(mc, "hell-" + stop.name() + "-ground");
         } else if (t >= PRISON && t < PRISON + 460 && server != null) {
             prison(mc, server, t - PRISON);
-        } else if (t == PRISON + 470) {
+        } else if (t >= STORE && t < STORE + 300 && server != null) {
+            store(mc, server, t - STORE);
+        } else if (t == STORE + 310) {
             log("hell tour complete, quitting");
             mc.stop();
         }
     }
 
     private static final int PRISON = START + STOPS.length * STEP + 10;
+    private static final int STORE = PRISON + 470;
+    private static int sx, sz, sy;
+    private static boolean storeFound;
+
+    /** The Store: find the nearest, check its stock and sign, photograph the front, the shop floor and the workshop. */
+    private static void store(Minecraft mc, MinecraftServer server, int phase) {
+        if (phase == 0) server.execute(() -> {
+            ServerLevel hell = server.getLevel(RealmBiomes.HELL);
+            var registry = hell.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+            var holder = registry.getHolderOrThrow(com.dorohedoro.hole.worldgen.hell.HellLandmarkStructure.STORE_KEY);
+            var near = hell.getChunkSource().getGenerator().findNearestMapStructure(hell, net.minecraft.core.HolderSet.direct(holder),
+                    new BlockPos(0, 80, 0), 100, false);
+            if (near == null) { log("FAIL hell_store_found: none within 1600 blocks"); storeFound = false; return; }
+            BlockPos at = near.getFirst();
+            var start = hell.structureManager().getStartForStructure(net.minecraft.core.SectionPos.of(at), holder.value(), hell.getChunk(at));
+            if (start == null || !start.isValid()) { log("FAIL hell_store_found: no start at " + at.toShortString()); storeFound = false; return; }
+            var box = start.getBoundingBox();
+            sx = box.minX() + 2;
+            sz = box.minZ() + 2;
+            sy = box.minY() + 22;
+            for (int dx = -1; dx <= 3; dx++) for (int dz = -1; dz <= 3; dz++) hell.getChunk((sx >> 4) + dx, (sz >> 4) + dz);
+            int meat = 0, stock = 0, signs = 0;
+            for (BlockPos p : BlockPos.betweenClosed(sx, sy - 8, sz - 1, sx + 28, sy + 20, sz + 28)) {
+                var st = hell.getBlockState(p);
+                if (st.is(Blocks.NETHER_WART_BLOCK)) meat++;
+                else if (st.getBlock() instanceof net.minecraft.world.level.block.WallSignBlock) signs++;
+                else if ((st.is(Blocks.CHEST) || st.is(Blocks.BARREL))
+                        && hell.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
+                        && c.getLootTable() != null && c.getLootTable().location().getPath().equals("chests/hell_store")) stock++;
+            }
+            storeFound = true;
+            log((meat >= 20 && stock >= 3 && signs >= 4 ? "PASS" : "FAIL") + " hell_store_built: at " + sx + ", " + sy + ", " + sz
+                    + "; " + meat + " meat blocks, " + stock + " stock containers, " + signs + " signs");
+            server.getPlayerList().getPlayers().get(0).teleportTo(hell, sx + 14.5, sy + 4, sz - 9.5, 0F, 6F);
+        });
+        if (!storeFound) return;
+        if (phase == 100) shot(mc, "hell-store-front");
+        else if (phase == 110) tp(server, sx + 5.5, sy + 3, sz + 6.5, -90F, 12F);
+        else if (phase == 180) shot(mc, "hell-store-shop-floor");
+        else if (phase == 190) tp(server, sx + 18.5, sy + 1, sz + 13.5, 0F, 10F);
+        else if (phase == 260) shot(mc, "hell-store-workshop");
+    }
     private static int px, pz, py;
     private static boolean found;
 
@@ -90,7 +134,7 @@ final class HellClientQa {
         if (phase == 0) server.execute(() -> {
             ServerLevel hell = server.getLevel(RealmBiomes.HELL);
             var registry = hell.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-            var holder = registry.getHolderOrThrow(com.dorohedoro.hole.worldgen.hell.HellPrisonStructure.KEY);
+            var holder = registry.getHolderOrThrow(com.dorohedoro.hole.worldgen.hell.HellLandmarkStructure.PRISON_KEY);
             var near = hell.getChunkSource().getGenerator().findNearestMapStructure(hell, net.minecraft.core.HolderSet.direct(holder),
                     new BlockPos(0, 80, 0), 100, false);
             if (near == null) { log("FAIL hell_prison_found: none within 1600 blocks"); found = false; return; }

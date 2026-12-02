@@ -1,5 +1,6 @@
 {
-  "type": "dorohedoro:hell_prison",
+  "type": "dorohedoro:hell_landmark",
+  "landmark": "prison",
   "biomes": "#dorohedoro:has_structure/hell_prison",
   "step": "surface_structures",
   "terrain_adaptation": "none",
