@@ -32,7 +32,7 @@ public final class HellStore {
     public static final ResourceKey<LootTable> STOCK = ResourceKey.create(Registries.LOOT_TABLE,
             ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "chests/hell_store"));
 
-    private static final BlockState WALL = Blocks.WHITE_TERRACOTTA.defaultBlockState();
+    private static final BlockState WALL = Blocks.CALCITE.defaultBlockState(); // pale, a little weathered; white terracotta reads salmon in Hell light
     private static final BlockState TRIM = Blocks.SMOOTH_STONE.defaultBlockState();
     private static final BlockState MEAT = Blocks.NETHER_WART_BLOCK.defaultBlockState();
     private static final int M = 2; // the mound's height under the shop floor
@@ -102,18 +102,17 @@ public final class HellStore {
             if (edge) p.set(x, r, z, Painter.slab(Blocks.SMOOTH_STONE_SLAB, false));
         }
         int mid = (x0 + x1) / 2;
-        // The sign box: a white panel with a dark frame, facing the approach.
-        p.fill(mid - 3, r, z0 + 2, mid + 4, r + 2, z0 + 3, Blocks.WHITE_CONCRETE);
-        for (int x = mid - 3; x <= mid + 4; x++) {
-            p.set(x, r, z0 + 2, Blocks.BLACK_CONCRETE);
-            p.set(x, r + 2, z0 + 2, Blocks.BLACK_CONCRETE);
-        }
-        p.fill(mid - 3, r, z0 + 2, mid - 3, r + 2, z0 + 2, Blocks.BLACK_CONCRETE);
-        p.fill(mid + 4, r, z0 + 2, mid + 4, r + 2, z0 + 2, Blocks.BLACK_CONCRETE);
-        // The cross standing on the box: a plain white plus.
-        int cx = mid, base = r + 3;
-        p.fill(cx, base, z0 + 2, cx + 1, base + 4, z0 + 2, Blocks.WHITE_CONCRETE);
-        p.fill(cx - 1, base + 2, z0 + 2, cx + 2, base + 3, z0 + 2, Blocks.WHITE_CONCRETE);
+        // The sign box: a pale panel on a grey base band, capped, facing the approach (as drawn: light, not a black slab).
+        p.fill(mid - 3, r, z0 + 2, mid + 4, r, z0 + 3, Blocks.LIGHT_GRAY_CONCRETE);
+        p.fill(mid - 3, r + 1, z0 + 2, mid + 4, r + 2, z0 + 3, Blocks.WHITE_CONCRETE);
+        for (int x = mid - 3; x <= mid + 4; x++) for (int z = z0 + 2; z <= z0 + 3; z++)
+            p.set(x, r + 3, z, Painter.slab(Blocks.SMOOTH_STONE_SLAB, false));
+        // The cross standing on the box: a small plus, about the box's height, on a short post.
+        int cx = mid, base = r + 4;
+        p.set(cx, r + 3, z0 + 2, Blocks.IRON_BARS);
+        p.fill(cx, base, z0 + 2, cx, base + 2, z0 + 2, Blocks.WHITE_CONCRETE);
+        p.set(cx - 1, base + 1, z0 + 2, Blocks.WHITE_CONCRETE);
+        p.set(cx + 1, base + 1, z0 + 2, Blocks.WHITE_CONCRETE);
         // The satellite dish on its pole, by the roof's west edge.
         p.fill(x0 + 2, r, z0 + 4, x0 + 2, r + 1, z0 + 4, Blocks.IRON_BARS);
         p.set(x0 + 2, r + 2, z0 + 4, Blocks.WHITE_CONCRETE);

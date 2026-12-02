@@ -1,0 +1,100 @@
+# En's Mansion: research and build plan
+
+**Status:** not built yet. This is the next major landmark under `docs/ARCHITECTURE_QUALITY_DIRECTIVE.md`.
+**Tags:** [CANON] means a wiki or manga source is cited. [RECON] means a believable extension. [AU] means a deliberate
+change, documented.
+
+## Canon (researched 2026-12-02)
+
+Sources:
+- Dorohedoro wiki pages "En's Mansion", "Devil Church", "En Family Door" and "Blue Night Festival", read in the browser;
+- the "EN'S MANOR..." panel, saved as `reference/en_manor_manga_panel.jpg`.
+
+**What the mansion is:**
+- [CANON] The En Family's home, a symbol of their power and their base of operations. Later it becomes the Cross-Eyes'
+  headquarters, then is ransacked, and En vows revenge on his return.
+- [CANON] It is "absolutely massive", easily able to hold a large city.
+- [CANON] A humongous palace with hundreds of buildings over its outside. Inside are hundreds of small houses, cafés,
+  parks, storage buildings, and the residence of every family member from top officers to goons.
+- [CANON] Entrepreneurs of the Magic User World gather there hoping to sell to the family.
+
+**What the panel shows:**
+- A towering mass of stacked rectangular blocks, each studded with rows of small dark windows.
+- Tall pointed spires like obelisks rising between them.
+- Horizontal pipes and ducts, and smoke drifting out.
+- Pale stone, cream-sepia in the colour print.
+- It reads as a whole city stacked into one palace, not as a single manor house.
+
+**What happens there:**
+- [CANON] The **Blue Night Festival** comes every four years and lasts three days. Carnival game tents, shows and food
+  stands are built on the estate. Blue beetles herald it. Partners sign their contracts in the **Black House**, where
+  Chidaruma opens their chests.
+
+**What stands on the estate:**
+- [CANON] The **Devil Church** is "one of the many buildings inside En's Mansion", a place of Devil worship for the
+  people living there. It has a basement under the nave, which Kaiman falls into.
+- [CANON] The **En Family Door** is an artificial door to the Hole for family members who can't make their own. It is
+  guarded and timetabled by En Family goons, and blood once leaked from it.
+
+## The plan
+
+### Distant view
+
+- A palace-city of stacked pale blocks: several tiers of setback masses, each wall in rows of small windows.
+- Obelisk spires between the tiers.
+- Ducts running along the faces.
+- It must read at render distance as the mansion in the panel.
+- A **landmark-scale structure**, roughly 120 × 120 blocks and 80 tall, generated as its own structure: at most one per
+  Sorcerers' World region, and never in a town.
+
+### Street level
+
+The estate is a city inside walls:
+- a monumental gate on an approach avenue;
+- inner lanes with small houses, cafés and storage buildings, made from the existing Sorcerers' World modules
+  reskinned in the mansion's pale stone;
+- a park with a pond;
+- the **Devil Church** in its own yard: the current `HellChurch`, moved from towns into the estate;
+- the **En Family Door** in a guarded gatehouse, timetable sign and goon posts included;
+- a festival ground ready for the Blue Night (tents and stalls, [RECON] standing set-up).
+
+### Interiors
+
+- **The great hall:** the signature vertical interior. A multi-storey atrium inside the central block, with galleries
+  on every floor [RECON].
+- **En's reception room:** a throne-like chair and mushroom décor (En's magic).
+- **Officers' quarters:** Shin and Noi, Ebisu, Fujita.
+- **The film room [CANON]:** En makes a film about his youth in Hell.
+- **Kitchens, storage and barracks for the goons.**
+
+### NPCs
+
+- Goons as guards: the existing militia or villager stand-ins, until named NPCs exist.
+- Shopkeepers in the cafés.
+- Named characters later, under the HakiCraft benchmark.
+
+### Gameplay
+
+- Loot in the officers' rooms.
+- The En Family Door as a free door to the Hole: it needs the goons' timetable, so it opens at set times [RECON].
+- The church's Devil gate to Hell [AU].
+- Festival events, as a later phase.
+
+## Done already (2026-12-02)
+
+The Devil Church now has:
+- the canon basement and broken floor;
+- several inverted crosses on its steel wall;
+- **its own Devil gate to Hell** in the basement [AU, the owner's request];
+- a vestry chest that always holds the Ritual Tool to open the gate.
+
+The Devil gate rule is now: the Sorcerers' World ↔ Hell, as well as the Hole ↔ Hell (`PortalKind.links`).
+
+## Open research
+
+These are needed before building:
+- more mansion panels and anime frames (anime episodes 5–8 and 11);
+- the gate;
+- the courtyards;
+- interiors (the Blue Night hall, En's office, the film room);
+- the estate's ground plan, if it is ever shown.

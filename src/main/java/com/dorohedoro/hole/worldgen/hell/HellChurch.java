@@ -33,6 +33,9 @@ public final class HellChurch {
     public static final int SIZE = 31;
     public static final ResourceKey<LootTable> OFFERINGS = ResourceKey.create(Registries.LOOT_TABLE,
             ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "chests/hell_church"));
+    /** The vestry chest beside the basement gate: always holds a Ritual Tool, so the gate can be opened. */
+    public static final ResourceKey<LootTable> VESTRY = ResourceKey.create(Registries.LOOT_TABLE,
+            ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "chests/hell_church_vestry"));
 
     private static final BlockState BLACK = Blocks.DEEPSLATE_TILES.defaultBlockState();
     private static final BlockState DARK = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
@@ -49,6 +52,7 @@ public final class HellChurch {
         // Seen from the front (looking south), low x is on the right: the block and its steel wall on the right, the
         // tower in the middle, the timbered house on the left, as in the panel.
         block(p, 3, 14, 11, 23);
+        basement(p, 3, 14, 11, 23);
         steelWall(p, 2, 14, 9);
         tower(p, 15, 19, 10);
         house(p, 20, 28, 9, 21);
@@ -223,15 +227,76 @@ public final class HellChurch {
         p.set(mid - 1, 7, z, Painter.stair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.EAST, true));
         p.set(mid + 1, 7, z, Painter.stair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.WEST, true));
         p.set(mid, 8, z, Blocks.POLISHED_BLACKSTONE_BRICKS);
-        // The inverted cross high on the right, and X-board patches.
-        int cx = x0 + 2;
-        p.fill(cx, 8, z, cx, 13, z, Blocks.POLISHED_BLACKSTONE);
-        p.set(cx - 1, 9, z, Blocks.POLISHED_BLACKSTONE);
-        p.set(cx + 1, 9, z, Blocks.POLISHED_BLACKSTONE);
+        // The inverted crosses [CANON: "many inverted crosses"]: a great one high on the right, one over the arch,
+        // one on the left, painted black on the plates; and X-board patches low down.
+        BlockState paint = Blocks.BLACK_CONCRETE.defaultBlockState();
+        invertedCross(p, x0 + 2, 7, z, 6, paint);
+        invertedCross(p, mid, 9, z, 4, paint);
+        invertedCross(p, x1 - 2, 8, z, 4, paint);
         xBoards(p, x1 - 3, 2, z - 1, false);
-        xBoards(p, x0 + 1, 9, z - 1, false);
+        xBoards(p, x0 + 1, 2, z - 1, false);
         p.lantern(mid - 3, 3, z - 1, false);
         p.set(mid - 3, 2, z - 1, Blocks.POLISHED_BLACKSTONE_WALL);
+    }
+
+    /** An inverted cross: the upright from y up {@code len} blocks, the crossbar one block above its foot. */
+    private static void invertedCross(Painter p, int x, int y, int z, int len, BlockState b) {
+        p.fill(x, y, z, x, y + len - 1, z, b);
+        p.set(x - 1, y + 1, z, b);
+        p.set(x + 1, y + 1, z, b);
+    }
+
+    /**
+     * The basement under the nave [CANON: Kaiman, kicked through the church floor by Nikaido, crawls around its
+     * basement]. The broken floor is still open over a heap of rubble. A stair goes down beside the pews. At the back
+     * stands the church's Devil gate to Hell [AU, the owner's request: no gate here is shown in canon, where Devils
+     * such as Asu simply appear]. It is an unlit Etched Gate Stone frame, and the vestry chest beside it holds the
+     * Ritual Tool that opens it.
+     */
+    private static void basement(Painter p, int x0, int x1, int z0, int z1) {
+        int fl = -6, top = -1;
+        BlockState wall = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+        p.fill(x0, fl, z0, x1, top, z1, wall);
+        p.fill(x0 + 1, fl, z0 + 1, x1 - 1, fl, z1 - 1, Blocks.COBBLED_DEEPSLATE);
+        p.air(x0 + 1, fl + 1, z0 + 1, x1 - 1, top, z1 - 1);
+        for (int x = x0 + 3; x <= x1 - 3; x += 3) p.fill(x, fl + 1, z0 + 1, x, top, z0 + 1, Blocks.DEEPSLATE_TILE_WALL);
+        // The stair down along the west wall, beside the pews.
+        int sx = x0 + 1;
+        for (int i = 1; i <= 5; i++) {
+            p.set(sx, -i, z0 + 1 + i, Painter.stair(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.NORTH, false));
+            p.air(sx, -i + 1, z0 + 1 + i, sx, -i + 3, z0 + 1 + i);
+        }
+        // The broken floor: a hole kicked through the nave, cracked tiles round it, the rubble below.
+        int hx = x1 - 4, hz = z0 + 5;
+        p.air(hx, 0, hz, hx + 1, 1, hz + 1);
+        for (int x = hx - 1; x <= hx + 2; x++) for (int z = hz - 1; z <= hz + 2; z++) {
+            boolean rim = x == hx - 1 || x == hx + 2 || z == hz - 1 || z == hz + 2;
+            if (rim) p.set(x, 0, z, Blocks.CRACKED_DEEPSLATE_TILES);
+        }
+        p.fill(hx, fl + 1, hz, hx + 1, fl + 1, hz + 1, Blocks.COBBLED_DEEPSLATE);
+        p.set(hx, fl + 2, hz, Painter.slab(Blocks.COBBLED_DEEPSLATE_SLAB, false));
+        p.set(hx + 2, fl + 1, hz + 1, Painter.slab(Blocks.DEEPSLATE_TILE_SLAB, false));
+        p.set(hx - 1, fl + 1, hz + 2, Painter.slab(Blocks.DARK_OAK_SLAB, false));
+        // The gate against the back wall: a 5 by 5 ring of Etched Gate Stone, the Infernal core in the sill.
+        int gx = (x0 + x1) / 2 - 2, gz = z1 - 2;
+        for (int c = 0; c < 5; c++) for (int h = 0; h < 5; h++) {
+            boolean ring = c == 0 || c == 4 || h == 0 || h == 4;
+            if (!ring) { p.set(gx + c, fl + 1 + h, gz, Blocks.AIR); continue; }
+            p.set(gx + c, fl + 1 + h, gz, c == 2 && h == 0 ? ModBlocks.INFERNAL_DOOR_CORE.get().defaultBlockState()
+                    : ModBlocks.ETCHED_GATE_STONE.get().defaultBlockState());
+        }
+        p.air(gx, fl + 1, gz + 1, gx + 4, top, gz + 1);
+        p.chest(gx - 2, fl + 1, gz, Direction.NORTH, VESTRY);
+        p.set(gx + 6, fl + 1, gz, Blocks.SKELETON_SKULL);
+        p.set(gx - 1, fl + 1, gz - 1, Blocks.CANDLE);
+        // The vestry: a lectern, a barrel of robes, bones, a chain, the rule of the house.
+        p.set(x0 + 3, fl + 1, z0 + 2, Blocks.LECTERN);
+        p.set(x0 + 4, fl + 1, z0 + 2, Blocks.BARREL);
+        p.set(x1 - 2, fl + 1, z0 + 3, Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.Z));
+        p.fill(x1 - 1, fl + 1, z0 + 6, x1 - 1, fl + 3, z0 + 6, Blocks.CHAIN);
+        p.sign(x0 + 5, fl + 2, z0 + 2, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "VESTRY", "Offerings to", "Chidaruma only.", "Shiny ones.");
+        for (int z = z0 + 4; z <= z1 - 4; z += 5) p.soulLantern((x0 + x1) / 2, top, z, true);
+        p.lantern(gx - 1, fl + 1, gz - 2, false);
     }
 
     /** Boards nailed across in an X: a 3 by 3 patch of planks, pale against the wall. */

@@ -27,9 +27,24 @@ public enum PortalKind {
     public Block generatedCore() { return this == ARTIFICIAL ? ModBlocks.GENERATED_ARTIFICIAL_CORE.get() : ModBlocks.GENERATED_INFERNAL_CORE.get(); }
     public Block generatedFrame() { return this == ARTIFICIAL ? ModBlocks.GENERATED_DOOR_FRAME.get() : ModBlocks.GENERATED_GATE_STONE.get(); }
 
-    /** No general teleportation from the other dimensions: a gate only joins its realm with the Hole. */
+    private static final ResourceKey<Level> SORCERERS_WORLD = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+            ResourceLocation.fromNamespaceAndPath("dorohedoro", "sorcerers_world"));
+
+    /**
+     * Whether a gate of this kind may join {@code from} to {@code to}. A gate joins its realm with the Hole, and a Devil
+     * gate may also join the Sorcerers' World with Hell, as the Devil Church's basement gate does [AU].
+     */
+    public boolean links(ResourceKey<Level> from, ResourceKey<Level> to) {
+        ResourceKey<Level> mine = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, realm);
+        if (from.equals(Level.OVERWORLD)) return to.equals(mine);
+        if (from.equals(mine)) return to.equals(Level.OVERWORLD) || (this == DEVIL && to.equals(SORCERERS_WORLD));
+        return this == DEVIL && from.equals(SORCERERS_WORLD) && to.equals(mine);
+    }
+
+    /** A gate joins its realm with the Hole; a Devil gate also joins the Sorcerers' World with Hell. */
     public ResourceKey<Level> target(ServerLevel source) {
         if (source.dimension().equals(Level.OVERWORLD)) return ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, realm);
+        if (this == DEVIL && source.dimension().equals(SORCERERS_WORLD)) return ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, realm);
         if (source.dimension().location().equals(realm)) return Level.OVERWORLD;
         return null;
     }

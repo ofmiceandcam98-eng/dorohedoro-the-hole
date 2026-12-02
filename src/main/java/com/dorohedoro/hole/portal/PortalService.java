@@ -302,7 +302,7 @@ public final class PortalService {
             if (frame == null || frame.axis != axis) continue;
             if (core.destination() == null || core.destinationCore() == null) continue;
             ResourceKey<Level> destKey = ResourceKey.create(Registries.DIMENSION, core.destination());
-            if (!destKey.equals(kind.target(source))) continue;
+            if (!kind.links(source.dimension(), destKey)) continue;
             ServerLevel destLevel = source.getServer().getLevel(destKey);
             if (destLevel == null) continue;
             // Force destination chunk availability before any entity crosses dimensions.

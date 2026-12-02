@@ -73,11 +73,11 @@ final class HellClientQa {
                 player.teleportTo(hell, at.getX() + 0.5, gy + 2, at.getZ() + 20.5, 180F, -18F);
             });
             else if (phase == 200) shot(mc, "hell-" + stop.name() + "-ground");
-        } else if (t >= PRISON && t < PRISON + 460 && server != null) {
+        } else if (t >= PRISON && t < PRISON + 800 && server != null) {
             prison(mc, server, t - PRISON);
         } else if (t >= STORE && t < STORE + 300 && server != null) {
             store(mc, server, t - STORE);
-        } else if (t >= CHURCH && t < CHURCH + 300 && server != null) {
+        } else if (t >= CHURCH && t < CHURCH + 420 && server != null) {
             church(mc, server, t - CHURCH);
         } else if (t >= BLOOD && t < BLOOD + 200 && server != null) {
             blood(mc, server, t - BLOOD);
@@ -88,9 +88,9 @@ final class HellClientQa {
     }
 
     private static final int PRISON = START + STOPS.length * STEP + 10;
-    private static final int STORE = PRISON + 470;
+    private static final int STORE = PRISON + 810;
     private static final int CHURCH = STORE + 310;
-    private static final int BLOOD = CHURCH + 310;
+    private static final int BLOOD = CHURCH + 430;
     private static BlockPos lake, poured;
 
     /** Blood: a lake of it in Hell; an empty bucket fills from it; the Blood Bucket pours it out; it flows like water. */
@@ -132,6 +132,8 @@ final class HellClientQa {
         else if (phase == 120 && lake != null) shot(mc, "hell-blood-lake");
         else if (phase == 140 && lake != null) server.execute(() -> {
             var player = server.getPlayerList().getPlayers().get(0);
+            player.setGameMode(net.minecraft.world.level.GameType.CREATIVE); // spectators have no hotbar to show the icon in
+            player.getInventory().selected = 0;
             player.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.dorohedoro.hole.fluid.ModFluids.BLOOD_BUCKET.get()));
             player.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
         });
@@ -178,6 +180,41 @@ final class HellClientQa {
         else if (phase == 180) shot(mc, "hell-church-nave");
         else if (phase == 190) swTp(server, cx + 34.5, cy + 22, cz - 12.5, 40F, 22F);
         else if (phase == 260) shot(mc, "hell-church-corner");
+        else if (phase == 270) server.execute(() -> {
+            // The basement [CANON] and its Devil gate to Hell [AU]: built, lit with the Ritual Tool, linked to Hell.
+            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
+            BlockPos core = new BlockPos(cx + 8, cy - 5, cz + 21);
+            boolean stair = sw.getBlockState(new BlockPos(cx + 4, cy - 1, cz + 13)).getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+            boolean hole = sw.getBlockState(new BlockPos(cx + 10, cy, cz + 16)).isAir();
+            boolean vestry = sw.getBlockEntity(new BlockPos(cx + 4, cy - 5, cz + 21)) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
+                    && c.getLootTable() != null && c.getLootTable().location().getPath().equals("chests/hell_church_vestry");
+            boolean frame = com.dorohedoro.hole.portal.PortalService.findFrame(sw, core, com.dorohedoro.hole.portal.PortalKind.DEVIL) != null;
+            log((stair && hole && vestry && frame ? "PASS" : "FAIL") + " hell_church_basement: stair " + stair + ", broken floor " + hole
+                    + ", vestry chest " + vestry + ", gate frame " + frame);
+            var player = server.getPlayerList().getPlayers().get(0);
+            // As a survival player would: spectators may not build, so the land check would refuse them.
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            com.dorohedoro.hole.portal.PortalService.activate(sw, core, com.dorohedoro.hole.portal.PortalKind.DEVIL, player);
+            boolean linked = sw.getBlockEntity(core) instanceof com.dorohedoro.hole.portal.PortalCoreBlockEntity be && be.active()
+                    && be.destination() != null && be.destination().equals(RealmBiomes.HELL.location());
+            log((linked ? "PASS" : "FAIL") + " hell_church_gate_links_to_hell: " + (sw.getBlockEntity(core) instanceof com.dorohedoro.hole.portal.PortalCoreBlockEntity be2
+                    ? "active " + be2.active() + ", destination " + be2.destination() : "no core"));
+            player.teleportTo(sw, cx + 8.5, cy - 5, cz + 16.5, 0F, 4F);
+        });
+        else if (phase == 330) shot(mc, "hell-church-basement-gate");
+        else if (phase == 340) server.execute(() -> {
+            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
+            var player = server.getPlayerList().getPlayers().get(0);
+            com.dorohedoro.hole.portal.PortalService.enter(sw, new BlockPos(cx + 8, cy - 4, cz + 21), net.minecraft.core.Direction.Axis.X, player);
+        });
+        else if (phase == 380) server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().get(0);
+            boolean inHell = player.level().dimension().equals(RealmBiomes.HELL);
+            player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            log((inHell ? "PASS" : "FAIL") + " hell_church_gate_travels: player now in " + player.level().dimension().location()
+                    + " at " + player.blockPosition().toShortString());
+        });
+        else if (phase == 400) shot(mc, "hell-church-gate-far-side");
     }
     private static void swTp(MinecraftServer server, double x, double y, double z, float yaw, float pitch) {
         server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.getLevel(RealmBiomes.SORCERERS_WORLD), x, y, z, yaw, pitch));
@@ -262,18 +299,103 @@ final class HellClientQa {
                         && hell.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
                         && c.getLootTable() != null && c.getLootTable().location().getPath().equals("chests/hell_prison")) stores++;
             }
-            boolean gateOpen = hell.getBlockState(new BlockPos(px + 27, py + 15, pz + 28)).getBlock() instanceof net.minecraft.world.level.block.DoorBlock;
+            boolean gateOpen = hell.getBlockState(new BlockPos(px + 27, py + 15, pz + 29)).getBlock() instanceof net.minecraft.world.level.block.DoorBlock;
             log((bars >= 150 && vents >= 6 && stores >= 4 && skulls >= 2 && gateOpen ? "PASS" : "FAIL") + " hell_prison_built: "
                     + bars + " iron bars, " + vents + " smoke vents, " + stores + " store containers, " + skulls + " skulls, entrance door " + gateOpen);
+            int prisoners = hell.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                    new net.minecraft.world.phys.AABB(px, py - 2, pz, px + 55, py + 50, pz + 55)).size();
+            log((prisoners >= 3 ? "PASS" : "FAIL") + " hell_prison_occupied: " + prisoners + " prisoners in the cells and the pen");
+            walkCheck(hell);
             server.getPlayerList().getPlayers().get(0).teleportTo(hell, px + 50.5, py + 30, pz - 10.5, 40F, 12F);
         });
         else if (phase == 190) shot(mc, "hell-prison-approach");
-        else if (phase == 200) tp(server, px + 23.5, py + 21, pz + 31.5, 0F, 4F);
-        else if (phase == 260) shot(mc, "hell-prison-cells");
-        else if (phase == 270) tp(server, px + 27.5, py + 48, pz + 31.5, 0F, 8F);
-        else if (phase == 330) shot(mc, "hell-prison-control-room");
-        else if (phase == 340) tp(server, px + 27.5, py + 15, pz + 23.5, 0F, -20F);
-        else if (phase == 400) shot(mc, "hell-prison-gallows-frame");
+        else if (phase == 200) tp(server, px + 27.5, py + 2.2, pz - 9.5, 0F, -12F);
+        else if (phase == 250) shot(mc, "hell-prison-street");
+        else if (phase == 260) tp(server, px + 27.5, py + 15, pz + 30.5, 0F, 6F);
+        else if (phase == 310) shot(mc, "hell-prison-entry-hall");
+        else if (phase == 320) tp(server, px + 23.5, py + 21, pz + 31.5, 0F, 4F);
+        else if (phase == 370) shot(mc, "hell-prison-cells");
+        else if (phase == 380) tp(server, px + 27.5, py + 22, pz + 40.5, 0F, 22F);
+        else if (phase == 430) shot(mc, "hell-prison-stairs");
+        else if (phase == 440) tp(server, px + 27.5, py + 15, pz + 37.5, 0F, -85F);
+        else if (phase == 490) shot(mc, "hell-prison-shaft");
+        else if (phase == 500) tp(server, px + 21.5, py + 39, pz + 30.5, -45F, 12F);
+        else if (phase == 550) shot(mc, "hell-prison-control-room");
+        else if (phase == 560) tp(server, px + 9.5, py + 2, pz + 30.5, -90F, 10F);
+        else if (phase == 610) shot(mc, "hell-prison-drum-stores");
+        else if (phase == 620) tp(server, px + 46.5, py + 2, pz + 30.5, 90F, 14F);
+        else if (phase == 670) shot(mc, "hell-prison-holding-pen");
+        else if (phase == 680) tp(server, px + 27.5, py + 15, pz + 23.5, 0F, -20F);
+        else if (phase == 740) shot(mc, "hell-prison-gallows-frame");
+    }
+
+    /**
+     * Walkability: a breadth-first search over standing positions, from the foot of the ramp, using survival movement
+     * (walk, step or jump one block, fall up to four, climb ladders, open doors and trapdoors). Every room must be
+     * reached. This is a block-level model of a survival walk, not a recorded one.
+     */
+    private static void walkCheck(ServerLevel hell) {
+        int lx = px - 3, ly = py - 3, lz = pz - 3, sx = 61, sy = 68, sz = 61;
+        java.util.BitSet seen = new java.util.BitSet(sx * sy * sz);
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        java.util.function.Function<BlockPos, Integer> idx = q -> {
+            int a = q.getX() - lx, b = q.getY() - ly, c = q.getZ() - lz;
+            return a < 0 || b < 0 || c < 0 || a >= sx || b >= sy || c >= sz ? -1 : (a * sy + b) * sz + c;
+        };
+        java.util.function.Consumer<BlockPos> visit = q -> {
+            int i = idx.apply(q);
+            if (i >= 0 && !seen.get(i)) { seen.set(i); queue.add(q); }
+        };
+        visit.accept(new BlockPos(px + 27, py + 1, pz));
+        while (!queue.isEmpty()) {
+            BlockPos c = queue.poll();
+            if (climbable(hell, c) && open(hell, c.above()) && open(hell, c.above(2))) visit.accept(c.above());
+            if (open(hell, c.below()) && climbable(hell, c.below())) visit.accept(c.below());
+            for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos n = c.relative(d);
+                if (open(hell, n) && open(hell, n.above())) {
+                    BlockPos f = n;
+                    for (int drop = 0; drop < 5 && !stand(hell, f) && open(hell, f.below()); drop++) f = f.below();
+                    if (stand(hell, f)) visit.accept(f);
+                } else if (open(hell, c.above(2)) && open(hell, n.above()) && open(hell, n.above(2)) && stand(hell, n.above())
+                        && hell.getBlockState(n).getCollisionShape(hell, n).max(net.minecraft.core.Direction.Axis.Y) <= 1.0) {
+                    visit.accept(n.above());
+                }
+            }
+        }
+        int deck = 14;
+        Object[][] rooms = {
+                {"entry hall", 27, deck + 1, 31}, {"cell gallery 1", 27, deck + 7, 31}, {"cell gallery 2", 27, deck + 13, 31},
+                {"cell gallery 3", 27, deck + 19, 31}, {"control room", 27, deck + 25, 31}, {"stores drum", 13, 1, 30},
+                {"holding pen drum", 46, 1, 30}, {"boiler drum", 13, 1, 45}, {"pump drum", 48, 1, 45}};
+        StringBuilder missed = new StringBuilder();
+        for (Object[] r : rooms) {
+            int i = idx.apply(new BlockPos(px + (int) r[1], py + (int) r[2], pz + (int) r[3]));
+            if (i < 0 || !seen.get(i)) missed.append(missed.length() == 0 ? "" : ", ").append(r[0]);
+        }
+        log((missed.length() == 0 ? "PASS" : "FAIL") + " hell_prison_walkable: " + (missed.length() == 0
+                ? "all " + rooms.length + " rooms reached on foot from the ramp's foot (" + seen.cardinality() + " standing spots)"
+                : "not reached: " + missed));
+    }
+
+    private static boolean open(ServerLevel level, BlockPos p) {
+        var s = level.getBlockState(p);
+        if (s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || s.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock
+                || s.is(Blocks.LADDER)) return true;
+        return s.getCollisionShape(level, p).isEmpty() && !s.getFluidState().is(net.minecraft.tags.FluidTags.LAVA);
+    }
+
+    private static boolean climbable(ServerLevel level, BlockPos p) {
+        var s = level.getBlockState(p);
+        return s.is(Blocks.LADDER) || (s.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock && level.getBlockState(p.below()).is(Blocks.LADDER));
+    }
+
+    private static boolean stand(ServerLevel level, BlockPos feet) {
+        if (climbable(level, feet) || !level.getFluidState(feet).isEmpty()) return true;
+        BlockPos b = feet.below();
+        var s = level.getBlockState(b);
+        if (s.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock) return true;
+        return !open(level, b);
     }
 
     private static void tp(MinecraftServer server, double x, double y, double z, float yaw, float pitch) {

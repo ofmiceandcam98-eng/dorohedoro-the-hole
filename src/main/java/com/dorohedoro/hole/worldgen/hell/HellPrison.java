@@ -36,6 +36,12 @@ public final class HellPrison {
 
     /** Platform level: the ramp's top, the drums' tops, the tower's entrance floor. */
     static final int DECK = 14;
+    /** The tower's roof: squat and broad, as drawn, not an office block. */
+    static final int ROOF = 46;
+    /** Plate seams: a dark line every few rows and columns, the way riveted plates join. */
+    private static final BlockState SEAM = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+    /** The gallows frame: dark riveted tiles, shaded like the panel's steel, not bright iron. */
+    private static final BlockState FRAME = Blocks.DEEPSLATE_TILES.defaultBlockState();
 
     private static BlockState steel() {
         return ModBlocks.GALVANIZED_PLATING.get().defaultBlockState();
@@ -53,8 +59,9 @@ public final class HellPrison {
         int n = SIZE - 1;
         p.air(0, 1, 0, n, 62, n);
         for (int x = 0; x <= n; x++) for (int z = 0; z <= n; z++) {
-            p.set(x, 0, z, (x * 7 + z * 13) % 9 == 0 ? Blocks.BLACKSTONE.defaultBlockState() : Blocks.POLISHED_BLACKSTONE.defaultBlockState());
-            p.foundation(x, z, -1, DARK);
+            int h = Math.floorMod((x * 73856093) ^ (z * 19349663), 11); // scattered, not a grid
+            p.set(x, 0, z, (h == 0 ? ModBlocks.HELL_ROCK : ModBlocks.ASH_SOIL).get().defaultBlockState());
+            p.foundation(x, z, -1, ModBlocks.HELL_ROCK.get().defaultBlockState());
         }
         // The drums: two pairs flanking the ramp, two more behind the tower.
         drum(p, 13, 30, 7, "stores");
@@ -62,6 +69,9 @@ public final class HellPrison {
         drum(p, 10, 45, 6, "boiler");
         drum(p, 44, 45, 6, "pumps");
         deck(p);
+        // The drum hatches go in after the deck, which would otherwise pave over them.
+        for (int[] d : new int[][]{{13, 30, 7}, {41, 30, 7}, {10, 45, 6}, {44, 45, 6}})
+            p.set(d[0], DECK, d[1] - d[2] + 1, Painter.facing(Blocks.SPRUCE_TRAPDOOR, Direction.SOUTH));
         ramp(p);
         tower(p);
         pipes(p);
@@ -77,7 +87,7 @@ public final class HellPrison {
                 if (d > r + 0.5) continue;
                 boolean shell = d > r - 0.5;
                 if (!shell) { p.set(cx + dx, y, cz + dz, Blocks.AIR); continue; }
-                BlockState b = y % 4 == 0 ? RIVET : ((dx * 3 + dz * 5 + y) % 11 == 0 ? rust() : steel());
+                BlockState b = y % 4 == 0 ? SEAM : ((dx * 3 + dz * 5 + y) % 11 == 0 ? rust() : steel());
                 p.set(cx + dx, y, cz + dz, b);
             }
         }
@@ -87,6 +97,8 @@ public final class HellPrison {
         int doorDx = cx < SIZE / 2 ? -r : r;
         p.air(cx + doorDx, 1, cz, cx + doorDx, 2, cz);
         p.lantern(cx, DECK - 1, cz, true);
+        // From the deck: a hatch and a ladder down the inside wall.
+        p.fill(cx, 1, cz - r + 1, cx, DECK - 1, cz - r + 1, Painter.facing(Blocks.LADDER, Direction.SOUTH));
         switch (use) {
             case "stores" -> {
                 for (int dz = -3; dz <= 3; dz += 2) p.barrel(cx + 3, 1, cz + dz, Direction.UP, dz == -1 ? STORES : null);
@@ -99,6 +111,7 @@ public final class HellPrison {
                 }
                 p.air(cx - 3, 1, cz, cx - 3, 2, cz);
                 p.set(cx, 1, cz, Blocks.SKELETON_SKULL);
+                p.villager(cx - 1, 1, cz + 1, net.minecraft.world.entity.npc.VillagerProfession.NITWIT);
                 p.set(cx + 1, 1, cz + 1, Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.X));
             }
             case "boiler" -> {
@@ -126,7 +139,7 @@ public final class HellPrison {
             p.set(45, DECK + 1, z, GRATE);
         }
         // Hazard-striped barriers either side of the entrance.
-        for (int side : new int[]{21, 31}) {
+        for (int side : new int[]{22, 30}) {
             for (int x = side; x <= side + 2; x++) for (int y = DECK + 1; y <= DECK + 2; y++) {
                 p.set(x, y, 26, (x + y) % 2 == 0 ? Blocks.YELLOW_CONCRETE.defaultBlockState() : Blocks.BLACK_CONCRETE.defaultBlockState());
             }
@@ -150,7 +163,7 @@ public final class HellPrison {
 
     /** The central tower: x 18..36, z 28..46, ground to roof, with the gallows frame on its face. */
     private static void tower(Painter p) {
-        int x0 = 18, x1 = 36, z0 = 28, z1 = 46, roof = 52;
+        int x0 = 18, x1 = 36, z0 = 28, z1 = 46, roof = ROOF;
         for (int y = 1; y <= roof; y++) {
             for (int x = x0; x <= x1; x++) for (int z : new int[]{z0, z1}) p.set(x, y, z, plate(x, y));
             for (int z = z0; z <= z1; z++) for (int x : new int[]{x0, x1}) p.set(x, y, z, plate(z, y));
@@ -159,19 +172,31 @@ public final class HellPrison {
         p.fill(x0, roof, z0, x1, roof, z1, steel());
         // The gallows frame standing proud of the face: two great posts, a top beam with a pulley, a lower beam with nooses.
         int fz = z0 - 1, mid = (x0 + x1) / 2;
-        for (int x : new int[]{x0 + 2, x1 - 2}) p.fill(x, DECK + 1, fz, x, roof - 2, fz, RIVET);
-        p.fill(x0 + 2, roof - 3, fz, x1 - 2, roof - 2, fz, RIVET);
-        p.fill(x0 + 2, DECK + 16, fz, x1 - 2, DECK + 16, fz, RIVET);
-        p.fill(mid, roof - 6, fz, mid, roof - 4, fz, Blocks.CHAIN);
-        p.set(mid, roof - 7, fz, Blocks.IRON_BARS);
+        int low = DECK + 14;
+        for (int x : new int[]{x0 + 1, x1 - 3}) p.fill(x, DECK + 1, fz - 1, x + 2, roof - 1, fz, FRAME);
+        p.fill(x0 + 1, roof - 4, fz - 1, x1 - 1, roof - 1, fz, FRAME);
+        p.fill(x0 + 4, low, fz - 1, x1 - 4, low + 1, fz, FRAME);
+        // Rivet heads down the posts and along the beams.
+        for (int y = DECK + 3; y < roof - 4; y += 3) for (int x : new int[]{x0 + 2, x1 - 2}) p.set(x, y, fz - 2, Blocks.IRON_TRAPDOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, Direction.NORTH)
+                .setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true));
+        // A crossbar with the pulley hook under the top beam, and the two nooses from the lower beam.
+        p.fill(x0 + 4, roof - 9, fz, x1 - 4, roof - 9, fz, GRATE);
+        p.fill(mid, roof - 8, fz, mid, roof - 5, fz, Blocks.CHAIN);
+        p.set(mid, roof - 10, fz, Blocks.IRON_BARS);
+        p.set(mid, roof - 11, fz, Blocks.CHAIN);
         for (int nx : new int[]{mid - 4, mid + 4}) {
-            p.fill(nx, DECK + 12, fz, nx, DECK + 15, fz, Blocks.CHAIN);
-            p.set(nx, DECK + 11, fz, Blocks.IRON_BARS);
+            p.fill(nx, low - 4, fz, nx, low - 1, fz, Blocks.CHAIN);
+            p.set(nx, low - 5, fz, Painter.facing(Blocks.TRIPWIRE_HOOK, Direction.NORTH));
         }
         // The recessed entrance under the frame.
-        p.fill(mid - 2, DECK + 1, z0, mid + 2, DECK + 5, z0, DARK);
-        p.air(mid, DECK + 1, z0, mid, DECK + 2, z0);
-        p.door(mid, DECK + 1, z0, Blocks.DARK_OAK_DOOR, Direction.NORTH, false);
+        p.fill(mid - 3, DECK + 1, z0, mid + 3, DECK + 6, z0, DARK);
+        p.air(mid - 1, DECK + 1, z0, mid + 1, DECK + 4, z0);
+        p.fill(mid - 2, DECK + 1, z0 + 1, mid + 2, DECK + 5, z0 + 1, DARK);
+        p.door(mid, DECK + 1, z0 + 1, Blocks.IRON_DOOR, Direction.NORTH, false);
+        p.door(mid + 1, DECK + 1, z0 + 1, Blocks.IRON_DOOR, Direction.NORTH, true);
+        // Plates either side work the iron doors: anyone may walk in, and out again, if the guards allow.
+        for (int dx = 0; dx <= 1; dx++) for (int dz : new int[]{0, 2}) p.set(mid + dx, DECK + 1, z0 + dz, Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE);
         p.soulLantern(mid - 3, DECK + 3, z0 - 1, false);
         p.soulLantern(mid + 3, DECK + 3, z0 - 1, false);
         // Inside: the entry hall at deck level, cell galleries round an open shaft, the control room.
@@ -184,13 +209,33 @@ public final class HellPrison {
         p.sign(mid - 4, DECK + 2, z0 + 1, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "RULE 1", "No Devil-shaped", "sweets.", "Ever.");
         p.sign(mid + 4, DECK + 2, z0 + 1, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "VISITING HOURS", "", "none", "");
         for (int g = 1; g <= 3; g++) gallery(p, x0, x1, z0, z1, DECK + 6 * g, g);
-        for (int y = DECK + 1; y < roof - 4; y++) p.set(x0 + 1, y, z0 + 9, Painter.facing(Blocks.LADDER, Direction.EAST));
-        controlRoom(p, x0, x1, z0, z1, roof - 5);
+        for (int y = DECK + 1; y < DECK + 24; y++) p.set(x0 + 1, y, z0 + 9, Painter.facing(Blocks.LADDER, Direction.EAST));
+        controlRoom(p, x0, x1, z0, z1, DECK + 24);
+        for (int g = 0; g <= 3; g++) stairs(p, x0, x1, z1, DECK + 6 * g, g % 2 == 0);
+        // The skylight over the shaft: the one light from above, falling down through every gallery.
+        p.fill(x0 + 7, roof, z0 + 7, x1 - 7, roof, z1 - 7, Blocks.GLASS);
+    }
+
+    /**
+     * A straight flight of six steps from one floor to the next along the back walkway, with the opening cut in the
+     * floor above it. Flights alternate ends so they never stack.
+     */
+    private static void stairs(Painter p, int x0, int x1, int z1, int y, boolean east) {
+        int z = z1 - 2;
+        for (int i = 0; i < 6; i++) {
+            int x = east ? x0 + 4 + i : x1 - 4 - i;
+            Direction up = east ? Direction.EAST : Direction.WEST;
+            p.set(x, y + 1 + i, z, Painter.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, up, false));
+            p.set(x, y + 1 + i, z + 1, Painter.stair(Blocks.POLISHED_BLACKSTONE_STAIRS, up, false));
+            for (int dz = 0; dz <= 1; dz++) p.air(x, y + 2 + i, z + dz, x, y + 4 + i, z + dz);
+            if (i >= 2 && i < 5) p.air(x, y + 6, z, x, y + 6, z + 1); // headroom; the top step sits in the floor
+            if (i < 5) p.set(x, y + 1 + i, z - 1, GRATE);
+        }
     }
 
     private static BlockState plate(int u, int y) {
-        if (y % 5 == 0) return RIVET;
-        return (u * 7 + y * 3) % 13 == 0 ? rust() : steel();
+        if (y % 6 == 0 || u % 6 == 0) return SEAM;
+        return (u * 7 + y * 3) % 17 == 0 ? rust() : steel();
     }
 
     /** A gallery of barred cells along the tower's walls, round an open central shaft hung with chains. */
@@ -212,6 +257,8 @@ public final class HellPrison {
                     else p.set(front, y + dy, z, GRATE);
                 }
                 if (!part && (z + floor) % 8 == 3) p.set(wall + step, y + 1, z, Blocks.SKELETON_SKULL);
+                if (!part && (z + floor * 3 + side) % 12 == 6) p.villager(wall + step * 2, y + 1, z, net.minecraft.world.entity.npc.VillagerProfession.NITWIT);
+                if (!part && (z + floor) % 8 == 7) p.set(wall + step, y + 1, z, Painter.slab(Blocks.SPRUCE_SLAB, false));
                 if (!part && (z + floor) % 8 == 5) p.set(wall + step, y + 3, z, Blocks.CHAIN);
             }
         }
@@ -223,6 +270,11 @@ public final class HellPrison {
     /** The control room under the roof: windows on every side, the stores, the maps. */
     private static void controlRoom(Painter p, int x0, int x1, int z0, int z1, int y) {
         p.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, steel());
+        p.air(x0 + 7, y, z0 + 7, x1 - 7, y, z1 - 7);
+        for (int x = x0 + 6; x <= x1 - 6; x++) for (int z = z0 + 6; z <= z1 - 6; z++) {
+            boolean ring = x == x0 + 6 || x == x1 - 6 || z == z0 + 6 || z == z1 - 6;
+            if (ring) p.set(x, y + 1, z, GRATE);
+        }
         p.set(x0 + 1, y, z0 + 9, Painter.facing(Blocks.LADDER, Direction.EAST));
         for (int x = x0 + 2; x < x1; x += 3) {
             p.set(x, y + 2, z0, GRATE);
@@ -235,7 +287,7 @@ public final class HellPrison {
         int mid = (x0 + x1) / 2;
         p.set(mid, y + 1, z0 + 4, Blocks.CARTOGRAPHY_TABLE);
         p.chest(mid - 3, y + 1, z1 - 2, Direction.NORTH, STORES);
-        p.barrel(mid + 3, y + 1, z1 - 2, Direction.UP, STORES);
+        p.barrel(mid + 3, y + 1, z0 + 2, Direction.UP, STORES);
         p.soulLantern(mid, y + 4, (z0 + z1) / 2, true);
     }
 
@@ -265,7 +317,7 @@ public final class HellPrison {
 
     /** On the roof: scaffolding, a crane with its hook, antenna masts. */
     private static void top(Painter p) {
-        int r = 53;
+        int r = ROOF + 1;
         for (int x = 20; x <= 34; x += 7) p.fill(x, r, 31, x, r + 4, 31, GRATE);
         p.fill(20, r + 4, 31, 34, r + 4, 31, GRATE);
         p.fill(33, r, 42, 33, r + 8, 42, RIVET);
@@ -279,7 +331,7 @@ public final class HellPrison {
 
     /** Vapour: signal fires on hay, set in the deck's corners and on the roof, keep smoke rising all round. */
     private static void vapour(Painter p) {
-        for (int[] v : new int[][]{{11, DECK, 23}, {43, DECK, 23}, {11, DECK, 39}, {43, DECK, 39}, {22, 52, 37}, {32, 52, 37}, {27, 52, 44}}) {
+        for (int[] v : new int[][]{{11, DECK, 23}, {43, DECK, 23}, {11, DECK, 39}, {43, DECK, 39}, {22, ROOF, 37}, {32, ROOF, 37}, {27, ROOF, 44}}) {
             p.set(v[0], v[1], v[2], Blocks.HAY_BLOCK);
             p.set(v[0], v[1] + 1, v[2], Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
         }
