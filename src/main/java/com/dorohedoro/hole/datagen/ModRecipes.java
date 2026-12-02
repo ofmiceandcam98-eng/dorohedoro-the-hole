@@ -157,6 +157,11 @@ final class ModRecipes extends RecipeProvider {
                 .define('M', ModItems.MEDICAL_SALVE.get())
                 .unlockedBy("has_medical_salve", has(ModItems.MEDICAL_SALVE.get()))
                 .save(output, id("surgical_reattachment_kit"));
+        // The sewing route: needle (iron nuggets), thread (string) and paper for dressings. Early game, no leeches.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SURGICAL_REATTACHMENT_KIT.get())
+                .requires(Items.IRON_NUGGET, 2).requires(Items.STRING, 3).requires(Items.PAPER)
+                .unlockedBy("has_string", has(Items.STRING))
+                .save(output, id("surgical_reattachment_kit_sewing"));
         // Batch 02: each new animal drop and mineral contributes a functioning survival recipe.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.MEDICAL_SALVE.get())
                 .requires(ModItems.LEECH_MUCUS.get(), 2).requires(Items.PAPER).requires(Items.HONEY_BOTTLE)

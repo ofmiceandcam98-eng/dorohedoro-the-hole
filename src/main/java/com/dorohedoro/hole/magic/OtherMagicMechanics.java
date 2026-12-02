@@ -107,6 +107,7 @@ public final class OtherMagicMechanics {
         NeoForge.EVENT_BUS.addListener(OtherMagicMechanics::serverTick);
         NeoForge.EVENT_BUS.addListener(OtherMagicMechanics::blockBroken);
         NeoForge.EVENT_BUS.addListener(OtherMagicMechanics::startTracking);
+        SeveredLimbDrops.register();
         NeoForge.EVENT_BUS.addListener(OtherMagicMechanics::clonePlayer);
     }
 
@@ -219,7 +220,15 @@ public final class OtherMagicMechanics {
         };
         int free = eligible & ~missingLimbs(player);
         if (free == 0) return;
-        int limb = chooseLimb(player, free);
+        removeLimb(player, chooseLimb(player, free));
+    }
+
+    /**
+     * Removes one limb: records it, drops the real severed limb item, and tells every client in range (the model, the
+     * armor and the held item hide it). The only path that takes a limb, used by Dismemberment and by the client tour.
+     */
+    public static void removeLimb(ServerPlayer player, int limb) {
+        if (Integer.bitCount(limb) != 1 || (limb & ALL_LIMBS) == 0 || (missingLimbs(player) & limb) != 0) return;
         player.getPersistentData().putInt(MISSING_LIMBS, missingLimbs(player) | limb);
         player.getPersistentData().putString(tokenKey(limb), UUID.randomUUID().toString());
         if (player.level() instanceof ServerLevel level) {
@@ -234,7 +243,7 @@ public final class OtherMagicMechanics {
         SmokeMeshNetwork.syncLimbs(player);
         SmokeMeshNetwork.limbEffect(player, limb, false, dropEntityId);
         player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-            "Your " + limbName(limb) + " was severed! Advanced Healing is required to regrow it."), false);
+            "Your " + limbName(limb) + " was severed! Pick it up: a Surgical Reattachment Kit can sew it back on.").withStyle(net.minecraft.ChatFormatting.RED), false);
     }
 
     private static int chooseLimb(ServerPlayer target, int candidates) {

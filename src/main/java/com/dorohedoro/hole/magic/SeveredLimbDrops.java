@@ -22,6 +22,26 @@ import java.util.List;
 public final class SeveredLimbDrops {
     private SeveredLimbDrops() {}
 
+    /**
+     * Ticks before the limb's own owner may pick it up. Without this the victim, standing a block away, picked their
+     * own limb up within moments, so nobody ever saw it lying there. Anyone else may take it at once.
+     */
+    static final int OWNER_PICKUP_DELAY = 100;
+
+    public static void register() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(SeveredLimbDrops::pickup);
+    }
+
+    private static void pickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event) {
+        ItemEntity drop = event.getItemEntity();
+        if (!(drop.getItem().getItem() instanceof com.dorohedoro.hole.item.SeveredLimbItem) || drop.getAge() >= OWNER_PICKUP_DELAY) return;
+        CustomData data = drop.getItem().get(DataComponents.CUSTOM_DATA);
+        if (data == null) return;
+        CompoundTag tag = data.copyTag();
+        if (tag.hasUUID("victim_uuid") && tag.getUUID("victim_uuid").equals(event.getPlayer().getUUID()))
+            event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
+    }
+
     public static ItemStack create(ServerPlayer victim, int limb) {
         String person = victim.getGameProfile().getName();
         String part = switch (limb) {
@@ -49,7 +69,8 @@ public final class SeveredLimbDrops {
             Component.literal("Severed from " + person).withStyle(ChatFormatting.GRAY),
             Component.literal("Limb: " + part).withStyle(ChatFormatting.DARK_GRAY),
             Component.literal("Can be reattached to its original owner.").withStyle(ChatFormatting.DARK_GREEN),
-            Component.literal("Right-click a crouching patient; Healing or surgical kit required.").withStyle(ChatFormatting.GRAY),
+            Component.literal("With a Surgical Reattachment Kit: hold the kit and use it to sew").withStyle(ChatFormatting.GRAY),
+            Component.literal("your own limb back on, or right-click a crouching patient.").withStyle(ChatFormatting.GRAY),
             Component.literal("Cooking makes this limb edible but impossible to reattach.").withStyle(ChatFormatting.DARK_GRAY)
         )));
         return stack;

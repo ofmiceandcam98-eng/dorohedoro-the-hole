@@ -77,7 +77,7 @@ The estate is a city inside walls:
 
 - Loot in the officers' rooms.
 - The En Family Door as a free door to the Hole: it needs the goons' timetable, so it opens at set times [RECON].
-- The church's Devil gate to Hell [AU].
+- The church's Hell Door to Hell [AU].
 - Festival events, as a later phase.
 
 ## Done already (2026-12-02)
@@ -85,16 +85,19 @@ The estate is a city inside walls:
 The Devil Church now has:
 - the canon basement and broken floor;
 - several inverted crosses on its steel wall;
-- **its own Devil gate to Hell** in the basement [AU, the owner's request];
-- a vestry chest that always holds the Ritual Tool to open the gate.
-
-The Devil gate rule is now: the Sorcerers' World ↔ Hell, as well as the Hole ↔ Hell (`PortalKind.links`).
+- **its own Hell Door** in the basement [AU, the owner's request]. Realm travel uses the realm doors, never the old
+  gate frames. Walk through it and you come out of a Hell Door in Hell, and that door leads back to the church
+  (`portal/HellDoorLinks`), while every other Hell Door leads back to the Hole;
+- a vestry chest of candles, offerings and bones beside it;
+- **the En Family Door** behind the church [CANON: the family's own door to the Hole, kept under guard]: a real
+  Sorcerers' Door to the Hole in a dark timber frame, with a porch, a guard's stool, a lantern and signs. Where it
+  stands and how it looks are [RECON]. It moves into the gatehouse when the estate is built.
 
 ## Open research
 
 These are needed before building:
 - more mansion panels and anime frames (anime episodes 5–8 and 11);
-- the gate;
+- the estate's entrance;
 - the courtyards;
 - interiors (the Blue Night hall, En's office, the film room);
 - the estate's ground plan, if it is ever shown.

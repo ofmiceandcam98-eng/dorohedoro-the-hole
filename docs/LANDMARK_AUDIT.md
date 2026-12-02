@@ -55,7 +55,8 @@ Code: `worldgen/hell/HellChurch.java`.
 
 **Gaps:**
 - It generates on its own in Sorcerers' World towns. Canon puts it **in En's mansion setting**, which doesn't exist yet.
-- It has no Hell door of its own yet.
+- Its Hell Door is in the basement, and the En Family Door (to the Hole) stands behind it, both real realm doors
+  (2026-12-02). Both still have to move with the church into the En estate.
 
 ### Not built yet
 

@@ -32,7 +32,8 @@ public enum PortalKind {
 
     /**
      * Whether a gate of this kind may join {@code from} to {@code to}. A gate joins its realm with the Hole, and a Devil
-     * gate may also join the Sorcerers' World with Hell, as the Devil Church's basement gate does [AU].
+     * gate may also join the Sorcerers' World with Hell. The old gate frames are no longer built; this rule now serves the
+     * realm doors, such as the Devil Church's Hell Door [AU].
      */
     public boolean links(ResourceKey<Level> from, ResourceKey<Level> to) {
         ResourceKey<Level> mine = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, realm);
@@ -41,7 +42,7 @@ public enum PortalKind {
         return this == DEVIL && from.equals(SORCERERS_WORLD) && to.equals(mine);
     }
 
-    /** A gate joins its realm with the Hole; a Devil gate also joins the Sorcerers' World with Hell. */
+    /** Where a door (or an old gate) of this kind leads from here: its realm and the Hole; a Hell Door in the Sorcerers' World leads to Hell. */
     public ResourceKey<Level> target(ServerLevel source) {
         if (source.dimension().equals(Level.OVERWORLD)) return ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, realm);
         if (this == DEVIL && source.dimension().equals(SORCERERS_WORLD)) return ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, realm);

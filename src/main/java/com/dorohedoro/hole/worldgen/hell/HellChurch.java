@@ -33,7 +33,7 @@ public final class HellChurch {
     public static final int SIZE = 31;
     public static final ResourceKey<LootTable> OFFERINGS = ResourceKey.create(Registries.LOOT_TABLE,
             ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "chests/hell_church"));
-    /** The vestry chest beside the basement gate: always holds a Ritual Tool, so the gate can be opened. */
+    /** The vestry chest beside the basement's Hell Door: candles, offerings and bones. */
     public static final ResourceKey<LootTable> VESTRY = ResourceKey.create(Registries.LOOT_TABLE,
             ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "chests/hell_church_vestry"));
 
@@ -57,6 +57,39 @@ public final class HellChurch {
         tower(p, 15, 19, 10);
         house(p, 20, 28, 9, 21);
         rubble(p);
+        enFamilyDoor(p, 18, 24, 24, 29);
+    }
+
+    /**
+     * The En Family Door, the Sorcerers' Door to the Hole [CANON: En's family keeps its own door to the Hole at the
+     * mansion, kept under guard by his men, who book its use]. Here it stands behind the church [RECON: where in the
+     * grounds it stands, its porch, the guard's post and the board are not shown]. A dark timber frame with a slab
+     * porch, a lantern post, the guard's stool and two signs. It is a real Sorcerers' Door: walk through it and you
+     * come out of a matching door in the Hole.
+     */
+    private static void enFamilyDoor(Painter p, int x0, int x1, int z0, int z1) {
+        int dx = (x0 + x1) / 2, dz = (z0 + z1) / 2;
+        p.air(x0, 1, z0, x1, 6, z1);
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
+            p.set(x, 0, z, (x + z) % 3 == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState());
+        // The frame: dark oak posts either side, a beam over the door, a slab porch roof over both faces.
+        p.fill(dx - 1, 1, dz, dx - 1, 3, dz, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y));
+        p.fill(dx + 1, 1, dz, dx + 1, 3, dz, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y));
+        p.set(dx, 3, dz, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
+        p.fill(dx - 2, 4, dz - 1, dx + 2, 4, dz + 1, Painter.slab(Blocks.DARK_OAK_SLAB, false));
+        p.set(dx - 2, 4, dz, Painter.axis(Blocks.DARK_OAK_LOG, Direction.Axis.X));
+        p.set(dx + 2, 4, dz, Painter.axis(Blocks.DARK_OAK_LOG, Direction.Axis.X));
+        p.set(dx, 4, dz, Blocks.RED_MUSHROOM_BLOCK);
+        p.door(dx, 1, dz, com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get(), Direction.NORTH, false);
+        // The signs on the posts, facing the church.
+        p.sign(dx - 1, 2, dz - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "EN FAMILY", "DOOR", "To the Hole.", "Family only.");
+        p.sign(dx + 1, 2, dz - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "Use of the door", "is booked.", "Ask the man", "on duty.");
+        // The guard's post: a stool, a lantern on a fence, a barrel.
+        p.set(x1, 1, z0 + 1, Painter.stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, false));
+        p.set(x1, 1, z0, Blocks.BARREL);
+        p.set(x0, 1, z0 + 1, Blocks.DARK_OAK_FENCE);
+        p.lantern(x0, 2, z0 + 1, false);
+        p.set(x0, 1, z1 - 1, Blocks.POTTED_RED_MUSHROOM);
     }
 
     /** The half-timbered house: x0..x1 by z0..z1, two storeys, gable to the front, a balcony on the upper floor. */
@@ -249,9 +282,9 @@ public final class HellChurch {
     /**
      * The basement under the nave [CANON: Kaiman, kicked through the church floor by Nikaido, crawls around its
      * basement]. The broken floor is still open over a heap of rubble. A stair goes down beside the pews. At the back
-     * stands the church's Devil gate to Hell [AU, the owner's request: no gate here is shown in canon, where Devils
-     * such as Asu simply appear]. It is an unlit Etched Gate Stone frame, and the vestry chest beside it holds the
-     * Ritual Tool that opens it.
+     * stands the church's Hell Door [AU, the owner's request: canon shows no door here, and Devils such as Asu simply
+     * appear]. It is a real Hell Door in a blackstone frame: walk through it to Hell, and the door you come out of
+     * there leads back here.
      */
     private static void basement(Painter p, int x0, int x1, int z0, int z1) {
         int fl = -6, top = -1;
@@ -277,17 +310,23 @@ public final class HellChurch {
         p.set(hx, fl + 2, hz, Painter.slab(Blocks.COBBLED_DEEPSLATE_SLAB, false));
         p.set(hx + 2, fl + 1, hz + 1, Painter.slab(Blocks.DEEPSLATE_TILE_SLAB, false));
         p.set(hx - 1, fl + 1, hz + 2, Painter.slab(Blocks.DARK_OAK_SLAB, false));
-        // The gate against the back wall: a 5 by 5 ring of Etched Gate Stone, the Infernal core in the sill.
-        int gx = (x0 + x1) / 2 - 2, gz = z1 - 2;
-        for (int c = 0; c < 5; c++) for (int h = 0; h < 5; h++) {
-            boolean ring = c == 0 || c == 4 || h == 0 || h == 4;
-            if (!ring) { p.set(gx + c, fl + 1 + h, gz, Blocks.AIR); continue; }
-            p.set(gx + c, fl + 1 + h, gz, c == 2 && h == 0 ? ModBlocks.INFERNAL_DOOR_CORE.get().defaultBlockState()
-                    : ModBlocks.ETCHED_GATE_STONE.get().defaultBlockState());
-        }
-        p.air(gx, fl + 1, gz + 1, gx + 4, top, gz + 1);
-        p.chest(gx - 2, fl + 1, gz, Direction.NORTH, VESTRY);
-        p.set(gx + 6, fl + 1, gz, Blocks.SKELETON_SKULL);
+        // The Hell Door against the back wall: a blackstone frame, a chiselled keystone, soul fire to either side.
+        int dx = (x0 + x1) / 2, dz = z1 - 1, gx = dx - 2, gz = dz;
+        p.fill(dx - 1, fl + 1, dz, dx - 1, fl + 3, dz, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        p.fill(dx + 1, fl + 1, dz, dx + 1, fl + 3, dz, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        p.set(dx, fl + 3, dz, Blocks.CHISELED_POLISHED_BLACKSTONE);
+        p.set(dx - 1, fl + 4, dz, Painter.stair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.EAST, false));
+        p.set(dx + 1, fl + 4, dz, Painter.stair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.WEST, false));
+        p.set(dx, fl + 4, dz, Blocks.POLISHED_BLACKSTONE_BRICKS);
+        p.door(dx, fl + 1, dz, com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get(), Direction.NORTH, false);
+        p.air(dx - 1, fl + 1, dz - 1, dx + 1, fl + 3, dz - 1);
+        p.fill(dx - 2, fl + 4, dz, dx - 2, top, dz, Blocks.CHAIN);
+        p.fill(dx + 2, fl + 4, dz, dx + 2, top, dz, Blocks.CHAIN);
+        p.soulLantern(dx - 2, fl + 3, dz, true);
+        p.soulLantern(dx + 2, fl + 3, dz, true);
+        p.sign(dx, fl + 4, dz - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "HELL", "Shut the door", "behind you.", "");
+        p.chest(gx - 1, fl + 1, gz, Direction.NORTH, VESTRY);
+        p.set(dx + 3, fl + 1, gz, Blocks.SKELETON_SKULL);
         p.set(gx - 1, fl + 1, gz - 1, Blocks.CANDLE);
         // The vestry: a lectern, a barrel of robes, bones, a chain, the rule of the house.
         p.set(x0 + 3, fl + 1, z0 + 2, Blocks.LECTERN);

@@ -72,6 +72,10 @@ public final class RealmDoorBlock extends DoorBlock {
         if (PortalService.TRAVEL_COOLDOWNS.getOrDefault(player.getUUID(), 0L) > tick) return;
         PortalService.TRAVEL_COOLDOWNS.put(player.getUUID(), tick + PortalService.COOLDOWN_TICKS);
         ResourceKey<Level> targetKey = kind.target(source);
+        // A Hell Door reached from the Sorcerers' World (the Devil Church's) leads back there, not to the Hole.
+        boolean hell = source.dimension().equals(com.dorohedoro.hole.worldgen.RealmBiomes.HELL);
+        if (kind == PortalKind.DEVIL && hell && HellDoorLinks.get(source).leadsToSorcerers(lower))
+            targetKey = com.dorohedoro.hole.worldgen.RealmBiomes.SORCERERS_WORLD;
         ServerLevel dest = targetKey == null ? null : source.getServer().getLevel(targetKey);
         if (dest == null) {
             player.displayClientMessage(Component.translatable("message.dorohedoro.realm_door.nowhere"), true);
@@ -84,6 +88,8 @@ public final class RealmDoorBlock extends DoorBlock {
             player.displayClientMessage(Component.translatable("message.dorohedoro.realm_door.blocked"), true);
             return;
         }
+        if (kind == PortalKind.DEVIL && source.dimension().equals(com.dorohedoro.hole.worldgen.RealmBiomes.SORCERERS_WORLD))
+            HellDoorLinks.get(dest).markToSorcerers(far);
         // Keep walking the way you came: land on the matching side of the far door.
         Direction farFacing = dest.getBlockState(far).getValue(FACING);
         Direction going = player.getDirection().getAxis() == facing.getAxis() ? player.getDirection() : facing;

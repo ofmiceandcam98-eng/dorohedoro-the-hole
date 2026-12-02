@@ -77,11 +77,13 @@ final class HellClientQa {
             prison(mc, server, t - PRISON);
         } else if (t >= STORE && t < STORE + 300 && server != null) {
             store(mc, server, t - STORE);
-        } else if (t >= CHURCH && t < CHURCH + 420 && server != null) {
+        } else if (t >= CHURCH && t < CHURCH + 620 && server != null) {
             church(mc, server, t - CHURCH);
         } else if (t >= BLOOD && t < BLOOD + 200 && server != null) {
             blood(mc, server, t - BLOOD);
-        } else if (t == BLOOD + 210) {
+        } else if (t >= LIMBS && t < LIMBS + 200 && server != null) {
+            limbs(mc, server, t - LIMBS);
+        } else if (t == LIMBS + 210) {
             log("hell tour complete, quitting");
             mc.stop();
         }
@@ -90,7 +92,69 @@ final class HellClientQa {
     private static final int PRISON = START + STOPS.length * STEP + 10;
     private static final int STORE = PRISON + 810;
     private static final int CHURCH = STORE + 310;
-    private static final int BLOOD = CHURCH + 430;
+    private static final int BLOOD = CHURCH + 630;
+    private static final int LIMBS = BLOOD + 210;
+
+    /**
+     * A lost leg, as a friend saw it in multiplayer: the leg drops and stays on the ground (its owner cannot snatch it
+     * straight back), the model hides the leg and its leggings and boots too, and a Surgical Reattachment Kit sews it
+     * back on without a healer.
+     */
+    private static void limbs(Minecraft mc, MinecraftServer server, int phase) {
+        int leg = com.dorohedoro.hole.magic.OtherMagicMechanics.LEFT_LEG;
+        if (phase == 0) server.execute(() -> {
+            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
+            var player = server.getPlayerList().getPlayers().get(0);
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.getInventory().clearContent();
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_LEGGINGS));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_BOOTS));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+            player.teleportTo(sw, cx + 15.5, cy + 1, cz + 4.5, 180F, 10F);
+        });
+        else if (phase == 20) server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().get(0);
+            com.dorohedoro.hole.magic.OtherMagicMechanics.removeLimb(player, leg);
+            log(((com.dorohedoro.hole.magic.OtherMagicMechanics.missingLimbs(player) & leg) != 0 ? "PASS" : "FAIL")
+                    + " limb_lost: missing limbs " + com.dorohedoro.hole.magic.OtherMagicMechanics.missingLimbs(player));
+        });
+        else if (phase == 30) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        else if (phase == 80) {
+            // Well past the item's own pickup delay, standing on top of it: the drop must still be lying there.
+            int seen = mc.player == null ? 0 : com.dorohedoro.hole.client.magic.SeveredLimbClient.missing(mc.player.getId());
+            log(((seen & leg) != 0 ? "PASS" : "FAIL") + " limb_lost_seen_by_client: client mask " + seen);
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().get(0);
+                var drops = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(4),
+                        e -> e.getItem().getItem() instanceof com.dorohedoro.hole.item.SeveredLimbItem);
+                boolean inPack = player.getInventory().items.stream().anyMatch(i -> i.getItem() instanceof com.dorohedoro.hole.item.SeveredLimbItem);
+                log((!drops.isEmpty() && !inPack ? "PASS" : "FAIL") + " limb_stays_on_ground: " + drops.size() + " limb on the ground, in own inventory " + inPack);
+            });
+        }
+        else if (phase == 90) shot(mc, "limb-lost-third-person");
+        else if (phase == 100) server.execute(() -> {
+            // Pick the leg up (its owner may, once the delay is over) and sew it back on with the kit.
+            var player = server.getPlayerList().getPlayers().get(0);
+            var drops = player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(4),
+                    e -> e.getItem().getItem() instanceof com.dorohedoro.hole.item.SeveredLimbItem);
+            var kit = new net.minecraft.world.item.ItemStack(com.dorohedoro.hole.registry.ModItems.SURGICAL_REATTACHMENT_KIT.get());
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, kit);
+            if (!drops.isEmpty()) {
+                player.getInventory().add(drops.get(0).getItem().copy());
+                drops.get(0).discard();
+            }
+            boolean sewn = com.dorohedoro.hole.magic.LimbReattachmentService.selfAttempt(player, player.getMainHandItem());
+            boolean limbUsed = player.getInventory().items.stream().noneMatch(i -> i.getItem() instanceof com.dorohedoro.hole.item.SeveredLimbItem);
+            log((sewn && com.dorohedoro.hole.magic.OtherMagicMechanics.missingLimbs(player) == 0 && limbUsed && player.getMainHandItem().isEmpty() ? "PASS" : "FAIL")
+                    + " limb_sewn_back: sewn " + sewn + ", missing " + com.dorohedoro.hole.magic.OtherMagicMechanics.missingLimbs(player)
+                    + ", limb used " + limbUsed + ", kit used " + player.getMainHandItem().isEmpty());
+        });
+        else if (phase == 150) shot(mc, "limb-sewn-back-third-person");
+        else if (phase == 160) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server.execute(() -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
+        }
+    }
     private static BlockPos lake, poured;
 
     /** Blood: a lake of it in Hell; an empty bucket fills from it; the Blood Bucket pours it out; it flows like water. */
@@ -181,40 +245,90 @@ final class HellClientQa {
         else if (phase == 190) swTp(server, cx + 34.5, cy + 22, cz - 12.5, 40F, 22F);
         else if (phase == 260) shot(mc, "hell-church-corner");
         else if (phase == 270) server.execute(() -> {
-            // The basement [CANON] and its Devil gate to Hell [AU]: built, lit with the Ritual Tool, linked to Hell.
+            // The basement [CANON] and its Hell Door [AU]: a real Hell Door, walked through as a player would.
             ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
-            BlockPos core = new BlockPos(cx + 8, cy - 5, cz + 21);
+            BlockPos door = new BlockPos(cx + 8, cy - 5, cz + 22);
             boolean stair = sw.getBlockState(new BlockPos(cx + 4, cy - 1, cz + 13)).getBlock() instanceof net.minecraft.world.level.block.StairBlock;
             boolean hole = sw.getBlockState(new BlockPos(cx + 10, cy, cz + 16)).isAir();
-            boolean vestry = sw.getBlockEntity(new BlockPos(cx + 4, cy - 5, cz + 21)) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
+            boolean vestry = sw.getBlockEntity(new BlockPos(cx + 5, cy - 5, cz + 22)) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
                     && c.getLootTable() != null && c.getLootTable().location().getPath().equals("chests/hell_church_vestry");
-            boolean frame = com.dorohedoro.hole.portal.PortalService.findFrame(sw, core, com.dorohedoro.hole.portal.PortalKind.DEVIL) != null;
-            log((stair && hole && vestry && frame ? "PASS" : "FAIL") + " hell_church_basement: stair " + stair + ", broken floor " + hole
-                    + ", vestry chest " + vestry + ", gate frame " + frame);
+            boolean hellDoor = sw.getBlockState(door).is(com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get())
+                    && sw.getBlockState(door.above()).is(com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get());
+            boolean noGate = true;
+            for (BlockPos p : BlockPos.betweenClosed(cx, cy - 7, cz, cx + 30, cy + 44, cz + 30))
+                if (sw.getBlockState(p).is(com.dorohedoro.hole.registry.ModBlocks.ETCHED_GATE_STONE.get())) { noGate = false; break; }
+            log((stair && hole && vestry && hellDoor && noGate ? "PASS" : "FAIL") + " hell_church_basement: stair " + stair
+                    + ", broken floor " + hole + ", vestry chest " + vestry + ", Hell Door " + hellDoor + ", no gate stone " + noGate);
             var player = server.getPlayerList().getPlayers().get(0);
-            // As a survival player would: spectators may not build, so the land check would refuse them.
+            // As a survival player would: spectators do not use doors.
             player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-            com.dorohedoro.hole.portal.PortalService.activate(sw, core, com.dorohedoro.hole.portal.PortalKind.DEVIL, player);
-            boolean linked = sw.getBlockEntity(core) instanceof com.dorohedoro.hole.portal.PortalCoreBlockEntity be && be.active()
-                    && be.destination() != null && be.destination().equals(RealmBiomes.HELL.location());
-            log((linked ? "PASS" : "FAIL") + " hell_church_gate_links_to_hell: " + (sw.getBlockEntity(core) instanceof com.dorohedoro.hole.portal.PortalCoreBlockEntity be2
-                    ? "active " + be2.active() + ", destination " + be2.destination() : "no core"));
-            player.teleportTo(sw, cx + 8.5, cy - 5, cz + 16.5, 0F, 4F);
+            player.teleportTo(sw, cx + 8.5, cy - 5, cz + 18.5, 0F, 8F);
         });
-        else if (phase == 330) shot(mc, "hell-church-basement-gate");
-        else if (phase == 340) server.execute(() -> {
-            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
-            var player = server.getPlayerList().getPlayers().get(0);
-            com.dorohedoro.hole.portal.PortalService.enter(sw, new BlockPos(cx + 8, cy - 4, cz + 21), net.minecraft.core.Direction.Axis.X, player);
-        });
+        else if (phase == 330) shot(mc, "hell-church-basement-door");
+        else if (phase == 340) server.execute(() ->
+            walkThrough(server.getLevel(RealmBiomes.SORCERERS_WORLD), new BlockPos(cx + 8, cy - 5, cz + 22), 0F, server));
         else if (phase == 380) server.execute(() -> {
             var player = server.getPlayerList().getPlayers().get(0);
             boolean inHell = player.level().dimension().equals(RealmBiomes.HELL);
-            player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-            log((inHell ? "PASS" : "FAIL") + " hell_church_gate_travels: player now in " + player.level().dimension().location()
-                    + " at " + player.blockPosition().toShortString());
+            farDoor = inHell ? nearDoor((ServerLevel) player.level(), player.blockPosition(), com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get()) : null;
+            boolean linked = farDoor != null && com.dorohedoro.hole.portal.HellDoorLinks.get((ServerLevel) player.level()).leadsToSorcerers(farDoor);
+            log((inHell && linked ? "PASS" : "FAIL") + " hell_church_door_travels: player now in " + player.level().dimension().location()
+                    + " at " + player.blockPosition().toShortString() + ", far Hell Door " + (farDoor == null ? "none" : farDoor.toShortString())
+                    + ", leads back to the Sorcerers' World " + linked);
         });
-        else if (phase == 400) shot(mc, "hell-church-gate-far-side");
+        else if (phase == 400) shot(mc, "hell-church-door-far-side");
+        else if (phase == 420 && farDoor != null) server.execute(() -> walkThrough(server.getLevel(RealmBiomes.HELL), farDoor, 180F, server));
+        else if (phase == 460) server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().get(0);
+            boolean back = player.level().dimension().equals(RealmBiomes.SORCERERS_WORLD)
+                    && player.blockPosition().distManhattan(new BlockPos(cx + 8, cy - 5, cz + 22)) <= 4;
+            log((back ? "PASS" : "FAIL") + " hell_church_door_returns: player now in " + player.level().dimension().location()
+                    + " at " + player.blockPosition().toShortString() + " (church door at " + (cx + 8) + ", " + (cy - 5) + ", " + (cz + 22) + ")");
+            // The En Family Door [CANON], behind the church: a Sorcerers' Door to the Hole.
+            ServerLevel sw = server.getLevel(RealmBiomes.SORCERERS_WORLD);
+            BlockPos en = new BlockPos(cx + 21, cy + 1, cz + 26);
+            boolean built = sw.getBlockState(en).is(com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get());
+            log((built ? "PASS" : "FAIL") + " en_family_door_built: Sorcerers' Door at " + en.toShortString() + " " + built);
+            player.teleportTo(sw, cx + 27.5, cy + 2, cz + 22.5, 60F, 8F);
+        });
+        else if (phase == 510) shot(mc, "en-family-door");
+        else if (phase == 520) server.execute(() ->
+            walkThrough(server.getLevel(RealmBiomes.SORCERERS_WORLD), new BlockPos(cx + 21, cy + 1, cz + 26), 0F, server));
+        else if (phase == 560) server.execute(() -> {
+            var player = server.getPlayerList().getPlayers().get(0);
+            boolean inHole = player.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD);
+            BlockPos far = inHole ? nearDoor((ServerLevel) player.level(), player.blockPosition(), com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get()) : null;
+            log((inHole && far != null ? "PASS" : "FAIL") + " en_family_door_travels: player now in " + player.level().dimension().location()
+                    + " at " + player.blockPosition().toShortString() + ", far door " + (far == null ? "none" : far.toShortString()));
+        });
+        else if (phase == 580) shot(mc, "en-family-door-far-side");
+        else if (phase == 600) server.execute(() -> server.getPlayerList().getPlayers().get(0).setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
+    }
+
+    private static BlockPos farDoor;
+
+    /** Opens a realm door and steps the player into it, as walking through does: the door's own entityInside runs. */
+    private static void walkThrough(ServerLevel level, BlockPos lower, float yaw, MinecraftServer server) {
+        var player = server.getPlayerList().getPlayers().get(0);
+        var state = level.getBlockState(lower);
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door)) {
+            log("FAIL walk_through_door: no door at " + lower.toShortString() + " in " + level.dimension().location());
+            return;
+        }
+        door.setOpen(player, level, state, lower, true);
+        player.teleportTo(level, lower.getX() + 0.5, lower.getY(), lower.getZ() + 0.5, yaw, 0F);
+        level.getBlockState(lower).entityInside(level, lower, player);
+    }
+
+    /** The lower half of the nearest door of this block within a few blocks. */
+    private static BlockPos nearDoor(ServerLevel level, BlockPos at, net.minecraft.world.level.block.Block block) {
+        BlockPos best = null;
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-4, -3, -4), at.offset(4, 3, 4))) {
+            var st = level.getBlockState(p);
+            if (st.is(block) && st.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+                    && (best == null || p.distSqr(at) < best.distSqr(at))) best = p.immutable();
+        }
+        return best;
     }
     private static void swTp(MinecraftServer server, double x, double y, double z, float yaw, float pitch) {
         server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.getLevel(RealmBiomes.SORCERERS_WORLD), x, y, z, yaw, pitch));

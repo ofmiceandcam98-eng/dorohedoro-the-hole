@@ -84,6 +84,33 @@ public final class LimbReattachmentService {
         return true;
     }
 
+    /**
+     * Sewing your own limb back on: hold the kit and use it (three seconds). It needs your own current severed limb in
+     * your inventory, the same as a surgeon would, and uses up the kit and the limb. Nobody has to wait for a healer.
+     */
+    public static boolean selfAttempt(ServerPlayer patient, ItemStack kit) {
+        if (OtherMagicMechanics.missingLimbs(patient) == 0) {
+            inform(patient, "You have no missing limbs to sew back on.");
+            return false;
+        }
+        ItemStack original = findLimb(patient, patient);
+        if (original.isEmpty()) {
+            inform(patient, "You need your own severed limb, uncooked, in your inventory.");
+            return false;
+        }
+        int limb = ((com.dorohedoro.hole.item.SeveredLimbItem) original.getItem()).limb();
+        if (!matches(original, patient) || !OtherMagicMechanics.reattachRecoveredLimb(patient, limb)) {
+            inform(patient, "That limb can no longer be attached to this injury.");
+            return false;
+        }
+        if (!patient.getAbilities().instabuild) {
+            original.shrink(1);
+            kit.shrink(1);
+        }
+        com.dorohedoro.hole.progress.HoleAdvancements.award(patient, com.dorohedoro.hole.progress.HoleAdvancements.LIMB_REATTACHED);
+        return true;
+    }
+
     /** The stored token is different for every severing event, and is erased
      * on regeneration or reattachment. A cooked limb has no token or raw item ID. */
     public static boolean matches(ItemStack item, ServerPlayer patient) {

@@ -31,8 +31,11 @@ and the haze (`client/HoleAtmosphere.HellHaze`).
 **Blood.** `fluid/ModFluids` and `client/hell/BloodClient`. It behaves like water and fills an empty bucket to give a
 Blood Bucket. Blood lakes generate in Hell.
 
-**Gates.** `portal/PortalKind.links`. A Devil gate joins the Hole with Hell, and also the Sorcerers' World with Hell.
-The Devil Church's basement gate uses that second link [AU].
+**Doors.** Realm travel uses the realm doors (`portal/RealmDoors`: the Sorcerers' Door and the Hell Door), never the
+old gate frames. A Hell Door joins the Hole with Hell, and a Hell Door in the Sorcerers' World leads to Hell too
+(`PortalKind.target`). The Hell Door you come out of from the Sorcerers' World is recorded in `portal/HellDoorLinks`
+and leads back there. The Devil Church's basement has a Hell Door [AU]. The En Family Door behind the church is a
+Sorcerers' Door to the Hole [CANON door, RECON look].
 
 **Generated biome data.** `src/generated/.../worldgen/*` is edited by hand to match `datagen/RealmBiomeData.java`. If
 you change one, change the other.
@@ -58,9 +61,13 @@ rm -r runs/qaclient/saves/clientqa-8675309; ./gradlew runQaClient -Pqa_mode=hell
 - **Store:** front, shop floor and roof.
 - **Church**, in the Sorcerers' World:
   - front, nave and corner;
-  - the basement and gate;
-  - **the gate is activated with the real code and must link to Hell**;
-  - a **walk through it**, which must arrive in Hell.
+  - the basement and its Hell Door (and no gate stone left anywhere in the church);
+  - a **walk through the Hell Door** with the door's own code, which must arrive in Hell at a door that leads back;
+  - **the walk back**, which must arrive at the church door;
+  - the En Family Door, and a walk through it, which must arrive at a Sorcerers' Door in the Hole.
+- **Limbs:** a leg is cut off a player in iron armour. The leg must stay on the ground (its owner cannot pick it up
+  for five seconds), the client must know it is gone, and a third-person shot must show one leg with no legging or
+  boot standing in for it. The kit then sews it back on, using up the kit and the leg.
 - **Blood:** a lake is found, the bucket fills, it pours, and blood flows.
 
 The results go in `PRISON_WALKTHROUGH.md` and `docs/evidence/hell/`.
