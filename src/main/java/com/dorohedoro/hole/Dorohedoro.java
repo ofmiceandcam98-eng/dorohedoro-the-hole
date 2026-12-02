@@ -32,6 +32,7 @@ public final class Dorohedoro {
         ModEntities.register(modBus);
         com.dorohedoro.hole.registry.ModSmokeParticles.register(modBus);
         com.dorohedoro.hole.worldgen.hell.HellParticles.register(modBus);
+        com.dorohedoro.hole.worldgen.hell.HellStructures.register(modBus);
         com.dorohedoro.hole.magic.SmokeMeshNetwork.register(modBus);
         com.dorohedoro.hole.character.CharacterAttachments.register(modBus);
         com.dorohedoro.hole.magic.SmokeAttachments.register(modBus);

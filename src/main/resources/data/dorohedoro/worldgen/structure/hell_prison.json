@@ -1,0 +1,7 @@
+{
+  "type": "dorohedoro:hell_prison",
+  "biomes": "#dorohedoro:has_structure/hell_prison",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

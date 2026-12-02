@@ -73,10 +73,69 @@ final class HellClientQa {
                 player.teleportTo(hell, at.getX() + 0.5, gy + 2, at.getZ() + 20.5, 180F, -18F);
             });
             else if (phase == 200) shot(mc, "hell-" + stop.name() + "-ground");
-        } else if (t == START + STOPS.length * STEP + 10) {
+        } else if (t >= PRISON && t < PRISON + 460 && server != null) {
+            prison(mc, server, t - PRISON);
+        } else if (t == PRISON + 470) {
             log("hell tour complete, quitting");
             mc.stop();
         }
+    }
+
+    private static final int PRISON = START + STOPS.length * STEP + 10;
+    private static int px, pz, py;
+    private static boolean found;
+
+    /** Hell's Prison: find the nearest, check its parts, and photograph it inside and out. */
+    private static void prison(Minecraft mc, MinecraftServer server, int phase) {
+        if (phase == 0) server.execute(() -> {
+            ServerLevel hell = server.getLevel(RealmBiomes.HELL);
+            var registry = hell.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+            var holder = registry.getHolderOrThrow(com.dorohedoro.hole.worldgen.hell.HellPrisonStructure.KEY);
+            var near = hell.getChunkSource().getGenerator().findNearestMapStructure(hell, net.minecraft.core.HolderSet.direct(holder),
+                    new BlockPos(0, 80, 0), 100, false);
+            if (near == null) { log("FAIL hell_prison_found: none within 1600 blocks"); found = false; return; }
+            BlockPos at = near.getFirst();
+            var start = hell.structureManager().getStartForStructure(net.minecraft.core.SectionPos.of(at), holder.value(), hell.getChunk(at));
+            if (start == null || !start.isValid()) { log("FAIL hell_prison_found: no start at " + at.toShortString()); found = false; return; }
+            var box = start.getBoundingBox();
+            px = box.minX() + 2;
+            pz = box.minZ() + 2;
+            py = box.minY() + 22;
+            for (int dx = -1; dx <= 4; dx++) for (int dz = -1; dz <= 4; dz++) hell.getChunk((px >> 4) + dx, (pz >> 4) + dz);
+            found = true;
+            log("PASS hell_prison_found: corner " + px + ", " + py + ", " + pz + ", " + (int) Math.sqrt(px * (double) px + pz * (double) pz) + " blocks from 0,0");
+            server.getPlayerList().getPlayers().get(0).teleportTo(hell, px + 23.5, py + 3, pz - 14.5, 0F, 2F);
+        });
+        if (!found) return;
+        if (phase == 100) shot(mc, "hell-prison-gate");
+        else if (phase == 110) server.execute(() -> {
+            ServerLevel hell = server.getLevel(RealmBiomes.HELL);
+            int bars = 0, vents = 0, stores = 0, skulls = 0;
+            for (BlockPos p : BlockPos.betweenClosed(px, py - 3, pz, px + 46, py + 22, pz + 46)) {
+                var s = hell.getBlockState(p);
+                if (s.is(Blocks.IRON_BARS)) bars++;
+                else if (s.is(Blocks.CAMPFIRE) && s.getValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE)) vents++;
+                else if (s.is(Blocks.SKELETON_SKULL)) skulls++;
+                else if ((s.is(Blocks.CHEST) || s.is(Blocks.BARREL))
+                        && hell.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c
+                        && c.getLootTable() != null && c.getLootTable().location().getPath().equals("chests/hell_prison")) stores++;
+            }
+            boolean gateOpen = hell.getBlockState(new BlockPos(px + 23, py + 1, pz)).isAir() && hell.getBlockState(new BlockPos(px + 23, py + 2, pz)).isAir();
+            log((bars >= 200 && vents >= 6 && stores >= 3 && skulls >= 3 && gateOpen ? "PASS" : "FAIL") + " hell_prison_built: "
+                    + bars + " iron bars, " + vents + " smoke vents, " + stores + " store containers, " + skulls + " skulls, gate open " + gateOpen);
+            server.getPlayerList().getPlayers().get(0).teleportTo(hell, px + 23.5, py + 42, pz - 22.5, 0F, 48F);
+        });
+        else if (phase == 190) shot(mc, "hell-prison-above");
+        else if (phase == 200) tp(server, px + 23.5, py + 1, pz + 14.5, 0F, 4F);
+        else if (phase == 260) shot(mc, "hell-prison-cells");
+        else if (phase == 270) tp(server, px + 23.5, py + 13, pz + 22.5, 0F, 8F);
+        else if (phase == 330) shot(mc, "hell-prison-control-room");
+        else if (phase == 340) tp(server, px + 7.5, py + 3, pz + 33.5, 0F, 12F);
+        else if (phase == 400) shot(mc, "hell-prison-discipline-yard");
+    }
+
+    private static void tp(MinecraftServer server, double x, double y, double z, float yaw, float pitch) {
+        server.execute(() -> server.getPlayerList().getPlayers().get(0).teleportTo(server.getLevel(RealmBiomes.HELL), x, y, z, yaw, pitch));
     }
 
     static String fmt(double v) {

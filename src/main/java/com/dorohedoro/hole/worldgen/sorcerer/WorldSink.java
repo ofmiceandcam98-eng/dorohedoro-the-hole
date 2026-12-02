@@ -23,12 +23,12 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /** Painter output into the chunk being generated. Writes outside the chunk's box are dropped. */
-final class WorldSink implements Painter.Sink {
+public final class WorldSink implements Painter.Sink {
     private final WorldGenLevel level;
     private final BoundingBox clip;
     private final RandomSource random;
 
-    WorldSink(WorldGenLevel level, BoundingBox clip, RandomSource random) {
+    public WorldSink(WorldGenLevel level, BoundingBox clip, RandomSource random) {
         this.level = level;
         this.clip = clip;
         this.random = random;

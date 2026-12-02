@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 /**
  * Hell's pitted ground: a bowl crater with a raised rim [CANON: lumpy, cratered ground under the rain of the dead].
- * Its floor is gravel and ash, strewn with the remains of the dead who landed there: bone blocks lying askew.
+ * Its floor is mostly Hell Rock with gravel and loose earth, strewn with the remains of the dead who landed there: bone blocks lying askew.
  * One crater in three grows En's mushrooms on those remains [CANON: as a child left in Hell, En survived by turning
  * dead sorcerers into mushrooms and eating them]: brown and red mushrooms and the odd mushroom stem.
  * Radius 4 to 9, depth 2 to 4. Only on solid ground; it never leaves floating rim blocks.
@@ -45,18 +45,19 @@ public final class HellCraterFeature extends Feature<NoneFeatureConfiguration> {
                 for (int y = 0; y <= 3; y++) level.setBlock(column.above(y), Blocks.AIR.defaultBlockState(), 2);
                 for (int y = 0; y < dig; y++) level.setBlock(column.below(y), Blocks.AIR.defaultBlockState(), 2);
                 BlockPos floor = column.below(dig);
-                level.setBlock(floor, random.nextInt(3) == 0 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState(), 2);
+                int f = random.nextInt(10);
+                level.setBlock(floor, f < 5 ? rock : f < 8 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState(), 2);
                 level.setBlock(floor.below(), rock, 2);
                 BlockPos on = floor.above();
                 int roll = random.nextInt(100);
-                if (roll < 7) {
+                if (roll < 3) {
                     // Remains of the dead, lying where they fell.
                     Direction.Axis axis = random.nextBoolean() ? Direction.Axis.X : Direction.Axis.Z;
                     level.setBlock(on, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis), 2);
                     if (mushrooms && random.nextBoolean()) level.setBlock(on.above(), mushroom(random), 2);
-                } else if (mushrooms && roll < 22) {
+                } else if (mushrooms && roll < 18) {
                     level.setBlock(on, mushroom(random), 2);
-                } else if (mushrooms && roll < 24) {
+                } else if (mushrooms && roll < 20) {
                     level.setBlock(on, Blocks.MUSHROOM_STEM.defaultBlockState(), 2);
                     level.setBlock(on.above(), random.nextBoolean() ? Blocks.RED_MUSHROOM_BLOCK.defaultBlockState()
                             : Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState(), 2);
