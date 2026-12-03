@@ -80,7 +80,7 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
    - the Central Department Store;
    - the Torture Square as a baseball field;
    - the shrine gateway hung with corpses;
-   - the Neighborhood Council.
+   - the Neighborhood Council, next door to the store.
 4. **Switch-over.** The city's `worldDetailVersion` rises to 59, and new worlds paint their lots from the catalogue.
    Old worlds keep their chunks seamless (the existing gating pattern).
 5. **A Hole tour,** like the mansion's:
@@ -363,3 +363,38 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
   - Seen in passing: in the dust basin a vanilla desert pyramid can stand beside the city's lots (it is tagged for the
     dust basin on purpose); not changed here.
   - Next: the Neighborhood Council, then the guard post.
+- 2026-12-03: the Hole Neighborhood Council, ホール自治会 (`HoleCouncil`, the `NEIGHBORHOOD_COUNCIL` lot), from the
+  manga's panel of its front (on the wiki's Hole Neighborhood Council page) and the wiki's Zombies page.
+  - [CANON] Set up to keep the record of the dead who come back as zombies: it runs the funeral services and the numbered
+    plates the dead are buried with, so it can see who comes back and the family can take the body again. Kasukabe goes
+    there to look up Ai's plate. On the Day of the Living Dead the Hole kills the risen dead and trades their plates for
+    prizes, the grander the more plates (Nikaido wanted a meat mincer); the Hole gathers at its centre, near the Central
+    Department Store.
+  - [CANON panel] A tiled eave over the ground storey, its edge a row of round end tiles; the white board ホール 自治会
+    under it; a glass door with a notice taped on; a long banner at the left, リビングデッドデイ 運営本部 (the Day's
+    headquarters), with a string of round things beside it; a brick wall at the right with a board, 来年度 景品
+    リクエスト 受付 (next year's prize requests taken); cables overhead.
+  - Built:
+    - A two-storey townhouse: timber posts, plaster, a brick bay and brick side wall, a low tiled roof on a ridge along
+      the street with plaster and brick gables and dark ridge ends. Under the eave: the board (its words on birch signs),
+      a copper door with glass panes beside it, the notice, the banner and the request board. [INTERPRETATION] The
+      string of round things as paper lanterns for the Day; the notice's words (御用の方は お気軽に どうぞ), unreadable
+      in the panel. [RECON] A box for plates by the door, wiring under the roof's eave, a meter and an air conditioner.
+    - [RECON] Inside: the front room with a bench and the Day's notices, the counter where plates are traded (plates on
+      it, a bell, forms) with the clerk behind it (a cleric), the prizes on a shelf (the mincer [CANON], an anvil, a
+      pot, a cauldron, a jukebox). Behind it the records room: steel cabinets of drawers along the wall and back to back,
+      48 drawers, labelled by syllable, and the ledger on its stand. The stair up the brick wall.
+    - [RECON] Upstairs: the meeting room with low tables and cushions, the Day's debrief on the wall, crates of prize
+      stock and a banner; the funeral room behind, with pale coffins stacked, the altar with the urn and candles, and
+      the black-and-white funeral curtain (kujira-maku).
+  - City: from v59 the council stands next door to each Central Department Store, on the same street, in the piece
+    beside the store with room for its 19x23 lot (the left first, `Superblock.council`). Where neither side has room,
+    the pieces are split as before. This changes the lots beside v59 stores.
+  - Tour: `-Pqa_mode=hole:NEIGHBORHOOD_COUNCIL`, which searches the department stores' superblocks three regions each
+    way. Views: shopfront, board, hall, prizes, records, meeting, funeral. The walk goes in at the door, past the
+    counter into the records room, up the stair to the meeting room and the funeral room, then down and out the back
+    door to the yard. The tour checks the clerk and counts the drawers.
+    On a fresh world the three councils (market, derelict, outskirts) pass all 49 checks: 10 walk legs, the clerk and
+    48 drawers each. Evidence: `docs/evidence/hole/council/`. Site 2's meeting shot is left out: the clerk had walked
+    upstairs and stood in front of the camera.
+  - Next: the guard post.

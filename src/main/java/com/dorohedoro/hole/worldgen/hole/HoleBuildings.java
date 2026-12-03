@@ -105,6 +105,11 @@ public final class HoleBuildings {
                 HoleShrineGate.paint(c, frame, lot);
                 return true;
             }
+            case NEIGHBORHOOD_COUNCIL -> {
+                if (!HoleCouncil.fits(w, d)) return false;
+                HoleCouncil.paint(c, frame, lot);
+                return true;
+            }
             default -> {
                 return false;
             }

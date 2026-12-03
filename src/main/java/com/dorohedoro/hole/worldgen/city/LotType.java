@@ -27,6 +27,7 @@ public enum LotType {
     LAKE_OF_REFUSE(false),
     TORTURE_SQUARE(false),
     MIGIMARU_GATE(false),
+    NEIGHBORHOOD_COUNCIL(true),
     COMMUNAL_COURT(false),
     BAZAAR(false),
     MACHINE_YARD(false),

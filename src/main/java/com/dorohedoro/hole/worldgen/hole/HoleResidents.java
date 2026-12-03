@@ -32,12 +32,14 @@ public final class HoleResidents {
     public static boolean populate(WorldGenRegion region, CityPlan plan, Lot lot) {
         if (plan.settings.worldDetailVersion() < 59) return false;
         LotType type = lot.type();
-        if (type != LotType.HOSPITAL && type != LotType.RESEARCH_MANOR && type != LotType.DEPARTMENT_STORE) return false;
+        if (type != LotType.HOSPITAL && type != LotType.RESEARCH_MANOR && type != LotType.DEPARTMENT_STORE
+                && type != LotType.NEIGHBORHOOD_COUNCIL) return false;
         Rect r = lot.rect();
         int w = r.width() - 2, d = r.depth() - 2;
         boolean fits = switch (type) {
             case HOSPITAL -> HoleHospital.fits(w, d);
             case RESEARCH_MANOR -> HoleManor.fits(w, d);
+            case NEIGHBORHOOD_COUNCIL -> HoleCouncil.fits(w, d);
             default -> HoleDepartmentStore.fits(w, d);
         };
         if (!fits) return false;
@@ -48,6 +50,7 @@ public final class HoleResidents {
         Painter p = Painter.mirrored(frame, CityPlan.GROUND_Y + lift, lot.hash(), at);
         if (type == LotType.HOSPITAL) HoleHospital.residents(p);
         else if (type == LotType.DEPARTMENT_STORE) HoleDepartmentStore.residents(p);
+        else if (type == LotType.NEIGHBORHOOD_COUNCIL) HoleCouncil.residents(p);
         else if (HoleManor.isHome(plan, lot)) HoleManor.residents(p);
         return true;
     }

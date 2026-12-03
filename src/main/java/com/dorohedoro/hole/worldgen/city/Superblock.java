@@ -112,12 +112,31 @@ public record Superblock(int i, int j, Rect area, List<Lot> lots) {
                 new Rect(x1 + 1 + ALLEY_GAP, area.z0(), area.x1(), area.z1()),
                 new Rect(x0, area.z0(), x1, z0 - 1 - ALLEY_GAP),
         };
+        if (type == LotType.DEPARTMENT_STORE) rest = council(rest, district, random, lots);
         for (Rect r : rest) {
             if (r.x1() < r.x0() || r.z1() < r.z0()) continue;
             if (r.width() >= 11 && r.depth() >= 11) split(plan, r, district, 1, random, lots);
             else lots.add(new Lot(r, LotType.VACANT, district, random.nextLong()));
         }
         return true;
+    }
+
+    /**
+     * v59: the Hole Neighborhood Council [CANON] next door to the store [RECON: the Hole gathers near the store on the Day
+     * of the Living Dead], on the same street, in the piece beside the store that has room for it (the left first).
+     * Returns the pieces left to split; the pieces unchanged when neither side has room.
+     */
+    private static Rect[] council(Rect[] rest, District district, RandomSource random, List<Lot> lots) {
+        int cw = com.dorohedoro.hole.worldgen.hole.HoleCouncil.LOT_W, cd = com.dorohedoro.hole.worldgen.hole.HoleCouncil.LOT_D;
+        for (int side = 0; side < 2; side++) {
+            Rect r = rest[side];
+            if (r.x1() < r.x0() || r.width() < cw || r.depth() < cd) continue;
+            int x0 = side == 0 ? r.x1() - cw + 1 : r.x0(), x1 = x0 + cw - 1, z0 = r.z1() - cd + 1;
+            lots.add(new Lot(new Rect(x0, z0, x1, r.z1()), LotType.NEIGHBORHOOD_COUNCIL, district, random.nextLong()));
+            Rect beside = side == 0 ? new Rect(r.x0(), r.z0(), x0 - 1 - ALLEY_GAP, r.z1()) : new Rect(x1 + 1 + ALLEY_GAP, r.z0(), r.x1(), r.z1());
+            return new Rect[]{beside, new Rect(x0, r.z0(), x1, z0 - 1 - ALLEY_GAP), rest[1 - side], rest[2]};
+        }
+        return rest;
     }
 
     /**
