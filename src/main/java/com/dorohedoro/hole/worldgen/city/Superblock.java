@@ -38,8 +38,7 @@ public record Superblock(int i, int j, Rect area, List<Lot> lots) {
             CityPlan.LandmarkSite site = plan.landmarkSite(
                     Math.floorDiv(i, CityPlan.LANDMARK_REGION), Math.floorDiv(j, CityPlan.LANDMARK_REGION));
             if (site.blockI() == i && site.blockJ() == j) {
-                if (!(site.type() == LotType.HOSPITAL && plan.settings.worldDetailVersion() >= 59
-                        && hospitalQuarter(plan, area, district, random, lots)))
+                if (!(plan.settings.worldDetailVersion() >= 59 && quarter(plan, area, district, random, lots, site.type())))
                     lots.add(new Lot(area, site.type(), district, random.nextLong()));
             } else if (plan.settings.worldDetailVersion() >= 3
                     && (plan.settings.worldDetailVersion() >= 37
@@ -90,15 +89,21 @@ public record Superblock(int i, int j, Rect area, List<Lot> lots) {
     }
 
     /**
-     * v59: the Hole Central Hospital [CANON] is one block among the city's, not a whole superblock. It takes a lot on the
-     * superblock's south street, in the middle; alleys part it from the rest, which is split into lots as usual. False
-     * (and nothing added) when the superblock is too small to hold it.
+     * v59: the Hole Central Hospital and Kasukabe's manor [CANON] are each one block among the city's, not a whole
+     * superblock. The landmark takes a lot on the superblock's south street, in the middle; alleys part it from the
+     * rest, which is split into lots as usual. False (and nothing added) for other landmarks, or when the superblock is
+     * too small to hold it.
      */
-    private static boolean hospitalQuarter(CityPlan plan, Rect area, District district, RandomSource random, List<Lot> lots) {
-        int hw = com.dorohedoro.hole.worldgen.hole.HoleHospital.LOT_W, hd = com.dorohedoro.hole.worldgen.hole.HoleHospital.LOT_D;
+    private static boolean quarter(CityPlan plan, Rect area, District district, RandomSource random, List<Lot> lots, LotType type) {
+        int hw, hd;
+        switch (type) {
+            case HOSPITAL -> { hw = com.dorohedoro.hole.worldgen.hole.HoleHospital.LOT_W; hd = com.dorohedoro.hole.worldgen.hole.HoleHospital.LOT_D; }
+            case RESEARCH_MANOR -> { hw = com.dorohedoro.hole.worldgen.hole.HoleManor.LOT_W; hd = com.dorohedoro.hole.worldgen.hole.HoleManor.LOT_D; }
+            default -> { return false; }
+        }
         if (area.width() < hw || area.depth() < hd) return false;
         int x0 = area.centerX() - hw / 2, x1 = x0 + hw - 1, z1 = area.z1(), z0 = z1 - hd + 1;
-        lots.add(new Lot(new Rect(x0, z0, x1, z1), LotType.HOSPITAL, district, random.nextLong()));
+        lots.add(new Lot(new Rect(x0, z0, x1, z1), type, district, random.nextLong()));
         Rect[] rest = {
                 new Rect(area.x0(), area.z0(), x0 - 1 - ALLEY_GAP, area.z1()),
                 new Rect(x1 + 1 + ALLEY_GAP, area.z0(), area.x1(), area.z1()),

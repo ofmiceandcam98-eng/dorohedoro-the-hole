@@ -229,7 +229,6 @@ public final class HoleHospital {
                 .setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.FLOOR));
         p.set(wr - 2, 1, 11, Blocks.BREWING_STAND.defaultBlockState());
         p.set(wr - 1, 0, 8, Painter.stair(Blocks.BIRCH_STAIRS, E, false));
-        p.villager(wr - 1, 0, 10, VillagerProfession.CLERIC);
         HoleKit.bulb(b, mid, SH - 1, 3, 0);
         HoleKit.bulb(b, mid, SH - 1, 8, 0);
         HoleKit.bulb(b, WL + 3, SH - 1, 11, 0);
@@ -240,6 +239,11 @@ public final class HoleHospital {
         // Back doors to the yard: from the lobby, and from the dispensary.
         p.door(sx - 3, 0, BD - 1, Blocks.SPRUCE_DOOR, S, false);
         p.door(w - 3, 0, BD - 1, Blocks.SPRUCE_DOOR, S, false);
+    }
+
+    /** Who lives here: the nurse behind the reception counter [RECON]. Spawned by {@link HoleResidents}. */
+    static void residents(Painter p) {
+        p.villager(wr(p.w()) - 1, 0, 10, VillagerProfession.CLERIC);
     }
 
     /**

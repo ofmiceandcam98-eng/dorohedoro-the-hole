@@ -26,6 +26,8 @@ public final class CityPopulator {
         }
         for (Lot lot : plan.lotsIn(chunk)) {
             Rect r = lot.rect();
+            // v59: the Hole's hand-designed landmarks post their own residents, each spawned from the chunk it stands in.
+            if (com.dorohedoro.hole.worldgen.hole.HoleResidents.populate(region, plan, lot)) continue;
             if (r.centerX() >> 4 != chunk.x || r.centerZ() >> 4 != chunk.z) {
                 continue;
             }

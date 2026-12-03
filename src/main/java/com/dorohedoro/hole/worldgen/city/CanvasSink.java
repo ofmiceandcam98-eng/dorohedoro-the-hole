@@ -96,6 +96,11 @@ public final class CanvasSink implements Painter.Sink {
     }
 
     @Override
+    public void blockEntity(BlockPos pos, CompoundTag tag) {
+        canvas.blockEntity(pos.getX(), pos.getY(), pos.getZ(), tag);
+    }
+
+    @Override
     public void villager(BlockPos pos, VillagerProfession profession) {
         // The city's own populator places residents.
     }

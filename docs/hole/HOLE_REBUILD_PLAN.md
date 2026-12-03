@@ -190,3 +190,47 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     and power rooms, then each storey up to the top, with the theatre and Nikaido's room. All legs pass on three
     hospitals in three districts.
   - Next: Kasukabe's manor with his lab, the Magic Door and Jonson; then the Central Department Store.
+  - Correction (2026-12-03, with the manor): the Hospital's nurse was not there. The city's canvas ignores a painter's
+    residents, and the populator had no Hospital case. She is now spawned by `HoleResidents` (below), a cleric kept
+    in her profession. The tour checks for her at every Hospital.
+- 2026-12-03: Kasukabe's manor (`HoleManor`, the `RESEARCH_MANOR` landmark), from the wiki and Chapter 13.
+  - [CANON] Kasukabe calls it "this mansion": an old traditional palace, its front door left unlocked. Inside it is dark,
+    with board walls, wooden posts, plank floors, sliding doors, and a bulb under an industrial shade. His magic smoke
+    turns it into a labyrinth. The kitchen holds the groceries for the New Year feast.
+  - [CANON] The lab holds giant test tubes of Magic Users' corpses. Jonson was kept and experimented on there, and was
+    first trained with a radio transmitter. Kasukabe's door was made from the flesh and bones of Magic Users: a curtain
+    of stitched skins with faces under a bolted beam.
+  - Built:
+    - [RECON] An earthen compound wall with a tiled cap, and a roofed gate with Kasukabe's name (春日部) on its post.
+    - [RECON] A dead front garden: stepping stones, two stone lanterns, a dead pine, a murky pond with a slab bridge.
+    - [RECON] The house is two storeys of dark posts and beams over water-stained plaster, with paper windows and a
+      veranda under a skirt roof. Above it is a big hip-and-gable roof in deepslate tile, with a radio mast and wire
+      on the ridge (a nod to the transmitter).
+    - Ground storey: the entrance hall, a reception room with an alcove, Kasukabe's study (desk, ashtray, books,
+      specimens), the dining room, and the kitchen (stove, sink, groceries, hung meat).
+    - [INTERPRETATION] The labyrinth: the hall that runs the house's width is cut by sliding screens into stretches that
+      look alike. Upstairs, four identical tatami rooms open into each other at different places. Kasukabe's room, a
+      store room and an archive fill the rest of that storey.
+    - [RECON] The lab sits two storeys deep under the house, reached by the stair shaft. It has eight giant tubes
+      (copper foot lit from below, glass, a corpse inside, a lamp cap), one smashed. Jonson's broken tank stands at the
+      west end with the transmitter beside it. A catwalk runs off the shaft's landing, and an operating table and a
+      bench sit by the walls.
+    - [INTERPRETATION] Kasukabe's door is a working `SORCERERS_DOOR`, because realm travel always goes through the
+      realm doors. Its frame is dark beams, bolted, under a bone lintel with skulls. The skins are banners with our own
+      pattern `dorohedoro:flayed_face` (drawn in `tools/art/author_banners.py`), stitched and stained red at the hem.
+  - Jonson [CANON] is one creature. He lives only at the manor nearest the world's middle (`HoleManor.home`), and he
+    is posted in the lab. Other manors have the house, the lab and the door, but no Jonson.
+  - Residents: `HoleResidents`, run from `CityPopulator`, replays a v59 landmark's `residents(Painter)` through a
+    sink that only spawns. Each resident is spawned from the chunk it stands in, since a chunk's population step may
+    only write into that chunk. The sink drops everything at sea or on the coast.
+  - City: from v59 the manor takes a 42x37 lot on its superblock's south street, as the Hospital does. The quarter code
+    is now `Superblock.quarter` for both. Older worlds are unchanged.
+  - Tour: `-Pqa_mode=hole:RESEARCH_MANOR` always includes Jonson's manor. Views: shopfront (the gate), garden,
+    genkan, hall, study, kitchen, maze, lab, door, jonson. The walk has 16 legs: street, garden, entrance hall, the
+    hall's far end through the screens, study, kitchen, yard, the stair to the first storey, the maze's far room,
+    Kasukabe's room, then down to the shaft's landing, the catwalk, the lab, Jonson's tank and the door. All pass.
+    The tour also checks that the door's two halves are a Sorcerers' door, and that exactly one Jonson is in the lab
+    at his manor. Evidence: `docs/evidence/hole/manor/`.
+  - Known: on the near seed only one manor lies within the regions the tour searches, so the manor was toured in one
+    district (outskirts). The Sorcerers' door keeps its own riveted look inside the skins.
+  - Next: the Central Department Store.

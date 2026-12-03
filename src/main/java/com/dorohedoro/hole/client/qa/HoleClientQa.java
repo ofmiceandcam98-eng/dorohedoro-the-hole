@@ -14,6 +14,7 @@ import com.dorohedoro.hole.worldgen.city.LotType;
 import com.dorohedoro.hole.worldgen.city.Rect;
 import com.dorohedoro.hole.worldgen.hole.HoleApartment;
 import com.dorohedoro.hole.worldgen.hole.HoleHospital;
+import com.dorohedoro.hole.worldgen.hole.HoleManor;
 import com.dorohedoro.hole.worldgen.hole.HoleHungryBug;
 import com.dorohedoro.hole.worldgen.hole.HoleKit;
 import com.dorohedoro.hole.worldgen.hole.HoleShop;
@@ -50,7 +51,7 @@ final class HoleClientQa {
 
     /** The types built so far, in tour order. */
     private static final LotType[] BUILT = {LotType.TENEMENT, LotType.SHOP, LotType.WAREHOUSE, LotType.FACTORY, LotType.CLINIC,
-            LotType.APARTMENT, LotType.HUNGRY_BUG, LotType.HOSPITAL};
+            LotType.APARTMENT, LotType.HUNGRY_BUG, LotType.HOSPITAL, LotType.RESEARCH_MANOR};
 
     /** One building found: its lot, its frame (as {@code HoleBuildings} builds it) and its ground y. */
     private record Site(Lot lot, TownFrame f, int y) {
@@ -73,6 +74,7 @@ final class HoleClientQa {
             case APARTMENT -> new String[]{"lobby", "corridor", "stairwell", "flat"};
             case HUNGRY_BUG -> new String[]{"shopfront", "passage", "dining", "kitchen", "upstairs"};
             case HOSPITAL -> new String[]{"shopfront", "lobby", "ward", "theatre", "corridor", "dissection", "incinerator"};
+            case RESEARCH_MANOR -> new String[]{"shopfront", "garden", "genkan", "hall", "study", "kitchen", "maze", "lab", "door", "jonson"};
             default -> new String[0];
         };
         String[] all = new String[OUTSIDE.length + inside.length];
@@ -146,15 +148,20 @@ final class HoleClientQa {
             }
         // Hungry Bug stands on the north side of the first plaza, at the world's middle.
         if (types.contains(LotType.HUNGRY_BUG)) lots.putAll(lots(plan, 0, 0, 4));
-        // The hospital is a landmark: one to a landmark region, found from the regions round spawn.
-        if (types.contains(LotType.HOSPITAL)) {
+        // The hospital and the manor are landmarks: one to a landmark region, found from the regions round spawn.
+        Rect home = types.contains(LotType.RESEARCH_MANOR) ? HoleManor.home(plan) : null;
+        if (home != null) {
+            for (Lot l : plan.lotsIn(new ChunkPos(home.centerX() >> 4, home.centerZ() >> 4))) if (l.rect().equals(home)) lots.putIfAbsent(l.rect(), l);
+            log("hole: Jonson's manor at " + home.centerX() + ", " + home.centerZ());
+        }
+        if (types.contains(LotType.HOSPITAL) || types.contains(LotType.RESEARCH_MANOR)) {
             hospitalStoreys = HoleHospital.storeys(plan.settings.maxFloors());
             int rx = Math.floorDiv(Math.floorDiv(hx, CityPlan.LINE_PITCH), CityPlan.LANDMARK_REGION);
             int rz = Math.floorDiv(Math.floorDiv(hz, CityPlan.LINE_PITCH), CityPlan.LANDMARK_REGION);
             for (int i = rx - 2; i <= rx + 2; i++)
                 for (int j = rz - 2; j <= rz + 2; j++) {
                     CityPlan.LandmarkSite site = plan.landmarkSite(i, j);
-                    if (site.type() != LotType.HOSPITAL) continue;
+                    if (site.type() != LotType.HOSPITAL && site.type() != LotType.RESEARCH_MANOR || !types.contains(site.type())) continue;
                     // The sea takes some landmark sites at the city's edge: nothing is built there to tour.
                     var a = plan.superblock(site.blockI(), site.blockJ()).area();
                     if (plan.oceanDepthAt(a.centerX(), a.centerZ()) > 0) continue;
@@ -165,7 +172,8 @@ final class HoleClientQa {
         for (LotType type : types) {
             List<Lot> found = lots.values().stream()
                     .filter(l -> l.type() == type && fits(type, l.rect().width() - 2, l.rect().depth() - 2))
-                    .sorted(Comparator.comparingDouble(l -> Math.hypot(l.rect().centerX() - hx, l.rect().centerZ() - hz)))
+                    .sorted(Comparator.comparing((Lot l) -> !l.rect().equals(home))
+                            .thenComparingDouble(l -> Math.hypot(l.rect().centerX() - hx, l.rect().centerZ() - hz)))
                     .toList();
             log("hole: " + found.size() + " " + type + " lots that fit");
             // Prefer different districts, so the palettes vary.
@@ -212,6 +220,7 @@ final class HoleClientQa {
             case APARTMENT -> HoleApartment.fits(w, d);
             case HUNGRY_BUG -> HoleHungryBug.fits(w, d);
             case HOSPITAL -> HoleHospital.fits(w, d);
+            case RESEARCH_MANOR -> HoleManor.fits(w, d);
             default -> false;
         };
     }
@@ -342,6 +351,23 @@ final class HoleClientQa {
                 };
                 return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
             }
+            case RESEARCH_MANOR -> {
+                // Drawn from the viewer's left: a point x along the manor is the frame's w - x.
+                int ly = HoleManor.LAB_Y, wy = HoleManor.WALK_Y, dz = HoleManor.DOOR_Z;
+                double[][] pair = switch (view) {
+                    case "shopfront" -> new double[][]{{20, 0.5, -8.5}, {20, 3.0, 0.5}};
+                    case "garden" -> new double[][]{{20, 0.3, 1.5}, {20, 5, 14}};
+                    case "genkan" -> new double[][]{{21.6, 0.1, 12.4}, {19, 0.8, 21}};
+                    case "hall" -> new double[][]{{33.4, 0.1, 19.5}, {6, 1.0, 19.5}};
+                    case "study" -> new double[][]{{23.6, 0.1, 17.4}, {31, 0.6, 12.5}};
+                    case "kitchen" -> new double[][]{{25.6, 0.1, 22.4}, {32.5, 0.8, 26.5}};
+                    case "maze" -> new double[][]{{21.4, SH + 0.1, 16.6}, {14, SH + 0.8, 14.5}};
+                    case "lab" -> new double[][]{{30.5, ly + 0.1, dz + 1.5}, {8, ly + 2.2, dz}};
+                    case "door" -> new double[][]{{27.5, ly + 0.1, dz + 0.5}, {33.5, ly + 1.4, dz + 0.5}};
+                    default -> new double[][]{{15.5, ly + 0.1, dz + 0.5}, {8.5, ly + 1.2, dz + 0.5}};
+                };
+                return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
+            }
             case WAREHOUSE, FACTORY -> {
                 int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
                 return switch (view) {
@@ -398,6 +424,17 @@ final class HoleClientQa {
                 for (int[] p : pts) p[0] = w - 1 - p[0];
                 yield pts.toArray(new int[0][]);
             }
+            case RESEARCH_MANOR -> {
+                // The street, the garden, the entrance hall, the hall's west end through its screens, the study, the
+                // kitchen, the yard, the stair's foot, the first storey, the maze's far room, Kasukabe's room, down to
+                // the shaft's landing and the catwalk, the lab's aisle, Jonson's tank, and Kasukabe's door. Mirrored cells.
+                int ly = HoleManor.LAB_Y, wy = HoleManor.WALK_Y, dz = HoleManor.DOOR_Z;
+                int[][] pts = {{19, 0, -2}, {19, 0, 3}, {19, 0, 13}, {7, 0, 19}, {28, 0, 15}, {27, 0, 23}, {30, 0, 30},
+                        {17, 0, 25}, {23, SH, 25}, {7, SH, 14}, {28, SH, 15}, {22, 0, 25}, {18, wy, 25}, {14, wy, 22},
+                        {20, ly, dz}, {12, ly, dz}, {HoleManor.DOOR_X - 1, ly, dz}};
+                for (int[] p : pts) p[0] = w - 1 - p[0];
+                yield pts;
+            }
             default -> new int[][]{{w / 2, 0, -2}};
         };
     }
@@ -432,6 +469,12 @@ final class HoleClientQa {
     /** The building's roof: the highest smooth stone over the middle of its footprint. */
     private static int roofY(ServerLevel level, Site s) {
         TownFrame f = s.f();
+        if (s.type() == LotType.RESEARCH_MANOR) {
+            int x = f.worldX(f.w() / 2, 19), z = f.worldZ(f.w() / 2, 19), top = s.y() + 18;
+            for (int y = s.y(); y < s.y() + 40; y++)
+                if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.DEEPSLATE_TILES)) top = y;
+            return top;
+        }
         if (s.type() == LotType.HOSPITAL) {
             // The ridge of the gable.
             int x = f.worldX(f.w() / 2, HoleHospital.BD / 2), z = f.worldZ(f.w() / 2, HoleHospital.BD / 2), top = s.y() + 20;
@@ -499,5 +542,33 @@ final class HoleClientQa {
                     + (leg == null ? ", no path" : ", ends " + (leg.getEndNode() == null ? "?" : leg.getEndNode().asBlockPos().toShortString())));
         }
         z.discard();
+        residents(level, s, tag);
+    }
+
+    /** The residents a landmark posts: the hospital's nurse; at Jonson's manor, Jonson, and at every manor the door. */
+    private static void residents(ServerLevel level, Site s, String tag) {
+        TownFrame f = s.f();
+        int w = f.w();
+        if (s.type() == LotType.HOSPITAL) {
+            // She may have wandered: look over the whole lot and round it.
+            var box = new net.minecraft.world.phys.AABB(f.minX() - 16, s.y() - 8, f.minZ() - 16, f.maxX() + 17, s.y() + 24, f.maxZ() + 17);
+            var vs = level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, box);
+            StringBuilder at = new StringBuilder();
+            for (var v : vs) at.append(" ").append(v.blockPosition().toShortString()).append(v.getVillagerData().getProfession());
+            boolean cleric = vs.stream().anyMatch(v -> v.getVillagerData().getProfession() == net.minecraft.world.entity.npc.VillagerProfession.CLERIC);
+            log((cleric ? "PASS" : "FAIL") + " " + tag + "_nurse: " + vs.size() + " villager(s) on or by the lot:" + at
+                    + (vs.isEmpty() ? ", coast " + ((HoleChunkGenerator) level.getChunkSource().getGenerator()).plan(level).coastalDistanceAt(s.lot().rect().centerX(), s.lot().rect().centerZ()) : ""));
+        }
+        if (s.type() != LotType.RESEARCH_MANOR) return;
+        int dx = w - 1 - HoleManor.DOOR_X, ly = s.y() + HoleManor.LAB_Y;
+        BlockPos door = new BlockPos(f.worldX(dx, HoleManor.DOOR_Z), ly, f.worldZ(dx, HoleManor.DOOR_Z));
+        var realm = com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get();
+        boolean ok = level.getBlockState(door).is(realm) && level.getBlockState(door.above()).is(realm);
+        log((ok ? "PASS" : "FAIL") + " " + tag + "_magic_door: " + level.getBlockState(door) + " at " + door.toShortString());
+        boolean home = s.lot().rect().equals(HoleManor.home(((HoleChunkGenerator) level.getChunkSource().getGenerator()).plan(level)));
+        var box = new net.minecraft.world.phys.AABB(f.minX(), ly - 1, f.minZ(), f.maxX() + 1, s.y(), f.maxZ() + 1);
+        long n = level.getEntitiesOfClass(com.dorohedoro.hole.entity.CastEntity.class, box).stream()
+                .filter(e -> e.who == com.dorohedoro.hole.entity.CastEntity.Who.JONSON).count();
+        log((n == (home ? 1 : 0) ? "PASS" : "FAIL") + " " + tag + "_jonson: " + n + " in the lab, home=" + home);
     }
 }

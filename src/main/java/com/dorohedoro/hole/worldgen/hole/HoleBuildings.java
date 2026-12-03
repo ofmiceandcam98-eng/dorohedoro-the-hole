@@ -85,6 +85,11 @@ public final class HoleBuildings {
                 HoleHospital.paint(c, frame, lot, maxFloors);
                 return true;
             }
+            case RESEARCH_MANOR -> {
+                if (!HoleManor.fits(w, d)) return false;
+                HoleManor.paint(c, frame, lot);
+                return true;
+            }
             default -> {
                 return false;
             }

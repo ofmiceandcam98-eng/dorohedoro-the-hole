@@ -55,6 +55,9 @@ public final class Painter {
         /** One of the cast ({@code who}: an id of {@code CastEntity.Who}) posted here, keeping within {@code radius}. */
         default void cast(BlockPos pos, String who, int radius) {}
 
+        /** A block entity's data for the block already set at {@code pos} ({@code tag} holds its id, not its position). */
+        default void blockEntity(BlockPos pos, net.minecraft.nbt.CompoundTag tag) {}
+
         /** The world box this sink writes into, if it has one: fills and painters outside it are skipped whole. */
         default net.minecraft.world.level.levelgen.structure.BoundingBox bounds() { return null; }
     }
@@ -298,6 +301,27 @@ public final class Painter {
         set(x, y, z, wallSign.defaultBlockState().setValue(WallSignBlock.FACING, facing));
         BlockPos p = pos(x, y, z);
         if (sink.inside(p)) sink.sign(p, lines);
+    }
+
+    /**
+     * A wall banner hung on the block behind it, its face looking {@code facing}; {@code layers} are pairs of a pattern
+     * (a banner pattern's id, as "curly_border" for vanilla's or "dorohedoro:flayed_face") and a dye colour (as "brown"), bottom layer first.
+     */
+    public void banner(int x, int y, int z, Block wallBanner, Direction facing, String... layers) {
+        set(x, y, z, wallBanner.defaultBlockState().setValue(net.minecraft.world.level.block.WallBannerBlock.FACING, facing));
+        BlockPos p = pos(x, y, z);
+        if (layers.length < 2 || !sink.inside(p)) return;
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("id", "minecraft:banner");
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i + 1 < layers.length; i += 2) {
+            net.minecraft.nbt.CompoundTag layer = new net.minecraft.nbt.CompoundTag();
+            layer.putString("pattern", layers[i].indexOf(':') < 0 ? "minecraft:" + layers[i] : layers[i]);
+            layer.putString("color", layers[i + 1]);
+            list.add(layer);
+        }
+        tag.put("patterns", list);
+        sink.blockEntity(p, tag);
     }
 
     public void villager(int x, int y, int z, VillagerProfession profession) {

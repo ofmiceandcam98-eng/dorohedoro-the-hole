@@ -270,5 +270,21 @@
   "message.dorohedoro.realm_door.nowhere": "This door leads nowhere from here. It joins the Hole with its own realm.",
   "message.dorohedoro.realm_door.blocked": "The far side is someone else's land. The door won't open there.",
   "block.dorohedoro.blood": "Blood",
-  "item.dorohedoro.blood_bucket": "Blood Bucket"
+  "item.dorohedoro.blood_bucket": "Blood Bucket",
+  "block.dorohedoro.banner.flayed_face.white": "White Flayed Face",
+  "block.dorohedoro.banner.flayed_face.orange": "Orange Flayed Face",
+  "block.dorohedoro.banner.flayed_face.magenta": "Magenta Flayed Face",
+  "block.dorohedoro.banner.flayed_face.light_blue": "Light Blue Flayed Face",
+  "block.dorohedoro.banner.flayed_face.yellow": "Yellow Flayed Face",
+  "block.dorohedoro.banner.flayed_face.lime": "Lime Flayed Face",
+  "block.dorohedoro.banner.flayed_face.pink": "Pink Flayed Face",
+  "block.dorohedoro.banner.flayed_face.gray": "Gray Flayed Face",
+  "block.dorohedoro.banner.flayed_face.light_gray": "Light Gray Flayed Face",
+  "block.dorohedoro.banner.flayed_face.cyan": "Cyan Flayed Face",
+  "block.dorohedoro.banner.flayed_face.purple": "Purple Flayed Face",
+  "block.dorohedoro.banner.flayed_face.blue": "Blue Flayed Face",
+  "block.dorohedoro.banner.flayed_face.brown": "Brown Flayed Face",
+  "block.dorohedoro.banner.flayed_face.green": "Green Flayed Face",
+  "block.dorohedoro.banner.flayed_face.red": "Red Flayed Face",
+  "block.dorohedoro.banner.flayed_face.black": "Black Flayed Face"
 }
