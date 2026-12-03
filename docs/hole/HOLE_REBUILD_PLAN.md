@@ -234,3 +234,43 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
   - Known: on the near seed only one manor lies within the regions the tour searches, so the manor was toured in one
     district (outskirts). The Sorcerers' door keeps its own riveted look inside the skins.
   - Next: the Central Department Store.
+- 2026-12-03: the Central Department Store (`HoleDepartmentStore`, the `DEPARTMENT_STORE` landmark), from the wiki and
+  the panels of the last arc.
+  - [CANON] The city government put it up about six years before the story, on the reclaimed Lake of Refuse. Inside it
+    is "little more than a simple empty place with tons of improvised stores": whole shops built round the columns, a
+    flea market more than a department store. There is a noodle shop (Nikaido hands out her gyoza in front of it, to the
+    owner's fury) and a small cinema. The basement is where Yasaka's men took the Boss; she broke through into the
+    sludge of the old lake under it, and the power went out.
+  - [CANON panel] Outside it is a tall block glowing amber, streaked with grime. A deep canopy covers broad steps up to
+    the doors, and the huge board reads 中央デパート. Above the board, on a tower that rises over the roof between two
+    broad shoulders, is the store's symbol: the ancient emblem of the Hole, a ring round a ring. Food stalls send up
+    smoke in the forecourt.
+  - Built:
+    - The block: four tall storeys and a basement in terracotta with dark brick bands at every floor, the shoulders, the
+      emblem tower, the lit board in pixel glyphs, the canopy, porch and display windows, rows of tall windows.
+    - [RECON] Inside, stalls are dealt per lot from three trade pools (food on the ground floor, goods on the second,
+      second-hand on the third). Each is a shelf wall at a column with a counter, a coloured band and a sign; one in
+      nine is shut. The grand stair runs from the basement to the roof.
+    - Ground floor: the market, the noodle shop and its kitchen along the back, a grocer, the information counter.
+      Second: goods, a furniture dealer, a tailor, a rest corner with vending machines. Third: the cinema across the
+      front ([AU] its posters' films), the projection box and ticket window, records and books, a pawnbroker.
+    - [RECON] The top storey is the management's: an office and staff room in the shoulders, the sign room behind the
+      emblem, a stockroom. The roof has a crown room, a water tank, a mast with cables, air-conditioners.
+    - [CANON]/[RECON] The basement: stores, the power room, and a railed sump open onto the old lake's sludge, with the
+      sewer pipes coming in.
+    - [RECON] A goods yard at the back with a dock; two yatai (yakitori, okonomiyaki) and lamps in the forecourt.
+  - Residents (via `HoleResidents`): stallholders by trade, the noodle cook, the projectionist, a clerk, the two yatai
+    cooks: nine in all.
+  - City: from v59 the store takes a 49x45 lot on its superblock's south street (`Superblock.quarter`).
+  - Tour: `-Pqa_mode=hole:DEPARTMENT_STORE`. Views: shopfront, forecourt, market, noodles, goods, cinema, office, sump,
+    rooftop, yard. The walk has 20 legs: street, forecourt, porch, market, noodle shop, grocer, out to the yard, the
+    stair, basement, power room, sump, then every storey's landing and a room on it, and the roof. The tour also checks
+    that every resident posted is on the lot with their trade. On a fresh world both stores pass all 64 checks (walks,
+    views, 9/9 residents each). Evidence: `docs/evidence/hole/store/`.
+  - The yatai cooks and the noodle cook are penned in: rails at the stall sides, a grill raised to counter height,
+    bowls on the counter, gates at the ends of the noodle counter. Before that, a cook sometimes wandered off the lot.
+  - Known: the tour opens its world by a fixed name (`clientqa-<seed>`) and reuses an old save, so chunks already
+    generated keep their old blocks. Delete `runs/qaclient/saves/clientqa-8675309` before a run that checks new
+    building code. Each fresh world also logs four villagers suffocating in a wall near 3880, 63, -321, which is not
+    the store. Its source is not yet found.
+  - Next: the Torture Square baseball field.

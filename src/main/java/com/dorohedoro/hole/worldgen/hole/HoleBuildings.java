@@ -90,6 +90,11 @@ public final class HoleBuildings {
                 HoleManor.paint(c, frame, lot);
                 return true;
             }
+            case DEPARTMENT_STORE -> {
+                if (!HoleDepartmentStore.fits(w, d)) return false;
+                HoleDepartmentStore.paint(c, frame, lot);
+                return true;
+            }
             default -> {
                 return false;
             }

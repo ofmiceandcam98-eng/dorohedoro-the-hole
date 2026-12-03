@@ -32,16 +32,22 @@ public final class HoleResidents {
     public static boolean populate(WorldGenRegion region, CityPlan plan, Lot lot) {
         if (plan.settings.worldDetailVersion() < 59) return false;
         LotType type = lot.type();
-        if (type != LotType.HOSPITAL && type != LotType.RESEARCH_MANOR) return false;
+        if (type != LotType.HOSPITAL && type != LotType.RESEARCH_MANOR && type != LotType.DEPARTMENT_STORE) return false;
         Rect r = lot.rect();
         int w = r.width() - 2, d = r.depth() - 2;
-        if (type == LotType.HOSPITAL ? !HoleHospital.fits(w, d) : !HoleManor.fits(w, d)) return false;
+        boolean fits = switch (type) {
+            case HOSPITAL -> HoleHospital.fits(w, d);
+            case RESEARCH_MANOR -> HoleManor.fits(w, d);
+            default -> HoleDepartmentStore.fits(w, d);
+        };
+        if (!fits) return false;
         TownFrame frame = new TownFrame(r.x0() + 1, r.z0() + 1, w, d, 2);
         // The same grade the canvas gives the lot (Canvas.beginLot).
         int lift = plan.settings.terrainRelief() ? CityTerrain40.frontageOffset(plan, r) : 0;
         Recorder at = new Recorder(region, plan);
         Painter p = Painter.mirrored(frame, CityPlan.GROUND_Y + lift, lot.hash(), at);
         if (type == LotType.HOSPITAL) HoleHospital.residents(p);
+        else if (type == LotType.DEPARTMENT_STORE) HoleDepartmentStore.residents(p);
         else if (HoleManor.isHome(plan, lot)) HoleManor.residents(p);
         return true;
     }

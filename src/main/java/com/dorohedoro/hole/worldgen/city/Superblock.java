@@ -89,7 +89,7 @@ public record Superblock(int i, int j, Rect area, List<Lot> lots) {
     }
 
     /**
-     * v59: the Hole Central Hospital and Kasukabe's manor [CANON] are each one block among the city's, not a whole
+     * v59: the Hole Central Hospital, Kasukabe's manor and the Central Department Store [CANON] are each one block among the city's, not a whole
      * superblock. The landmark takes a lot on the superblock's south street, in the middle; alleys part it from the
      * rest, which is split into lots as usual. False (and nothing added) for other landmarks, or when the superblock is
      * too small to hold it.
@@ -99,6 +99,7 @@ public record Superblock(int i, int j, Rect area, List<Lot> lots) {
         switch (type) {
             case HOSPITAL -> { hw = com.dorohedoro.hole.worldgen.hole.HoleHospital.LOT_W; hd = com.dorohedoro.hole.worldgen.hole.HoleHospital.LOT_D; }
             case RESEARCH_MANOR -> { hw = com.dorohedoro.hole.worldgen.hole.HoleManor.LOT_W; hd = com.dorohedoro.hole.worldgen.hole.HoleManor.LOT_D; }
+            case DEPARTMENT_STORE -> { hw = com.dorohedoro.hole.worldgen.hole.HoleDepartmentStore.LOT_W; hd = com.dorohedoro.hole.worldgen.hole.HoleDepartmentStore.LOT_D; }
             default -> { return false; }
         }
         if (area.width() < hw || area.depth() < hd) return false;
