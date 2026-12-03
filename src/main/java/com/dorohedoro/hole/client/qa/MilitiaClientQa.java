@@ -52,7 +52,19 @@ final class MilitiaClientQa {
             command(mc, camera(2));
         } else if (t == 240 || t == 440) {
             shot(mc, "militia-" + (t == 240 ? "a" : "b") + "-above");
+            // Close on the last two: the suit's parts and the spear in the hand.
+            if (t == 440) command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 146 12", bx + 5.5, my + 1.4, bz + 3.0));
         } else if (t == 480) {
+            shot(mc, "militia-close");
+            // The spear in the player's own hand and in the hotbar.
+            mc.options.hideGui = false;
+            command(mc, "gamemode creative @a");
+            command(mc, "clear @a");
+            command(mc, "give @a dorohedoro:militia_spear");
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 10", bx + 0.5, my + 1.0, bz - 4.5));
+        } else if (t == 540) {
+            shot(mc, "militia-spear-held");
+        } else if (t == 560) {
             ClientQa.log("militia look-check complete, quitting");
             mc.stop();
         }

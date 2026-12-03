@@ -48,8 +48,10 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 
 /**
- * A member of the rebuilt Hole Militia: an ordinary Hole resident in improvised, scavenged gear (an original design;
- * the look is in {@code tools/ui/gen-militia.mjs}). The historical militia is gone at the start of every world, as in
+ * A member of the rebuilt Hole Militia, in the suit the manga draws them in [CANON: the Militia panel]: a pale
+ * protective suit, a boxy helmet with goggles and a respirator, hoses down the chest, a number on it, the spear with a
+ * head on it ({@link com.dorohedoro.hole.client.entity.MilitiaModel}, drawn by {@code tools/art/author_militia.py}).
+ * The historical militia is gone at the start of every world, as in
  * the manga: at stage 0 only a few scattered residents in old gear walk the Hole's streets in ones and twos, and patrols
  * grow with the militia's restoration ({@link com.dorohedoro.hole.militia.MilitiaSpawner}). Spawn eggs and commands
  * also make them.
@@ -285,14 +287,10 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
         return patrol;
     }
 
-    /** Each rank carries what it would: volunteers a work axe, hunters and captains swords, the Old Guard an axe. */
+    /** The Militia's spear, a head impaled on it [CANON: the Militia panel]; the reformists go unarmed. */
     private void equip() {
-        ItemStack weapon = switch (rank()) {
-            case VOLUNTEER -> new ItemStack(Items.STONE_AXE);
-            case HUNTER, CAPTAIN -> new ItemStack(Items.IRON_SWORD);
-            case OLD_GUARD -> new ItemStack(Items.IRON_AXE);
-            case REFORMIST -> ItemStack.EMPTY;
-        };
+        ItemStack weapon = rank() == Rank.REFORMIST ? ItemStack.EMPTY
+                : new ItemStack(com.dorohedoro.hole.registry.ModItems.MILITIA_SPEAR.get());
         setItemSlot(EquipmentSlot.MAINHAND, weapon);
         setDropChance(EquipmentSlot.MAINHAND, 0.25F);
     }

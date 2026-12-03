@@ -45,7 +45,9 @@ public final class HoleEntityRenderers {
         event.registerLayerDefinition(SporeCrawlerModel.LAYER, SporeCrawlerModel::createBodyLayer);
         event.registerLayerDefinition(CrossEyesRenderer.LAYER, CrossEyesRenderer::createBodyLayer);
         event.registerLayerDefinition(MilitiaRenderer.LAYER, MilitiaRenderer::createBodyLayer);
-        event.registerLayerDefinition(EnGoonRenderer.LAYER, MilitiaRenderer::createBodyLayer);
+        // The goons wear player-shaped skins (the militia's old shape, before their suits).
+        event.registerLayerDefinition(EnGoonRenderer.LAYER, () -> net.minecraft.client.model.geom.builders.LayerDefinition.create(
+                net.minecraft.client.model.PlayerModel.createMesh(net.minecraft.client.model.geom.builders.CubeDeformation.NONE, false), 64, 64));
         event.registerLayerDefinition(CastModel.LAYER, CastModel::createBodyLayer);
         event.registerLayerDefinition(KikurageRenderer.LAYER, KikurageRenderer::createBodyLayer);
         event.registerLayerDefinition(JonsonRenderer.LAYER, JonsonParts::create);

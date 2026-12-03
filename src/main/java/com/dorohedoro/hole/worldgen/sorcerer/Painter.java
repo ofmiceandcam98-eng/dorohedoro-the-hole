@@ -52,6 +52,9 @@ public final class Painter {
         /** An En Family goon posted here ({@code role}: guard, steward or doorman). Ignored outside real painting. */
         default void goon(BlockPos pos, String role) {}
 
+        /** A Militia member posted here, keeping to it; the captain if {@code captain}. Ignored outside real painting. */
+        default void militia(BlockPos pos, boolean captain) {}
+
         /** One of the cast ({@code who}: an id of {@code CastEntity.Who}) posted here, keeping within {@code radius}. */
         default void cast(BlockPos pos, String who, int radius) {}
 
@@ -327,6 +330,11 @@ public final class Painter {
     public void villager(int x, int y, int z, VillagerProfession profession) {
         BlockPos p = pos(x, y, z);
         if (sink.inside(p)) sink.villager(p, profession);
+    }
+
+    public void militia(int x, int y, int z, boolean captain) {
+        BlockPos p = pos(x, y, z);
+        if (sink.inside(p)) sink.militia(p, captain);
     }
 
     public void probe(String kind, int x, int y, int z) {

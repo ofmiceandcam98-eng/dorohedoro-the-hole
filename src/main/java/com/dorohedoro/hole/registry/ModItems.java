@@ -45,6 +45,10 @@ public final class ModItems {
             new Item.Properties().food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F)
                     .alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 100, 0), 1.0F).build()));
     public static final DeferredItem<Item> LUMINOUS_SCALE = ITEMS.registerSimpleItem("luminous_scale");
+    /** The Militia's spear, a head impaled on it [CANON: the Militia panel]: an iron sword's reach and bite, slower. */
+    public static final DeferredItem<Item> MILITIA_SPEAR = ITEMS.register("militia_spear",
+            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.8F))));
     public static final DeferredItem<Item> MOTH_SILK = ITEMS.registerSimpleItem("moth_silk");
     public static final DeferredItem<Item> GLOW_TONIC = ITEMS.registerSimpleItem("glow_tonic",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F)

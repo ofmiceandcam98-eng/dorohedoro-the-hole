@@ -2,19 +2,17 @@ package com.dorohedoro.hole.client.entity;
 
 import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.entity.MilitiaMemberEntity;
-import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Hole Militia members on the vanilla player model (wide arms), outer layers included, wearing the skin for their
- * rank and face: {@code textures/entity/militia/<rank>_<face>.png}, made by {@code tools/ui/gen-militia.mjs}.
+ * Hole Militia members in their suits ({@link MilitiaModel}), wearing the skin for their rank and face, each with its
+ * own chest number: {@code textures/entity/militia/<rank>_<face>.png}, drawn by {@code tools/art/author_militia.py}.
  */
-public final class MilitiaRenderer extends HumanoidMobRenderer<MilitiaMemberEntity, PlayerModel<MilitiaMemberEntity>> {
+public final class MilitiaRenderer extends HumanoidMobRenderer<MilitiaMemberEntity, MilitiaModel> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "militia"), "main");
     private static final ResourceLocation[][] SKINS = new ResourceLocation[MilitiaMemberEntity.Rank.values().length][MilitiaMemberEntity.FACES];
@@ -29,11 +27,11 @@ public final class MilitiaRenderer extends HumanoidMobRenderer<MilitiaMemberEnti
     }
 
     public MilitiaRenderer(EntityRendererProvider.Context context) {
-        super(context, new PlayerModel<>(context.bakeLayer(LAYER), false), 0.5F);
+        super(context, new MilitiaModel(context.bakeLayer(LAYER)), 0.6F);
     }
 
     public static LayerDefinition createBodyLayer() {
-        return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64);
+        return MilitiaModel.createBodyLayer();
     }
 
     @Override

@@ -17,6 +17,7 @@ import com.dorohedoro.hole.worldgen.hole.HoleDepartmentStore;
 import com.dorohedoro.hole.worldgen.hole.HoleTortureSquare;
 import com.dorohedoro.hole.worldgen.hole.HoleShrineGate;
 import com.dorohedoro.hole.worldgen.hole.HoleCouncil;
+import com.dorohedoro.hole.worldgen.hole.HoleGuardPost;
 import com.dorohedoro.hole.worldgen.hole.HoleHospital;
 import com.dorohedoro.hole.worldgen.hole.HoleManor;
 import com.dorohedoro.hole.worldgen.hole.HoleHungryBug;
@@ -56,7 +57,7 @@ final class HoleClientQa {
     /** The types built so far, in tour order. */
     private static final LotType[] BUILT = {LotType.TENEMENT, LotType.SHOP, LotType.WAREHOUSE, LotType.FACTORY, LotType.CLINIC,
             LotType.APARTMENT, LotType.HUNGRY_BUG, LotType.HOSPITAL, LotType.RESEARCH_MANOR, LotType.DEPARTMENT_STORE,
-            LotType.TORTURE_SQUARE, LotType.MIGIMARU_GATE, LotType.NEIGHBORHOOD_COUNCIL};
+            LotType.TORTURE_SQUARE, LotType.MIGIMARU_GATE, LotType.NEIGHBORHOOD_COUNCIL, LotType.GUARD_POST};
 
     /** One building found: its lot, its frame (as {@code HoleBuildings} builds it) and its ground y. */
     private record Site(Lot lot, TownFrame f, int y) {
@@ -84,6 +85,7 @@ final class HoleClientQa {
             case TORTURE_SQUARE -> new String[]{"shopfront", "gate", "home", "mound", "dugout", "outfield", "fence", "overhead"};
             case MIGIMARU_GATE -> new String[]{"shopfront", "plaque", "approach", "statue", "pagoda", "shrine", "estate", "tents", "back"};
             case NEIGHBORHOOD_COUNCIL -> new String[]{"shopfront", "board", "hall", "prizes", "records", "meeting", "funeral"};
+            case GUARD_POST -> new String[]{"shopfront", "gate", "yard", "desk", "cell", "lockers", "lookout"};
             default -> new String[0];
         };
         String[] all = new String[OUTSIDE.length + inside.length];
@@ -243,6 +245,7 @@ final class HoleClientQa {
             case TORTURE_SQUARE -> HoleTortureSquare.fits(w, d);
             case MIGIMARU_GATE -> HoleShrineGate.fits(w, d);
             case NEIGHBORHOOD_COUNCIL -> HoleCouncil.fits(w, d);
+            case GUARD_POST -> HoleGuardPost.fits(w, d);
             default -> false;
         };
     }
@@ -451,6 +454,21 @@ final class HoleClientQa {
                 };
                 return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
             }
+            case GUARD_POST -> {
+                // Drawn from the viewer's left; the yard grows with the lot, the post stands at its back.
+                int m = HoleGuardPost.doorX(w), x0 = HoleGuardPost.bx0(w), z0 = HoleGuardPost.bz0(d);
+                int up = HoleGuardPost.UP, roof = HoleGuardPost.ROOF;
+                double[][] pair = switch (view) {
+                    case "shopfront" -> new double[][]{{m + 0.5, 0.5, -7.5}, {m + 0.5, 3, 2}};
+                    case "gate" -> new double[][]{{m + 0.5, 0.5, -2.5}, {m + 0.5, 1.5, 3}};
+                    case "yard" -> new double[][]{{w - 2.5, 0.5, 1.5}, {m + 0.5, 3, z0}};
+                    case "desk" -> new double[][]{{m + 0.5, 0, z0 + 1.4}, {x0 + 1.5, 1.2, z0 + 3}};
+                    case "cell" -> new double[][]{{x0 + 3.5, 0, z0 + 3.5}, {x0 + 8.5, 1, z0 + 2.5}};
+                    case "lockers" -> new double[][]{{x0 + 6.5, up, z0 + 5.5}, {x0 + 1.5, up + 1, z0 + 2}};
+                    default -> new double[][]{{x0 + 5.5, roof + 1, z0 + 6.5}, {x0 + 5, roof + 1.5, 0}};
+                };
+                return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
+            }
             case WAREHOUSE, FACTORY -> {
                 int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
                 return switch (view) {
@@ -557,6 +575,15 @@ final class HoleClientQa {
                 for (int[] p : pts) p[0] = w - 1 - p[0];
                 yield pts;
             }
+            case GUARD_POST -> {
+                // The street, in at the gate, across the yard, in at the door, past the desk to the stair's foot, up to the
+                // bunk room by the lockers, then down and out into the yard. Mirrored cells.
+                int m = HoleGuardPost.doorX(w), x0 = HoleGuardPost.bx0(w), z0 = HoleGuardPost.bz0(d), up = HoleGuardPost.UP;
+                int[][] pts = {{m, 0, -2}, {m, 0, 1}, {m, 0, z0 - 2}, {m, 0, z0 + 1}, {x0 + 3, 0, z0 + 4}, {x0 + 8, 0, z0 + 6},
+                        {x0 + 3, up, z0 + 6}, {x0 + 7, up, z0 + 2}, {m, 0, z0 - 2}};
+                for (int[] p : pts) p[0] = w - 1 - p[0];
+                yield pts;
+            }
             default -> new int[][]{{w / 2, 0, -2}};
         };
     }
@@ -601,6 +628,7 @@ final class HoleClientQa {
         if (s.type() == LotType.TORTURE_SQUARE) return s.y() + 8;
         if (s.type() == LotType.MIGIMARU_GATE) return s.y() + HoleShrineGate.KASAGI + 2;
         if (s.type() == LotType.NEIGHBORHOOD_COUNCIL) return s.y() + HoleCouncil.ridge();
+        if (s.type() == LotType.GUARD_POST) return s.y() + HoleGuardPost.ROOF + 2;
         if (s.type() == LotType.HOSPITAL) {
             // The ridge of the gable.
             int x = f.worldX(f.w() / 2, HoleHospital.BD / 2), z = f.worldZ(f.w() / 2, HoleHospital.BD / 2), top = s.y() + 20;
@@ -744,6 +772,21 @@ final class HoleClientQa {
                     for (int y = s.y(); y < s.y() + 4; y++)
                         if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.IRON_TRAPDOOR)) drawers++;
             log((drawers == 48 ? "PASS" : "FAIL") + " " + tag + "_records: " + drawers + " of 48 drawers");
+        }
+        if (s.type() == LotType.GUARD_POST) {
+            // The Militia who keep the post, their captain among them; the skulls on the gate's pikes and in the cell.
+            var box = new net.minecraft.world.phys.AABB(f.minX() - 8, s.y() - 4, f.minZ() - 8, f.maxX() + 9, s.y() + 16, f.maxZ() + 9);
+            var ms = level.getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box);
+            StringBuilder at = new StringBuilder();
+            for (var m : ms) at.append(" ").append(m.blockPosition().toShortString()).append(m.rank().id);
+            boolean captain = ms.stream().anyMatch(m -> m.rank() == com.dorohedoro.hole.entity.MilitiaMemberEntity.Rank.CAPTAIN);
+            log((ms.size() >= 2 && captain ? "PASS" : "FAIL") + " " + tag + "_militia: " + ms.size() + " member(s):" + at);
+            int skulls = 0;
+            for (int x = f.minX(); x <= f.maxX(); x++)
+                for (int z = f.minZ(); z <= f.maxZ(); z++)
+                    for (int y = s.y(); y < s.y() + 6; y++)
+                        if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.SKELETON_SKULL)) skulls++;
+            log((skulls == 3 ? "PASS" : "FAIL") + " " + tag + "_skulls: " + skulls + " of 3");
         }
         if (s.type() == LotType.TORTURE_SQUARE) {
             // The corpses on the fence and the gallows: each one's top half.

@@ -571,6 +571,11 @@ of §5 (deferred) is lifted by that request.
     `textures/entity/militia/<rank>_<face>.png`. Every rank wears a mask or respirator; the owner asked for the
     captain's.
   - The owner approved the look on 2026-11-26. Evidence: `docs/evidence/militia/`.
+  - **Superseded 2026-12-03:** at the owner's word ("make the hole militia look exactly like they do in that pic", the
+    manga's Militia panel on the wiki) the mobs wear the panel's suits on their own model, `MilitiaModel` (128x64,
+    `tools/art/author_militia.py`), and carry the Militia Spear. `gen-militia.mjs` now draws only the wearables (masks,
+    coats, trousers), which keep the old look; its old skins go to a preview folder only. The shots in
+    `docs/evidence/militia/qa-militia-{a,b}-*.png`, `-close` and `-spear-held` are of the suits.
 - **Behaviour:**
   - They patrol, open doors, defend each other and fight monsters.
   - Only the Old Guard attacks Cross-Eyes on sight.

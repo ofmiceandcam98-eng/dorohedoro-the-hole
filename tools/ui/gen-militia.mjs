@@ -165,9 +165,9 @@ const sheet = new Img(64 * 5, 64 * 3);
 for (const [ri, name] of RANKS.entries()) {
   for (let f = 0; f < 3; f++) {
     const img = rank(name, f);
-    const dest = preview ? path.join(preview, `militia/${name}_${f}.png`)
-      : path.join(ROOT, `src/main/resources/assets/dorohedoro/textures/entity/militia/${name}_${f}.png`);
-    img.save(dest);
+    // The mobs' skins are tools/art/author_militia.py's now (the suits of the manga's panel); these old player-model
+    // skins are kept as previews only, for the wearables drawn from the same code below.
+    if (preview) img.save(path.join(preview, `militia/${name}_${f}.png`));
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = img.get(x, y); if (c) sheet.px(ri * 64 + x, f * 64 + y, c); }
   }
 }

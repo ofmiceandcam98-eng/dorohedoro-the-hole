@@ -110,7 +110,8 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     landmarks. Jonson goes in Kasukabe's lab when the Hospital is rebuilt.
 - 2026-12-02: the rest of the step 2 catalogue is built: the shophouse row (with its four trades), the clinic, the
   warehouse, the factory and the apartment block. `HoleBuildings` now takes TENEMENT, SHOP, CLINIC, WAREHOUSE,
-  FACTORY and APARTMENT lots; GUARD_POST and the landmarks are still drawn the old way.
+  FACTORY and APARTMENT lots; GUARD_POST and the landmarks are still drawn the old way (the guard post since
+  2026-12-03 below).
   - `HoleShop`, a row of shophouses sharing party walls, each 7 to 11 wide:
     - its trade below: a general store behind a rolled shutter, a gyoza eatery with a noren, a repair workshop open
       to the street, or a dark bar (at most one to a row);
@@ -398,3 +399,40 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     48 drawers each. Evidence: `docs/evidence/hole/council/`. Site 2's meeting shot is left out: the clerk had walked
     upstairs and stood in front of the camera.
   - Next: the guard post.
+- 2026-12-03: the guard post (`HoleGuardPost`, the `GUARD_POST` lot), and the Militia redrawn from the manga.
+  - [CANON] The Hole has no police: its guard was the Militia, raised against the sorcerers, in gas-masked suits with
+    numbers on their chests, carrying spears with sorcerers' heads on them; they killed sorcerers in the Torture Square,
+    and were wiped out by Shin ten years before the story. [INTERPRETATION] The post is one of their old posts, kept
+    since; its name board 自警団 詰所 (the vigilantes' post) is an interpretation. The layout is [RECON].
+  - Built, on any GUARD_POST lot at least 13 wide and 15 deep (the building is the same, the yard grows with the lot):
+    - The yard: a wall of concrete and patched masonry topped with bars; the gate in the middle of the street side
+      between two pikes with skulls on them [CANON imagery]; the name sign and a 魔法使いを見たら通報 (report sorcerers)
+      notice on the wall; a sentry box, a floodlight, a drum fire; on a bigger yard, straw dummies with targets for
+      heads and barrels, kept clear of the way in.
+    - The post, eleven by nine, two storeys and a roof, at the back of the lot: concrete, patched-masonry piers, barred
+      slits and windows, a copper door under a lantern and a slab canopy, the name board beside it.
+    - Ground storey: the duty desk (the alarm bell, a lamp, the log on its lectern), the wanted notice and the watch
+      rota, the spear rack, the kit chest (`guard` loot); the holding cell behind bars with an iron door, its lever on
+      the guards' side, a bench, chains, a bucket and a skull. The stair climbs the back wall.
+    - Upper storey: numbered lockers [CANON: the numbered suits], bunks, a card table; a ladder to the roof.
+    - The roof: a barred parapet, a sandbag nest facing the street, the searchlight, the alarm bell on its post, an aerial.
+    - Residents: the Militia who keep it, their captain at the desk and a sentry inside the gate (a new
+      `Painter.militia` resident hook, spawned by `HoleResidents`), instead of the old iron golem.
+  - The Militia mobs now wear the panel's suits (the wiki's Militia page, "TheMilitia.jpg"): a pale, bulky suit under a
+    rounded cowl; a boxy helmet with a box on its crown, dark goggles and a grilled respirator; corrugated hoses from
+    under the helmet down the chest; a big black number on chest and back (15, 2 and 8 among them); rubber boots and
+    gloves. `MilitiaModel` (humanoid parts, whole-pixel cubes, 128x64) and `tools/art/author_militia.py`.
+    [INTERPRETATION] The ranks differ only in small marks, so a squad reads as the panel's uniform mass: the captain's
+    crown box and armbands are black, hunters wear leather gloves, the Old Guard's suits are the grimiest, reformists
+    wear a green-cross armband. Every armed rank carries the new Militia Spear (an iron sword's bite, slower), a skull
+    impaled under its blade [CANON]; it has its own flat icon in the inventory. The wearable Militia masks, coats and
+    trousers keep the old look for now.
+  - Fixed on the way: the En Family goons borrowed the Militia's model layer; with the suit model the game's resource
+    load failed ("Can't find part ear"). The goons now have their own player-shaped layer.
+  - Tour: `-Pqa_mode=hole:GUARD_POST`. Views: shopfront, gate, yard, desk, cell, lockers, lookout. The walk goes in at
+    the gate, across the yard, in at the door, past the desk to the stair, up to the bunk room, and down again; the
+    tour checks the Militia (two or more, a captain among them) and the three skulls. The first run toured two posts
+    (residential 27x19, derelict 20x25) and passed all 31 checks; after the fixes to the dummies, the desk and the yard
+    camera, the second found only the residential one in its search and passed all 11. Evidence:
+    `docs/evidence/hole/guard/`. `-Pqa_mode=militia` now also takes a close shot and the spear in the player's hand.
+  - The landmark list is done.
