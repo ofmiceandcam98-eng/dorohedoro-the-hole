@@ -292,13 +292,17 @@ function coat(name) {
   });
 }
 
-for (const name of RANKS) {
-  armourLayer1(name).save(ARMOR(`militia_${name}_layer_1`));
-  headgear(name).save(ICON(`militia_${name}_mask`));
-  coat(name).save(ICON(`militia_${name}_coat`));
+// The Militia's own wearables follow their suits now (tools/art/author_militia.py, 2026-12-03); the old gear is drawn
+// only into a preview folder. The Cross-Eyes' jacket is still this file's.
+if (preview) {
+  for (const name of RANKS) {
+    armourLayer1(name).save(ARMOR(`militia_${name}_layer_1`));
+    headgear(name).save(ICON(`militia_${name}_mask`));
+    coat(name).save(ICON(`militia_${name}_coat`));
+  }
+  trousersLayer2().save(ARMOR('militia_trousers_layer_2'));
+  icon(LEGS, R.trousers, (img) => { for (let x = 3; x <= 12; x++) img.px(x, 2, R.strap[x % 2]); img.px(7, 2, R.iron[1]); img.px(8, 2, R.iron[1]); }).save(ICON('militia_trousers'));
 }
-trousersLayer2().save(ARMOR('militia_trousers_layer_2'));
-icon(LEGS, R.trousers, (img) => { for (let x = 3; x <= 12; x++) img.px(x, 2, R.strap[x % 2]); img.px(7, 2, R.iron[1]); img.px(8, 2, R.iron[1]); }).save(ICON('militia_trousers'));
 const ce = crossEyesLayer1();
 ce.out.save(ARMOR('cross_eyes_layer_1'));
 icon(CHEST, ce.JKT, (img) => {
@@ -306,4 +310,4 @@ icon(CHEST, ce.JKT, (img) => {
   img.px(7, 6, ce.SCARF[1]); img.px(8, 6, ce.SCARF[2]);
   img.px(2, 4, ce.CE_RED); img.px(3, 4, ce.CE_RED); img.px(4, 4, ce.CE_RED);
 }).save(ICON('cross_eyes_jacket'));
-console.log('wrote', RANKS.length * 2 + 2, 'wearable icons and', RANKS.length + 2, 'armour layers');
+console.log(preview ? 'wrote the old militia wearables and the Cross-Eyes jacket' : 'wrote the Cross-Eyes jacket');

@@ -425,8 +425,7 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     [INTERPRETATION] The ranks differ only in small marks, so a squad reads as the panel's uniform mass: the captain's
     crown box and armbands are black, hunters wear leather gloves, the Old Guard's suits are the grimiest, reformists
     wear a green-cross armband. Every armed rank carries the new Militia Spear (an iron sword's bite, slower), a skull
-    impaled under its blade [CANON]; it has its own flat icon in the inventory. The wearable Militia masks, coats and
-    trousers keep the old look for now.
+    impaled under its blade [CANON]; it has its own flat icon in the inventory.
   - Fixed on the way: the En Family goons borrowed the Militia's model layer; with the suit model the game's resource
     load failed ("Can't find part ear"). The goons now have their own player-shaped layer.
   - Tour: `-Pqa_mode=hole:GUARD_POST`. Views: shopfront, gate, yard, desk, cell, lockers, lookout. The walk goes in at
@@ -435,4 +434,32 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     (residential 27x19, derelict 20x25) and passed all 31 checks; after the fixes to the dummies, the desk and the yard
     camera, the second found only the residential one in its search and passed all 11. Evidence:
     `docs/evidence/hole/guard/`. `-Pqa_mode=militia` now also takes a close shot and the spear in the player's hand.
+- 2026-12-03 (later): the Militia wearables redrawn as the suits, and the spear's animation.
+  - At the owner's word ("Yes, redraw them") the wearable Militia gear is the mobs' suit: each rank's helmet (the
+    "mask", now "Suit Helmet") and suit (the "coat", now "Suit") render on `MilitiaModel`'s own armour layer
+    (`MilitiaWearables`, `createArmorLayer`: the same helmet, cowl, hoses and body, the sleeves standing just off a
+    player's wide or slim arms), drawn by `author_militia.py` with the rank's numbers and marks; the trousers are vanilla
+    leggings drawn as the suit's pale legs and rubber boots. New icons: the helmet with its goggles and respirator, the
+    suit with its number, the trousers with their boots. `gen-militia.mjs` writes the old gear to a preview folder only.
+  - The spear's animation ("we are gonna have to make an animation for the spears"):
+    - Fixed: the Militia never drew any blow at all. A plain `PathfinderMob` never advances its swing (only monsters
+      and players do), so their attacks landed with the arm still; `MilitiaMemberEntity.aiStep` now does.
+    - In a fight a member stands bladed: shoulders turned so the off side leads, the spear level at the hip, tip
+      forward, the leading hand forward on the shaft; each blow is a stab, both hands driving the shaft forward while
+      the shoulders square (`MilitiaModel.setupAnim`). [INTERPRETATION] At rest the spear stays upright, as in the panel.
+    - The player's spear is a `MilitiaSpearItem`: it still strikes like a slower sword; held down (use) it is drawn back
+      over the shoulder as a trident is (vanilla's spear arm pose and first-person wind-up), and let go after half a
+      second it stabs the first living thing along the look within five blocks, for the blow's damage plus two (a
+      three-quarter-second cooldown). [AU] The draw-and-stab is ours.
+    - The item model follows the pose (`dorohedoro:spear_pose`, `MilitiaSpearPose`): upright at rest, level in a
+      member's guard (`militia_spear_lowered`), overhead while drawn (`militia_spear_raised`, sitting as vanilla's drawn
+      trident does; its first-person turn was fitted so the tip points just right of the crosshair, the shaft running
+      back to the lower right corner).
+  - QA: `-Pqa_mode=spear` (new): three members in profile and from the front, at rest, in guard and mid-thrust; the
+    player's draw in first and third person; a stab at a husk four and a half blocks off (passed: 20 -> 11.1 health),
+    and vanilla's trident drawn the same way for comparison. `-Pqa_mode=wearables`: the five suits and the trousers on
+    armour stands, front and back, and the icons. Evidence: `docs/evidence/militia/spear/`,
+    `docs/evidence/militia/wearables/`.
+  - Not yet seen: the Militia stabbing in a real fight (the feud mode checks they fight, not how it looks), and the En
+    Family goons and the Cast, which are also plain `PathfinderMob`s and so may also swing without a stroke.
   - The landmark list is done.

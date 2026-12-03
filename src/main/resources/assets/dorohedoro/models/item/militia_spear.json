@@ -22,5 +22,19 @@
         "layer0": "dorohedoro:item/militia_spear_icon"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "dorohedoro:spear_pose": 0.5
+      },
+      "model": "dorohedoro:item/militia_spear_lowered"
+    },
+    {
+      "predicate": {
+        "dorohedoro:spear_pose": 1.0
+      },
+      "model": "dorohedoro:item/militia_spear_raised"
+    }
+  ]
 }

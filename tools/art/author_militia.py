@@ -352,14 +352,188 @@ def spear_held():
     }
 
 
-def spear_model():
-    """The item: the held model in the hands, the flat icon in the inventory, on the ground and in frames."""
-    flat = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'dorohedoro:item/militia_spear_icon'}}
+def spear_variant(parent, tilt, along, first=None):
+    """A held pose of the spear: the held model turned by {@code tilt} degrees about x (the hand's pitch, so the shaft
+    lies level) and slid {@code along} pixels toward its tip, so the hand grips it a third of the way up."""
+    import math
+    t = math.radians(tilt)
+    move = [0, round(along * math.cos(t), 2), round(along * math.sin(t), 2)]
+    third = {'rotation': [tilt, 0, 0], 'translation': move, 'scale': [0.85, 0.85, 0.85]}
+    display = {'thirdperson_righthand': third, 'thirdperson_lefthand': third}
+    if first:
+        # First person, mirrored for the left hand.
+        r, t = first
+        display['firstperson_righthand'] = {'rotation': r, 'translation': t, 'scale': [0.45, 0.45, 0.45]}
+        display['firstperson_lefthand'] = {'rotation': [r[0], -r[1], -r[2]], 'translation': [-t[0], t[1], t[2]],
+                                           'scale': [0.45, 0.45, 0.45]}
+    return {'parent': parent, 'display': display}
+
+
+FLAT = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'dorohedoro:item/militia_spear_icon'}}
+
+
+def separate(held):
+    """The item as the game sees it: the held model in the hands, the flat icon in the inventory, on the ground, in frames."""
+    return {'loader': 'neoforge:separate_transforms', 'base': {'parent': 'dorohedoro:item/' + held},
+            'perspectives': {'gui': FLAT, 'ground': FLAT, 'fixed': FLAT}}
+
+
+def spear_models():
+    """Every model file of the spear: upright at rest, level in a member's guard (MilitiaModel.GUARD, -0.9 rad), over
+    the shoulder while a player draws it (the arm straight up). The pose comes from dorohedoro:spear_pose."""
+    top = separate('militia_spear_held')
+    top['overrides'] = [{'predicate': {'dorohedoro:spear_pose': 0.5}, 'model': 'dorohedoro:item/militia_spear_lowered'},
+                        {'predicate': {'dorohedoro:spear_pose': 1.0}, 'model': 'dorohedoro:item/militia_spear_raised'}]
     return {
-        'loader': 'neoforge:separate_transforms',
-        'base': {'parent': 'dorohedoro:item/militia_spear_held'},
-        'perspectives': {'gui': flat, 'ground': flat, 'fixed': flat},
+        'militia_spear': top,
+        'militia_spear_held': spear_held(),
+        'militia_spear_lowered': separate('militia_spear_lowered_held'),
+        'militia_spear_lowered_held': spear_variant('dorohedoro:item/militia_spear_held', -51.57, 6),
+        'militia_spear_raised': separate('militia_spear_raised_held'),
+        # First person the draw (vanilla's trident wind-up) would throw the head up into the eye: turned instead so the
+        # tip points ahead just right of the crosshair, the shaft running back to the lower right corner (fitted against
+        # ItemInHandRenderer's SPEAR transform).
+        'militia_spear_raised_held': spear_variant('dorohedoro:item/militia_spear_held', -180, 6, ([0, -60, 15], [2, -3, -6])),
     }
+
+
+# ------------------------------------------------------------------------------------------------- the wearables
+# The masks and coats wear the suit's own model (MilitiaWearables) and so its own sheet: each rank's first suit is its
+# armour layer. The trousers keep vanilla's leggings shape (64x32), drawn as the suit's legs and boots.
+
+LEG_FACES = faces(0, 16, 4, 12, 4)
+WAIST = faces(16, 16, 8, 12, 4)
+
+
+def trousers():
+    sh = Sheet(64, 32)
+    shade(sh, LEG_FACES, SUIT, 71, 0.04)
+    for name in ('right', 'front', 'left', 'back'):
+        x, y, w, h = LEG_FACES[name]
+        for j in range(8, 12):
+            for i in range(w):
+                sh.px(x + i, y + j, RUBBER[0 if hsh(x + i, y + j, 72) < 0.75 else 1])
+        for i in range(w):
+            sh.px(x + i, y + 7, RUBBER[0])
+    x, y, w, h = LEG_FACES['bottom']
+    for j in range(h):
+        for i in range(w):
+            sh.px(x + i, y + j, RUBBER[2])
+    # The waist: the suit's lower rows under the coat, its seam.
+    for name in ('right', 'front', 'left', 'back'):
+        x, y, w, h = WAIST[name]
+        for j in range(7, 12):
+            for i in range(w):
+                sh.px(x + i, y + j, SUIT[1] if hsh(x + i, y + j, 73) < 0.9 else SUIT[2])
+        for i in range(w):
+            sh.px(x + i, y + 11, SUIT[3])
+    return sh.img
+
+
+# Icons, 16x16, in vanilla's armour silhouettes: a dark outline, lit from the top left. Keys: k outline, s suit light,
+# S suit, d suit shadow, H helmet, h helmet shade, C crown box, L lens, l glint, R respirator frame, r slot, O hose,
+# o hose shade, B boot, b boot shade, N the number's ink.
+MASK_ICON = [
+    '................',
+    '.....kkkkkk.....',
+    '.....kCCCCk.....',
+    '..kkkkkkkkkkkk..',
+    '..kHHHHHHHHHHk..',
+    '..khhhhhhhhhhk..',
+    '..kHlLHHHHlLHk..',
+    '..kHLLHHHHLLHk..',
+    '..kHHHHHHHHHHk..',
+    '..kHHHRRRRHHHk..',
+    '..kHHHRrrRHHHk..',
+    '..kHHHRRRRHHhk..',
+    '..kkOkkkkkkOkk..',
+    '...kOk....kOk...',
+    '...kok....kok...',
+    '...kkk....kkk...',
+]
+COAT_ICON = [
+    '................',
+    '.kkkkk....kkkkk.',
+    'kSsssskkkksssSdk',
+    'ksSSSSSSSSSSSSdk',
+    'ksSOSSSSSSSSOSdk',
+    'kssOSSSSSSSSOSdk',
+    'kkkoSSSSSSSSokkk',
+    '..ksSSSSSSSSdk..',
+    '..ksSSSSSSSSdk..',
+    '..ksSSSSSSSSdk..',
+    '..ksSSSSSSSSdk..',
+    '..ksSSSSSSSSdk..',
+    '..ksSSSSSSSSdk..',
+    '..ksSSSSSSSSdk..',
+    '..kddddddddddk..',
+    '..kkkkkkkkkkkk..',
+]
+LEGS_ICON = [
+    '................',
+    '..kkkkkkkkkkkk..',
+    '..ksssssssssdk..',
+    '..ksSSSSSSSSdk..',
+    '..ksSSSkkSSSdk..',
+    '..ksSSk..kSSdk..',
+    '..ksSSk..kSSdk..',
+    '..ksSSk..kSSdk..',
+    '..ksSdk..ksSdk..',
+    '..ksSdk..ksSdk..',
+    '..kBBBk..kBBBk..',
+    '..kBBbk..kBBbk..',
+    '..kBBbk..kBBbk..',
+    '..kBBbk..kBBbk..',
+    '..kkkkk..kkkkk..',
+    '................',
+]
+
+
+def paint(rows, keys):
+    sh = Sheet(16, 16)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                sh.px(x, y, keys[ch])
+    return sh
+
+
+def icon_keys(rank):
+    cloth = GRIMY if rank == 'old_guard' else SUIT
+    return {'k': hx('#2b2826'), 's': cloth[0], 'S': cloth[1], 'd': cloth[3], 'H': HELM[1], 'h': HELM[2],
+            'C': BLACK[0] if rank == 'captain' else HELM[0], 'L': LENS[1], 'l': LENS[0], 'R': FRAME[0], 'r': RUBBER[2],
+            'O': HOSE[1], 'o': HOSE[2], 'B': RUBBER[0], 'b': RUBBER[1], 'N': INK}
+
+
+def mask_icon(rank):
+    return paint(MASK_ICON, icon_keys(rank)).img
+
+
+def coat_icon(rank):
+    sh = paint(COAT_ICON, icon_keys(rank))
+    n = str(NUMBERS[rank][0])
+    width = len(n) * 3 + len(n) - 1
+    x0 = 3 + (10 - width + 1) // 2
+    for k, ch in enumerate(n):
+        for j, row in enumerate(DIGITS[ch]):
+            for i, bit in enumerate(row):
+                if bit == '1':
+                    sh.px(x0 + k * 4 + i, 8 + j, INK)
+    # The rank's marks on the sleeves: the captain's black bands, a reformist's green cross, a hunter's leather.
+    if rank == 'captain':
+        for x in (1, 2, 13, 14):
+            sh.px(x, 4, BLACK[0])
+    elif rank == 'reformist':
+        sh.px(2, 4, GREEN)
+        sh.px(13, 4, GREEN)
+    elif rank == 'hunter':
+        for x in (1, 2, 13, 14):
+            sh.px(x, 5, LEATHER[0])
+    return sh.img
+
+
+def legs_icon():
+    return paint(LEGS_ICON, icon_keys('volunteer')).img
 
 
 def save(img, rel):
@@ -375,9 +549,15 @@ def main():
             img = suit(rank, f)
             save(img, os.path.join('textures', 'entity', 'militia', f'{rank}_{f}.png'))
             sheet.paste(img, (ri * 128, f * 64))
+    for rank in RANKS:
+        save(suit(rank, 0), os.path.join('textures', 'models', 'armor', f'militia_{rank}_layer_1.png'))
+        save(mask_icon(rank), os.path.join('textures', 'item', f'militia_{rank}_mask.png'))
+        save(coat_icon(rank), os.path.join('textures', 'item', f'militia_{rank}_coat.png'))
+    save(trousers(), os.path.join('textures', 'models', 'armor', 'militia_trousers_layer_2.png'))
+    save(legs_icon(), os.path.join('textures', 'item', 'militia_trousers.png'))
     save(spear(), os.path.join('textures', 'item', 'militia_spear.png'))
     save(icon(), os.path.join('textures', 'item', 'militia_spear_icon.png'))
-    for name, model in (('militia_spear', spear_model()), ('militia_spear_held', spear_held())):
+    for name, model in spear_models().items():
         dest = os.path.join(OUT, name + '.json') if OUT else os.path.join(ASSETS, 'models', 'item', name + '.json')
         with open(dest, 'w', newline='\n', encoding='utf-8') as fh:
             fh.write(json.dumps(model, indent=2) + '\n')

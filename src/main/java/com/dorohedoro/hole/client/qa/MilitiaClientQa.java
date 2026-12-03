@@ -307,6 +307,140 @@ final class MilitiaClientQa {
         }
     }
 
+    // ---- -Pqa_mode=spear: the spear's poses. Three members side by side (at rest, in guard, mid-thrust) in profile and
+    // from the front; then the player draws the spear back (first and third person) and lets go to stab a husk 4 blocks
+    // off, which must be hurt.
+
+    private static float huskHealth;
+
+    static void spear(Minecraft mc, int t) {
+        var server = mc.getSingleplayerServer();
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamerule doDaylightCycle false");
+            command(mc, "gamerule doWeatherCycle false");
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "weather clear");
+            command(mc, "time set 6000");
+            command(mc, "gamemode spectator @a");
+            mc.options.hideGui = true;
+            bx = (int) Math.floor(ClientQa.home.x);
+            bz = (int) Math.floor(ClientQa.home.z);
+            my = (int) Math.floor(ClientQa.home.y) + 30;
+        } else if (t == 60 && server != null) {
+            // In profile: in a row along x, facing east, five apart so the spears clear each other.
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:polished_andesite", bx - 9, my, bz - 10, bx + 9, my, bz + 4));
+            line(mc, server, 5, -90);
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 5", bx + 0.5, my + 1.9, bz + 9.5));
+        } else if (t == 70 || t == 143) {
+            guard(server);
+        } else if (t == 120) {
+            shot(mc, "spear-profile-guard");
+        } else if (t == 130 || t == 200) {
+            thrust(mc);
+        } else if (t == 133) {
+            shot(mc, "spear-profile-thrust");
+            // From the front: three apart along x, facing south.
+            line(mc, server, 3, 0);
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 155 10", bx + 3.5, my + 2.4, bz + 6.5));
+        } else if (t == 190) {
+            shot(mc, "spear-front-guard");
+        } else if (t == 203) {
+            shot(mc, "spear-front-thrust");
+            // The player's turn: a husk (it does not burn) behind them, so the draw is shot facing open ground first.
+            mc.options.hideGui = false;
+            command(mc, "kill @e[type=dorohedoro:militia_member]");
+            command(mc, "gamemode creative @a");
+            command(mc, "clear @a");
+            command(mc, "give @a dorohedoro:militia_spear");
+            command(mc, String.format(Locale.ROOT, "summon minecraft:husk %d.5 %d %d.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f]}", bx, my + 1, bz - 9));
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 0", bx + 0.5, my + 1.0, bz - 4.5));
+        } else if (t == 230) {
+            mc.gui.getChat().clearMessages(false);
+        } else if (t == 250) {
+            mc.options.keyUse.setDown(true);
+        } else if (t == 275) {
+            shot(mc, "spear-draw-first");
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        } else if (t == 290) {
+            shot(mc, "spear-draw-third");
+        } else if (t == 295) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            boolean drawing = mc.player != null && mc.player.isUsingItem();
+            log((drawing ? "PASS" : "FAIL") + " spear_draws_while_held: using " + drawing);
+            mc.options.keyUse.setDown(false);
+        } else if (t == 300 && server != null) {
+            // Turn on the husk (four and a half blocks off), draw, let go.
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 0", bx + 0.5, my + 1.0, bz - 4.5));
+            server.execute(() -> {
+                var husks = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, box());
+                huskHealth = husks.isEmpty() ? -1 : husks.get(0).getHealth();
+            });
+        } else if (t == 325) {
+            mc.options.keyUse.setDown(true);
+        } else if (t == 345) {
+            mc.options.keyUse.setDown(false);
+        } else if (t == 370 && server != null) {
+            server.execute(() -> {
+                var husks = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, box());
+                float now = husks.isEmpty() ? -1 : husks.get(0).getHealth();
+                log((huskHealth > 0 && now < huskHealth ? "PASS" : "FAIL") + " spear_stab_reaches_four_blocks: husk " + huskHealth + " -> " + now);
+            });
+        } else if (t == 375) {
+            // Vanilla's trident drawn the same way, for comparison: the spear's raised pose must sit as the trident does.
+            command(mc, "clear @a");
+            command(mc, "give @a minecraft:trident");
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 0", bx + 0.5, my + 1.0, bz - 4.5));
+        } else if (t == 395) {
+            mc.gui.getChat().clearMessages(false);
+            mc.options.keyUse.setDown(true);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        } else if (t == 415) {
+            shot(mc, "spear-trident-third");
+        } else if (t == 425) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.keyUse.setDown(false);
+        } else if (t == 440) {
+            log("spear look-check complete, quitting");
+            mc.stop();
+        }
+    }
+
+    /** Three members in a row along x, {@code gap} apart, facing {@code yaw}: at rest, in guard, in guard (to thrust). */
+    private static void line(Minecraft mc, net.minecraft.server.MinecraftServer server, int gap, int yaw) {
+        command(mc, "kill @e[type=dorohedoro:militia_member]");
+        String[] ranks = {"volunteer", "captain", "hunter"};
+        for (int i = 0; i < 3; i++) {
+            command(mc, String.format(Locale.ROOT,
+                    "summon dorohedoro:militia_member %d.5 %d %d.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[%df,0f],Rank:\"%s\",Face:%d}",
+                    bx + (i - 1) * gap, my + 1, bz, yaw, ranks[i], i));
+        }
+    }
+
+    /** Put the middle and eastern members into their guard (once the summons have landed). */
+    private static void guard(net.minecraft.server.MinecraftServer server) {
+        if (server != null) server.execute(() -> {
+            for (var m : members(server)) if (m.getX() > bx - 0.5) m.setAggressive(true);
+        });
+    }
+
+    /** Start the third member's blow on this client, so the frame a few ticks on is mid-thrust. */
+    private static void thrust(Minecraft mc) {
+        if (mc.level == null) return;
+        for (var m : mc.level.getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box())) {
+            if (m.getX() > bx + 1.5) m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        }
+    }
+
+    private static java.util.List<com.dorohedoro.hole.entity.MilitiaMemberEntity> members(net.minecraft.server.MinecraftServer server) {
+        return server.overworld().getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box());
+    }
+
+    private static net.minecraft.world.phys.AABB box() {
+        return new net.minecraft.world.phys.AABB(bx - 8, my - 2, bz - 12, bx + 8, my + 6, bz + 6);
+    }
+
     // ---- -Pqa_mode=feud: a militia volunteer and a Cross-Eye on one platform must go for each other unprovoked. ----
 
     private static boolean militiaTargeted, gangTargeted;

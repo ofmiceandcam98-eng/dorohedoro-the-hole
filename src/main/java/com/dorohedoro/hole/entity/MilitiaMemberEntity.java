@@ -123,6 +123,16 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
         builder.define(FACE, 0);
     }
 
+    /**
+     * Advance the arm's swing, as monsters and players do (a plain {@code PathfinderMob} never does, so its blows land
+     * with no stroke drawn): the swing is the spear's thrust in {@code MilitiaModel}.
+     */
+    @Override
+    public void aiStep() {
+        updateSwingTime();
+        super.aiStep();
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));

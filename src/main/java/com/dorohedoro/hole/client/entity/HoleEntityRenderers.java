@@ -12,6 +12,8 @@ public final class HoleEntityRenderers {
         modBus.addListener(HoleEntityRenderers::renderers);
         modBus.addListener(HoleEntityRenderers::layers);
         CastMaskModel.register(modBus);
+        MilitiaWearables.register(modBus);
+        MilitiaSpearPose.register(modBus);
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {

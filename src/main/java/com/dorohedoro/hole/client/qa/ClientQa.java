@@ -137,6 +137,10 @@ public final class ClientQa {
             MilitiaClientQa.script(mc, t);
             return;
         }
+        if ("spear".equals(MODE)) {
+            MilitiaClientQa.spear(mc, t);
+            return;
+        }
         if ("feud".equals(MODE)) {
             MilitiaClientQa.feud(mc, t);
             return;
