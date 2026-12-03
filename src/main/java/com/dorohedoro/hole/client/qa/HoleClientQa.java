@@ -15,6 +15,7 @@ import com.dorohedoro.hole.worldgen.city.Rect;
 import com.dorohedoro.hole.worldgen.hole.HoleApartment;
 import com.dorohedoro.hole.worldgen.hole.HoleDepartmentStore;
 import com.dorohedoro.hole.worldgen.hole.HoleTortureSquare;
+import com.dorohedoro.hole.worldgen.hole.HoleShrineGate;
 import com.dorohedoro.hole.worldgen.hole.HoleHospital;
 import com.dorohedoro.hole.worldgen.hole.HoleManor;
 import com.dorohedoro.hole.worldgen.hole.HoleHungryBug;
@@ -54,7 +55,7 @@ final class HoleClientQa {
     /** The types built so far, in tour order. */
     private static final LotType[] BUILT = {LotType.TENEMENT, LotType.SHOP, LotType.WAREHOUSE, LotType.FACTORY, LotType.CLINIC,
             LotType.APARTMENT, LotType.HUNGRY_BUG, LotType.HOSPITAL, LotType.RESEARCH_MANOR, LotType.DEPARTMENT_STORE,
-            LotType.TORTURE_SQUARE};
+            LotType.TORTURE_SQUARE, LotType.MIGIMARU_GATE};
 
     /** One building found: its lot, its frame (as {@code HoleBuildings} builds it) and its ground y. */
     private record Site(Lot lot, TownFrame f, int y) {
@@ -80,6 +81,7 @@ final class HoleClientQa {
             case RESEARCH_MANOR -> new String[]{"shopfront", "garden", "genkan", "hall", "study", "kitchen", "maze", "lab", "door", "jonson"};
             case DEPARTMENT_STORE -> new String[]{"shopfront", "forecourt", "market", "noodles", "goods", "cinema", "office", "sump", "rooftop", "yard"};
             case TORTURE_SQUARE -> new String[]{"shopfront", "gate", "home", "mound", "dugout", "outfield", "fence", "overhead"};
+            case MIGIMARU_GATE -> new String[]{"shopfront", "plaque", "approach", "statue", "pagoda", "shrine", "estate", "tents", "back"};
             default -> new String[0];
         };
         String[] all = new String[OUTSIDE.length + inside.length];
@@ -160,19 +162,22 @@ final class HoleClientQa {
             log("hole: Jonson's manor at " + home.centerX() + ", " + home.centerZ());
         }
         if (types.contains(LotType.HOSPITAL) || types.contains(LotType.RESEARCH_MANOR) || types.contains(LotType.DEPARTMENT_STORE)
-                || types.contains(LotType.TORTURE_SQUARE)) {
+                || types.contains(LotType.TORTURE_SQUARE) || types.contains(LotType.MIGIMARU_GATE)) {
             hospitalStoreys = HoleHospital.storeys(plan.settings.maxFloors());
             int rx = Math.floorDiv(Math.floorDiv(hx, CityPlan.LINE_PITCH), CityPlan.LANDMARK_REGION);
             int rz = Math.floorDiv(Math.floorDiv(hz, CityPlan.LINE_PITCH), CityPlan.LANDMARK_REGION);
-            for (int i = rx - 2; i <= rx + 2; i++)
-                for (int j = rz - 2; j <= rz + 2; j++) {
+            // The gateway stands only on the city's east side, one landmark region in twelve or so: look further.
+            int reach = types.contains(LotType.MIGIMARU_GATE) ? 5 : 2;
+            for (int i = rx - reach; i <= rx + reach; i++)
+                for (int j = rz - reach; j <= rz + reach; j++) {
                     CityPlan.LandmarkSite site = plan.landmarkSite(i, j);
                     if (site.type() != LotType.HOSPITAL && site.type() != LotType.RESEARCH_MANOR && site.type() != LotType.DEPARTMENT_STORE
-                            && site.type() != LotType.TORTURE_SQUARE
+                            && site.type() != LotType.TORTURE_SQUARE && site.type() != LotType.MIGIMARU_GATE
                             || !types.contains(site.type())) continue;
                     // The sea takes some landmark sites at the city's edge: nothing is built there to tour.
                     var a = plan.superblock(site.blockI(), site.blockJ()).area();
                     if (plan.oceanDepthAt(a.centerX(), a.centerZ()) > 0) continue;
+                    if (site.type() == LotType.MIGIMARU_GATE) log("hole: gateway site in region " + i + ", " + j + " at " + a.centerX() + ", " + a.centerZ() + ", superblock " + a.width() + "x" + a.depth());
                     for (Lot l : plan.superblock(site.blockI(), site.blockJ()).lots()) lots.putIfAbsent(l.rect(), l);
                 }
         }
@@ -231,6 +236,7 @@ final class HoleClientQa {
             case RESEARCH_MANOR -> HoleManor.fits(w, d);
             case DEPARTMENT_STORE -> HoleDepartmentStore.fits(w, d);
             case TORTURE_SQUARE -> HoleTortureSquare.fits(w, d);
+            case MIGIMARU_GATE -> HoleShrineGate.fits(w, d);
             default -> false;
         };
     }
@@ -409,6 +415,22 @@ final class HoleClientQa {
                 };
                 return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
             }
+            case MIGIMARU_GATE -> {
+                // Drawn from the viewer's left, as the store.
+                int px = HoleShrineGate.PX, pz = HoleShrineGate.PZ, sx = HoleShrineGate.SX, sz = HoleShrineGate.SZ;
+                double[][] pair = switch (view) {
+                    case "shopfront" -> new double[][]{{19.5, 0.5, -16.5}, {19, 12, 8}};
+                    case "plaque" -> new double[][]{{19.5, 3.1, -4.5}, {19, 15, 6}};
+                    case "approach" -> new double[][]{{17.5, 0.2, 9.5}, {19, 7, 34}};
+                    case "statue" -> new double[][]{{22.5, 0.5, sz + 3.5}, {sx, 9, sz}};
+                    case "pagoda" -> new double[][]{{20.5, 0.5, pz + 1.5}, {px, 8, pz}};
+                    case "shrine" -> new double[][]{{px - 2.5, 1.1, pz - 1.5}, {px + 2, 2, pz + 1}};
+                    case "estate" -> new double[][]{{16.5, 0.5, 10.5}, {6, 2, 13.5}};
+                    case "tents" -> new double[][]{{12.5, 0.5, 29.5}, {5, 1.5, 24}};
+                    default -> new double[][]{{20.5, 0.5, 43.5}, {19, 10, 6}};
+                };
+                return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
+            }
             case WAREHOUSE, FACTORY -> {
                 int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
                 return switch (view) {
@@ -497,6 +519,15 @@ final class HoleClientQa {
                 for (int[] p : pts) p[0] = w - 1 - p[0];
                 yield pts;
             }
+            case MIGIMARU_GATE -> {
+                // The street, under the three torii and on to the alley behind; back to the pagoda's shrine room, the
+                // statue's foot, the estate agent's, the tent booth. Mirrored cells.
+                int px = HoleShrineGate.PX, pz = HoleShrineGate.PZ;
+                int[][] pts = {{19, 0, -2}, {19, 0, 3}, {19, 0, 14}, {19, 0, 26}, {19, 0, 38}, {19, 0, 44}, {px - 5, 0, pz},
+                        {px - 1, 1, pz + 1}, {30, 0, 12}, {10, 0, 18}, {9, 0, 23}};
+                for (int[] p : pts) p[0] = w - 1 - p[0];
+                yield pts;
+            }
             default -> new int[][]{{w / 2, 0, -2}};
         };
     }
@@ -539,6 +570,7 @@ final class HoleClientQa {
         }
         if (s.type() == LotType.DEPARTMENT_STORE) return s.y() + HoleDepartmentStore.ROOF + HoleDepartmentStore.H;
         if (s.type() == LotType.TORTURE_SQUARE) return s.y() + 8;
+        if (s.type() == LotType.MIGIMARU_GATE) return s.y() + HoleShrineGate.KASAGI + 2;
         if (s.type() == LotType.HOSPITAL) {
             // The ridge of the gable.
             int x = f.worldX(f.w() / 2, HoleHospital.BD / 2), z = f.worldZ(f.w() / 2, HoleHospital.BD / 2), top = s.y() + 20;
@@ -648,6 +680,24 @@ final class HoleClientQa {
                 want.remove(v.getVillagerData().getProfession());
             }
             log((want.isEmpty() ? "PASS" : "FAIL") + " " + tag + "_residents: " + vs.size() + " villager(s), missing " + want + ":" + at);
+        }
+        if (s.type() == LotType.MIGIMARU_GATE) {
+            // The dead on the torii, and the plaque's glyph.
+            int n = 0;
+            var corpse = com.dorohedoro.hole.registry.ModBlocks.HUNG_CORPSE.get();
+            for (int x = f.minX(); x <= f.maxX(); x++)
+                for (int z = f.minZ(); z <= f.maxZ(); z++)
+                    for (int y = s.y(); y < s.y() + 26; y++) {
+                        BlockState st = level.getBlockState(new BlockPos(x, y, z));
+                        if (st.is(corpse) && st.getValue(com.dorohedoro.hole.world.HungCorpseBlock.KIND).top()) n++;
+                    }
+            log((n == 12 ? "PASS" : "FAIL") + " " + tag + "_corpses: " + n + " of 12");
+            int glyph = 0;
+            for (int x = f.minX(); x <= f.maxX(); x++)
+                for (int z = f.minZ(); z <= f.maxZ(); z++)
+                    for (int y = s.y() + 10; y < s.y() + 24; y++)
+                        if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.BLACK_TERRACOTTA)) glyph++;
+            log((glyph == 21 ? "PASS" : "FAIL") + " " + tag + "_plaque: " + glyph + " of 21 glyph blocks");
         }
         if (s.type() == LotType.TORTURE_SQUARE) {
             // The corpses on the fence and the gallows: each one's top half.

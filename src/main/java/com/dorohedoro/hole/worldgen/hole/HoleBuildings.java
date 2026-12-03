@@ -100,6 +100,11 @@ public final class HoleBuildings {
                 HoleTortureSquare.paint(c, plan, frame, lot);
                 return true;
             }
+            case MIGIMARU_GATE -> {
+                if (!HoleShrineGate.fits(w, d)) return false;
+                HoleShrineGate.paint(c, frame, lot);
+                return true;
+            }
             default -> {
                 return false;
             }

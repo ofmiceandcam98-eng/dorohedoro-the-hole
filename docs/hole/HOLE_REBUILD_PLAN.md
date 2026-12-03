@@ -321,3 +321,45 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
   - Datagen fails on a missing loot table for `sorcerers_door` (not from this change), so the `square` chest table is
     written by hand in the generated format, and `hung_corpse`'s loot is in `src/main/resources` like `hung_meat`'s.
   - Next: the shrine gateway hung with corpses, then the Neighborhood Council and the guard post.
+- 2026-12-03: the entrance of Migimaru-Hole (`HoleShrineGate`, the `MIGIMARU_GATE` landmark), from the manga's
+  establishing panel (volume 1, chapter 6) and the panels round it, and the wiki's Migimaru-Hole page.
+  - [CANON] A town on the right side of the Hole, like the rest but with more corpses about; its entrance is a huge
+    shrine gateway with corpses hanging over it.
+  - [CANON panel] A paved way under a row of torii: the first huge, its pillars round logs bound with bands, a great
+    capped top beam, and a round plaque bearing 右 (migi, "right") between the beams; the gates behind lean and are
+    broken. Bodies hang from the beams. A tall hooded statue stands by the road on the right with a pagoda behind it;
+    a drugstore board (ドラッグストア 薬師如来) and shacks line the way, and severed heads lie in front of an estate
+    agent's (不動産) shutter.
+  - Built:
+    - The great torii: round pillars of dark oak bound with rusted bands on stone-slab feet, the tie beam and the top
+      beam with upturned ends, and the plaque, a white disc rimmed in planks with 右 drawn in 21 blocks of black
+      terracotta. Six corpses hang from it on chains (the `hung_corpse` block). [INTERPRETATION] Streaks of faded red
+      lacquer in the logs.
+    - The second torii on square pillars, its top beam sagging, a board signed 右丸 / ホール, four corpses. The third
+      snapped: its right pillar broken off, half its top beam left, the rest fallen across the back of the lot, two
+      corpses.
+    - The way: stone-brick and andesite paving in worn courses with gravel and mud breaking through, dirt and mud to
+      either side. [RECON] Stone lanterns in pairs along it, one broken.
+    - The statue: a pedestal, a robe whose hem spreads over it, sleeves to hands folded at the chest, sloping shoulders,
+      and a deep hood in darker stone, draped down the back, its cowl over a face lost in shadow. Candles and a pot on
+      the pedestal. [INTERPRETATION] The darker hood (the panel is inked).
+    - The pagoda: five storeys stepping in under tiled eaves, a few tiles gone, on a stone platform, the spire with a
+      chain and rod. [RECON] Its ground storey is a shrine room: an altar with an urn, candles and a skull.
+    - The estate agent's: a rusted sheet hut with a painted shutter, the 不動産 board and its slogans, and heads on the
+      mud in front. [RECON] A desk inside.
+    - [CANON: Migimaru's camp site lets tents] [RECON] A booth letting tents (受付 / 貸テント), with a campfire and stools.
+    - The drugstore's board on two posts at the front, white with a red band, its lettering on one strip of pale
+      boards, a lantern under it.
+  - City: from v59 the gateway takes a department store's turn in the landmark rotation in regions east of the
+    meridian (`regionX >= 0`, Migimaru being the right side), on a 41x47 lot on its superblock's south street. Where
+    the superblock is too small, the lot is a communal court.
+  - Tour: `-Pqa_mode=hole:MIGIMARU_GATE`, which searches five regions each way (the gateway is rarer than the other
+    landmarks). Views: shopfront, plaque, approach, statue, pagoda, shrine, estate, tents, back. The walk goes under all
+    three torii to the back of the lot, then to the pagoda's door and into its shrine room, past the statue, the estate
+    agent's and the tent booth. The tour counts the corpses and the plaque's glyph.
+    On a fresh world the three gateways (outskirts, residential and industrial) pass all 49 checks: 10 walk legs, 12
+    corpses and 21 glyph blocks each. Evidence: `docs/evidence/hole/gate/`. Site 2's first shot (front) caught the
+    world before its chunks drew and is left out; its corner shot shows the gate.
+  - Seen in passing: in the dust basin a vanilla desert pyramid can stand beside the city's lots (it is tagged for the
+    dust basin on purpose); not changed here.
+  - Next: the Neighborhood Council, then the guard post.

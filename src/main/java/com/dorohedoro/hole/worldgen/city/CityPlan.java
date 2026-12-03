@@ -259,10 +259,12 @@ public final class CityPlan {
             District district = districtAt((west.center() + east.center()) >> 1, (north.center() + south.center()) >> 1);
             return new LandmarkSite(blockI, blockJ, DistrictIdentity18.landmarkType(district, hash));
         }
-        // v59: the Torture Square's baseball field [CANON] takes the second hospital's turn.
+        // v59: the Torture Square's baseball field [CANON] takes the second hospital's turn, and on the city's right
+        // (east) side the gateway of Migimaru-Hole [CANON: a town on the right side of the Hole] the second store's.
+        boolean v59 = settings.worldDetailVersion() >= 59;
         LotType[] rotation = {LotType.HOSPITAL, LotType.DEPARTMENT_STORE, LotType.RESEARCH_MANOR,
-                settings.worldDetailVersion() >= 59 ? LotType.TORTURE_SQUARE : LotType.HOSPITAL,
-                LotType.DEPARTMENT_STORE, LotType.LAKE_OF_REFUSE};
+                v59 ? LotType.TORTURE_SQUARE : LotType.HOSPITAL,
+                v59 && regionX >= 0 ? LotType.MIGIMARU_GATE : LotType.DEPARTMENT_STORE, LotType.LAKE_OF_REFUSE};
         return new LandmarkSite(blockI, blockJ, rotation[CityHash.range(hash >>> 24, rotation.length)]);
     }
 

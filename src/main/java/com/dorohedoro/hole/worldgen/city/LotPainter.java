@@ -46,7 +46,7 @@ final class LotPainter {
             case RESEARCH_MANOR -> Landmarks.researchManor(c, lot);
             case LAKE_OF_REFUSE -> Landmarks.lakeOfRefuse(c, lot);
             // Only when the superblock was too small for the field.
-            case TORTURE_SQUARE -> OpenLots.communalCourt(c, lot);
+            case TORTURE_SQUARE, MIGIMARU_GATE -> OpenLots.communalCourt(c, lot);
             case COMMUNAL_COURT -> OpenLots.communalCourt(c, lot);
             case BAZAAR -> OpenLots.bazaar(c, lot);
             case MACHINE_YARD -> OpenLots.machineYard(c, lot);

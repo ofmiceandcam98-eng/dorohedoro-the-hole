@@ -26,6 +26,7 @@ public enum LotType {
     RESEARCH_MANOR(true),
     LAKE_OF_REFUSE(false),
     TORTURE_SQUARE(false),
+    MIGIMARU_GATE(false),
     COMMUNAL_COURT(false),
     BAZAAR(false),
     MACHINE_YARD(false),
