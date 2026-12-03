@@ -80,6 +80,11 @@ public final class HoleBuildings {
                 HoleHungryBug.paint(c, frame, lot, maxFloors);
                 return true;
             }
+            case HOSPITAL -> {
+                if (!HoleHospital.fits(w, d)) return false;
+                HoleHospital.paint(c, frame, lot, maxFloors);
+                return true;
+            }
             default -> {
                 return false;
             }

@@ -13,6 +13,7 @@ import com.dorohedoro.hole.worldgen.city.Lot;
 import com.dorohedoro.hole.worldgen.city.LotType;
 import com.dorohedoro.hole.worldgen.city.Rect;
 import com.dorohedoro.hole.worldgen.hole.HoleApartment;
+import com.dorohedoro.hole.worldgen.hole.HoleHospital;
 import com.dorohedoro.hole.worldgen.hole.HoleHungryBug;
 import com.dorohedoro.hole.worldgen.hole.HoleKit;
 import com.dorohedoro.hole.worldgen.hole.HoleShop;
@@ -49,7 +50,7 @@ final class HoleClientQa {
 
     /** The types built so far, in tour order. */
     private static final LotType[] BUILT = {LotType.TENEMENT, LotType.SHOP, LotType.WAREHOUSE, LotType.FACTORY, LotType.CLINIC,
-            LotType.APARTMENT, LotType.HUNGRY_BUG};
+            LotType.APARTMENT, LotType.HUNGRY_BUG, LotType.HOSPITAL};
 
     /** One building found: its lot, its frame (as {@code HoleBuildings} builds it) and its ground y. */
     private record Site(Lot lot, TownFrame f, int y) {
@@ -71,6 +72,7 @@ final class HoleClientQa {
             case CLINIC -> new String[]{"shopfront", "shop-1", "storeroom", "upstairs"};
             case APARTMENT -> new String[]{"lobby", "corridor", "stairwell", "flat"};
             case HUNGRY_BUG -> new String[]{"shopfront", "passage", "dining", "kitchen", "upstairs"};
+            case HOSPITAL -> new String[]{"shopfront", "lobby", "ward", "theatre", "corridor", "dissection", "incinerator"};
             default -> new String[0];
         };
         String[] all = new String[OUTSIDE.length + inside.length];
@@ -144,6 +146,21 @@ final class HoleClientQa {
             }
         // Hungry Bug stands on the north side of the first plaza, at the world's middle.
         if (types.contains(LotType.HUNGRY_BUG)) lots.putAll(lots(plan, 0, 0, 4));
+        // The hospital is a landmark: one to a landmark region, found from the regions round spawn.
+        if (types.contains(LotType.HOSPITAL)) {
+            hospitalStoreys = HoleHospital.storeys(plan.settings.maxFloors());
+            int rx = Math.floorDiv(Math.floorDiv(hx, CityPlan.LINE_PITCH), CityPlan.LANDMARK_REGION);
+            int rz = Math.floorDiv(Math.floorDiv(hz, CityPlan.LINE_PITCH), CityPlan.LANDMARK_REGION);
+            for (int i = rx - 2; i <= rx + 2; i++)
+                for (int j = rz - 2; j <= rz + 2; j++) {
+                    CityPlan.LandmarkSite site = plan.landmarkSite(i, j);
+                    if (site.type() != LotType.HOSPITAL) continue;
+                    // The sea takes some landmark sites at the city's edge: nothing is built there to tour.
+                    var a = plan.superblock(site.blockI(), site.blockJ()).area();
+                    if (plan.oceanDepthAt(a.centerX(), a.centerZ()) > 0) continue;
+                    for (Lot l : plan.superblock(site.blockI(), site.blockJ()).lots()) lots.putIfAbsent(l.rect(), l);
+                }
+        }
         int count = types.size() <= 3 ? 3 : 2;
         for (LotType type : types) {
             List<Lot> found = lots.values().stream()
@@ -175,6 +192,8 @@ final class HoleClientQa {
         if (!STEPS.isEmpty()) STEPS.add(STEPS.get(0));
     }
 
+    private static int hospitalStoreys = 5;
+
     private static Map<Rect, Lot> lots(CityPlan plan, int hx, int hz, int radius) {
         Map<Rect, Lot> lots = new LinkedHashMap<>();
         for (int cx = (hx >> 4) - radius; cx <= (hx >> 4) + radius; cx++)
@@ -192,6 +211,7 @@ final class HoleClientQa {
             case CLINIC -> HoleShop.clinicFits(w, d);
             case APARTMENT -> HoleApartment.fits(w, d);
             case HUNGRY_BUG -> HoleHungryBug.fits(w, d);
+            case HOSPITAL -> HoleHospital.fits(w, d);
             default -> false;
         };
     }
@@ -305,6 +325,23 @@ final class HoleClientQa {
                     default -> new double[][]{local(f, w - X - 8.5, G, 9.3), local(f, w - X - 1.5, G + 0.5, 2.5)};
                 };
             }
+            case HOSPITAL -> {
+                // Drawn from the viewer's left: a point x along the building is the frame's w - x.
+                int mid = HoleHospital.mid(w), wr = HoleHospital.wr(w), dx = HoleHospital.dissectionWall(w);
+                int ix = HoleHospital.incineratorX(w), bd = HoleHospital.BD, wl = HoleHospital.WL;
+                int[] theatre = HoleHospital.frontRooms(w).get(1);
+                double cx = (1 + theatre[1]) / 2 + 0.5;
+                double[][] pair = switch (view) {
+                    case "shopfront" -> new double[][]{{mid + 0.5, 0.5, -8.5}, {mid + 0.5, 3.5, 0.5}};
+                    case "lobby" -> new double[][]{{wl + 1.5, 0.2, 1.3}, {wr - 1, 1.0, 11}};
+                    case "ward" -> new double[][]{{wl - 0.7, 1.0, 9.6}, {1, 0.4, 6}};
+                    case "theatre" -> new double[][]{{theatre[1] + 0.3, SH + 0.2, 5.3}, {cx, SH + 0.6, 3}};
+                    case "corridor" -> new double[][]{{1.5, 2 * SH, 7.5}, {w - 2, 2 * SH + 1, 8}};
+                    case "dissection" -> new double[][]{{dx - 0.7, -SH, 12.3}, {9, -SH + 0.6, 4}};
+                    default -> new double[][]{{ix + 0.5, 0.3, bd + 2.5}, {ix + 0.5, 2.2, d - 3}};
+                };
+                return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
+            }
             case WAREHOUSE, FACTORY -> {
                 int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
                 return switch (view) {
@@ -348,6 +385,19 @@ final class HoleClientQa {
                 yield new int[][]{{X - 7, 0, -2}, {X - 7, 0, 2}, {X - 8, 0, 7}, {X - 8, 0, 11}, {X - 8, G, 11},
                         {X - 6, G, 3}, {X - 7, G + SH, 11}, {X - 7, G + 2 * SH, 11}};
             }
+            case HOSPITAL -> {
+                // Street, lobby, ward, yard, the stair's foot, the dissection room and the power room in the basement,
+                // then the first storey's landing and the theatre, Nikaido's room, and each landing above. Mirrored cells.
+                int mid = HoleHospital.mid(w), sx = HoleHospital.stairX(w), bd = HoleHospital.BD;
+                int[] nikaido = HoleHospital.frontRooms(w).get(2);
+                List<int[]> pts = new ArrayList<>(List.of(new int[]{mid, 0, -2}, new int[]{mid, 0, 2}, new int[]{6, 0, 7},
+                        new int[]{sx - 3, 0, bd + 2}, new int[]{sx - 1, 0, 12}, new int[]{11, -SH, 7},
+                        new int[]{sx + 8, -SH, 5}, new int[]{sx + 4, SH, 12}, new int[]{5, SH, 4},
+                        new int[]{sx + 4, 2 * SH, 12}, new int[]{nikaido[0] + 1, 2 * SH, 3}));
+                for (int k = 3; k < hospitalStoreys; k++) pts.add(new int[]{sx + 4, k * SH, 12});
+                for (int[] p : pts) p[0] = w - 1 - p[0];
+                yield pts.toArray(new int[0][]);
+            }
             default -> new int[][]{{w / 2, 0, -2}};
         };
     }
@@ -382,6 +432,13 @@ final class HoleClientQa {
     /** The building's roof: the highest smooth stone over the middle of its footprint. */
     private static int roofY(ServerLevel level, Site s) {
         TownFrame f = s.f();
+        if (s.type() == LotType.HOSPITAL) {
+            // The ridge of the gable.
+            int x = f.worldX(f.w() / 2, HoleHospital.BD / 2), z = f.worldZ(f.w() / 2, HoleHospital.BD / 2), top = s.y() + 20;
+            for (int y = s.y(); y < s.y() + 40; y++)
+                if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.DEEPSLATE_TILE_SLAB)) top = y;
+            return top;
+        }
         int mx = f.worldX(f.w() / 2, depth(s) / 2), mz = f.worldZ(f.w() / 2, depth(s) / 2), roof = s.y() + 12;
         for (int y = s.y(); y < s.y() + 40; y++)
             if (level.getBlockState(new BlockPos(mx, y, mz)).is(Blocks.SMOOTH_STONE)) roof = y;

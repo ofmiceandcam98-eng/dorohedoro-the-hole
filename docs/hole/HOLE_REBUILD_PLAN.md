@@ -160,3 +160,33 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     the street through the dining room, the kitchen, the stair, Nikaido's room and each storey to the roof. Evidence is
     in `docs/evidence/hole/hungry_bug/`.
   - Next: the Hospital's Magic Victim Ward with Kasukabe's lab and Jonson.
+- 2026-12-03: the Hole Central Hospital's Magic Victim Ward (`HoleHospital`), from the wiki and the manga's panels
+  (Chapters 2, 4, 9, 18, 19, 99).
+  - **Canon check on the lab.** Kasukabe's lab is in his own manor, where the Magic Door is [CANON]; he visits the
+    Hospital with Jonson, and Jonson cannot stay there [CANON]. So the lab and Jonson go into Kasukabe's manor (the
+    `RESEARCH_MANOR` landmark) as the next step, not into the Hospital.
+  - [CANON] The building:
+    - a five-storey block of patched concrete under a low gable roof with aerials and wire along the ridge;
+    - rows of small windows, some railed, some with air conditioners;
+    - a huge 病 painted on both end walls (a pixel glyph, `docs/evidence/hole/hospital/glyph-byou.png`);
+    - a small door under a board reading 中央病院 with a red cross.
+  - [CANON] Inside:
+    - the ward: beds along the back wall under a rack of hanging tubes, machine cabinets along the front with hoses
+      across the floor, drains, and a roll shutter at the end;
+    - the operating theatre with its laser scalpel over the table;
+    - patients' rooms off a corridor on each storey, Nikaido's with her name on the door;
+    - in the basement, "Dissection Room B4" behind double doors with a keypad, its formalin jars, and an empty place
+      labelled for Kaiman's stolen head;
+    - in the back yard, the incinerator between black-and-yellow posts under a 危険 sign, on a plank floor.
+  - [CANON] Vaux's office with the card table, the notice of the Worms against the Heiwa Clinic Sharks, and a "magic
+    victims only" notice. [RECON] The power room, after Chapter 9's blackout; the lobby, the dispensary, the floor
+    plan and all furnishing.
+  - City: from v59 the Hospital takes a 43x32 lot on its landmark superblock's south street (`Superblock
+    .hospitalQuarter`). The rest of the superblock is split into ordinary lots, so the Hospital stands among the Hole's
+    blocks instead of filling 80 blocks square. Older worlds are unchanged.
+  - Tour: `-Pqa_mode=hole:HOSPITAL` finds hospitals through the landmark sites round spawn, skipping sites the sea has
+    taken (a pre-existing case: the ocean pass paints over landmark lots at the coast). Views: shopfront, lobby, ward,
+    theatre, corridor, dissection, incinerator. The walk has 12 legs: street, lobby, ward, yard, basement dissection
+    and power rooms, then each storey up to the top, with the theatre and Nikaido's room. All legs pass on three
+    hospitals in three districts.
+  - Next: Kasukabe's manor with his lab, the Magic Door and Jonson; then the Central Department Store.
