@@ -271,6 +271,10 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     bowls on the counter, gates at the ends of the noodle counter. Before that, a cook sometimes wandered off the lot.
   - Known: the tour opens its world by a fixed name (`clientqa-<seed>`) and reuses an old save, so chunks already
     generated keep their old blocks. Delete `runs/qaclient/saves/clientqa-8675309` before a run that checks new
-    building code. Each fresh world also logs four villagers suffocating in a wall near 3880, 63, -321, which is not
-    the store. Its source is not yet found.
+    building code.
+  - Fixed after: every fresh world logged four villagers suffocating in a wall near 3880, 63, -321. That was a
+    vanilla plains village (allowed in the outskirts and residential biomes). The city paints its own ground over all
+    land, but the village laid its houses at the natural terrain below it, so they were buried and their villagers
+    suffocated. From v59 the Hole refuses villages and pillager outposts (`SorcererStructureFilterMixin`, the same
+    filter the Sorcerers' World uses). With it, a fresh world logs no deaths and the store tour still passes 64/64.
   - Next: the Torture Square baseball field.

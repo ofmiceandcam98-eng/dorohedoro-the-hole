@@ -187,7 +187,8 @@ public final class ModDataGen {
          * Don't claim those structures are supported until genuine ocean areas exist.
          */
         private void vanillaSurvivalStructures() {
-            // Dry and snowy settlements; vanilla villager systems remain intact.
+            // Dry and snowy settlements; vanilla villager systems remain intact. From world detail version 59 the Hole
+            // refuses villages and outposts (SorcererStructureFilterMixin): they were buried under the city's ground.
             tag(hasStructure("village_desert")).add(HoleBiomes.DUST_BASIN);
             tag(hasStructure("village_snowy")).add(HoleBiomes.SNOWFIELDS);
             tag(hasStructure("village_taiga")).add(HoleBiomes.DEAD_TAIGA);
