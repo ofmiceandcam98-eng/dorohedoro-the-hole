@@ -27,7 +27,18 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // Modrinth's Maven endpoint serves the published Immersive Portals and Cloth Config jars.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 base {
@@ -83,6 +94,23 @@ neoForge {
             systemProperty 'java.awt.headless', 'true'
         }
 
+        // Headless dimensional-door test on a real dedicated server. Driven by tools/door-qa.sh.
+        doorQaServer {
+            server()
+            gameDirectory = project.file(project.findProperty('qa_dir') ?: 'runs/doorqa/manual')
+            programArgument '--nogui'
+            systemProperty 'dorohedoro.doorqa', project.findProperty('doorqa_phase') ?: 'fresh'
+            systemProperty 'java.awt.headless', 'true'
+        }
+
+        // Graphical door test (tools/door-qa-client.sh): opens the QA world and drives a player through a door.
+        doorQaClient {
+            client()
+            gameDirectory = project.file(project.findProperty('qa_client_dir') ?: 'runs/doorqa-client')
+            programArguments.addAll '--quickPlaySingleplayer', 'doorqa', '--width', '1280', '--height', '720'
+            systemProperty 'dorohedoro.doorqa.client', project.findProperty('doorqa_door') ?: '24,69,24'
+        }
+
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
@@ -125,7 +153,28 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// Datagen runs without Immersive Portals (see above), so its required-dependency check is lifted there only.
+def prepareDataRunConfig = tasks.register('prepareDataRunConfig', Copy) {
+    from 'tools/datagen-fml.toml'
+    rename { 'fml.toml' }
+    into 'runs/data/config'
+}
+tasks.matching { it.name == 'runData' }.configureEach { task ->
+    task.dependsOn prepareDataRunConfig
+    // Drop the Immersive Portals jar from the datagen classpath only. Every other run loads it.
+    def sources = new ArrayList(task.classpathProvider.from)
+    task.classpathProvider.setFrom(files(sources).filter { File f -> !f.name.startsWith('immersive-portals-neoforge') })
+}
+
 dependencies {
+    // Seamless dimensional doors run on Immersive Portals (Apache-2.0), the official NeoForge 1.21.1 build.
+    // It is a required runtime dependency, not bundled. See docs/portals/THIRD_PARTY_LICENSES.md.
+    // It is kept off the datagen run, where its client entry point crashes for lack of a Minecraft instance.
+    compileOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
+    runtimeOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
+    // Immersive Portals requires Cloth Config at runtime.
+    runtimeOnly "maven.modrinth:cloth-config:${cloth_config_version}"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -161,6 +210,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            immersive_portals_version: immersive_portals_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

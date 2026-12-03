@@ -1,6 +1,7 @@
 package com.dorohedoro.hole;
 
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.registry.ModItems;
 import com.dorohedoro.hole.registry.ModWorldgen;
 import com.mojang.logging.LogUtils;
@@ -18,6 +19,7 @@ public final class Dorohedoro {
     public Dorohedoro(IEventBus modBus, ModContainer container) {
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        ModDoors.register(modBus);
         ModWorldgen.register(modBus);
     }
 }

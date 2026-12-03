@@ -2,6 +2,7 @@ package com.dorohedoro.hole.datagen;
 
 import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.worldgen.HoleBiomes;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -49,7 +50,11 @@ public final class ModDataGen {
 
         @Override
         protected void addTags(HolderLookup.Provider provider) {
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get(), ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.NEEDS_DIAMOND_TOOL).add(ModDoors.NETHER_DOOR.get());
+            // Endermen, withers and dragons treat it like obsidian.
+            tag(BlockTags.WITHER_IMMUNE).add(ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.DRAGON_IMMUNE).add(ModDoors.NETHER_DOOR.get());
         }
     }
 

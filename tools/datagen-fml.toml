@@ -1,0 +1,4 @@
+# Copied into runs/data/config/ before runData. Datagen runs without Immersive Portals, whose client entry point
+# crashes without a Minecraft instance, so the required dependency is lifted for that run only. Never ship this.
+[dependencyOverrides]
+dorohedoro = ["-immersive_portals_core"]

@@ -1,7 +1,9 @@
 package com.dorohedoro.hole.datagen;
 
 import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.door.DimensionalDoorBlock;
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.registry.ModItems;
 import java.util.List;
 import java.util.Set;
@@ -25,6 +27,11 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
@@ -55,6 +62,14 @@ final class ModLoot {
         @Override
         protected void generate() {
             dropSelf(ModBlocks.RUSTED_PLATING.get());
+            // A crafted Nether Door drops from its lower half. Exit doors made by pairing drop nothing, so linking never duplicates one.
+            add(ModDoors.NETHER_DOOR.get(), LootTable.lootTable().withPool(LootPool.lootPool()
+                    .add(LootItem.lootTableItem(ModDoors.NETHER_DOOR_ITEM.get()))
+                    .when(ExplosionCondition.survivesExplosion())
+                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(ModDoors.NETHER_DOOR.get())
+                            .setProperties(StatePropertiesPredicate.Builder.properties()
+                                    .hasProperty(DoorBlock.HALF, DoubleBlockHalf.LOWER)
+                                    .hasProperty(DimensionalDoorBlock.EXIT, false)))));
             add(ModBlocks.INDUSTRIAL_DEBRIS.get(), LootTable.lootTable()
                     .withPool(LootPool.lootPool().add(item(ModItems.SCRAP_METAL.get(), 1, 3)))
                     .withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.25F)).add(item(Items.IRON_NUGGET, 1, 2))));

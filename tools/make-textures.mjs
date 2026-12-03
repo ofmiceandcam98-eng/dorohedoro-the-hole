@@ -85,4 +85,32 @@ save(`${root}/item/scrap_metal.png`, png(16, (x, y) => {
   const base = mix([120, 112, 104], [150, 84, 44], noise(x, y, 22));
   return [...(edge ? mix(base, [40, 34, 30], 0.6) : base), 255];
 }));
+
+// Nether Door: blackened iron plates over obsidian, with a riveted crimson-gold frame.
+// The upper panel has a narrow grille that glows ember red; the lower panel carries a heavy crossbar.
+const netherDoor = (upper) => (x, y) => {
+  const obsidian = mix([20, 12, 30], [44, 26, 58], noise(x >> 1, y >> 1, upper ? 31 : 32) * 0.8);
+  const trim = mix([118, 32, 26], [170, 120, 48], noise(x, y, 33) * 0.6);
+  let c = (y % 8 === 0 || x === 8) ? mix(obsidian, [8, 4, 12], 0.6) : obsidian;
+  if (x === 0 || x === 15 || (upper && y === 0) || (!upper && y === 15)) c = trim;
+  if ((x === 1 || x === 14) && (y % 5 === 2)) c = [214, 168, 72];
+  if (upper && x >= 5 && x <= 10 && y >= 4 && y <= 10) {
+    const bar = x % 2 === 1;
+    c = bar ? [36, 24, 28] : mix([255, 96, 32], [180, 30, 20], noise(x, y, 34));
+  }
+  if (!upper && y >= 6 && y <= 8 && x >= 1 && x <= 14) c = mix(trim, [60, 22, 18], y === 7 ? 0.2 : 0.5);
+  if (!upper && x === 12 && (y === 4 || y === 10)) c = [214, 168, 72];
+  return [...c, 255];
+};
+save(`${root}/block/nether_door_top.png`, png(16, netherDoor(true)));
+save(`${root}/block/nether_door_bottom.png`, png(16, netherDoor(false)));
+
+// Item icon: the door seen head-on, two storeys tall in one tile.
+save(`${root}/item/nether_door.png`, png(16, (x, y) => {
+  if (x < 3 || x > 12) return [0, 0, 0, 0];
+  const lx = Math.round((x - 3) * 15 / 9);
+  const top = y < 8;
+  const [r, g, b] = netherDoor(top)(lx, top ? y * 2 : (y - 8) * 2);
+  return [r, g, b, 255];
+}));
 console.log('textures written');

@@ -91,3 +91,12 @@ Total-conversion fan mod: the Overworld becomes the Hole, an endless polluted ci
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# Seamless dimensional doors use Immersive Portals as their rendering and crossing backend.
+[[dependencies.${mod_id}]]
+    modId="immersive_portals_core"
+    type="required"
+    reason="Dimensional doors render the destination and let players walk through with Immersive Portals."
+    versionRange="[${immersive_portals_version},)"
+    ordering="AFTER"
+    side="BOTH"
