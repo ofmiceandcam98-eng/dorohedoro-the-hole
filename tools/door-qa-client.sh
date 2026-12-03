@@ -11,6 +11,11 @@ rm -rf "$dir/saves/doorqa" "$dir/screenshots" "$dir/doorqa-client"
 mkdir -p "$dir/saves"
 cp -r "$src" "$dir/saves/doorqa"
 rm -f "$dir/saves/doorqa/session.lock"
+# Skip Immersive Portals' one-time welcome screen, which would block quick play.
+mkdir -p "$dir/config"
+cfg="$dir/config/immersive_portals.json"
+[ -f "$cfg" ] || echo '{}' > "$cfg"
+node -e 'const f=process.argv[1],fs=require("fs"),c=JSON.parse(fs.readFileSync(f));c.initialScreenShown=true;fs.writeFileSync(f,JSON.stringify(c,null,2))' "$cfg"
 cat > "$dir/options.txt" <<'OPT'
 renderDistance:6
 simulationDistance:6

@@ -1,0 +1,303 @@
+{
+  "phase": "fresh",
+  "immersive_portals_loaded": true,
+  "attune_ms_first": 997.525507,
+  "attune_ms_reuse": 0.405021,
+  "attune_ms_from_nether": 666.082352,
+  "open_pair_a": "24, 69, 24",
+  "open_pair_b": "1, 65, 4",
+  "failures": 0,
+  "checks_total": 58,
+  "checks": [
+    {
+      "name": "door placed in the Hole",
+      "passed": true,
+      "detail": "at BlockPos{x\u003d24, y\u003d69, z\u003d24}"
+    },
+    {
+      "name": "unattuned door does not open",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "attuning in the End is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "flint-and-steel attune pairs the door",
+      "passed": true,
+      "detail": "997.525507 ms"
+    },
+    {
+      "name": "link saved with both anchors",
+      "passed": true,
+      "detail": "Link[id\u003d17bc53f3-f9a0-4f97-991a-6e4f4774cda5, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d69, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d0]"
+    },
+    {
+      "name": "exit is in the Nether",
+      "passed": true,
+      "detail": "ResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+    },
+    {
+      "name": "exit within search radius of the 8:1 target",
+      "passed": true,
+      "detail": "target 3.0,3.0 exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+    },
+    {
+      "name": "exit door faces back toward the traveller",
+      "passed": true,
+      "detail": "Block{dorohedoro:nether_door}[exit\u003dtrue,facing\u003dnorth,half\u003dlower,hinge\u003dright,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "exit door hinge mirrors the source",
+      "passed": true,
+      "detail": "Block{dorohedoro:nether_door}[exit\u003dtrue,facing\u003dnorth,half\u003dlower,hinge\u003dright,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "exit door is marked as an exit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "exit door stands on a safe spot",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "second attune is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner sneak-use locks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "stranger cannot open a locked door",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "stranger cannot unlock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner sneak-use unlocks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: both ends passable",
+      "passed": true,
+      "detail": "OPENING / OPENING"
+    },
+    {
+      "name": "opened by a stranger once unlocked: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal sits in the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "source door is OPEN",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "exit door is OPEN",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "door stays open with an entity in the threshold",
+      "passed": true,
+      "detail": "OPEN"
+    },
+    {
+      "name": "both doors closing once the doorway is clear",
+      "passed": true,
+      "detail": "CLOSING / CLOSING"
+    },
+    {
+      "name": "a closing door lets nobody through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "collision is shut while closing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "both doors CLOSED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no door portals remain on either side",
+      "passed": true,
+      "detail": "0 / 0"
+    },
+    {
+      "name": "an entity moving through arrives in the Nether",
+      "passed": true,
+      "detail": "arrived at (1.328706074181678, 65.0, 4.263455819309987)"
+    },
+    {
+      "name": "it arrives on the far side of the exit door",
+      "passed": true,
+      "detail": "(1.328706074181678, 65.0, 4.263455819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+    },
+    {
+      "name": "exactly one copy exists after crossing",
+      "passed": true,
+      "detail": "1 / 0"
+    },
+    {
+      "name": "breaking the source drops its link",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "partner closed and unlinked",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "partner portal removed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "re-attuning reuses the orphaned exit",
+      "passed": true,
+      "detail": "Link[id\u003d203d4fe2-5890-489b-a4b2-ca02c99852f5, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d69, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d127]"
+    },
+    {
+      "name": "no extra exit doors created",
+      "passed": true,
+      "detail": "1 -\u003e 1"
+    },
+    {
+      "name": "exit door drops nothing",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "crafted door drops itself",
+      "passed": true,
+      "detail": "[1 dorohedoro:nether_door]"
+    },
+    {
+      "name": "a door built in the Nether pairs with the Hole",
+      "passed": true,
+      "detail": "ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d328, y\u003d65, z\u003d352}"
+    },
+    {
+      "name": "Hole exit near the 8:1 target",
+      "passed": true,
+      "detail": "target 328,352 exit BlockPos{x\u003d328, y\u003d65, z\u003d352}"
+    },
+    {
+      "name": "pair open before shutdown: both ends passable",
+      "passed": true,
+      "detail": "OPEN / OPEN"
+    },
+    {
+      "name": "pair open before shutdown: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1"
+    },
+    {
+      "name": "pair open before shutdown: portal sits in the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0)"
+    },
+    {
+      "name": "pair open before shutdown: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0)"
+    },
+    {
+      "name": "pair open before shutdown: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "pair open before shutdown: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "pair open before shutdown: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    }
+  ]
+}

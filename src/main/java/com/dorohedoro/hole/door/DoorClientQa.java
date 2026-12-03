@@ -123,12 +123,24 @@ public final class DoorClientQa {
                 ServerLevel nether = b.level();
                 Mob piglin = (Mob) EntityType.PIGLIN.create(nether);
                 if (piglin != null) {
-                    piglin.moveTo(doorB.getX() + 0.5, doorB.getY(), doorB.getZ() + 3.5, 180, 0);
+                    piglin.moveTo(doorB.getX() + 2.5, doorB.getY(), doorB.getZ() + 5.5, 160, 0);
                     piglin.setNoAi(true);
                     piglin.setPersistenceRequired();
                     nether.addFreshEntity(piglin);
                 }
-                place(level, doorA.getX() + 0.5, doorA.getZ() - 3.5, 0, 0);
+                // A viewing floor in front of door A, so side views do not depend on what the city generated there.
+                int dz = a.facing().getStepZ(), dx = a.facing().getStepX();
+                for (int along = 1; along <= 6; along++) {
+                    for (int side = -3; side <= 3; side++) {
+                        BlockPos base = doorA.relative(a.facing().getOpposite(), along).relative(a.facing().getClockWise(), side);
+                        level.setBlock(base.below(), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
+                        for (int up = 0; up <= 3; up++) {
+                            level.setBlock(base.above(up), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                        }
+                    }
+                }
+                report.addProperty("door_a_facing", a.facing().getName() + " (" + dx + "," + dz + ")");
+                placeLooking(level, doorA.getX() + 0.5, doorA.getZ() - 3.5);
             }));
             after("01 closed door", 40, () -> shot("01_closed"));
             after("sample closed", 1, () -> sample("door_closed"));
@@ -136,22 +148,24 @@ public final class DoorClientQa {
                 sample(null);
                 server(level -> DoorService.use(level, doorA, serverPlayer(), false));
             });
-            after("02 opening", 6, () -> shot("02_opening"));
-            after("03 open", 30, () -> {
+            after("02a opening", 4, () -> shot("02a_opening_t4"));
+            after("02b opening", 4, () -> shot("02b_opening_t8"));
+            after("02c opening", 4, () -> shot("02c_opening_t12"));
+            after("03 open", 20, () -> {
                 shot("03_open_live_nether");
                 sample("door_open_view");
             });
             after("stop sampling", 200, () -> {
                 sample(null);
-                server(level -> place(level, doorA.getX() + 2.2, doorA.getZ() - 3.0, 40, 0));
+                server(level -> placeLooking(level, doorA.getX() + 2.7, doorA.getZ() - 2.5));
             });
             after("04 perspective right", 30, () -> {
                 shot("04_perspective_right");
-                server(level -> place(level, doorA.getX() - 1.2, doorA.getZ() - 3.0, -40, 0));
+                server(level -> placeLooking(level, doorA.getX() - 1.7, doorA.getZ() - 2.5));
             });
             after("05 perspective left", 30, () -> {
                 shot("05_perspective_left");
-                server(level -> place(level, doorA.getX() + 0.6, doorA.getZ() - 2.0, 0, 0));
+                server(level -> placeLooking(level, doorA.getX() + 0.6, doorA.getZ() - 2.0));
             });
             after("walk slowly", 30, () -> {
                 tracking = true;
@@ -159,7 +173,7 @@ public final class DoorClientQa {
                 walking = true;
             });
             // The walk is driven tick by tick in tick(); the next step waits for the body to straddle the plane.
-            after("wait for straddle", 1, () -> {});
+            after("wait for straddle", Integer.MAX_VALUE, () -> {});
         }
 
         private void afterStraddle() {
@@ -185,17 +199,19 @@ public final class DoorClientQa {
             });
             after("walk back", 60, () -> {
                 walking = false;
+                slow = false;
                 tracking = false;
                 note("dimension_after_return", dimension().toString());
                 shot("10_returned_to_hole");
                 turn(180);
             });
             after("close", 20, () -> server(level -> {
-                place(level, doorA.getX() + 0.5, doorA.getZ() - 3.0, 0, 0);
+                placeLooking(level, doorA.getX() + 0.5, doorA.getZ() - 3.0);
                 DoorService.use(level, doorA, serverPlayer(), false);
             }));
-            after("11 closing", 6, () -> shot("11_closing"));
-            after("12 closed", 30, () -> shot("12_closed_again"));
+            after("11a closing", 4, () -> shot("11a_closing_t4"));
+            after("11b closing", 4, () -> shot("11b_closing_t8"));
+            after("12 closed", 24, () -> shot("12_closed_again"));
             after("finish", 5, this::finish);
         }
 
@@ -218,9 +234,10 @@ public final class DoorClientQa {
                 screensDuringCrossing.add(mc.screen.getClass().getName());
             }
             if (walking && steps.size() == 1 && steps.peek().name().equals("wait for straddle") && apertureA != null) {
-                // Stop when the player's centre is 0.2 blocks before the plane: the front of the body is already through.
+                // Stop 0.3 before the plane; the player glides about 0.15 more, leaving the front of the body through while the eye
+                // (which decides the crossing) stays on this side.
                 double toPlane = apertureA.z - player.getZ();
-                if (player.level().dimension() == Level.OVERWORLD && toPlane < 0.2) {
+                if (player.level().dimension() == Level.OVERWORLD && toPlane < 0.3) {
                     steps.poll();
                     afterStraddle();
                     return;
@@ -250,7 +267,8 @@ public final class DoorClientQa {
 
         /** Eye position relative to the door the player is on the side of. Both doors share axes, so a seamless crossing is continuous. */
         private void trackEye(Minecraft mc) {
-            Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+            // The player entity's eye: its position and level change together, unlike the render camera, which lags a frame.
+            Vec3 eye = mc.player.getEyePosition();
             ResourceLocation dim = dimension();
             if (apertureA == null || apertureB == null) {
                 return;
@@ -304,7 +322,11 @@ public final class DoorClientQa {
         private void shot(String name) {
             Minecraft mc = Minecraft.getInstance();
             Screenshot.grab(mc.gameDirectory, "doorqa_" + name + ".png", mc.getMainRenderTarget(), message -> {});
-            note("screenshot", name + " dim=" + dimension() + " cam=" + mc.options.getCameraType());
+            String swing = "";
+            if (mc.level != null && mc.level.getBlockEntity(doorA) instanceof DimensionalDoorBlockEntity door) {
+                swing = " door=" + door.phase() + " openness=" + round(door.openness(0));
+            }
+            note("screenshot", name + " dim=" + dimension() + " cam=" + mc.options.getCameraType() + swing);
         }
 
         private void turn(float degrees) {
@@ -323,6 +345,15 @@ public final class DoorClientQa {
         private void place(ServerLevel level, double x, double z, float yaw, float pitch) {
             ServerPlayer sp = serverPlayer();
             sp.teleportTo(level, x, doorA.getY(), z, yaw, pitch);
+        }
+
+        /** Stand at (x, z) on door A's floor, facing the centre of its doorway at eye height. */
+        private void placeLooking(ServerLevel level, double x, double z) {
+            Vec3 target = apertureA != null ? apertureA : Vec3.atBottomCenterOf(doorA).add(0, 1, 0);
+            double ex = target.x - x, ez = target.z - z, ey = target.y - (doorA.getY() + 1.62);
+            float yaw = (float) Math.toDegrees(Math.atan2(-ex, ez));
+            float pitch = (float) -Math.toDegrees(Math.atan2(ey, Math.sqrt(ex * ex + ez * ez)));
+            place(level, x, z, yaw, pitch);
         }
 
         private ServerPlayer serverPlayer() {
@@ -391,7 +422,7 @@ public final class DoorClientQa {
         public void tick(boolean isSneaking, float sneakingSpeedMultiplier) {
             up = walk;
             down = left = right = jumping = false;
-            shiftKeyDown = walk && slow;
+            shiftKeyDown = slow;
             forwardImpulse = walk ? 1.0F : 0.0F;
             leftImpulse = 0;
             if (isSneaking) {

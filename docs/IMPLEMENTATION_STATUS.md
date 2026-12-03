@@ -1,6 +1,6 @@
 # Implementation status
 
-Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified`, `server_verified`. `server_verified` means a headless QA run measured it on a real dedicated server. Nothing here is `client_verified`, because the client has not been launched.
+Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified`, `server_verified`. `server_verified` means a headless QA run measured it on a real dedicated server. `client_verified` means the graphical client test (`tools/door-qa-client.sh`, Mesa software GL in a headless container) measured or photographed it. Only the Nether Door is `client_verified`; the rest of the mod has not been checked in a client.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -23,7 +23,10 @@ Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, 
 | Headless QA harness | `server_verified` | |
 | GameTests | `planned` | None exist |
 | Sorcerers' World, Hell | `planned` | Draft in `docs/handoff/phase3-draft/`, never compiled |
-| Portals | `planned` | Design in `HANDOFF.md` |
+| Dimensional door backend (Immersive Portals 6.0.7, required dependency) | `server_verified`, `client_verified` | `docs/portals/`. One backend shared by all door types |
+| Nether Door (craft, attune with flint and steel, open, walk through, close, lock, break) | `server_verified`, `client_verified` | 72/72 server checks. Client: live Nether in the doorway, walked both ways with no screen and a 0.06-block eye step. Recipe pending owner approval. First open briefly shows a blank doorway. First attune stalls the server about 1 s |
+| Door multiplayer (3 real clients), shaders, Create | `planned` | Not run. See `docs/portals/PORTAL_QA_REPORT.md` |
+| Smoke Door, Artificial Door, En Family Door, Devil Gate | `planned` | Defined in `DoorType`. Need Sorcerers' World and Hell |
 | Sorcerers, smoke, magic, masks | `planned` | `docs/spec/MAGIC_SYSTEM_DIRECTIVE.md` |
 | NPCs, factions, trading beyond vanilla villagers | `planned` | |
 | FTB Quests | `planned`, on hold | Owner asked not to start |

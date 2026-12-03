@@ -43,12 +43,13 @@ Evidence is in `docs/TEST_RESULTS.md` and `docs/evidence/`. All of this ran on a
 | No ore or replaceable rock at street level or above | Passed |
 | City layer identical when chunks generate in opposite order | Seeds 1 and 555: 625 of 625 chunks. **Seed 8675309 is intermittent, see Known defects** |
 | Generation speed | About 33 to 57 ms per chunk on this machine, by wall clock on a blocking load. Not a tick-time measurement |
+| Nether Door (seamless dimensional door on Immersive Portals 6.0.7) | 72/72 dedicated-server checks (fresh + restart). Graphical client test: live Nether in the doorway, walked both ways, no screen, eye step ≤0.065 blocks. See `docs/portals/PORTAL_QA_REPORT.md` |
 
 ### Implemented but NOT verified
 
 Do not describe these as working yet.
 
-- **`runClient` has never been launched.** No one has seen this world rendered. The Create World screen, the "The Hole" label, textures, lighting, fog and any visual result are unconfirmed.
+- **The client has only been launched by the automated door test** (`tools/door-qa-client.sh`, software GL). Its screenshots in `docs/evidence/portals/client/` show the Hole's market district around the test door, but nobody has looked around the world in a client. The Create World screen, the "The Hole" label, textures, lighting, fog and any visual result are unconfirmed.
 - The "no experimental settings warning" claim comes from reading the source, not from running the client.
 - No GameTests exist, and `runGameTestServer` has not been run.
 - Nobody has played a survival loop by hand. Sleeping, respawning, crafting, smelting, villager trading, breeding and redstone are vanilla and should work, but no test has shown it.
@@ -59,6 +60,8 @@ Do not describe these as working yet.
 - Landmarks other than the Research Manor have not been inspected on a map. Hospital, Department Store and Lake of Refuse exist in code.
 
 ### Known defects and gaps
+
+- **Doors:** the first attune into an unvisited area stalls the server thread for about 1 s, from chunk generation. On the first open of a pair, the doorway shows a blank fill for about 10 ticks before the far side appears. Multiplayer with real clients, real GPUs, shaders and Create are untested. Only the Nether Door has a block; the other four need Phase 3 dimensions. The Nether Door recipe is a gameplay adaptation awaiting owner approval.
 
 - **Open bug, cause unknown:** on seed 8675309, 1 to 2 of 625 chunks intermittently differ at y≥64 between runs, in 3 of 5 comparisons. The differing blocks have never been captured. Read the plan in `docs/TEST_RESULTS.md` under Determinism before relying on strict order independence.
 - The street layout is still fairly regular despite 32-block jitter. The owner explicitly said to avoid repetitive grids. Next idea: merge some superblocks or terminate some lines at T-junctions.
@@ -98,6 +101,8 @@ node tools/qa-compare.mjs runs/qa/12345/forward/qa/report-forward.json runs/qa/1
 - **Long paths.** The folder is deep inside the Claude app's scratch space. `core.longpaths=true` is set. Moving the repo to a short path is recommended.
 - **Large bash heredocs** with mixed quotes failed once. Put patch scripts in files.
 - `python.exe` is only the Windows Store stub. Use Node or PowerShell.
+- **Immersive Portals is a required dependency.** It is pulled from Modrinth's maven (`api.modrinth.com/maven`), with Cloth Config at runtime. The data run cannot load it: IP's client init needs a `Minecraft` instance. So `build.gradle` drops it from `runData`'s classpath, and `prepareDataRunConfig` copies `tools/datagen-fml.toml` (a `dependencyOverrides` entry) into `runs/data/config/`. Never ship that override.
+- **IP shows a welcome screen on a client's first launch.** It blocks `--quickPlaySingleplayer`. `tools/door-qa-client.sh` presets `initialScreenShown` in `config/immersive_portals.json`.
 - **Fandom blocks automated fetching with HTTP 402.** The lore wiki pages were not read. Do not assume their contents. See `docs/LORE_REFERENCE.md`.
 
 ## Architecture
@@ -130,11 +135,12 @@ The core idea: **the city is a pure function of seed and coordinates.**
 ## What to do next, in order
 
 1. If the owner has launched the client, read their feedback first. It outranks everything below.
-2. **Launch the client.** Add an automatic path that opens `CreateWorldScreen`, creates a default world, takes screenshots with `Screenshot.grab`, and quits, or use `--quickPlaySingleplayer`. Confirm the world really renders as the Hole. This is the largest unverified risk.
-3. Add GameTests. Purity of the plan, recipes, loot tables, door and bed placement.
-4. **Phase 3.** Apply the draft in `docs/handoff/phase3-draft/`. See below.
-5. **Phase 4, portals.** See below.
-6. Then Phases 5 to 8 in `docs/ROADMAP.md`.
+2. **Doors:** run the 3-client multiplayer test and a real-GPU check, and make the first attune asynchronous. See `docs/portals/PORTAL_QA_REPORT.md`, "Not yet run".
+3. **Look around the world in a client.** Add an automatic path that opens `CreateWorldScreen`, creates a default world, takes screenshots with `Screenshot.grab`, and quits, or use `--quickPlaySingleplayer`. Confirm the world really renders as the Hole. This is the largest unverified risk.
+4. Add GameTests. Purity of the plan, recipes, loot tables, door and bed placement.
+5. **Phase 3.** Apply the draft in `docs/handoff/phase3-draft/`. See below.
+6. **Phase 4, the other four doors.** The shared backend exists (`docs/portals/SEAMLESS_DOORS_ARCHITECTURE.md`). Each door is a block registration, textures, loot and a recipe once its dimension exists.
+7. Then Phases 5 to 8 in `docs/ROADMAP.md`.
 
 ### Phase 3 draft, written but never compiled
 
@@ -149,7 +155,10 @@ The core idea: **the city is a pure function of seed and coordinates.**
 
 Phase 3 limits to keep in mind: Hydra Forest uses vanilla dark forest trees for now, so custom tree species are still needed. City land in the Sorcerers' World is flat basin with no buildings yet. Cities belong to Phase 6. Hell has an empty mob table on purpose, because the spec bans reskinned zombies and Devils arrive in Phase 7.
 
-### Phase 4 design, not started
+### Phase 4 design (original plan, superseded in part)
+
+The seamless door backend replaced the `changeDimension` teleport plan below: doors are Immersive Portals portals between two physical door blocks, with `DoorLinks` as the registry. See `docs/portals/`. The frame, item and multiblock ideas below still apply to the Artificial Door and Devil Gate.
+
 
 - `PortalRecord`: UUID, type (`SMOKE_DOOR`, `ARTIFICIAL_DOOR`, `EN_FAMILY_DOOR`, `DEVIL_GATE`), owner or faction, source and destination `GlobalPos`, state, cost, expiry, access rules, linked return UUID, cooldown.
 - `PortalRegistry extends SavedData` on the overworld data store, codec-backed.
@@ -167,13 +176,13 @@ Do not claim something works without evidence. Separate verified, implemented an
 
 ## Files still required by the specs
 
-`README.md` (real one, the template's is still present), `WORLD_GENERATION.md`, `PORTAL_SYSTEM.md`, `SURVIVAL_BALANCE.md`, `CRAFTING_RECIPES.md`, `VANILLA_COMPATIBILITY_MATRIX.csv` built from the real registry, and the magic documents once that work begins. `docs/LORE_REFERENCE.md`, `docs/ROADMAP.md`, `docs/IMPLEMENTATION_STATUS.md` and `docs/TEST_RESULTS.md` exist.
+`README.md` (real one, the template's is still present), `WORLD_GENERATION.md`, `PORTAL_SYSTEM.md` (largely covered by `docs/portals/`), `SURVIVAL_BALANCE.md`, `CRAFTING_RECIPES.md`, `VANILLA_COMPATIBILITY_MATRIX.csv` built from the real registry, and the magic documents once that work begins. `docs/LORE_REFERENCE.md`, `docs/ROADMAP.md`, `docs/IMPLEMENTATION_STATUS.md` and `docs/TEST_RESULTS.md` exist.
 
 ---
 
 ## Contents of the rest of this file
 
-123 files follow. Generated JSON is last and can be rebuilt with `runData`. Binary files are not included: three PNG textures rebuilt by `tools/make-textures.mjs`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.
+163 files follow. Generated JSON is last and can be rebuilt with `runData`. Binary files are not included: PNG textures rebuilt by `tools/make-textures.mjs`, screenshots in `docs/evidence/`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.
 
 - `docs/IMPLEMENTATION_STATUS.md`
 - `docs/ROADMAP.md`
@@ -185,14 +194,28 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `gradle.properties`
 - `settings.gradle`
 - `src/main/templates/META-INF/neoforge.mods.toml`
+- `src/main/java/com/dorohedoro/hole/client/DimensionalDoorRenderer.java`
+- `src/main/java/com/dorohedoro/hole/client/DoorClient.java`
 - `src/main/java/com/dorohedoro/hole/datagen/HoleBiomeData.java`
 - `src/main/java/com/dorohedoro/hole/datagen/ModDataGen.java`
 - `src/main/java/com/dorohedoro/hole/datagen/ModLoot.java`
 - `src/main/java/com/dorohedoro/hole/datagen/ModModels.java`
 - `src/main/java/com/dorohedoro/hole/datagen/ModRecipes.java`
+- `src/main/java/com/dorohedoro/hole/door/DimensionalDoorBlock.java`
+- `src/main/java/com/dorohedoro/hole/door/DimensionalDoorBlockEntity.java`
+- `src/main/java/com/dorohedoro/hole/door/DimensionalDoorEvent.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorClientQa.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorGeometry.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorLinks.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorPlacement.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorPortal.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorQa.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorService.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorType.java`
 - `src/main/java/com/dorohedoro/hole/Dorohedoro.java`
 - `src/main/java/com/dorohedoro/hole/qa/HoleQa.java`
 - `src/main/java/com/dorohedoro/hole/registry/ModBlocks.java`
+- `src/main/java/com/dorohedoro/hole/registry/ModDoors.java`
 - `src/main/java/com/dorohedoro/hole/registry/ModItems.java`
 - `src/main/java/com/dorohedoro/hole/registry/ModWorldgen.java`
 - `src/main/java/com/dorohedoro/hole/worldgen/city/Canvas.java`
@@ -226,21 +249,40 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension_type/sorcerers_world.json`
 - `docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension/hell.json`
 - `docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension/sorcerers_world.json`
+- `tools/datagen-fml.toml`
+- `tools/door-qa-client.sh`
+- `tools/door-qa.sh`
 - `tools/make-handoff.mjs`
 - `tools/make-noise-settings.ps1`
 - `tools/make-realm-settings.ps1`
 - `tools/make-textures.mjs`
 - `tools/qa-compare.mjs`
 - `tools/qa-world.sh`
+- `src/main/resources/assets/dorohedoro/blockstates/nether_door.json`
 - `src/main/resources/assets/dorohedoro/lang/en_us.json`
+- `src/main/resources/assets/dorohedoro/models/block/nether_door.json`
 - `src/main/resources/assets/minecraft/lang/en_us.json`
 - `src/main/resources/data/minecraft/tags/worldgen/world_preset/extended.json`
 - `src/main/resources/data/minecraft/tags/worldgen/world_preset/normal.json`
 - `src/main/resources/data/minecraft/worldgen/world_preset/normal.json`
 - `docs/evidence/hash-fix-test.txt`
+- `docs/evidence/portals/client-report.json`
+- `docs/evidence/portals/server-report-fresh.json`
+- `docs/evidence/portals/server-report-restart.json`
 - `docs/evidence/qa-summary.txt`
 - `docs/INSTALL_FOR_FRIENDS.md`
 - `docs/LORE_REFERENCE.md`
+- `docs/portals/NETHER_DOOR.md`
+- `docs/portals/PORTAL_COLLISION.md`
+- `docs/portals/PORTAL_COMPATIBILITY.md`
+- `docs/portals/PORTAL_CROSSING.md`
+- `docs/portals/PORTAL_ENGINE_RESEARCH.md`
+- `docs/portals/PORTAL_NETWORKING.md`
+- `docs/portals/PORTAL_PERFORMANCE.md`
+- `docs/portals/PORTAL_QA_REPORT.md`
+- `docs/portals/PORTAL_RENDERING.md`
+- `docs/portals/SEAMLESS_DOORS_ARCHITECTURE.md`
+- `docs/portals/THIRD_PARTY_LICENSES.md`
 - `docs/PROJECT_AUDIT.md`
 - `docs/spec/ASSET_REFERENCE_AND_MODEL_MANIFEST.csv`
 - `docs/spec/CLAUDE_MASTER_PROMPT.md`
@@ -259,12 +301,15 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/generated/resources/assets/dorohedoro/models/block/industrial_debris.json`
 - `src/generated/resources/assets/dorohedoro/models/block/rusted_plating.json`
 - `src/generated/resources/assets/dorohedoro/models/item/industrial_debris.json`
+- `src/generated/resources/assets/dorohedoro/models/item/nether_door.json`
 - `src/generated/resources/assets/dorohedoro/models/item/rusted_plating.json`
 - `src/generated/resources/assets/dorohedoro/models/item/scrap_metal.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/building_blocks/rusted_plating.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/misc/iron_ingot_from_scrap.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/misc/iron_nugget_from_smelting_scrap.json`
+- `src/generated/resources/data/dorohedoro/advancement/recipes/transportation/nether_door.json`
 - `src/generated/resources/data/dorohedoro/loot_table/blocks/industrial_debris.json`
+- `src/generated/resources/data/dorohedoro/loot_table/blocks/nether_door.json`
 - `src/generated/resources/data/dorohedoro/loot_table/blocks/rusted_plating.json`
 - `src/generated/resources/data/dorohedoro/loot_table/chests/apartment.json`
 - `src/generated/resources/data/dorohedoro/loot_table/chests/clinic.json`
@@ -283,6 +328,7 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/generated/resources/data/dorohedoro/loot_table/chests/warehouse.json`
 - `src/generated/resources/data/dorohedoro/recipe/iron_ingot_from_scrap.json`
 - `src/generated/resources/data/dorohedoro/recipe/iron_nugget_from_smelting_scrap.json`
+- `src/generated/resources/data/dorohedoro/recipe/nether_door.json`
 - `src/generated/resources/data/dorohedoro/recipe/rusted_plating.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_derelict.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_graveyard.json`
@@ -292,7 +338,10 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_residential.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_undercity.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_waterfront.json`
+- `src/generated/resources/data/minecraft/tags/block/dragon_immune.json`
 - `src/generated/resources/data/minecraft/tags/block/mineable/pickaxe.json`
+- `src/generated/resources/data/minecraft/tags/block/needs_diamond_tool.json`
+- `src/generated/resources/data/minecraft/tags/block/wither_immune.json`
 - `src/generated/resources/data/minecraft/tags/worldgen/biome/has_structure/mineshaft.json`
 - `src/generated/resources/data/minecraft/tags/worldgen/biome/has_structure/trial_chambers.json`
 - `src/generated/resources/data/minecraft/tags/worldgen/biome/is_overworld.json`
@@ -304,7 +353,7 @@ Do not claim something works without evidence. Separate verified, implemented an
 ```markdown
 # Implementation status
 
-Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified`, `server_verified`. `server_verified` means a headless QA run measured it on a real dedicated server. Nothing here is `client_verified`, because the client has not been launched.
+Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified`, `server_verified`. `server_verified` means a headless QA run measured it on a real dedicated server. `client_verified` means the graphical client test (`tools/door-qa-client.sh`, Mesa software GL in a headless container) measured or photographed it. Only the Nether Door is `client_verified`; the rest of the mod has not been checked in a client.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -327,7 +376,10 @@ Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, 
 | Headless QA harness | `server_verified` | |
 | GameTests | `planned` | None exist |
 | Sorcerers' World, Hell | `planned` | Draft in `docs/handoff/phase3-draft/`, never compiled |
-| Portals | `planned` | Design in `HANDOFF.md` |
+| Dimensional door backend (Immersive Portals 6.0.7, required dependency) | `server_verified`, `client_verified` | `docs/portals/`. One backend shared by all door types |
+| Nether Door (craft, attune with flint and steel, open, walk through, close, lock, break) | `server_verified`, `client_verified` | 72/72 server checks. Client: live Nether in the doorway, walked both ways with no screen and a 0.06-block eye step. Recipe pending owner approval. First open briefly shows a blank doorway. First attune stalls the server about 1 s |
+| Door multiplayer (3 real clients), shaders, Create | `planned` | Not run. See `docs/portals/PORTAL_QA_REPORT.md` |
+| Smoke Door, Artificial Door, En Family Door, Devil Gate | `planned` | Defined in `DoorType`. Need Sorcerers' World and Hell |
 | Sorcerers, smoke, magic, masks | `planned` | `docs/spec/MAGIC_SYSTEM_DIRECTIVE.md` |
 | NPCs, factions, trading beyond vanilla villagers | `planned` | |
 | FTB Quests | `planned`, on hold | Owner asked not to start |
@@ -456,9 +508,24 @@ Bug found by this test: vanilla ore features replaced `tuff` in road surfaces, p
 
 Below the city, whole-chunk hashes differ. A block-level diff of one chunk showed vanilla decoration overlapping across chunk borders (moss, cave vines, clay in lush caves, and an `ore_gravel` and `ore_dirt` overlap), which depends on generation order. Vanilla worlds have the same property.
 
+## Dimensional doors (2026-12-03)
+
+Environment: Linux cloud container, Java 21, Gradle 9.2.1, NeoForge 21.1.265, Immersive Portals 6.0.7, Cloth Config 15.0.140. Client graphics: Mesa llvmpipe (software GL 4.5) under Xvfb.
+
+| Command | Result |
+| --- | --- |
+| `gradlew compileJava`, `gradlew runData` (data run without IP) | Passed |
+| `tools/door-qa.sh 12345` (dedicated server, fresh phase) | 58/58 checks passed. First attune 997 ms, re-attune 0.4 ms, attune from the Nether 666 ms |
+| `tools/door-qa.sh 12345` (restart phase, same world) | 14/14 checks passed. Open pair and link survive a restart |
+| `tools/door-qa-client.sh 12345` (graphical client) | Door renders and swings. Live Nether visible through the doorway. Player walked Hole → Nether → Hole with no screen shown and a ≤0.065-block eye step at each crossing. 15 screenshots |
+
+Full tables: `docs/portals/PORTAL_QA_REPORT.md`. Evidence: `docs/evidence/portals/`.
+
+Not run for doors: multiplayer with real clients, real GPU, shader packs, Create, vanilla Nether portal with IP installed.
+
 ## Known not verified
 
-Rendering, Create World screen, experimental warning, survival play, stairs beyond ground entry, chest loot in game, mob behaviour, vanilla structures, End access, multiplayer with real clients, tick performance, restart and save integrity.
+Rendering (except the Nether Door), Create World screen, experimental warning, survival play, stairs beyond ground entry, chest loot in game, mob behaviour, vanilla structures, End access, multiplayer with real clients, tick performance, restart and save integrity.
 ```
 
 ## FILE: docs/spec/FTB_QUESTS_DIRECTIVE.md
@@ -746,7 +813,18 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // Modrinth's Maven endpoint serves the published Immersive Portals and Cloth Config jars.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 base {
@@ -802,6 +880,23 @@ neoForge {
             systemProperty 'java.awt.headless', 'true'
         }
 
+        // Headless dimensional-door test on a real dedicated server. Driven by tools/door-qa.sh.
+        doorQaServer {
+            server()
+            gameDirectory = project.file(project.findProperty('qa_dir') ?: 'runs/doorqa/manual')
+            programArgument '--nogui'
+            systemProperty 'dorohedoro.doorqa', project.findProperty('doorqa_phase') ?: 'fresh'
+            systemProperty 'java.awt.headless', 'true'
+        }
+
+        // Graphical door test (tools/door-qa-client.sh): opens the QA world and drives a player through a door.
+        doorQaClient {
+            client()
+            gameDirectory = project.file(project.findProperty('qa_client_dir') ?: 'runs/doorqa-client')
+            programArguments.addAll '--quickPlaySingleplayer', 'doorqa', '--width', '1280', '--height', '720'
+            systemProperty 'dorohedoro.doorqa.client', project.findProperty('doorqa_door') ?: '24,69,24'
+        }
+
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
@@ -844,7 +939,28 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// Datagen runs without Immersive Portals (see above), so its required-dependency check is lifted there only.
+def prepareDataRunConfig = tasks.register('prepareDataRunConfig', Copy) {
+    from 'tools/datagen-fml.toml'
+    rename { 'fml.toml' }
+    into 'runs/data/config'
+}
+tasks.matching { it.name == 'runData' }.configureEach { task ->
+    task.dependsOn prepareDataRunConfig
+    // Drop the Immersive Portals jar from the datagen classpath only. Every other run loads it.
+    def sources = new ArrayList(task.classpathProvider.from)
+    task.classpathProvider.setFrom(files(sources).filter { File f -> !f.name.startsWith('immersive-portals-neoforge') })
+}
+
 dependencies {
+    // Seamless dimensional doors run on Immersive Portals (Apache-2.0), the official NeoForge 1.21.1 build.
+    // It is a required runtime dependency, not bundled. See docs/portals/THIRD_PARTY_LICENSES.md.
+    // It is kept off the datagen run, where its client entry point crashes for lack of a Minecraft instance.
+    compileOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
+    runtimeOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
+    // Immersive Portals requires Cloth Config at runtime.
+    runtimeOnly "maven.modrinth:cloth-config:${cloth_config_version}"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -880,6 +996,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            immersive_portals_version: immersive_portals_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -964,6 +1081,11 @@ mod_group_id=com.dorohedoro.hole
 
 # Skip decompile/recompile and apply NeoForge's binary patches instead. See build.gradle.
 disable_recompilation=false
+
+## Seamless dimensional doors backend (see docs/portals/)
+# Official Immersive Portals for NeoForge 1.21.1, source commit aede93a of iPortalTeam/ImmersivePortalsModForNeo branch 1.21
+immersive_portals_version=6.0.7
+cloth_config_version=15.0.140+neoforge
 ```
 
 ## FILE: settings.gradle
@@ -1076,6 +1198,177 @@ Total-conversion fan mod: the Overworld becomes the Hole, an endless polluted ci
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# Seamless dimensional doors use Immersive Portals as their rendering and crossing backend.
+[[dependencies.${mod_id}]]
+    modId="immersive_portals_core"
+    type="required"
+    reason="Dimensional doors render the destination and let players walk through with Immersive Portals."
+    versionRange="[${immersive_portals_version},)"
+    ordering="AFTER"
+    side="BOTH"
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/client/DimensionalDoorRenderer.java
+
+```java
+package com.dorohedoro.hole.client;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.door.DimensionalDoorBlockEntity;
+import com.dorohedoro.hole.door.DoorGeometry;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Draws the door panel as real geometry swinging about its hinge, so the opening reveals the far side gradually and
+ * the panel itself hides whatever part of the portal it still covers.
+ *
+ * <p>Geometry is built in door-local coordinates (f along FACING, h toward the hinge face, y up) and rotated about the
+ * hinge line. At 0 the panel lies on the near face, at 90 degrees on the hinge face, exactly matching the vanilla
+ * collision shapes the block uses.
+ */
+public final class DimensionalDoorRenderer implements BlockEntityRenderer<DimensionalDoorBlockEntity> {
+    private static final double T = DoorGeometry.PANEL;
+    private static final double PIVOT_F = -0.5 + T / 2;
+    private static final double PIVOT_H = 0.5 - T / 2;
+
+    public DimensionalDoorRenderer(BlockEntityRendererProvider.Context context) {}
+
+    @Override
+    public void render(DimensionalDoorBlockEntity door, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        BlockState state = door.getBlockState();
+        if (!(state.getBlock() instanceof DoorBlock) || door.getLevel() == null) {
+            return;
+        }
+        Direction facing = state.getValue(DoorBlock.FACING);
+        Direction hinge = DoorGeometry.hingeDirection(facing, state.getValue(DoorBlock.HINGE));
+        double angle = door.openness(partialTick) * Mth.HALF_PI;
+        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        TextureAtlasSprite bottom = sprite(name + "_bottom");
+        TextureAtlasSprite top = sprite(name + "_top");
+        int upperLight = LevelRenderer.getLightColor(door.getLevel(), door.getBlockPos().above());
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
+        Frame frame = new Frame(facing, hinge, angle);
+        box(consumer, pose.last(), frame, 0, 1, bottom, light, overlay);
+        box(consumer, pose.last(), frame, 1, 2, top, upperLight, overlay);
+    }
+
+    private static TextureAtlasSprite sprite(String name) {
+        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "block/" + name));
+    }
+
+    /** Door-local to block-relative coordinates, with the panel rotated about its hinge line. */
+    private record Frame(Direction facing, Direction hinge, double angle) {
+        Vec3 point(double f, double h, double y) {
+            double df = f - PIVOT_F, dh = h - PIVOT_H;
+            double cos = Math.cos(angle), sin = Math.sin(angle);
+            double rf = PIVOT_F + df * cos - dh * sin;
+            double rh = PIVOT_H + df * sin + dh * cos;
+            return new Vec3(
+                    0.5 + rf * facing.getStepX() + rh * hinge.getStepX(),
+                    y,
+                    0.5 + rf * facing.getStepZ() + rh * hinge.getStepZ());
+        }
+    }
+
+    /** One storey of the panel: a box from y0 to y1 in closed position, textured with {@code sprite}. */
+    private static void box(VertexConsumer out, PoseStack.Pose pose, Frame frame, double y0, double y1, TextureAtlasSprite sprite,
+                            int light, int overlay) {
+        double f0 = -0.5, f1 = -0.5 + T, h0 = -0.5, h1 = 0.5;
+        Vec3 center = frame.point((f0 + f1) / 2, 0, (y0 + y1) / 2);
+        float u0 = sprite.getU0(), u1 = sprite.getU1(), v0 = sprite.getV0(), v1 = sprite.getV1();
+        float strip = (float) (u0 + (u1 - u0) * (T));
+        // Near face, toward the player who placed the door.
+        quad(out, pose, center, frame.point(f0, h1, y1), frame.point(f0, h0, y1), frame.point(f0, h0, y0), frame.point(f0, h1, y0),
+                u0, v0, u1, v1, light, overlay);
+        // Far face, mirrored so the pattern reads correctly from behind.
+        quad(out, pose, center, frame.point(f1, h0, y1), frame.point(f1, h1, y1), frame.point(f1, h1, y0), frame.point(f1, h0, y0),
+                u0, v0, u1, v1, light, overlay);
+        // Latch edge and hinge edge.
+        quad(out, pose, center, frame.point(f1, h0, y1), frame.point(f0, h0, y1), frame.point(f0, h0, y0), frame.point(f1, h0, y0),
+                u0, v0, strip, v1, light, overlay);
+        quad(out, pose, center, frame.point(f0, h1, y1), frame.point(f1, h1, y1), frame.point(f1, h1, y0), frame.point(f0, h1, y0),
+                u0, v0, strip, v1, light, overlay);
+        // Top and bottom.
+        quad(out, pose, center, frame.point(f0, h0, y1), frame.point(f0, h1, y1), frame.point(f1, h1, y1), frame.point(f1, h0, y1),
+                u0, v0, u1, (float) (v0 + (v1 - v0) * T), light, overlay);
+        quad(out, pose, center, frame.point(f0, h1, y0), frame.point(f0, h0, y0), frame.point(f1, h0, y0), frame.point(f1, h1, y0),
+                u0, v0, u1, (float) (v0 + (v1 - v0) * T), light, overlay);
+    }
+
+    private static void quad(VertexConsumer out, PoseStack.Pose pose, Vec3 boxCenter, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
+                             float u0, float v0, float u1, float v1, int light, int overlay) {
+        Vec3 normal = a.add(b).add(c).add(d).scale(0.25).subtract(boxCenter).normalize();
+        vertex(out, pose, a, u0, v0, normal, light, overlay);
+        vertex(out, pose, b, u1, v0, normal, light, overlay);
+        vertex(out, pose, c, u1, v1, normal, light, overlay);
+        vertex(out, pose, d, u0, v1, normal, light, overlay);
+    }
+
+    private static void vertex(VertexConsumer out, PoseStack.Pose pose, Vec3 p, float u, float v, Vec3 n, int light, int overlay) {
+        out.addVertex(pose, (float) p.x, (float) p.y, (float) p.z)
+                .setColor(255, 255, 255, 255)
+                .setUv(u, v)
+                .setOverlay(overlay)
+                .setLight(light)
+                .setNormal(pose, (float) n.x, (float) n.y, (float) n.z);
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(DimensionalDoorBlockEntity door) {
+        return new AABB(door.getBlockPos()).expandTowards(0, 1, 0).inflate(0.1);
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/client/DoorClient.java
+
+```java
+package com.dorohedoro.hole.client;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.registry.ModDoors;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.entity.EntityType;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import qouteall.imm_ptl.core.render.PortalEntityRenderer;
+
+/** Client-only registration for dimensional doors. */
+@EventBusSubscriber(modid = Dorohedoro.MOD_ID, value = Dist.CLIENT)
+public final class DoorClient {
+    private DoorClient() {}
+
+    @SubscribeEvent
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModDoors.DOOR_BLOCK_ENTITY.get(), DimensionalDoorRenderer::new);
+        if (!ModDoors.backendPresent()) {
+            return;
+        }
+        // Immersive Portals draws the far side through its own pipeline; this renderer only exists so the entity is valid.
+        event.registerEntityRenderer((EntityType) ModDoors.DOOR_PORTAL.get(), (EntityRendererProvider) PortalEntityRenderer::new);
+    }
+}
 ```
 
 ## FILE: src/main/java/com/dorohedoro/hole/datagen/HoleBiomeData.java
@@ -1231,6 +1524,7 @@ package com.dorohedoro.hole.datagen;
 
 import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.worldgen.HoleBiomes;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -1278,7 +1572,11 @@ public final class ModDataGen {
 
         @Override
         protected void addTags(HolderLookup.Provider provider) {
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get(), ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.NEEDS_DIAMOND_TOOL).add(ModDoors.NETHER_DOOR.get());
+            // Endermen, withers and dragons treat it like obsidian.
+            tag(BlockTags.WITHER_IMMUNE).add(ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.DRAGON_IMMUNE).add(ModDoors.NETHER_DOOR.get());
         }
     }
 
@@ -1308,7 +1606,9 @@ public final class ModDataGen {
 package com.dorohedoro.hole.datagen;
 
 import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.door.DimensionalDoorBlock;
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.registry.ModItems;
 import java.util.List;
 import java.util.Set;
@@ -1332,6 +1632,11 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
@@ -1362,6 +1667,14 @@ final class ModLoot {
         @Override
         protected void generate() {
             dropSelf(ModBlocks.RUSTED_PLATING.get());
+            // A crafted Nether Door drops from its lower half. Exit doors made by pairing drop nothing, so linking never duplicates one.
+            add(ModDoors.NETHER_DOOR.get(), LootTable.lootTable().withPool(LootPool.lootPool()
+                    .add(LootItem.lootTableItem(ModDoors.NETHER_DOOR_ITEM.get()))
+                    .when(ExplosionCondition.survivesExplosion())
+                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(ModDoors.NETHER_DOOR.get())
+                            .setProperties(StatePropertiesPredicate.Builder.properties()
+                                    .hasProperty(DoorBlock.HALF, DoubleBlockHalf.LOWER)
+                                    .hasProperty(DimensionalDoorBlock.EXIT, false)))));
             add(ModBlocks.INDUSTRIAL_DEBRIS.get(), LootTable.lootTable()
                     .withPool(LootPool.lootPool().add(item(ModItems.SCRAP_METAL.get(), 1, 3)))
                     .withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.25F)).add(item(Items.IRON_NUGGET, 1, 2))));
@@ -1455,6 +1768,7 @@ package com.dorohedoro.hole.datagen;
 
 import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
@@ -1484,6 +1798,8 @@ final class ModModels {
         @Override
         protected void registerModels() {
             basicItem(ModItems.SCRAP_METAL.get());
+            // The door block is drawn by its block entity renderer; its blockstate and particle model are hand-written.
+            basicItem(ModDoors.NETHER_DOOR_ITEM.get());
         }
     }
 }
@@ -1496,6 +1812,7 @@ package com.dorohedoro.hole.datagen;
 
 import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.registry.ModItems;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -1527,6 +1844,15 @@ final class ModRecipes extends RecipeProvider {
                 .define('S', ModItems.SCRAP_METAL.get())
                 .unlockedBy("has_scrap", has(ModItems.SCRAP_METAL.get()))
                 .save(output);
+        // Gameplay adaptation, pending owner approval: needs obsidian (diamond pickaxe or casting), iron and redstone,
+        // the same progression gate as a vanilla Nether portal. Pairing a door also costs one flint and steel use.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, ModDoors.NETHER_DOOR_ITEM.get())
+                .pattern("OOO").pattern("ODO").pattern("ORO")
+                .define('O', Items.OBSIDIAN)
+                .define('D', Items.IRON_DOOR)
+                .define('R', Items.REDSTONE_BLOCK)
+                .unlockedBy("has_obsidian", has(Items.OBSIDIAN))
+                .save(output);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.SCRAP_METAL.get()), RecipeCategory.MISC, Items.IRON_NUGGET, 0.1F, 200)
                 .unlockedBy("has_scrap", has(ModItems.SCRAP_METAL.get()))
                 .save(output, id("iron_nugget_from_smelting_scrap"));
@@ -1538,12 +1864,2346 @@ final class ModRecipes extends RecipeProvider {
 }
 ```
 
+## FILE: src/main/java/com/dorohedoro/hole/door/DimensionalDoorBlock.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import com.dorohedoro.hole.registry.ModDoors;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A physical two-block door that opens onto another dimension.
+ *
+ * <p>It reuses vanilla door placement, half handling and collision shapes, but nothing opens it except
+ * {@link DoorService}: not redstone, not villagers, not zombies. {@code OPEN} only drives collision; the panel
+ * itself is drawn by the block entity renderer so it can swing smoothly.
+ *
+ * <p>{@code EXIT} marks a door the link created at the destination. It drops nothing, so pairing never
+ * duplicates the crafted door.
+ */
+public class DimensionalDoorBlock extends DoorBlock implements EntityBlock {
+    public static final BooleanProperty EXIT = BooleanProperty.create("exit");
+
+    private final DoorType doorType;
+
+    public DimensionalDoorBlock(DoorType doorType, Properties properties) {
+        super(BlockSetType.IRON, properties);
+        this.doorType = doorType;
+        registerDefaultState(defaultBlockState().setValue(EXIT, false));
+    }
+
+    public DoorType doorType() {
+        return doorType;
+    }
+
+    @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public MapCodec<? extends DoorBlock> codec() {
+        return (MapCodec) simpleCodec(properties -> new DimensionalDoorBlock(doorType, properties));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(EXIT);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        // Placement never opens the door, even next to a redstone signal.
+        return state == null ? null : state.setValue(OPEN, false).setValue(POWERED, false).setValue(EXIT, false);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide() && placer instanceof Player player && level.getBlockEntity(pos) instanceof DimensionalDoorBlockEntity door) {
+            door.setOwner(player.getUUID());
+        }
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.ENTITYBLOCK_ANIMATED;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
+            DoorService.use(server, lower(pos, state), serverPlayer, player.isShiftKeyDown());
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(Items.FLINT_AND_STEEL)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
+            if (DoorService.attune(server, lower(pos, state), serverPlayer)) {
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            }
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** Redstone does not open dimensional doors. */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {}
+
+    /** Mobs and vanilla AI cannot open dimensional doors. */
+    @Override
+    public void setOpen(@Nullable Entity entity, Level level, BlockState state, BlockPos pos, boolean open) {}
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && state.getValue(HALF) == DoubleBlockHalf.LOWER && level instanceof ServerLevel server
+                && level.getBlockEntity(pos) instanceof DimensionalDoorBlockEntity door) {
+            DoorService.onDoorRemoved(server, pos, door);
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    static BlockPos lower(BlockPos pos, BlockState state) {
+        return state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new DimensionalDoorBlockEntity(pos, state) : null;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide() || state.getValue(HALF) != DoubleBlockHalf.LOWER || type != ModDoors.DOOR_BLOCK_ENTITY.get()) {
+            return null;
+        }
+        return (BlockEntityTicker<T>) (BlockEntityTicker<DimensionalDoorBlockEntity>) DimensionalDoorBlockEntity::serverTick;
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DimensionalDoorBlockEntity.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import com.dorohedoro.hole.registry.ModDoors;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * State of one physical dimensional door. Lives on the lower half only.
+ *
+ * <p>The server owns every field. Clients receive the phase and its start time so the panel animation is derived
+ * from game time and stays in step for every viewer, on both sides of the link.
+ */
+public final class DimensionalDoorBlockEntity extends BlockEntity {
+    /** Panel swing time in ticks. */
+    public static final int SWING_TICKS = 14;
+
+    public enum Phase {
+        CLOSED, OPENING, OPEN, CLOSING;
+
+        static Phase byName(String name) {
+            for (Phase phase : values()) {
+                if (phase.name().equals(name)) {
+                    return phase;
+                }
+            }
+            return CLOSED;
+        }
+    }
+
+    private Phase phase = Phase.CLOSED;
+    private long phaseStart;
+    private @Nullable UUID linkId;
+    private @Nullable UUID owner;
+    private boolean locked;
+    private @Nullable UUID portalId;
+    private long closeRequestedAt = -1;
+
+    public DimensionalDoorBlockEntity(BlockPos pos, BlockState state) {
+        super(ModDoors.DOOR_BLOCK_ENTITY.get(), pos, state);
+    }
+
+    public DoorType doorType() {
+        return getBlockState().getBlock() instanceof DimensionalDoorBlock door ? door.doorType() : DoorType.NETHER_DOOR;
+    }
+
+    public Phase phase() {
+        return phase;
+    }
+
+    public long phaseStart() {
+        return phaseStart;
+    }
+
+    public @Nullable UUID linkId() {
+        return linkId;
+    }
+
+    public @Nullable UUID owner() {
+        return owner;
+    }
+
+    public boolean locked() {
+        return locked;
+    }
+
+    public @Nullable UUID portalId() {
+        return portalId;
+    }
+
+    /** True while the doorway can be crossed. */
+    public boolean isPassable() {
+        return phase == Phase.OPENING || phase == Phase.OPEN;
+    }
+
+    public boolean closeRequested() {
+        return closeRequestedAt >= 0;
+    }
+
+    /** Panel opening in [0, 1] at a moment between ticks. 0 is shut, 1 is fully open. */
+    public float openness(float partialTick) {
+        if (level == null) {
+            return 0;
+        }
+        float t = Mth.clamp((level.getGameTime() - phaseStart + partialTick) / SWING_TICKS, 0, 1);
+        float eased = (1 - Mth.cos(t * Mth.PI)) / 2; // Ease in and out, like a weighted panel.
+        return switch (phase) {
+            case CLOSED -> 0;
+            case OPEN -> 1;
+            case OPENING -> eased;
+            case CLOSING -> 1 - eased;
+        };
+    }
+
+    void setLink(@Nullable UUID linkId, @Nullable UUID owner) {
+        this.linkId = linkId;
+        if (owner != null) {
+            this.owner = owner;
+        }
+        changed();
+    }
+
+    void setOwner(@Nullable UUID owner) {
+        this.owner = owner;
+        changed();
+    }
+
+    void setLocked(boolean locked) {
+        this.locked = locked;
+        changed();
+    }
+
+    void setPhase(Phase phase, @Nullable UUID portalId) {
+        this.phase = phase;
+        this.phaseStart = level == null ? 0 : level.getGameTime();
+        this.portalId = portalId;
+        if (phase != Phase.OPEN && phase != Phase.OPENING) {
+            this.closeRequestedAt = -1;
+        }
+        changed();
+    }
+
+    void requestClose(boolean request) {
+        closeRequestedAt = request ? (level == null ? 0 : level.getGameTime()) : -1;
+        setChanged();
+    }
+
+    private void changed() {
+        setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, DimensionalDoorBlockEntity door) {
+        if (level instanceof ServerLevel server) {
+            DoorService.tick(server, pos, door);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        writeSynced(tag);
+        if (linkId != null) {
+            tag.putUUID("link", linkId);
+        }
+        if (owner != null) {
+            tag.putUUID("owner", owner);
+        }
+        tag.putBoolean("locked", locked);
+        if (portalId != null) {
+            tag.putUUID("portal", portalId);
+        }
+        tag.putLong("closeRequestedAt", closeRequestedAt);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        phase = Phase.byName(tag.getString("phase"));
+        phaseStart = tag.getLong("phaseStart");
+        linkId = tag.hasUUID("link") ? tag.getUUID("link") : null;
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
+        locked = tag.getBoolean("locked");
+        portalId = tag.hasUUID("portal") ? tag.getUUID("portal") : null;
+        closeRequestedAt = tag.contains("closeRequestedAt") ? tag.getLong("closeRequestedAt") : -1;
+    }
+
+    private void writeSynced(CompoundTag tag) {
+        tag.putString("phase", phase.name());
+        tag.putLong("phaseStart", phaseStart);
+        tag.putBoolean("locked", locked);
+        if (linkId != null) {
+            tag.putUUID("link", linkId);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        writeSynced(tag);
+        return tag;
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DimensionalDoorEvent.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.ICancellableEvent;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Posted on {@code NeoForge.EVENT_BUS} before a dimensional door does anything that reaches another place. Cancel it to
+ * refuse the action. Claim, protection and faction systems hook in here instead of patching the door code.
+ */
+public class DimensionalDoorEvent extends Event implements ICancellableEvent {
+    public enum Action {
+        /** Pairing an unlinked door with a destination. {@link #target} is the chosen exit. */
+        ATTUNE,
+        /** Clearing space and laying a floor for a new exit door at {@link #target}. */
+        BUILD_EXIT,
+        /** Opening a linked door. {@link #target} is the partner door. */
+        OPEN
+    }
+
+    private final Action action;
+    private final @Nullable ServerPlayer player;
+    private final ServerLevel level;
+    private final BlockPos pos;
+    private final DoorType type;
+    private final @Nullable GlobalPos target;
+
+    public DimensionalDoorEvent(Action action, @Nullable ServerPlayer player, ServerLevel level, BlockPos pos, DoorType type,
+                                @Nullable GlobalPos target) {
+        this.action = action;
+        this.player = player;
+        this.level = level;
+        this.pos = pos;
+        this.type = type;
+        this.target = target;
+    }
+
+    public Action action() {
+        return action;
+    }
+
+    public @Nullable ServerPlayer player() {
+        return player;
+    }
+
+    public ServerLevel level() {
+        return level;
+    }
+
+    public BlockPos pos() {
+        return pos;
+    }
+
+    public DoorType type() {
+        return type;
+    }
+
+    public @Nullable GlobalPos target() {
+        return target;
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorClientQa.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.player.Input;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+
+/**
+ * Graphical door test in a real client. Runs only with {@code -Ddorohedoro.doorqa.client=<x,y,z of a Hole door>} in a
+ * singleplayer world whose door is already attuned (the server test leaves one). Nothing is faked: the player walks
+ * with a movement input, so vanilla physics, Immersive Portals' crossing detection and cross-portal collision all run.
+ *
+ * <p>It takes screenshots at each stage, samples frame times with the door shut and open, tracks the eye position in
+ * door-local coordinates across the crossing to measure any camera jump, records any screen shown mid-crossing (a
+ * loading screen would appear there), writes {@code doorqa-client/report.json}, then quits.
+ */
+@EventBusSubscriber(modid = Dorohedoro.MOD_ID, value = Dist.CLIENT)
+public final class DoorClientQa {
+    private static final String PROPERTY = "dorohedoro.doorqa.client";
+    private static Driver driver;
+
+    private DoorClientQa() {}
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post event) {
+        String spec = System.getProperty(PROPERTY, "");
+        if (spec.isEmpty()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (driver == null && mc.player != null && mc.level != null && mc.getSingleplayerServer() != null) {
+            String[] p = spec.split(",");
+            driver = new Driver(new BlockPos(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()), Integer.parseInt(p[2].trim())));
+        }
+        if (driver != null) {
+            driver.tick(mc);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFrame(RenderFrameEvent.Post event) {
+        if (driver != null) {
+            driver.frame();
+        }
+    }
+
+    private static final class Driver {
+        private final BlockPos doorA;
+        private final JsonObject report = new JsonObject();
+        private final JsonArray events = new JsonArray();
+        private final JsonArray track = new JsonArray();
+        private final Deque<Step> steps = new ArrayDeque<>();
+        private final Set<String> screensDuringCrossing = new LinkedHashSet<>();
+        private int wait;
+        private int ticks;
+        private boolean done;
+
+        private boolean walking;
+        private boolean slow;
+        private boolean tracking;
+        private String sampleLabel;
+        private final List<Long> frameNanos = new ArrayList<>();
+        private long lastFrame;
+        private Vec3 lastLocal;
+        private ResourceLocation lastDim;
+        private double maxLocalStep;
+        private double maxLocalStepAtCrossing = -1;
+        private int crossings;
+
+        private Vec3 apertureA;
+        private Vec3 apertureB;
+        private BlockPos doorB;
+
+        private record Step(String name, int delay, Runnable action) {}
+
+        Driver(BlockPos doorA) {
+            this.doorA = doorA;
+            plan();
+        }
+
+        private void plan() {
+            after("settle", 100, () -> server(level -> {
+                level.setDayTime(6000);
+                level.setWeatherParameters(12000, 0, false, false);
+                DoorService.End a = DoorService.end(level, doorA);
+                DoorService.End b = a == null ? null : DoorService.partner(a);
+                if (a == null || b == null) {
+                    note("setup", "door or partner missing at " + doorA);
+                    return;
+                }
+                apertureA = a.aperture();
+                apertureB = b.aperture();
+                doorB = b.pos();
+                report.addProperty("door_a", doorA.toShortString());
+                report.addProperty("door_b", doorB.toShortString());
+                // A nether mob idling just past the exit, to show live entities through the doorway.
+                ServerLevel nether = b.level();
+                Mob piglin = (Mob) EntityType.PIGLIN.create(nether);
+                if (piglin != null) {
+                    piglin.moveTo(doorB.getX() + 2.5, doorB.getY(), doorB.getZ() + 5.5, 160, 0);
+                    piglin.setNoAi(true);
+                    piglin.setPersistenceRequired();
+                    nether.addFreshEntity(piglin);
+                }
+                // A viewing floor in front of door A, so side views do not depend on what the city generated there.
+                int dz = a.facing().getStepZ(), dx = a.facing().getStepX();
+                for (int along = 1; along <= 6; along++) {
+                    for (int side = -3; side <= 3; side++) {
+                        BlockPos base = doorA.relative(a.facing().getOpposite(), along).relative(a.facing().getClockWise(), side);
+                        level.setBlock(base.below(), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
+                        for (int up = 0; up <= 3; up++) {
+                            level.setBlock(base.above(up), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                        }
+                    }
+                }
+                report.addProperty("door_a_facing", a.facing().getName() + " (" + dx + "," + dz + ")");
+                placeLooking(level, doorA.getX() + 0.5, doorA.getZ() - 3.5);
+            }));
+            after("01 closed door", 40, () -> shot("01_closed"));
+            after("sample closed", 1, () -> sample("door_closed"));
+            after("open", 200, () -> {
+                sample(null);
+                server(level -> DoorService.use(level, doorA, serverPlayer(), false));
+            });
+            after("02a opening", 4, () -> shot("02a_opening_t4"));
+            after("02b opening", 4, () -> shot("02b_opening_t8"));
+            after("02c opening", 4, () -> shot("02c_opening_t12"));
+            after("03 open", 20, () -> {
+                shot("03_open_live_nether");
+                sample("door_open_view");
+            });
+            after("stop sampling", 200, () -> {
+                sample(null);
+                server(level -> placeLooking(level, doorA.getX() + 2.7, doorA.getZ() - 2.5));
+            });
+            after("04 perspective right", 30, () -> {
+                shot("04_perspective_right");
+                server(level -> placeLooking(level, doorA.getX() - 1.7, doorA.getZ() - 2.5));
+            });
+            after("05 perspective left", 30, () -> {
+                shot("05_perspective_left");
+                server(level -> placeLooking(level, doorA.getX() + 0.6, doorA.getZ() - 2.0));
+            });
+            after("walk slowly", 30, () -> {
+                tracking = true;
+                slow = true;
+                walking = true;
+            });
+            // The walk is driven tick by tick in tick(); the next step waits for the body to straddle the plane.
+            after("wait for straddle", Integer.MAX_VALUE, () -> {});
+        }
+
+        private void afterStraddle() {
+            walking = false;
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            after("06 third person halfway", 10, () -> shot("06_third_person_halfway"));
+            after("07 front view halfway", 1, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            after("07 shot", 10, () -> {
+                shot("07_third_person_front_halfway");
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                walking = true;
+            });
+            after("cross", 40, () -> {
+                walking = false;
+                shot("08_arrived_first_person");
+                note("dimension_after_walk", dimension().toString());
+            });
+            after("look back", 2, () -> turn(180));
+            after("09 look back", 20, () -> {
+                shot("09_look_back_through_exit");
+                walking = true;
+            });
+            after("walk back", 60, () -> {
+                walking = false;
+                slow = false;
+                tracking = false;
+                note("dimension_after_return", dimension().toString());
+                shot("10_returned_to_hole");
+                turn(180);
+            });
+            after("close", 20, () -> server(level -> {
+                placeLooking(level, doorA.getX() + 0.5, doorA.getZ() - 3.0);
+                DoorService.use(level, doorA, serverPlayer(), false);
+            }));
+            after("11a closing", 4, () -> shot("11a_closing_t4"));
+            after("11b closing", 4, () -> shot("11b_closing_t8"));
+            after("12 closed", 24, () -> shot("12_closed_again"));
+            after("finish", 5, this::finish);
+        }
+
+        void tick(Minecraft mc) {
+            ticks++;
+            LocalPlayer player = mc.player;
+            if (player == null || done) {
+                return;
+            }
+            if (!(player.input instanceof ScriptedInput)) {
+                player.input = new ScriptedInput();
+            }
+            ScriptedInput input = (ScriptedInput) player.input;
+            input.walk = walking;
+            input.slow = slow;
+            if (tracking) {
+                trackEye(mc);
+            }
+            if (mc.screen != null && tracking) {
+                screensDuringCrossing.add(mc.screen.getClass().getName());
+            }
+            if (walking && steps.size() == 1 && steps.peek().name().equals("wait for straddle") && apertureA != null) {
+                // Stop 0.3 before the plane; the player glides about 0.15 more, leaving the front of the body through while the eye
+                // (which decides the crossing) stays on this side.
+                double toPlane = apertureA.z - player.getZ();
+                if (player.level().dimension() == Level.OVERWORLD && toPlane < 0.3) {
+                    steps.poll();
+                    afterStraddle();
+                    return;
+                }
+            }
+            if (ticks > 20 * 120) {
+                note("timeout", "driver ran too long");
+                finish();
+                return;
+            }
+            if (steps.isEmpty()) {
+                return;
+            }
+            if (++wait < steps.peek().delay()) {
+                return;
+            }
+            wait = 0;
+            Step step = steps.poll();
+            try {
+                step.action().run();
+            } catch (Exception e) {
+                Dorohedoro.LOGGER.error("Client door QA step {} failed", step.name(), e);
+                note("error", step.name() + ": " + e);
+                finish();
+            }
+        }
+
+        /** Eye position relative to the door the player is on the side of. Both doors share axes, so a seamless crossing is continuous. */
+        private void trackEye(Minecraft mc) {
+            // The player entity's eye: its position and level change together, unlike the render camera, which lags a frame.
+            Vec3 eye = mc.player.getEyePosition();
+            ResourceLocation dim = dimension();
+            if (apertureA == null || apertureB == null) {
+                return;
+            }
+            Vec3 local = eye.subtract(dim.equals(Level.NETHER.location()) ? apertureB : apertureA);
+            if (lastLocal != null) {
+                double step = local.distanceTo(lastLocal);
+                maxLocalStep = Math.max(maxLocalStep, step);
+                if (!dim.equals(lastDim)) {
+                    crossings++;
+                    maxLocalStepAtCrossing = Math.max(maxLocalStepAtCrossing, step);
+                }
+            }
+            JsonObject t = new JsonObject();
+            t.addProperty("tick", ticks);
+            t.addProperty("dim", dim.toString());
+            t.addProperty("x", round(local.x));
+            t.addProperty("y", round(local.y));
+            t.addProperty("z", round(local.z));
+            track.add(t);
+            lastLocal = local;
+            lastDim = dim;
+        }
+
+        void frame() {
+            long now = System.nanoTime();
+            if (sampleLabel != null && lastFrame != 0) {
+                frameNanos.add(now - lastFrame);
+            }
+            lastFrame = now;
+        }
+
+        private void sample(String label) {
+            if (sampleLabel != null && !frameNanos.isEmpty()) {
+                List<Long> sorted = new ArrayList<>(frameNanos);
+                sorted.sort(null);
+                double avgMs = sorted.stream().mapToLong(Long::longValue).average().orElse(0) / 1e6;
+                int lowCount = Math.max(1, sorted.size() / 100);
+                double worstMs = sorted.subList(sorted.size() - lowCount, sorted.size()).stream().mapToLong(Long::longValue).average().orElse(0) / 1e6;
+                JsonObject s = new JsonObject();
+                s.addProperty("frames", sorted.size());
+                s.addProperty("avg_frame_ms", round(avgMs));
+                s.addProperty("avg_fps", round(1000 / avgMs));
+                s.addProperty("one_percent_low_fps", round(1000 / worstMs));
+                report.add("frames_" + sampleLabel, s);
+            }
+            frameNanos.clear();
+            sampleLabel = label;
+        }
+
+        private void shot(String name) {
+            Minecraft mc = Minecraft.getInstance();
+            Screenshot.grab(mc.gameDirectory, "doorqa_" + name + ".png", mc.getMainRenderTarget(), message -> {});
+            String swing = "";
+            if (mc.level != null && mc.level.getBlockEntity(doorA) instanceof DimensionalDoorBlockEntity door) {
+                swing = " door=" + door.phase() + " openness=" + round(door.openness(0));
+            }
+            note("screenshot", name + " dim=" + dimension() + " cam=" + mc.options.getCameraType() + swing);
+        }
+
+        private void turn(float degrees) {
+            LocalPlayer p = Minecraft.getInstance().player;
+            if (p != null) {
+                p.setYRot(p.getYRot() + degrees);
+                p.yRotO = p.getYRot();
+            }
+        }
+
+        private ResourceLocation dimension() {
+            LocalPlayer p = Minecraft.getInstance().player;
+            return p == null ? ResourceLocation.withDefaultNamespace("none") : p.level().dimension().location();
+        }
+
+        private void place(ServerLevel level, double x, double z, float yaw, float pitch) {
+            ServerPlayer sp = serverPlayer();
+            sp.teleportTo(level, x, doorA.getY(), z, yaw, pitch);
+        }
+
+        /** Stand at (x, z) on door A's floor, facing the centre of its doorway at eye height. */
+        private void placeLooking(ServerLevel level, double x, double z) {
+            Vec3 target = apertureA != null ? apertureA : Vec3.atBottomCenterOf(doorA).add(0, 1, 0);
+            double ex = target.x - x, ez = target.z - z, ey = target.y - (doorA.getY() + 1.62);
+            float yaw = (float) Math.toDegrees(Math.atan2(-ex, ez));
+            float pitch = (float) -Math.toDegrees(Math.atan2(ey, Math.sqrt(ex * ex + ez * ez)));
+            place(level, x, z, yaw, pitch);
+        }
+
+        private ServerPlayer serverPlayer() {
+            Minecraft mc = Minecraft.getInstance();
+            return mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+        }
+
+        private void server(java.util.function.Consumer<ServerLevel> action) {
+            Minecraft mc = Minecraft.getInstance();
+            mc.getSingleplayerServer().executeBlocking(() -> action.accept(mc.getSingleplayerServer().overworld()));
+        }
+
+        private void after(String name, int delay, Runnable action) {
+            steps.add(new Step(name, delay, action));
+        }
+
+        private void note(String kind, String detail) {
+            JsonObject e = new JsonObject();
+            e.addProperty("tick", ticks);
+            e.addProperty("kind", kind);
+            e.addProperty("detail", detail);
+            events.add(e);
+            Dorohedoro.LOGGER.info("DOORQA-CLIENT {} {}", kind, detail);
+        }
+
+        private static double round(double v) {
+            return Math.round(v * 1000) / 1000.0;
+        }
+
+        private void finish() {
+            if (done) {
+                return;
+            }
+            done = true;
+            walking = false;
+            Minecraft mc = Minecraft.getInstance();
+            report.addProperty("crossings_observed", crossings);
+            report.addProperty("max_eye_step_per_tick", round(maxLocalStep));
+            report.addProperty("eye_step_at_crossing", round(maxLocalStepAtCrossing));
+            JsonArray screens = new JsonArray();
+            screensDuringCrossing.forEach(screens::add);
+            report.add("screens_shown_while_walking", screens);
+            report.addProperty("renderer", com.mojang.blaze3d.platform.GlUtil.getRenderer());
+            report.addProperty("gl_version", com.mojang.blaze3d.platform.GlUtil.getOpenGLVersion());
+            report.addProperty("window", mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
+            report.addProperty("render_distance", mc.options.renderDistance().get());
+            report.add("events", events);
+            report.add("eye_track", track);
+            try {
+                Path dir = mc.gameDirectory.toPath().resolve("doorqa-client");
+                Files.createDirectories(dir);
+                Files.writeString(dir.resolve("report.json"), new GsonBuilder().setPrettyPrinting().create().toJson(report));
+            } catch (Exception e) {
+                Dorohedoro.LOGGER.error("Could not write client door QA report", e);
+            }
+            mc.stop();
+        }
+    }
+
+    /** Movement input the driver controls: forward walking, optionally at sneaking speed. */
+    private static final class ScriptedInput extends Input {
+        boolean walk;
+        boolean slow;
+
+        @Override
+        public void tick(boolean isSneaking, float sneakingSpeedMultiplier) {
+            up = walk;
+            down = left = right = jumping = false;
+            shiftKeyDown = slow;
+            forwardImpulse = walk ? 1.0F : 0.0F;
+            leftImpulse = 0;
+            if (isSneaking) {
+                forwardImpulse *= sneakingSpeedMultiplier;
+            }
+        }
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorGeometry.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import qouteall.q_misc_util.my_util.DQuaternion;
+
+/**
+ * Where the portal sits in a door, in the vanilla door convention.
+ *
+ * <p>A door with {@code FACING = F} was placed by a player looking toward F. The closed panel lies on the near face
+ * (the face toward the player) and swings into the block, ending along the hinge face. The portal plane is the far
+ * face, so the swinging panel always stays in front of the live view and hides whatever part of the opening it covers.
+ * The aperture excludes the strip the open panel occupies, so the panel never overlaps the portal.
+ *
+ * <pre>
+ *   F = SOUTH, hinge LEFT (east)       z=0  near face, closed panel
+ *        x=0 ................ x=1       |
+ *        |  aperture 13/16  |##|        |  ## open panel on the hinge face
+ *        +------------------+--+       z=1  far face = portal plane, normal points north (toward the player)
+ * </pre>
+ */
+public final class DoorGeometry {
+    /** Panel thickness, same as vanilla doors (3 pixels). */
+    public static final double PANEL = 3.0 / 16.0;
+    public static final double HEIGHT = 2.0;
+    public static final double WIDTH = 1.0 - PANEL;
+
+    private DoorGeometry() {}
+
+    /** Horizontal direction of the hinge face, matching vanilla door shapes. */
+    public static Direction hingeDirection(Direction facing, DoorHingeSide hinge) {
+        return hinge == DoorHingeSide.LEFT ? facing.getCounterClockWise() : facing.getClockWise();
+    }
+
+    public static DoorHingeSide hingeFor(Direction facing, Direction hingeDirection) {
+        return facing.getCounterClockWise() == hingeDirection ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT;
+    }
+
+    /** Center of the portal opening for a door whose lower half is at {@code lower}. */
+    public static Vec3 apertureCenter(BlockPos lower, Direction facing, DoorHingeSide hinge) {
+        Vec3 f = Vec3.atLowerCornerOf(facing.getNormal());
+        Vec3 h = Vec3.atLowerCornerOf(hingeDirection(facing, hinge).getNormal());
+        return new Vec3(lower.getX() + 0.5, lower.getY() + HEIGHT / 2.0, lower.getZ() + 0.5)
+                .add(f.scale(0.5))
+                .add(h.scale(-PANEL / 2.0));
+    }
+
+    /** Width axis of the portal. Chosen so that {@code axisW x up} is {@code -facing}: the portal faces the player. */
+    public static Vec3 axisW(Direction facing) {
+        return Vec3.atLowerCornerOf(facing.getClockWise().getNormal());
+    }
+
+    public static Vec3 axisH() {
+        return new Vec3(0, 1, 0);
+    }
+
+    /**
+     * Rotation that carries a traveller through door {@code a} so they leave door {@code b} walking away from it:
+     * door a's content direction (+facingA) maps to b's arrival direction (-facingB). Identity when b faces opposite a.
+     */
+    public static DQuaternion rotationBetween(Direction facingA, Direction facingB) {
+        Vec3 from = Vec3.atLowerCornerOf(facingA.getNormal());
+        Vec3 to = Vec3.atLowerCornerOf(facingB.getOpposite().getNormal());
+        for (int degrees = 0; degrees < 360; degrees += 90) {
+            DQuaternion q = DQuaternion.rotationByDegrees(new Vec3(0, 1, 0), degrees);
+            if (q.rotate(from).distanceToSqr(to) < 1.0E-6) {
+                return q;
+            }
+        }
+        throw new IllegalStateException("No yaw rotation maps " + facingA + " to " + facingB.getOpposite());
+    }
+
+    /** Hinge side a partner door needs so the open panels line up on both sides of the crossing. */
+    public static DoorHingeSide partnerHinge(Direction facingA, DoorHingeSide hingeA, Direction facingB) {
+        DQuaternion q = rotationBetween(facingA, facingB);
+        Vec3 h = q.rotate(Vec3.atLowerCornerOf(hingeDirection(facingA, hingeA).getNormal()));
+        Direction mapped = Direction.getNearest(h.x, h.y, h.z);
+        return hingeFor(facingB, mapped);
+    }
+
+    /** The door's own two cells. Anything inside this box is standing in the doorway. */
+    public static AABB threshold(BlockPos lower) {
+        return new AABB(lower.getX(), lower.getY(), lower.getZ(), lower.getX() + 1, lower.getY() + HEIGHT, lower.getZ() + 1);
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorLinks.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Persistent door pairs, saved in the Overworld's data folder as {@code data/dorohedoro_doors.dat}.
+ *
+ * <p>A link is the authoritative record that two door blocks belong together. Each door's block entity stores the
+ * link id; the link stores both anchors. A door whose id is missing here is unlinked. Data version 1.
+ */
+public final class DoorLinks extends SavedData {
+    private static final String NAME = "dorohedoro_doors";
+    private static final int DATA_VERSION = 1;
+
+    public record Link(UUID id, DoorType type, @Nullable UUID owner, GlobalPos a, GlobalPos b, long createdGameTime) {
+        public @Nullable GlobalPos other(GlobalPos self) {
+            if (self.equals(a)) {
+                return b;
+            }
+            if (self.equals(b)) {
+                return a;
+            }
+            return null;
+        }
+    }
+
+    private final Map<UUID, Link> links = new HashMap<>();
+
+    public static DoorLinks get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(DoorLinks::new, DoorLinks::load), NAME);
+    }
+
+    public @Nullable Link get(@Nullable UUID id) {
+        return id == null ? null : links.get(id);
+    }
+
+    public Link create(DoorType type, @Nullable UUID owner, GlobalPos a, GlobalPos b, long gameTime) {
+        Link link = new Link(UUID.randomUUID(), type, owner, a, b, gameTime);
+        links.put(link.id(), link);
+        setDirty();
+        return link;
+    }
+
+    public void remove(UUID id) {
+        if (links.remove(id) != null) {
+            setDirty();
+        }
+    }
+
+    public int size() {
+        return links.size();
+    }
+
+    private static DoorLinks load(CompoundTag tag, HolderLookup.Provider registries) {
+        DoorLinks data = new DoorLinks();
+        ListTag list = tag.getList("links", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag entry = list.getCompound(i);
+            DoorType type = DoorType.byId(entry.getString("type"));
+            GlobalPos a = readPos(entry.getCompound("a"));
+            GlobalPos b = readPos(entry.getCompound("b"));
+            if (type == null || a == null || b == null || !entry.hasUUID("id")) {
+                continue; // Unknown or damaged entry. The doors fall back to unlinked, which is safe.
+            }
+            UUID owner = entry.hasUUID("owner") ? entry.getUUID("owner") : null;
+            Link link = new Link(entry.getUUID("id"), type, owner, a, b, entry.getLong("created"));
+            data.links.put(link.id(), link);
+        }
+        return data;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("version", DATA_VERSION);
+        ListTag list = new ListTag();
+        for (Link link : links.values()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("id", link.id());
+            entry.putString("type", link.type().id());
+            if (link.owner() != null) {
+                entry.putUUID("owner", link.owner());
+            }
+            entry.put("a", writePos(link.a()));
+            entry.put("b", writePos(link.b()));
+            entry.putLong("created", link.createdGameTime());
+            list.add(entry);
+        }
+        tag.put("links", list);
+        return tag;
+    }
+
+    static CompoundTag writePos(GlobalPos pos) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("dim", pos.dimension().location().toString());
+        tag.put("pos", NbtUtils.writeBlockPos(pos.pos()));
+        return tag;
+    }
+
+    static @Nullable GlobalPos readPos(CompoundTag tag) {
+        ResourceLocation dim = ResourceLocation.tryParse(tag.getString("dim"));
+        BlockPos pos = NbtUtils.readBlockPos(tag, "pos").orElse(null);
+        if (dim == null || pos == null) {
+            return null;
+        }
+        return GlobalPos.of(ResourceKey.create(Registries.DIMENSION, dim), pos);
+    }
+
+    static GlobalPos at(Level level, BlockPos pos) {
+        return GlobalPos.of(level.dimension(), pos.immutable());
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorPlacement.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Finds or makes the far end of a new door pair.
+ *
+ * <p>Order of preference, matching how vanilla links Nether portals: an unlinked door of the same type near the
+ * target, then a naturally safe spot, then a small cleared platform. All three are deterministic for a given world
+ * state, so attuning the same door again lands in the same place instead of scattering new exits.
+ */
+final class DoorPlacement {
+    /** Horizontal search radius around the scaled target, in blocks. */
+    static final int SEARCH_RADIUS = 12;
+    static final int VERTICAL_RANGE = 48;
+
+    record Exit(BlockPos lower, Direction facing, boolean existing) {}
+
+    private DoorPlacement() {}
+
+    static @Nullable Exit findUnlinkedDoor(ServerLevel level, BlockPos target, DoorType type, DoorLinks links) {
+        Exit best = null;
+        double bestDistance = Double.MAX_VALUE;
+        int minChunkX = (target.getX() - SEARCH_RADIUS) >> 4, maxChunkX = (target.getX() + SEARCH_RADIUS) >> 4;
+        int minChunkZ = (target.getZ() - SEARCH_RADIUS) >> 4, maxChunkZ = (target.getZ() + SEARCH_RADIUS) >> 4;
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                LevelChunk chunk = level.getChunk(cx, cz);
+                for (BlockEntity be : chunk.getBlockEntities().values()) {
+                    if (!(be instanceof DimensionalDoorBlockEntity door) || door.doorType() != type || links.get(door.linkId()) != null) {
+                        continue;
+                    }
+                    BlockPos pos = door.getBlockPos();
+                    double dx = pos.getX() - target.getX(), dz = pos.getZ() - target.getZ();
+                    double distance = dx * dx + dz * dz;
+                    if (distance <= SEARCH_RADIUS * SEARCH_RADIUS && distance < bestDistance) {
+                        bestDistance = distance;
+                        best = new Exit(pos, door.getBlockState().getValue(DoorBlock.FACING), true);
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Nearest position where a door facing {@code facing} stands on solid ground with clear air on its arrival side. */
+    static @Nullable Exit findSafeSpot(ServerLevel level, BlockPos target, Direction facing) {
+        loadArea(level, target);
+        int top = topY(level);
+        int minY = Math.max(level.getMinBuildHeight() + 1, target.getY() - VERTICAL_RANGE);
+        int maxY = Math.min(top, target.getY() + VERTICAL_RANGE);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos best = null;
+        long bestScore = Long.MAX_VALUE;
+        for (int dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++) {
+            for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz++) {
+                for (int y = minY; y <= maxY; y++) {
+                    int dy = y - target.getY();
+                    long score = (long) dx * dx + (long) dz * dz + 2L * dy * dy;
+                    if (score >= bestScore) {
+                        continue;
+                    }
+                    cursor.set(target.getX() + dx, y, target.getZ() + dz);
+                    if (isSafe(level, cursor, facing)) {
+                        bestScore = score;
+                        best = cursor.immutable();
+                    }
+                }
+            }
+        }
+        return best == null ? null : new Exit(best, facing, false);
+    }
+
+    /** Clears a 3 wide, 2 deep, 3 tall pocket and lays an obsidian floor, sealing any fluid around it. */
+    static @Nullable Exit buildPlatform(ServerLevel level, BlockPos target, Direction facing, @Nullable ServerPlayer player, DoorType type) {
+        loadArea(level, target);
+        int y;
+        if (level.dimensionType().hasCeiling()) {
+            y = Mth.clamp(target.getY(), level.getMinBuildHeight() + 32, topY(level) - 8);
+        } else {
+            y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.getX(), target.getZ());
+            y = Mth.clamp(y, level.getMinBuildHeight() + 2, topY(level));
+        }
+        BlockPos lower = new BlockPos(target.getX(), y, target.getZ());
+        if (!level.getWorldBorder().isWithinBounds(lower)) {
+            return null;
+        }
+        DimensionalDoorEvent event = new DimensionalDoorEvent(DimensionalDoorEvent.Action.BUILD_EXIT, player, level, lower, type,
+                GlobalPos.of(level.dimension(), lower));
+        if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
+            return null;
+        }
+        Direction side = facing.getClockWise();
+        Direction back = facing.getOpposite(); // Arrival side of the exit door.
+        for (int w = -2; w <= 2; w++) {
+            for (int d = -1; d <= 2; d++) {
+                for (int h = -1; h <= 3; h++) {
+                    BlockPos pos = lower.relative(side, w).relative(back, d).above(h);
+                    boolean inside = Math.abs(w) <= 1 && d >= 0 && d <= 1 && h >= 0 && h <= 2;
+                    boolean floor = Math.abs(w) <= 1 && d >= 0 && d <= 1 && h == -1;
+                    if (inside) {
+                        level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                    } else if (floor) {
+                        level.setBlockAndUpdate(pos, Blocks.OBSIDIAN.defaultBlockState());
+                    } else if (!level.getFluidState(pos).isEmpty()) {
+                        level.setBlockAndUpdate(pos, Blocks.OBSIDIAN.defaultBlockState());
+                    }
+                }
+            }
+        }
+        return new Exit(lower, facing, false);
+    }
+
+    static boolean isSafe(ServerLevel level, BlockPos lower, Direction facing) {
+        if (!level.getWorldBorder().isWithinBounds(lower)) {
+            return false;
+        }
+        BlockPos arrival = lower.relative(facing.getOpposite());
+        return isOpen(level, lower) && isOpen(level, lower.above()) && isOpen(level, arrival) && isOpen(level, arrival.above())
+                && isFloor(level, lower.below()) && isFloor(level, arrival.below())
+                && noLavaAround(level, lower) && noLavaAround(level, arrival);
+    }
+
+    private static boolean isOpen(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.canBeReplaced() && state.getFluidState().isEmpty() && !state.is(Blocks.FIRE) && !state.is(Blocks.SOUL_FIRE);
+    }
+
+    private static boolean isFloor(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.isFaceSturdy(level, pos, Direction.UP) && !state.is(Blocks.MAGMA_BLOCK) && !(state.getBlock() instanceof DoorBlock);
+    }
+
+    private static boolean noLavaAround(ServerLevel level, BlockPos lower) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dy = 0; dy <= 2; dy++) {
+                    cursor.setWithOffset(lower, dx, dy, dz);
+                    if (level.getFluidState(cursor).is(FluidTags.LAVA)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Highest lower-half y that still leaves room for the door below the build limit or the dimension's ceiling. */
+    private static int topY(ServerLevel level) {
+        int limit = level.dimensionType().hasCeiling()
+                ? level.getMinBuildHeight() + level.dimensionType().logicalHeight()
+                : level.getMaxBuildHeight();
+        return limit - 3;
+    }
+
+    /** Generates the chunks the search reads, once, before scanning, instead of one chunk at a time mid-scan. */
+    private static void loadArea(ServerLevel level, BlockPos target) {
+        for (int cx = (target.getX() - SEARCH_RADIUS - 1) >> 4; cx <= (target.getX() + SEARCH_RADIUS + 1) >> 4; cx++) {
+            for (int cz = (target.getZ() - SEARCH_RADIUS - 1) >> 4; cz <= (target.getZ() + SEARCH_RADIUS + 1) >> 4; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+    }
+
+    /** Places both halves of an exit door. Exit doors drop nothing when broken. */
+    static void placeExitDoor(ServerLevel level, Exit exit, DimensionalDoorBlock block, DoorHingeSide hinge) {
+        BlockState lower = block.defaultBlockState()
+                .setValue(DoorBlock.FACING, exit.facing())
+                .setValue(DoorBlock.HINGE, hinge)
+                .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER)
+                .setValue(DimensionalDoorBlock.EXIT, true);
+        level.setBlock(exit.lower(), lower, 3);
+        level.setBlock(exit.lower().above(), lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorPortal.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+import qouteall.imm_ptl.core.portal.Portal;
+
+/**
+ * The Immersive Portals surface inside an open dimensional door. One exists on each side of an open link and only
+ * while the door is open, so a closed door costs no remote rendering or chunk loading.
+ *
+ * <p>The door's block entity is the authority. On the server this portal lets an entity through only while its door
+ * reports itself passable, and it removes itself if the door is gone, closed, or points at a different portal.
+ * Cross-portal block interaction is off, so an open door never lets anyone mine or build on the far side.
+ */
+public class DoorPortal extends Portal {
+    private static final int VALIDATE_INTERVAL = 10;
+
+    private @Nullable BlockPos anchor;
+
+    public DoorPortal(EntityType<?> type, Level level) {
+        super(type, level);
+    }
+
+    public void setAnchor(BlockPos anchor) {
+        this.anchor = anchor.immutable();
+    }
+
+    public @Nullable BlockPos anchor() {
+        return anchor;
+    }
+
+    private @Nullable DimensionalDoorBlockEntity door() {
+        if (anchor == null || !level().isLoaded(anchor)) {
+            return null;
+        }
+        return level().getBlockEntity(anchor) instanceof DimensionalDoorBlockEntity door ? door : null;
+    }
+
+    @Override
+    public boolean canTeleportEntity(Entity entity) {
+        if (!super.canTeleportEntity(entity)) {
+            return false;
+        }
+        if (level().isClientSide()) {
+            return true; // The server re-checks every crossing the client reports.
+        }
+        DimensionalDoorBlockEntity door = door();
+        return door != null && door.isPassable() && getUUID().equals(door.portalId());
+    }
+
+    @Override
+    public boolean isInteractable() {
+        return false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide() && !isRemoved() && tickCount % VALIDATE_INTERVAL == 0) {
+            DimensionalDoorBlockEntity door = door();
+            boolean ours = door != null && getUUID().equals(door.portalId()) && door.phase() != DimensionalDoorBlockEntity.Phase.CLOSED;
+            if (!ours && (anchor == null || level().isLoaded(anchor))) {
+                discard();
+            }
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        anchor = NbtUtils.readBlockPos(tag, "doorAnchor").orElse(null);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (anchor != null) {
+            tag.put("doorAnchor", NbtUtils.writeBlockPos(anchor));
+        }
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorQa.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.registry.ModDoors;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Headless door test on a real dedicated server. Runs only with {@code -Ddorohedoro.doorqa=fresh} or {@code =restart}.
+ *
+ * <p>{@code fresh} builds a Nether Door in the Hole, attunes it, and walks through every server-side rule: locking,
+ * opening both ends, portal geometry, safe closing with someone in the doorway, real entity crossing, removal,
+ * re-pairing without duplicates, loot, and a door started from the Nether side. It leaves one pair open and saves.
+ * {@code restart} then reloads that world and checks the open pair survived. Results go to {@code doorqa/report-<phase>.json}.
+ *
+ * <p>This does not exercise rendering or a real client's movement; those need the graphical client test.
+ */
+@EventBusSubscriber(modid = Dorohedoro.MOD_ID)
+public final class DoorQa {
+    private static final String PROPERTY = "dorohedoro.doorqa";
+    private static Script script;
+
+    private DoorQa() {}
+
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event) {
+        String phase = System.getProperty(PROPERTY, "");
+        if (phase.isEmpty()) {
+            return;
+        }
+        script = new Script(event.getServer(), phase);
+        try {
+            if (phase.equals("restart")) {
+                script.restartChecks();
+            } else {
+                script.fresh();
+            }
+        } catch (Exception e) {
+            script.fail("setup", e.toString());
+            Dorohedoro.LOGGER.error("Door QA setup failed", e);
+            script.finish();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(ServerTickEvent.Post event) {
+        if (script != null) {
+            script.tick();
+        }
+    }
+
+    private static final class Script {
+        private final MinecraftServer server;
+        private final String phase;
+        private final ServerLevel overworld;
+        private final ServerLevel nether;
+        private final JsonObject report = new JsonObject();
+        private final JsonArray checks = new JsonArray();
+        private final Deque<Step> steps = new ArrayDeque<>();
+        private int failures;
+        private int wait;
+        private boolean finished;
+
+        private final ServerPlayer owner;
+        private final ServerPlayer stranger;
+        private BlockPos doorA;
+        private BlockPos doorB;
+        private Entity blocker;
+        private ItemEntity traveller;
+
+        private record Step(String name, int delay, Runnable action) {}
+
+        Script(MinecraftServer server, String phase) {
+            this.server = server;
+            this.phase = phase;
+            this.overworld = server.overworld();
+            this.nether = server.getLevel(Level.NETHER);
+            this.owner = FakePlayerFactory.get(overworld, new GameProfile(UUID.fromString("00000000-0000-0000-0000-00000000a001"), "[DoorQaOwner]"));
+            this.stranger = FakePlayerFactory.get(overworld, new GameProfile(UUID.fromString("00000000-0000-0000-0000-00000000b002"), "[DoorQaStranger]"));
+            report.addProperty("phase", phase);
+            report.addProperty("immersive_portals_loaded", ModDoors.backendPresent());
+        }
+
+        // ------------------------------------------------------------ fresh world
+
+        void fresh() {
+            doorA = buildTestDoor(overworld, new BlockPos(24, 0, 24), Direction.SOUTH, DoorHingeSide.LEFT);
+            DoorService.End a = end(overworld, doorA);
+            check("door placed in the Hole", a != null, "at " + doorA);
+
+            DoorService.use(overworld, doorA, owner, false);
+            check("unattuned door does not open", phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.CLOSED, "");
+
+            ServerLevel end = server.getLevel(Level.END);
+            if (end != null) {
+                BlockPos wrong = buildTestDoor(end, new BlockPos(100, 0, 0), Direction.NORTH, DoorHingeSide.LEFT);
+                check("attuning in the End is refused", !DoorService.attune(end, wrong, owner), "");
+            }
+
+            long t0 = System.nanoTime();
+            boolean attuned = DoorService.attune(overworld, doorA, owner);
+            double attuneMs = (System.nanoTime() - t0) / 1.0e6;
+            report.addProperty("attune_ms_first", attuneMs);
+            check("flint-and-steel attune pairs the door", attuned, attuneMs + " ms");
+            DoorLinks.Link link = DoorLinks.get(server).get(be(overworld, doorA).linkId());
+            check("link saved with both anchors", link != null, String.valueOf(link));
+            if (link == null) {
+                finish();
+                return;
+            }
+            GlobalPos other = link.other(GlobalPos.of(Level.OVERWORLD, doorA));
+            doorB = other.pos();
+            check("exit is in the Nether", other.dimension().equals(Level.NETHER), other.toString());
+            double dx = doorB.getX() - doorA.getX() / 8.0, dz = doorB.getZ() - doorA.getZ() / 8.0;
+            check("exit within search radius of the 8:1 target", dx * dx + dz * dz <= 13 * 13,
+                    "target " + doorA.getX() / 8.0 + "," + doorA.getZ() / 8.0 + " exit " + doorB);
+            BlockState bState = nether.getBlockState(doorB);
+            check("exit door faces back toward the traveller", bState.getValue(DoorBlock.FACING) == Direction.NORTH, bState.toString());
+            check("exit door hinge mirrors the source", bState.getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT, bState.toString());
+            check("exit door is marked as an exit", bState.getValue(DimensionalDoorBlock.EXIT), "");
+            check("exit door stands on a safe spot",
+                    nether.getBlockState(doorB.below()).isFaceSturdy(nether, doorB.below(), Direction.UP)
+                            && nether.getFluidState(doorB).isEmpty() && nether.getFluidState(doorB.above()).isEmpty(), "");
+            nether.setChunkForced(doorB.getX() >> 4, doorB.getZ() >> 4, true);
+            check("second attune is refused", !DoorService.attune(overworld, doorA, owner), "");
+
+            DoorService.use(overworld, doorA, owner, true);
+            check("owner sneak-use locks", be(overworld, doorA).locked(), "");
+            DoorService.use(overworld, doorA, stranger, false);
+            check("stranger cannot open a locked door", phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.CLOSED, "");
+            DoorService.use(overworld, doorA, stranger, true);
+            check("stranger cannot unlock", be(overworld, doorA).locked(), "");
+            DoorService.use(overworld, doorA, owner, true);
+            check("owner sneak-use unlocks", !be(overworld, doorA).locked(), "");
+
+            DoorService.use(overworld, doorA, stranger, false);
+            checkOpenPair("opened by a stranger once unlocked");
+
+            after("panels finish swinging", DimensionalDoorBlockEntity.SWING_TICKS + 2, () -> {
+                check("source door is OPEN", phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.OPEN, "");
+                check("exit door is OPEN", phaseOf(nether, doorB) == DimensionalDoorBlockEntity.Phase.OPEN, "");
+                blocker = new ArmorStand(EntityType.ARMOR_STAND, overworld);
+                blocker.setPos(doorA.getX() + 0.5, doorA.getY(), doorA.getZ() + 0.5);
+                overworld.addFreshEntity(blocker);
+                DoorService.use(overworld, doorA, owner, false);
+            });
+            after("close is deferred while someone stands in the doorway", 20, () -> {
+                check("door stays open with an entity in the threshold", phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.OPEN,
+                        String.valueOf(phaseOf(overworld, doorA)));
+                blocker.discard();
+            });
+            after("close proceeds once clear", 8, () -> {
+                check("both doors closing once the doorway is clear",
+                        phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.CLOSING
+                                && phaseOf(nether, doorB) == DimensionalDoorBlockEntity.Phase.CLOSING,
+                        phaseOf(overworld, doorA) + " / " + phaseOf(nether, doorB));
+                DoorPortal p = portal(overworld, doorA);
+                check("a closing door lets nobody through", p != null && !p.canTeleportEntity(stranger), "");
+                check("collision is shut while closing", !overworld.getBlockState(doorA).getValue(DoorBlock.OPEN), "");
+            });
+            after("close finishes", DimensionalDoorBlockEntity.SWING_TICKS + 2, () -> {
+                check("both doors CLOSED", phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.CLOSED
+                        && phaseOf(nether, doorB) == DimensionalDoorBlockEntity.Phase.CLOSED, "");
+                check("no door portals remain on either side", countPortals(overworld, doorA) == 0 && countPortals(nether, doorB) == 0,
+                        countPortals(overworld, doorA) + " / " + countPortals(nether, doorB));
+                DoorService.use(overworld, doorA, owner, false);
+            });
+            // A loose item slid through the doorway under its own physics. Immersive Portals moves non-player entities
+            // on the server when their position crosses the portal between two ticks.
+            after("item slides through", DimensionalDoorBlockEntity.SWING_TICKS + 2, () -> {
+                traveller = new ItemEntity(overworld, doorA.getX() + 0.4, doorA.getY() + 0.1, doorA.getZ() - 1.5, new ItemStack(Items.MAGMA_CREAM));
+                traveller.setNeverPickUp();
+                traveller.setUnlimitedLifetime();
+                overworld.addFreshEntity(traveller);
+            });
+            for (int i = 0; i < 40; i++) {
+                after("push item", 1, () -> {
+                    if (traveller != null && traveller.isAlive() && traveller.level() == overworld) {
+                        traveller.setDeltaMovement(0, traveller.getDeltaMovement().y, 0.15);
+                    }
+                });
+            }
+            after("crossing result", 10, () -> {
+                List<ItemEntity> arrived = nether.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(doorB).inflate(5),
+                        e -> e.getItem().is(Items.MAGMA_CREAM));
+                List<ItemEntity> left = overworld.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(doorA).inflate(5),
+                        e -> e.getItem().is(Items.MAGMA_CREAM));
+                check("an entity moving through arrives in the Nether", !arrived.isEmpty(),
+                        arrived.isEmpty() ? "still in " + (traveller == null ? "?" : traveller.level().dimension().location() + " " + traveller.position())
+                                : "arrived at " + arrived.get(0).position());
+                if (!arrived.isEmpty()) {
+                    ItemEntity e = arrived.get(0);
+                    check("it arrives on the far side of the exit door", e.getZ() > doorB.getZ(), e.position() + " exit " + doorB);
+                    check("exactly one copy exists after crossing", arrived.size() == 1 && left.isEmpty(), arrived.size() + " / " + left.size());
+                    e.discard();
+                }
+            });
+            after("door removal", 1, () -> {
+                overworld.setBlock(doorA, Blocks.AIR.defaultBlockState(), 3);
+                check("breaking the source drops its link", DoorLinks.get(server).get(link.id()) == null, "");
+                check("partner closed and unlinked", be(nether, doorB).linkId() == null
+                        && phaseOf(nether, doorB) == DimensionalDoorBlockEntity.Phase.CLOSED, "");
+                check("partner portal removed", countPortals(nether, doorB) == 0, "");
+                int doorsBefore = countDoors(nether, doorB);
+                BlockPos again = buildTestDoor(overworld, doorA, Direction.SOUTH, DoorHingeSide.LEFT);
+                long t1 = System.nanoTime();
+                boolean reattuned = DoorService.attune(overworld, again, owner);
+                report.addProperty("attune_ms_reuse", (System.nanoTime() - t1) / 1.0e6);
+                DoorLinks.Link relink = DoorLinks.get(server).get(be(overworld, again).linkId());
+                check("re-attuning reuses the orphaned exit", reattuned && relink != null
+                        && relink.other(GlobalPos.of(Level.OVERWORLD, again)).pos().equals(doorB), String.valueOf(relink));
+                check("no extra exit doors created", countDoors(nether, doorB) == doorsBefore, doorsBefore + " -> " + countDoors(nether, doorB));
+            });
+            after("loot", 1, () -> {
+                ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
+                List<ItemStack> exitDrops = Block.getDrops(nether.getBlockState(doorB), nether, doorB, nether.getBlockEntity(doorB), owner, pick);
+                List<ItemStack> doorDrops = Block.getDrops(overworld.getBlockState(doorA), overworld, doorA, overworld.getBlockEntity(doorA), owner, pick);
+                check("exit door drops nothing", exitDrops.isEmpty(), exitDrops.toString());
+                check("crafted door drops itself", doorDrops.size() == 1 && doorDrops.get(0).is(ModDoors.NETHER_DOOR_ITEM.get()), doorDrops.toString());
+            });
+            after("nether-side door", 1, () -> {
+                BlockPos fromNether = buildTestDoor(nether, new BlockPos(doorB.getX() + 40, doorB.getY(), doorB.getZ() + 40), Direction.EAST, DoorHingeSide.LEFT);
+                long t2 = System.nanoTime();
+                boolean ok = DoorService.attune(nether, fromNether, owner);
+                report.addProperty("attune_ms_from_nether", (System.nanoTime() - t2) / 1.0e6);
+                DoorLinks.Link l = DoorLinks.get(server).get(be(nether, fromNether).linkId());
+                GlobalPos o = l == null ? null : l.other(GlobalPos.of(Level.NETHER, fromNether));
+                check("a door built in the Nether pairs with the Hole", ok && o != null && o.dimension().equals(Level.OVERWORLD), String.valueOf(o));
+                if (o != null) {
+                    double ex = o.pos().getX() - fromNether.getX() * 8.0, ez = o.pos().getZ() - fromNether.getZ() * 8.0;
+                    check("Hole exit near the 8:1 target", ex * ex + ez * ez <= 13 * 13, "target " + fromNether.getX() * 8 + "," + fromNether.getZ() * 8 + " exit " + o.pos());
+                }
+            });
+            after("leave a pair open for the restart check", 1, () -> {
+                DoorService.use(overworld, doorA, owner, false);
+                report.addProperty("open_pair_a", doorA.toShortString());
+                report.addProperty("open_pair_b", doorB.toShortString());
+            });
+            after("save", DimensionalDoorBlockEntity.SWING_TICKS + 2, () -> {
+                checkOpenPair("pair open before shutdown");
+                server.saveEverything(true, true, true);
+                finish();
+            });
+        }
+
+        // ------------------------------------------------------------ restart
+
+        void restartChecks() {
+            DoorLinks links = DoorLinks.get(server);
+            report.addProperty("links_after_restart", links.size());
+            doorA = new BlockPos(24, 0, 24);
+            doorA = new BlockPos(24, overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 24, 24), 24);
+            // The fresh run placed the door on a pad at the heightmap; search a short column for it.
+            for (int y = doorA.getY() - 6; y <= doorA.getY() + 2; y++) {
+                if (end(overworld, new BlockPos(24, y, 24)) != null) {
+                    doorA = new BlockPos(24, y, 24);
+                    break;
+                }
+            }
+            DoorService.End a = end(overworld, doorA);
+            check("door still present after restart", a != null, doorA.toString());
+            if (a == null) {
+                finish();
+                return;
+            }
+            DoorService.End b = DoorService.partner(a);
+            check("link survives restart", b != null, "");
+            if (b != null) {
+                doorB = b.pos();
+                nether.setChunkForced(doorB.getX() >> 4, doorB.getZ() >> 4, true);
+            }
+            after("entities load", 40, () -> {
+                checkOpenPair("open pair restored after restart");
+                DoorService.use(overworld, doorA, owner, false);
+            });
+            after("close after restart", 4 + DimensionalDoorBlockEntity.SWING_TICKS * 2 + 4, () -> {
+                check("restored pair closes cleanly", phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.CLOSED
+                        && countPortals(overworld, doorA) == 0 && countPortals(nether, doorB) == 0, "");
+                finish();
+            });
+        }
+
+        // ------------------------------------------------------------ shared checks
+
+        private void checkOpenPair(String label) {
+            DimensionalDoorBlockEntity.Phase pa = phaseOf(overworld, doorA), pb = phaseOf(nether, doorB);
+            check(label + ": both ends passable", pa != null && pb != null && be(overworld, doorA).isPassable() && be(nether, doorB).isPassable(),
+                    pa + " / " + pb);
+            DoorPortal portalA = portal(overworld, doorA);
+            DoorPortal portalB = portal(nether, doorB);
+            check(label + ": one portal on each side", portalA != null && portalB != null
+                    && countPortals(overworld, doorA) == 1 && countPortals(nether, doorB) == 1, countPortals(overworld, doorA) + " / " + countPortals(nether, doorB));
+            if (portalA == null || portalB == null) {
+                return;
+            }
+            BlockState sa = overworld.getBlockState(doorA), sb = nether.getBlockState(doorB);
+            Vec3 ca = DoorGeometry.apertureCenter(doorA, sa.getValue(DoorBlock.FACING), sa.getValue(DoorBlock.HINGE));
+            Vec3 cb = DoorGeometry.apertureCenter(doorB, sb.getValue(DoorBlock.FACING), sb.getValue(DoorBlock.HINGE));
+            check(label + ": portal sits in the door's far face", portalA.getOriginPos().distanceTo(ca) < 1e-6, portalA.getOriginPos() + " vs " + ca);
+            check(label + ": portal maps aperture to aperture", portalA.transformPoint(ca).distanceTo(cb) < 1e-6
+                    && portalB.transformPoint(cb).distanceTo(ca) < 1e-6, portalA.transformPoint(ca) + " vs " + cb);
+            Vec3 facingA = Vec3.atLowerCornerOf(sa.getValue(DoorBlock.FACING).getNormal());
+            check(label + ": portal faces the approaching player", portalA.getNormal().distanceTo(facingA.scale(-1)) < 1e-6, portalA.getNormal().toString());
+            Vec3 walk = portalA.transformLocalVec(facingA);
+            Vec3 arrival = Vec3.atLowerCornerOf(sb.getValue(DoorBlock.FACING).getOpposite().getNormal());
+            check(label + ": walking in continues out of the exit", walk.distanceTo(arrival) < 1e-6, walk + " vs " + arrival);
+            check(label + ": round trip returns to the start", portalB.transformPoint(portalA.transformPoint(ca.add(0.2, 0.3, 0))).distanceTo(ca.add(0.2, 0.3, 0)) < 1e-6, "");
+            check(label + ": portals lead to each other's dimension", portalA.getDestDim().equals(Level.NETHER) && portalB.getDestDim().equals(Level.OVERWORLD), "");
+            check(label + ": no cross-door block interaction", !portalA.isInteractable() && !portalB.isInteractable(), "");
+            check(label + ": open door lets players through", portalA.canTeleportEntity(stranger), "");
+            check(label + ": aperture is 13/16 by 2 blocks", Math.abs(portalA.getWidth() - DoorGeometry.WIDTH) < 1e-9
+                    && Math.abs(portalA.getHeight() - 2) < 1e-9, portalA.getWidth() + " x " + portalA.getHeight());
+        }
+
+        private BlockPos buildTestDoor(ServerLevel level, BlockPos near, Direction facing, DoorHingeSide hinge) {
+            BlockPos lower;
+            if (near.getY() == 0) {
+                int y = level.dimensionType().hasCeiling() ? 70 : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ());
+                lower = new BlockPos(near.getX(), y, near.getZ());
+            } else {
+                lower = near;
+            }
+            level.setChunkForced(lower.getX() >> 4, lower.getZ() >> 4, true);
+            // A small stone pad with air around it, so the fixture does not depend on what the city generated here.
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    level.setBlock(lower.offset(dx, -1, dz), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
+                    for (int dy = 0; dy <= 3; dy++) {
+                        if (!(dx == 0 && dz == 0 && dy <= 1)) {
+                            level.setBlock(lower.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 3);
+                        }
+                    }
+                }
+            }
+            BlockState state = ModDoors.NETHER_DOOR.get().defaultBlockState()
+                    .setValue(DoorBlock.FACING, facing).setValue(DoorBlock.HINGE, hinge).setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+            level.setBlock(lower, state, 3);
+            level.setBlock(lower.above(), state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
+            be(level, lower).setOwner(owner.getUUID());
+            return lower;
+        }
+
+        private static DoorService.End end(ServerLevel level, BlockPos pos) {
+            return DoorService.end(level, pos);
+        }
+
+        private static DimensionalDoorBlockEntity be(ServerLevel level, BlockPos pos) {
+            return level.getBlockEntity(pos) instanceof DimensionalDoorBlockEntity d ? d : null;
+        }
+
+        private static DimensionalDoorBlockEntity.Phase phaseOf(ServerLevel level, BlockPos pos) {
+            DimensionalDoorBlockEntity d = be(level, pos);
+            return d == null ? null : d.phase();
+        }
+
+        private static DoorPortal portal(ServerLevel level, BlockPos pos) {
+            DimensionalDoorBlockEntity d = be(level, pos);
+            return d == null || d.portalId() == null ? null : level.getEntity(d.portalId()) instanceof DoorPortal p ? p : null;
+        }
+
+        private static int countPortals(ServerLevel level, BlockPos pos) {
+            return level.getEntitiesOfClass(DoorPortal.class, new net.minecraft.world.phys.AABB(pos).inflate(3)).size();
+        }
+
+        private static int countDoors(ServerLevel level, BlockPos center) {
+            int n = 0;
+            for (BlockPos p : BlockPos.betweenClosed(center.offset(-16, -16, -16), center.offset(16, 16, 16))) {
+                BlockState s = level.getBlockState(p);
+                if (s.getBlock() instanceof DimensionalDoorBlock && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        private void after(String name, int delay, Runnable action) {
+            steps.add(new Step(name, delay, action));
+        }
+
+        void tick() {
+            if (finished || steps.isEmpty()) {
+                return;
+            }
+            if (++wait < steps.peek().delay()) {
+                return;
+            }
+            wait = 0;
+            Step step = steps.poll();
+            try {
+                step.action().run();
+            } catch (Exception e) {
+                fail(step.name(), e.toString());
+                Dorohedoro.LOGGER.error("Door QA step {} failed", step.name(), e);
+                finish();
+            }
+        }
+
+        void check(String name, boolean passed, String detail) {
+            JsonObject c = new JsonObject();
+            c.addProperty("name", name);
+            c.addProperty("passed", passed);
+            c.addProperty("detail", detail);
+            checks.add(c);
+            if (!passed) {
+                failures++;
+            }
+            Dorohedoro.LOGGER.info("DOORQA {} {} {}", passed ? "PASS" : "FAIL", name, detail);
+        }
+
+        void fail(String name, String detail) {
+            check(name, false, detail);
+        }
+
+        void finish() {
+            if (finished) {
+                return;
+            }
+            finished = true;
+            steps.clear();
+            report.addProperty("failures", failures);
+            report.addProperty("checks_total", checks.size());
+            report.add("checks", checks);
+            try {
+                Path dir = server.getServerDirectory().resolve("doorqa");
+                Files.createDirectories(dir);
+                Files.writeString(dir.resolve("report-" + phase + ".json"), new GsonBuilder().setPrettyPrinting().create().toJson(report));
+            } catch (Exception e) {
+                Dorohedoro.LOGGER.error("Could not write door QA report", e);
+            }
+            server.halt(false);
+        }
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorService.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.registry.ModDoors;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
+import qouteall.imm_ptl.core.portal.Portal;
+import qouteall.q_misc_util.my_util.DQuaternion;
+
+/**
+ * Server-side authority for dimensional doors: attuning (pairing), opening, safe closing and cleanup.
+ *
+ * <p>A pair is always opened and closed together. Opening spawns one {@link DoorPortal} per side; closing waits until
+ * nobody stands in either doorway, shuts both panels, then removes both portals when the swing ends.
+ */
+public final class DoorService {
+    private DoorService() {}
+
+    /** A door end resolved to a loaded block entity. */
+    record End(ServerLevel level, BlockPos pos, DimensionalDoorBlockEntity door, BlockState state) {
+        Direction facing() {
+            return state.getValue(DoorBlock.FACING);
+        }
+
+        DoorHingeSide hinge() {
+            return state.getValue(DoorBlock.HINGE);
+        }
+
+        GlobalPos global() {
+            return DoorLinks.at(level, pos);
+        }
+
+        Vec3 aperture() {
+            return DoorGeometry.apertureCenter(pos, facing(), hinge());
+        }
+    }
+
+    // ---------------------------------------------------------------- player actions
+
+    /** Empty-hand use. Sneaking owners toggle the lock; everyone else opens or closes. */
+    static void use(ServerLevel level, BlockPos pos, ServerPlayer player, boolean sneaking) {
+        End self = end(level, pos);
+        if (self == null) {
+            return;
+        }
+        DimensionalDoorBlockEntity door = self.door();
+        if (sneaking && mayManage(player, door)) {
+            door.setLocked(!door.locked());
+            player.displayClientMessage(Component.translatable(door.locked() ? "dorohedoro.door.locked" : "dorohedoro.door.unlocked"), true);
+            return;
+        }
+        switch (door.phase()) {
+            case OPENING, OPEN -> requestClose(self, player);
+            case CLOSING -> player.displayClientMessage(Component.translatable("dorohedoro.door.busy"), true);
+            case CLOSED -> open(self, player);
+        }
+    }
+
+    /** Flint and steel on an unlinked door pairs it with the other dimension. Returns true if it was used up. */
+    static boolean attune(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        End self = end(level, pos);
+        if (self == null) {
+            return false;
+        }
+        DoorLinks links = DoorLinks.get(level.getServer());
+        if (links.get(self.door().linkId()) != null) {
+            player.displayClientMessage(Component.translatable("dorohedoro.door.already_attuned"), true);
+            return false;
+        }
+        if (self.door().locked() && !mayManage(player, self.door())) {
+            player.displayClientMessage(Component.translatable("dorohedoro.door.locked_by_owner"), true);
+            return false;
+        }
+        DoorType type = self.door().doorType();
+        ResourceKey<Level> destinationKey = type.otherSide(level.dimension());
+        if (destinationKey == null) {
+            player.displayClientMessage(Component.translatable("dorohedoro.door.wrong_dimension." + type.id()), true);
+            return false;
+        }
+        ServerLevel destination = level.getServer().getLevel(destinationKey);
+        if (destination == null) {
+            player.displayClientMessage(Component.translatable("dorohedoro.door.no_destination"), true);
+            return false;
+        }
+
+        long started = System.nanoTime();
+        BlockPos target = scaledTarget(self, destination);
+        Direction exitFacing = self.facing().getOpposite();
+        DoorPlacement.Exit exit = DoorPlacement.findUnlinkedDoor(destination, target, type, links);
+        if (exit == null) {
+            exit = DoorPlacement.findSafeSpot(destination, target, exitFacing);
+        }
+        if (exit == null) {
+            exit = DoorPlacement.buildPlatform(destination, target, exitFacing, player, type);
+        }
+        if (exit == null) {
+            player.displayClientMessage(Component.translatable("dorohedoro.door.no_safe_exit"), true);
+            return false;
+        }
+        GlobalPos exitPos = GlobalPos.of(destinationKey, exit.lower());
+        if (NeoForge.EVENT_BUS.post(new DimensionalDoorEvent(DimensionalDoorEvent.Action.ATTUNE, player, level, pos, type, exitPos)).isCanceled()) {
+            player.displayClientMessage(Component.translatable("dorohedoro.door.refused"), true);
+            return false;
+        }
+
+        DoorHingeSide exitHinge = DoorGeometry.partnerHinge(self.facing(), self.hinge(), exit.facing());
+        if (exit.existing()) {
+            setHinge(destination, exit.lower(), exitHinge);
+        } else {
+            DoorPlacement.placeExitDoor(destination, exit, (DimensionalDoorBlock) self.state().getBlock(), exitHinge);
+        }
+        End other = end(destination, exit.lower());
+        if (other == null) {
+            Dorohedoro.LOGGER.error("Exit door missing right after placement at {} in {}", exit.lower(), destinationKey.location());
+            player.displayClientMessage(Component.translatable("dorohedoro.door.no_safe_exit"), true);
+            return false;
+        }
+
+        UUID owner = self.door().owner() != null ? self.door().owner() : player.getUUID();
+        DoorLinks.Link link = links.create(type, owner, self.global(), other.global(), level.getGameTime());
+        self.door().setLink(link.id(), owner);
+        other.door().setLink(link.id(), owner);
+        long micros = (System.nanoTime() - started) / 1000;
+        Dorohedoro.LOGGER.info("Attuned {} {} at {} {} to {} {} ({}) in {} ms", type.id(), link.id(), level.dimension().location(), pos,
+                destinationKey.location(), exit.lower(), exit.existing() ? "existing door" : "new exit", micros / 1000.0);
+        level.playSound(null, pos, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 0.8F, 0.7F);
+        player.displayClientMessage(Component.translatable("dorohedoro.door.attuned"), true);
+        return true;
+    }
+
+    private static void open(End self, @Nullable ServerPlayer player) {
+        DimensionalDoorBlockEntity door = self.door();
+        if (door.locked() && (player == null || !mayManage(player, door))) {
+            message(player, "dorohedoro.door.locked_by_owner");
+            self.level().playSound(null, self.pos(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.6F, 0.6F);
+            return;
+        }
+        End other = partner(self);
+        if (other == null) {
+            message(player, door.linkId() == null ? "dorohedoro.door.not_attuned" : "dorohedoro.door.link_broken");
+            return;
+        }
+        if (other.door().phase() != DimensionalDoorBlockEntity.Phase.CLOSED) {
+            message(player, "dorohedoro.door.busy");
+            return;
+        }
+        if (NeoForge.EVENT_BUS.post(new DimensionalDoorEvent(DimensionalDoorEvent.Action.OPEN, player, self.level(), self.pos(),
+                door.doorType(), other.global())).isCanceled()) {
+            message(player, "dorohedoro.door.refused");
+            return;
+        }
+        openPair(self, other);
+    }
+
+    private static void requestClose(End self, ServerPlayer player) {
+        self.door().requestClose(true);
+        End other = partner(self);
+        if (occupied(self) || (other != null && occupied(other))) {
+            player.displayClientMessage(Component.translatable("dorohedoro.door.waiting_for_clear"), true);
+        }
+    }
+
+    // ---------------------------------------------------------------- pair state changes
+
+    /** Spawns both portals and starts both panels swinging. */
+    static void openPair(End a, End b) {
+        // Keep the partner's hinge consistent with this door so both open panels sit on the same side of the crossing.
+        DoorHingeSide expected = DoorGeometry.partnerHinge(a.facing(), a.hinge(), b.facing());
+        if (b.hinge() != expected) {
+            setHinge(b.level(), b.pos(), expected);
+            b = end(b.level(), b.pos());
+            if (b == null) {
+                return;
+            }
+        }
+        DQuaternion rotation = DoorGeometry.rotationBetween(a.facing(), b.facing());
+        boolean identity = rotation.rotate(new Vec3(1, 0, 0)).distanceToSqr(new Vec3(1, 0, 0)) < 1.0E-9;
+        DoorPortal portalA = makePortal(a, b, identity ? null : rotation);
+        DoorPortal portalB = makePortal(b, a, identity ? null : rotation.getConjugated());
+        a.level().addFreshEntity(portalA);
+        b.level().addFreshEntity(portalB);
+        a.door().setPhase(DimensionalDoorBlockEntity.Phase.OPENING, portalA.getUUID());
+        b.door().setPhase(DimensionalDoorBlockEntity.Phase.OPENING, portalB.getUUID());
+        setOpenState(a, true);
+        setOpenState(b, true);
+        a.level().playSound(null, a.pos(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.8F);
+        b.level().playSound(null, b.pos(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.8F);
+    }
+
+    private static DoorPortal makePortal(End self, End other, @Nullable DQuaternion rotation) {
+        DoorPortal portal = ModDoors.DOOR_PORTAL.get().create(self.level());
+        if (portal == null) {
+            throw new IllegalStateException("Door portal entity type failed to create an entity");
+        }
+        portal.setOriginPos(self.aperture());
+        portal.setOrientationAndSize(DoorGeometry.axisW(self.facing()), DoorGeometry.axisH(), DoorGeometry.WIDTH, DoorGeometry.HEIGHT);
+        portal.setDestinationDimension(other.level().dimension());
+        portal.setDestination(other.aperture());
+        portal.setRotation(rotation);
+        portal.setInteractable(false);
+        portal.setAnchor(self.pos());
+        return portal;
+    }
+
+    private static void beginClose(End end) {
+        end.door().setPhase(DimensionalDoorBlockEntity.Phase.CLOSING, end.door().portalId());
+        setOpenState(end, false);
+        end.level().playSound(null, end.pos(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.8F);
+    }
+
+    private static void finishClose(ServerLevel level, DimensionalDoorBlockEntity door) {
+        removePortal(level, door.portalId());
+        door.setPhase(DimensionalDoorBlockEntity.Phase.CLOSED, null);
+    }
+
+    /** Ticked by the lower half's block entity on the server. */
+    static void tick(ServerLevel level, BlockPos pos, DimensionalDoorBlockEntity door) {
+        long elapsed = level.getGameTime() - door.phaseStart();
+        switch (door.phase()) {
+            // Each end also settles its partner, whose chunk may not be ticking if nobody stands near it.
+            // Both ends started their swing on the same tick and all dimensions share one game clock.
+            case OPENING -> {
+                if (elapsed >= DimensionalDoorBlockEntity.SWING_TICKS) {
+                    door.setPhase(DimensionalDoorBlockEntity.Phase.OPEN, door.portalId());
+                    End other = partnerOf(level, pos);
+                    if (other != null && other.door().phase() == DimensionalDoorBlockEntity.Phase.OPENING) {
+                        other.door().setPhase(DimensionalDoorBlockEntity.Phase.OPEN, other.door().portalId());
+                    }
+                }
+            }
+            case CLOSING -> {
+                if (elapsed >= DimensionalDoorBlockEntity.SWING_TICKS) {
+                    End other = partnerOf(level, pos);
+                    finishClose(level, door);
+                    if (other != null && other.door().phase() == DimensionalDoorBlockEntity.Phase.CLOSING) {
+                        finishClose(other.level(), other.door());
+                    }
+                }
+            }
+            case CLOSED -> {}
+            case OPEN -> {}
+        }
+        if (door.isPassable() && door.closeRequested() && level.getGameTime() % 4 == 0) {
+            End self = end(level, pos);
+            if (self == null) {
+                return;
+            }
+            End other = partner(self);
+            if (occupied(self) || (other != null && occupied(other))) {
+                return; // Never shut a door on someone standing in it. Try again shortly.
+            }
+            beginClose(self);
+            if (other != null && other.door().isPassable()) {
+                beginClose(other);
+            }
+        }
+    }
+
+    private static @Nullable End partnerOf(ServerLevel level, BlockPos pos) {
+        End self = end(level, pos);
+        return self == null ? null : partner(self);
+    }
+
+    /** Called when the lower half is replaced. Shuts and unlinks the partner so nothing is left open or dangling. */
+    static void onDoorRemoved(ServerLevel level, BlockPos pos, DimensionalDoorBlockEntity door) {
+        removePortal(level, door.portalId());
+        DoorLinks links = DoorLinks.get(level.getServer());
+        DoorLinks.Link link = links.get(door.linkId());
+        if (link == null) {
+            return;
+        }
+        links.remove(link.id());
+        GlobalPos otherPos = link.other(DoorLinks.at(level, pos));
+        if (otherPos == null) {
+            return;
+        }
+        ServerLevel otherLevel = level.getServer().getLevel(otherPos.dimension());
+        if (otherLevel == null) {
+            return;
+        }
+        otherLevel.getChunk(otherPos.pos());
+        End other = end(otherLevel, otherPos.pos());
+        if (other == null || !link.id().equals(other.door().linkId())) {
+            return;
+        }
+        removePortal(otherLevel, other.door().portalId());
+        other.door().setPhase(DimensionalDoorBlockEntity.Phase.CLOSED, null);
+        other.door().setLink(null, null);
+        setOpenState(other, false);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    static @Nullable End end(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof DimensionalDoorBlock) || !(level.getBlockEntity(pos) instanceof DimensionalDoorBlockEntity door)) {
+            return null;
+        }
+        return new End(level, pos.immutable(), door, state);
+    }
+
+    /** Resolves the other end of a door's link, loading its chunk. Drops the link if the other door is gone. */
+    static @Nullable End partner(End self) {
+        MinecraftServer server = self.level().getServer();
+        DoorLinks links = DoorLinks.get(server);
+        DoorLinks.Link link = links.get(self.door().linkId());
+        if (link == null) {
+            return null;
+        }
+        GlobalPos otherPos = link.other(self.global());
+        ServerLevel otherLevel = otherPos == null ? null : server.getLevel(otherPos.dimension());
+        if (otherLevel == null) {
+            return null;
+        }
+        otherLevel.getChunk(otherPos.pos());
+        End other = end(otherLevel, otherPos.pos());
+        if (other == null || !link.id().equals(other.door().linkId())) {
+            Dorohedoro.LOGGER.warn("Door link {} lost its far end at {}; unlinking", link.id(), otherPos);
+            links.remove(link.id());
+            self.door().setLink(null, null);
+            return null;
+        }
+        return other;
+    }
+
+    /** True if anything solid to the game stands in the door's own two cells. */
+    static boolean occupied(End end) {
+        AABB box = DoorGeometry.threshold(end.pos()).inflate(0.05);
+        return !end.level().getEntities((Entity) null, box,
+                e -> !(e instanceof Portal) && e.isAlive() && EntitySelector.NO_SPECTATORS.test(e)).isEmpty();
+    }
+
+    private static BlockPos scaledTarget(End self, ServerLevel destination) {
+        double scale = DimensionType.getTeleportationScale(self.level().dimensionType(), destination.dimensionType());
+        BlockPos clamped = destination.getWorldBorder().clampToBounds(self.pos().getX() * scale, self.pos().getY(), self.pos().getZ() * scale);
+        return clamped;
+    }
+
+    private static void setOpenState(End end, boolean open) {
+        BlockState state = end.level().getBlockState(end.pos());
+        if (state.getBlock() instanceof DimensionalDoorBlock && state.getValue(DoorBlock.OPEN) != open) {
+            end.level().setBlock(end.pos(), state.setValue(DoorBlock.OPEN, open), Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
+        }
+    }
+
+    private static void setHinge(ServerLevel level, BlockPos lower, DoorHingeSide hinge) {
+        BlockState state = level.getBlockState(lower);
+        if (state.getBlock() instanceof DimensionalDoorBlock && state.getValue(DoorBlock.HINGE) != hinge) {
+            level.setBlock(lower, state.setValue(DoorBlock.HINGE, hinge), Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
+        }
+    }
+
+    private static void removePortal(ServerLevel level, @Nullable UUID portalId) {
+        if (portalId != null && level.getEntity(portalId) instanceof DoorPortal portal) {
+            portal.discard();
+        }
+    }
+
+    static boolean mayManage(ServerPlayer player, DimensionalDoorBlockEntity door) {
+        return door.owner() == null || door.owner().equals(player.getUUID()) || player.hasPermissions(2);
+    }
+
+    private static void message(@Nullable ServerPlayer player, String key) {
+        if (player != null) {
+            player.displayClientMessage(Component.translatable(key), true);
+        }
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorType.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import com.dorohedoro.hole.Dorohedoro;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Every dimensional door the mod knows about. All of them share one backend: {@link DoorService} for links and state,
+ * {@link DoorPortal} for the live view and crossing. A door type only says which two dimensions it joins and how it
+ * is activated.
+ *
+ * <p>Only the Nether Door has a block today. The Sorcerers' World and Hell dimensions do not exist yet (Phase 3), so
+ * the other four types are definitions that {@link #isAvailable} reports as unavailable until their dimensions load.
+ */
+public enum DoorType {
+    /** Sorcerer ability. Temporary, costs smoke. Needs sorcerer biology, so it ships with the magic system. */
+    SMOKE_DOOR("smoke_door", Level.OVERWORLD, DoorDimensions.SORCERERS_WORLD, true),
+    /** Human-built door. Frame multiblock, core, activation tool. */
+    ARTIFICIAL_DOOR("artificial_door", Level.OVERWORLD, DoorDimensions.SORCERERS_WORLD, false),
+    /** Generated En Family structure in the Sorcerers' World. */
+    EN_FAMILY_DOOR("en_family_door", DoorDimensions.SORCERERS_WORLD, Level.OVERWORLD, false),
+    /** Ritual gate to Hell. */
+    DEVIL_GATE("devil_gate", Level.OVERWORLD, DoorDimensions.HELL, false),
+    /** Physical door between the Hole (Overworld) and the vanilla Nether. Uses the vanilla 8:1 coordinate relation. */
+    NETHER_DOOR("nether_door", Level.OVERWORLD, Level.NETHER, false);
+
+    private final String id;
+    private final ResourceKey<Level> sideA;
+    private final ResourceKey<Level> sideB;
+    private final boolean temporary;
+
+    DoorType(String id, ResourceKey<Level> sideA, ResourceKey<Level> sideB, boolean temporary) {
+        this.id = id;
+        this.sideA = sideA;
+        this.sideB = sideB;
+        this.temporary = temporary;
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public boolean temporary() {
+        return temporary;
+    }
+
+    /** @return the dimension on the other side of a door standing in {@code here}, or null if the type cannot stand there. */
+    public @Nullable ResourceKey<Level> otherSide(ResourceKey<Level> here) {
+        if (here.equals(sideA)) {
+            return sideB;
+        }
+        if (here.equals(sideB)) {
+            return sideA;
+        }
+        return null;
+    }
+
+    /** True when both dimensions exist on this server. */
+    public boolean isAvailable(net.minecraft.server.MinecraftServer server) {
+        return server.getLevel(sideA) != null && server.getLevel(sideB) != null;
+    }
+
+    public static @Nullable DoorType byId(String id) {
+        for (DoorType type : values()) {
+            if (type.id.equals(id)) {
+                return type;
+            }
+        }
+        return null;
+    }
+
+    /** Dimension keys that later phases will register. Declared here so door types can name them now. */
+    public static final class DoorDimensions {
+        public static final ResourceKey<Level> SORCERERS_WORLD =
+                ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "sorcerers_world"));
+        public static final ResourceKey<Level> HELL =
+                ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "hell"));
+
+        private DoorDimensions() {}
+    }
+}
+```
+
 ## FILE: src/main/java/com/dorohedoro/hole/Dorohedoro.java
 
 ```java
 package com.dorohedoro.hole;
 
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.registry.ModItems;
 import com.dorohedoro.hole.registry.ModWorldgen;
 import com.mojang.logging.LogUtils;
@@ -1561,6 +4221,7 @@ public final class Dorohedoro {
     public Dorohedoro(IEventBus modBus, ModContainer container) {
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        ModDoors.register(modBus);
         ModWorldgen.register(modBus);
     }
 }
@@ -2128,6 +4789,78 @@ public final class ModBlocks {
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/registry/ModDoors.java
+
+```java
+package com.dorohedoro.hole.registry;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.door.DimensionalDoorBlock;
+import com.dorohedoro.hole.door.DimensionalDoorBlockEntity;
+import com.dorohedoro.hole.door.DoorPortal;
+import com.dorohedoro.hole.door.DoorType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import qouteall.imm_ptl.core.portal.Portal;
+
+/** Dimensional doors: blocks, their block entity and the portal entity type that renders the far side. */
+public final class ModDoors {
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Dorohedoro.MOD_ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Dorohedoro.MOD_ID);
+
+    /** Obsidian-and-iron door between the Hole and the Nether. Hard as obsidian, immovable by pistons. */
+    public static final DeferredBlock<DimensionalDoorBlock> NETHER_DOOR = ModBlocks.BLOCKS.register("nether_door",
+            () -> new DimensionalDoorBlock(DoorType.NETHER_DOOR, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(25.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)
+                    .lightLevel(state -> 3)));
+
+    public static final DeferredItem<Item> NETHER_DOOR_ITEM = ModItems.ITEMS.register("nether_door",
+            () -> new DoubleHighBlockItem(NETHER_DOOR.get(), new Item.Properties().stacksTo(16).fireResistant()));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionalDoorBlockEntity>> DOOR_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("dimensional_door", () -> BlockEntityType.Builder.of(DimensionalDoorBlockEntity::new, NETHER_DOOR.get()).build(null));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<DoorPortal>> DOOR_PORTAL =
+            ENTITIES.register("door_portal", () -> Portal.createPortalEntityType(DoorPortal::new));
+
+    private ModDoors() {}
+
+    /** Immersive Portals is a required dependency. It is only absent from the datagen run, which needs no portal entity. */
+    public static boolean backendPresent() {
+        return ModList.get().isLoaded("immersive_portals_core");
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCK_ENTITIES.register(modBus);
+        if (backendPresent()) {
+            ENTITIES.register(modBus);
+        } else {
+            Dorohedoro.LOGGER.warn("Immersive Portals is not loaded; dimensional door portals are disabled in this run");
+        }
     }
 }
 ```
@@ -5473,6 +8206,92 @@ public final class SorcererBiomeSource extends BiomeSource {
 }
 ```
 
+## FILE: tools/datagen-fml.toml
+
+```toml
+# Copied into runs/data/config/ before runData. Datagen runs without Immersive Portals, whose client entry point
+# crashes without a Minecraft instance, so the required dependency is lifted for that run only. Never ship this.
+[dependencyOverrides]
+dorohedoro = ["-immersive_portals_core"]
+```
+
+## FILE: tools/door-qa-client.sh
+
+```bash
+#!/usr/bin/env bash
+# Graphical door test. Needs the world left by `tools/door-qa.sh <seed>` (an attuned Nether Door at 24,69,24).
+# Usage: tools/door-qa-client.sh [seed]   — screenshots and report land in runs/doorqa-client/.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+seed="${1:-12345}"
+src="runs/doorqa/$seed/world"
+dir="runs/doorqa-client"
+[ -d "$src" ] || { echo "Run tools/door-qa.sh $seed first" >&2; exit 1; }
+rm -rf "$dir/saves/doorqa" "$dir/screenshots" "$dir/doorqa-client"
+mkdir -p "$dir/saves"
+cp -r "$src" "$dir/saves/doorqa"
+rm -f "$dir/saves/doorqa/session.lock"
+# Skip Immersive Portals' one-time welcome screen, which would block quick play.
+mkdir -p "$dir/config"
+cfg="$dir/config/immersive_portals.json"
+[ -f "$cfg" ] || echo '{}' > "$cfg"
+node -e 'const f=process.argv[1],fs=require("fs"),c=JSON.parse(fs.readFileSync(f));c.initialScreenShown=true;fs.writeFileSync(f,JSON.stringify(c,null,2))' "$cfg"
+cat > "$dir/options.txt" <<'OPT'
+renderDistance:6
+simulationDistance:6
+pauseOnLostFocus:false
+onboardAccessibility:false
+tutorialStep:none
+skipMultiplayerWarning:true
+joinedFirstServer:true
+narrator:0
+soundCategory_master:0.0
+fov:0.0
+guiScale:2
+OPT
+xvfb-run -a -s "-screen 0 1280x720x24" \
+  ./gradlew --no-daemon runDoorQaClient -Pqa_client_dir="$dir" 2>&1 | tee "$dir/gradle.log" | grep -E "DOORQA|ERROR|Exception|BUILD" || true
+ls "$dir/screenshots" 2>/dev/null || true
+```
+
+## FILE: tools/door-qa.sh
+
+```bash
+#!/usr/bin/env bash
+# Runs the dimensional door server test twice on one world: a fresh run, then a restart that checks persistence.
+#   tools/door-qa.sh [seed]
+# Reports land in runs/doorqa/<seed>/doorqa/report-{fresh,restart}.json.
+set -u
+seed="${1:-12345}"
+dir="runs/doorqa/$seed"
+rm -rf "$dir"
+mkdir -p "$dir"
+echo "eula=true" > "$dir/eula.txt"
+cat > "$dir/server.properties" <<PROPS
+level-seed=$seed
+online-mode=false
+spawn-protection=0
+view-distance=6
+simulation-distance=4
+PROPS
+status=0
+for phase in fresh restart; do
+  ./gradlew --no-daemon runDoorQaServer -Pqa_dir="$dir" -Pdoorqa_phase="$phase" > "$dir/gradle-$phase.log" 2>&1
+  report="$dir/doorqa/report-$phase.json"
+  if [ ! -f "$report" ]; then
+    echo "$phase: NO REPORT. See $dir/gradle-$phase.log"
+    status=1
+    continue
+  fi
+  node -e "
+const r=JSON.parse(require('fs').readFileSync('$report','utf8'));
+console.log('$phase: checks='+r.checks_total+' failures='+r.failures+(r.attune_ms_first!==undefined?' attune_ms='+r.attune_ms_first.toFixed(1):''));
+for (const c of r.checks) if(!c.passed) console.log('  FAIL '+c.name+': '+c.detail);
+"
+done
+exit $status
+```
+
 ## FILE: tools/make-handoff.mjs
 
 ```js
@@ -5484,7 +8303,7 @@ import { extname } from 'node:path';
 
 const BRIEF = 'docs/HANDOFF_BRIEF.md';
 const OUTPUT = 'HANDOFF.md';
-const binary = new Set(['.png', '.jar', '.zip', '.ogg', '.bundle']);
+const binary = new Set(['.png', '.jpg', '.jpeg', '.jar', '.zip', '.ogg', '.bundle']);
 const fenceFor = { '.java': 'java', '.json': 'json', '.gradle': 'groovy', '.ps1': 'powershell', '.sh': 'bash', '.mjs': 'js', '.toml': 'toml', '.md': 'markdown', '.csv': 'csv', '.properties': 'properties' };
 
 const listed = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
@@ -5510,7 +8329,7 @@ const fenceAround = (text) => {
   return '`'.repeat(longest + 1);
 };
 
-const parts = [readFileSync(BRIEF, 'utf8').trimEnd(), '', '## Contents of the rest of this file', '', `${files.length} files follow. Generated JSON is last and can be rebuilt with \`runData\`. Binary files are not included: three PNG textures rebuilt by \`tools/make-textures.mjs\`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.`, ''];
+const parts = [readFileSync(BRIEF, 'utf8').trimEnd(), '', '## Contents of the rest of this file', '', `${files.length} files follow. Generated JSON is last and can be rebuilt with \`runData\`. Binary files are not included: PNG textures rebuilt by \`tools/make-textures.mjs\`, screenshots in \`docs/evidence/\`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.`, ''];
 for (const file of files) parts.push(`- \`${file}\``);
 parts.push('');
 for (const file of files) {
@@ -5875,6 +8694,34 @@ save(`${root}/item/scrap_metal.png`, png(16, (x, y) => {
   const base = mix([120, 112, 104], [150, 84, 44], noise(x, y, 22));
   return [...(edge ? mix(base, [40, 34, 30], 0.6) : base), 255];
 }));
+
+// Nether Door: blackened iron plates over obsidian, with a riveted crimson-gold frame.
+// The upper panel has a narrow grille that glows ember red; the lower panel carries a heavy crossbar.
+const netherDoor = (upper) => (x, y) => {
+  const obsidian = mix([20, 12, 30], [44, 26, 58], noise(x >> 1, y >> 1, upper ? 31 : 32) * 0.8);
+  const trim = mix([118, 32, 26], [170, 120, 48], noise(x, y, 33) * 0.6);
+  let c = (y % 8 === 0 || x === 8) ? mix(obsidian, [8, 4, 12], 0.6) : obsidian;
+  if (x === 0 || x === 15 || (upper && y === 0) || (!upper && y === 15)) c = trim;
+  if ((x === 1 || x === 14) && (y % 5 === 2)) c = [214, 168, 72];
+  if (upper && x >= 5 && x <= 10 && y >= 4 && y <= 10) {
+    const bar = x % 2 === 1;
+    c = bar ? [36, 24, 28] : mix([255, 96, 32], [180, 30, 20], noise(x, y, 34));
+  }
+  if (!upper && y >= 6 && y <= 8 && x >= 1 && x <= 14) c = mix(trim, [60, 22, 18], y === 7 ? 0.2 : 0.5);
+  if (!upper && x === 12 && (y === 4 || y === 10)) c = [214, 168, 72];
+  return [...c, 255];
+};
+save(`${root}/block/nether_door_top.png`, png(16, netherDoor(true)));
+save(`${root}/block/nether_door_bottom.png`, png(16, netherDoor(false)));
+
+// Item icon: the door seen head-on, two storeys tall in one tile.
+save(`${root}/item/nether_door.png`, png(16, (x, y) => {
+  if (x < 3 || x > 12) return [0, 0, 0, 0];
+  const lx = Math.round((x - 3) * 15 / 9);
+  const top = y < 8;
+  const [r, g, b] = netherDoor(top)(lx, top ? y * 2 : (y - 8) * 2);
+  return [r, g, b, 255];
+}));
 console.log('textures written');
 ```
 
@@ -5934,6 +8781,16 @@ for (const c of r.checks) if(!c.passed) console.log('  FAIL '+c.name+': '+c.deta
 "
 ```
 
+## FILE: src/main/resources/assets/dorohedoro/blockstates/nether_door.json
+
+```json
+{
+  "variants": {
+    "": { "model": "dorohedoro:block/nether_door" }
+  }
+}
+```
+
 ## FILE: src/main/resources/assets/dorohedoro/lang/en_us.json
 
 ```json
@@ -5951,7 +8808,37 @@ for (const c of r.checks) if(!c.passed) console.log('  FAIL '+c.name+': '+c.deta
   "block.dorohedoro.rusted_plating": "Rusted Plating",
   "item.dorohedoro.scrap_metal": "Scrap Metal",
   "itemGroup.dorohedoro.hole": "The Hole",
-  "dorohedoro.world.not_hole": "This world was not created as the Hole, so it has been left unchanged. Create a new world to enter the city."
+  "dorohedoro.world.not_hole": "This world was not created as the Hole, so it has been left unchanged. Create a new world to enter the city.",
+  "block.dorohedoro.nether_door": "Nether Door",
+  "item.dorohedoro.nether_door": "Nether Door",
+  "entity.dorohedoro.door_portal": "Dimensional Doorway",
+  "dorohedoro.door.not_attuned": "This door leads nowhere yet. Strike it with flint and steel to attune it.",
+  "dorohedoro.door.already_attuned": "This door is already attuned.",
+  "dorohedoro.door.attuned": "The door is attuned. Open it to see the other side.",
+  "dorohedoro.door.link_broken": "The door on the other side is gone. Strike this one with flint and steel to attune it again.",
+  "dorohedoro.door.wrong_dimension.nether_door": "A Nether Door only works in the Hole or the Nether.",
+  "dorohedoro.door.wrong_dimension.smoke_door": "A Smoke Door only joins the Hole and the Sorcerers' World.",
+  "dorohedoro.door.wrong_dimension.artificial_door": "An Artificial Door only joins the Hole and the Sorcerers' World.",
+  "dorohedoro.door.wrong_dimension.en_family_door": "An En Family Door only joins the Sorcerers' World and the Hole.",
+  "dorohedoro.door.wrong_dimension.devil_gate": "A Devil Gate only joins the Hole and Hell.",
+  "dorohedoro.door.no_destination": "The other side of this door does not exist in this world.",
+  "dorohedoro.door.no_safe_exit": "There is no safe place for this door to open onto.",
+  "dorohedoro.door.refused": "Something on the other side refuses this door.",
+  "dorohedoro.door.locked": "Door locked. Only you can open it.",
+  "dorohedoro.door.unlocked": "Door unlocked. Anyone can open it.",
+  "dorohedoro.door.locked_by_owner": "This door is locked by its owner.",
+  "dorohedoro.door.busy": "The door is still moving.",
+  "dorohedoro.door.waiting_for_clear": "The door will close once nobody is standing in the doorway."
+}
+```
+
+## FILE: src/main/resources/assets/dorohedoro/models/block/nether_door.json
+
+```json
+{
+  "textures": {
+    "particle": "dorohedoro:block/nether_door_bottom"
+  }
 }
 ```
 
@@ -6052,6 +8939,1882 @@ chunk 1_2 y>=64 diffs: 0  below: 938  by section: {"16":80,"32":358,"-48":490,"-
     76 minecraft:deepslate[axis=y] -> minecraft:cave_air
 
 [exited with code 0]
+```
+
+## FILE: docs/evidence/portals/client-report.json
+
+```json
+{
+  "door_a": "24, 69, 24",
+  "door_b": "1, 65, 4",
+  "door_a_facing": "south (0,1)",
+  "frames_door_closed": {
+    "frames": 116,
+    "avg_frame_ms": 85.512,
+    "avg_fps": 11.694,
+    "one_percent_low_fps": 6.855
+  },
+  "frames_door_open_view": {
+    "frames": 163,
+    "avg_frame_ms": 61.262,
+    "avg_fps": 16.323,
+    "one_percent_low_fps": 7.235
+  },
+  "crossings_observed": 2,
+  "max_eye_step_per_tick": 0.363,
+  "eye_step_at_crossing": 0.065,
+  "screens_shown_while_walking": [],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "gl_version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "window": "1280x720",
+  "render_distance": 6,
+  "events": [
+    {
+      "tick": 140,
+      "kind": "screenshot",
+      "detail": "01_closed dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    },
+    {
+      "tick": 345,
+      "kind": "screenshot",
+      "detail": "02a_opening_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.109"
+    },
+    {
+      "tick": 349,
+      "kind": "screenshot",
+      "detail": "02b_opening_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.5"
+    },
+    {
+      "tick": 353,
+      "kind": "screenshot",
+      "detail": "02c_opening_t12 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.891"
+    },
+    {
+      "tick": 373,
+      "kind": "screenshot",
+      "detail": "03_open_live_nether dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 603,
+      "kind": "screenshot",
+      "detail": "04_perspective_right dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 633,
+      "kind": "screenshot",
+      "detail": "05_perspective_left dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 725,
+      "kind": "screenshot",
+      "detail": "06_third_person_halfway dim\u003dminecraft:overworld cam\u003dTHIRD_PERSON_BACK door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 736,
+      "kind": "screenshot",
+      "detail": "07_third_person_front_halfway dim\u003dminecraft:overworld cam\u003dTHIRD_PERSON_FRONT door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 776,
+      "kind": "screenshot",
+      "detail": "08_arrived_first_person dim\u003dminecraft:the_nether cam\u003dFIRST_PERSON"
+    },
+    {
+      "tick": 776,
+      "kind": "dimension_after_walk",
+      "detail": "minecraft:the_nether"
+    },
+    {
+      "tick": 798,
+      "kind": "screenshot",
+      "detail": "09_look_back_through_exit dim\u003dminecraft:the_nether cam\u003dFIRST_PERSON"
+    },
+    {
+      "tick": 858,
+      "kind": "dimension_after_return",
+      "detail": "minecraft:overworld"
+    },
+    {
+      "tick": 858,
+      "kind": "screenshot",
+      "detail": "10_returned_to_hole dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 882,
+      "kind": "screenshot",
+      "detail": "11a_closing_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 886,
+      "kind": "screenshot",
+      "detail": "11b_closing_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.812"
+    },
+    {
+      "tick": 910,
+      "kind": "screenshot",
+      "detail": "12_closed_again dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    }
+  ],
+  "eye_track": [
+    {
+      "tick": 664,
+      "dim": "minecraft:overworld",
+      "x": 0.194,
+      "y": 0.62,
+      "z": -3.0
+    },
+    {
+      "tick": 665,
+      "dim": "minecraft:overworld",
+      "x": 0.187,
+      "y": 0.27,
+      "z": -2.902
+    },
+    {
+      "tick": 666,
+      "dim": "minecraft:overworld",
+      "x": 0.182,
+      "y": 0.27,
+      "z": -2.819
+    },
+    {
+      "tick": 667,
+      "dim": "minecraft:overworld",
+      "x": 0.18,
+      "y": 0.27,
+      "z": -2.745
+    },
+    {
+      "tick": 668,
+      "dim": "minecraft:overworld",
+      "x": 0.178,
+      "y": 0.27,
+      "z": -2.675
+    },
+    {
+      "tick": 669,
+      "dim": "minecraft:overworld",
+      "x": 0.176,
+      "y": 0.27,
+      "z": -2.607
+    },
+    {
+      "tick": 670,
+      "dim": "minecraft:overworld",
+      "x": 0.175,
+      "y": 0.27,
+      "z": -2.541
+    },
+    {
+      "tick": 671,
+      "dim": "minecraft:overworld",
+      "x": 0.173,
+      "y": 0.27,
+      "z": -2.476
+    },
+    {
+      "tick": 672,
+      "dim": "minecraft:overworld",
+      "x": 0.171,
+      "y": 0.27,
+      "z": -2.411
+    },
+    {
+      "tick": 673,
+      "dim": "minecraft:overworld",
+      "x": 0.169,
+      "y": 0.27,
+      "z": -2.346
+    },
+    {
+      "tick": 674,
+      "dim": "minecraft:overworld",
+      "x": 0.167,
+      "y": 0.27,
+      "z": -2.281
+    },
+    {
+      "tick": 675,
+      "dim": "minecraft:overworld",
+      "x": 0.165,
+      "y": 0.27,
+      "z": -2.216
+    },
+    {
+      "tick": 676,
+      "dim": "minecraft:overworld",
+      "x": 0.163,
+      "y": 0.27,
+      "z": -2.152
+    },
+    {
+      "tick": 677,
+      "dim": "minecraft:overworld",
+      "x": 0.161,
+      "y": 0.27,
+      "z": -2.087
+    },
+    {
+      "tick": 678,
+      "dim": "minecraft:overworld",
+      "x": 0.159,
+      "y": 0.27,
+      "z": -2.022
+    },
+    {
+      "tick": 679,
+      "dim": "minecraft:overworld",
+      "x": 0.157,
+      "y": 0.27,
+      "z": -1.958
+    },
+    {
+      "tick": 680,
+      "dim": "minecraft:overworld",
+      "x": 0.156,
+      "y": 0.27,
+      "z": -1.893
+    },
+    {
+      "tick": 681,
+      "dim": "minecraft:overworld",
+      "x": 0.154,
+      "y": 0.27,
+      "z": -1.828
+    },
+    {
+      "tick": 682,
+      "dim": "minecraft:overworld",
+      "x": 0.152,
+      "y": 0.27,
+      "z": -1.764
+    },
+    {
+      "tick": 683,
+      "dim": "minecraft:overworld",
+      "x": 0.15,
+      "y": 0.27,
+      "z": -1.699
+    },
+    {
+      "tick": 684,
+      "dim": "minecraft:overworld",
+      "x": 0.148,
+      "y": 0.27,
+      "z": -1.634
+    },
+    {
+      "tick": 685,
+      "dim": "minecraft:overworld",
+      "x": 0.146,
+      "y": 0.27,
+      "z": -1.57
+    },
+    {
+      "tick": 686,
+      "dim": "minecraft:overworld",
+      "x": 0.144,
+      "y": 0.27,
+      "z": -1.505
+    },
+    {
+      "tick": 687,
+      "dim": "minecraft:overworld",
+      "x": 0.142,
+      "y": 0.27,
+      "z": -1.441
+    },
+    {
+      "tick": 688,
+      "dim": "minecraft:overworld",
+      "x": 0.14,
+      "y": 0.27,
+      "z": -1.376
+    },
+    {
+      "tick": 689,
+      "dim": "minecraft:overworld",
+      "x": 0.139,
+      "y": 0.27,
+      "z": -1.311
+    },
+    {
+      "tick": 690,
+      "dim": "minecraft:overworld",
+      "x": 0.137,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 691,
+      "dim": "minecraft:overworld",
+      "x": 0.135,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 692,
+      "dim": "minecraft:overworld",
+      "x": 0.133,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 693,
+      "dim": "minecraft:overworld",
+      "x": 0.131,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 694,
+      "dim": "minecraft:overworld",
+      "x": 0.129,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 695,
+      "dim": "minecraft:overworld",
+      "x": 0.127,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 696,
+      "dim": "minecraft:overworld",
+      "x": 0.125,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 697,
+      "dim": "minecraft:overworld",
+      "x": 0.123,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 698,
+      "dim": "minecraft:overworld",
+      "x": 0.122,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 699,
+      "dim": "minecraft:overworld",
+      "x": 0.12,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 700,
+      "dim": "minecraft:overworld",
+      "x": 0.118,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 701,
+      "dim": "minecraft:overworld",
+      "x": 0.116,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 702,
+      "dim": "minecraft:overworld",
+      "x": 0.114,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 703,
+      "dim": "minecraft:overworld",
+      "x": 0.112,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 704,
+      "dim": "minecraft:overworld",
+      "x": 0.11,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 705,
+      "dim": "minecraft:overworld",
+      "x": 0.108,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 706,
+      "dim": "minecraft:overworld",
+      "x": 0.106,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 707,
+      "dim": "minecraft:overworld",
+      "x": 0.104,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 708,
+      "dim": "minecraft:overworld",
+      "x": 0.103,
+      "y": 0.27,
+      "z": -1.271
+    },
+    {
+      "tick": 709,
+      "dim": "minecraft:overworld",
+      "x": 0.101,
+      "y": 0.27,
+      "z": -1.225
+    },
+    {
+      "tick": 710,
+      "dim": "minecraft:overworld",
+      "x": 0.099,
+      "y": 0.27,
+      "z": -1.171
+    },
+    {
+      "tick": 711,
+      "dim": "minecraft:overworld",
+      "x": 0.097,
+      "y": 0.27,
+      "z": -1.112
+    },
+    {
+      "tick": 712,
+      "dim": "minecraft:overworld",
+      "x": 0.095,
+      "y": 0.27,
+      "z": -1.051
+    },
+    {
+      "tick": 713,
+      "dim": "minecraft:overworld",
+      "x": 0.093,
+      "y": 0.27,
+      "z": -0.988
+    },
+    {
+      "tick": 714,
+      "dim": "minecraft:overworld",
+      "x": 0.091,
+      "y": 0.27,
+      "z": -0.924
+    },
+    {
+      "tick": 715,
+      "dim": "minecraft:overworld",
+      "x": 0.089,
+      "y": 0.27,
+      "z": -0.86
+    },
+    {
+      "tick": 716,
+      "dim": "minecraft:overworld",
+      "x": 0.087,
+      "y": 0.27,
+      "z": -0.796
+    },
+    {
+      "tick": 717,
+      "dim": "minecraft:overworld",
+      "x": 0.086,
+      "y": 0.27,
+      "z": -0.731
+    },
+    {
+      "tick": 718,
+      "dim": "minecraft:overworld",
+      "x": 0.084,
+      "y": 0.27,
+      "z": -0.667
+    },
+    {
+      "tick": 719,
+      "dim": "minecraft:overworld",
+      "x": 0.082,
+      "y": 0.27,
+      "z": -0.602
+    },
+    {
+      "tick": 720,
+      "dim": "minecraft:overworld",
+      "x": 0.08,
+      "y": 0.27,
+      "z": -0.538
+    },
+    {
+      "tick": 721,
+      "dim": "minecraft:overworld",
+      "x": 0.078,
+      "y": 0.27,
+      "z": -0.473
+    },
+    {
+      "tick": 722,
+      "dim": "minecraft:overworld",
+      "x": 0.076,
+      "y": 0.27,
+      "z": -0.408
+    },
+    {
+      "tick": 723,
+      "dim": "minecraft:overworld",
+      "x": 0.074,
+      "y": 0.27,
+      "z": -0.344
+    },
+    {
+      "tick": 724,
+      "dim": "minecraft:overworld",
+      "x": 0.072,
+      "y": 0.27,
+      "z": -0.279
+    },
+    {
+      "tick": 725,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.214
+    },
+    {
+      "tick": 726,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.179
+    },
+    {
+      "tick": 727,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.16
+    },
+    {
+      "tick": 728,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.149
+    },
+    {
+      "tick": 729,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.144
+    },
+    {
+      "tick": 730,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 731,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 732,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 733,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 734,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 735,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 736,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 737,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 738,
+      "dim": "minecraft:overworld",
+      "x": 0.069,
+      "y": 0.27,
+      "z": -0.111
+    },
+    {
+      "tick": 739,
+      "dim": "minecraft:overworld",
+      "x": 0.067,
+      "y": 0.27,
+      "z": -0.066
+    },
+    {
+      "tick": 740,
+      "dim": "minecraft:overworld",
+      "x": 0.065,
+      "y": 0.27,
+      "z": -0.012
+    },
+    {
+      "tick": 741,
+      "dim": "minecraft:overworld",
+      "x": 0.063,
+      "y": 0.27,
+      "z": 0.047
+    },
+    {
+      "tick": 742,
+      "dim": "minecraft:the_nether",
+      "x": 0.061,
+      "y": 0.27,
+      "z": 0.109
+    },
+    {
+      "tick": 743,
+      "dim": "minecraft:the_nether",
+      "x": 0.059,
+      "y": 0.27,
+      "z": 0.172
+    },
+    {
+      "tick": 744,
+      "dim": "minecraft:the_nether",
+      "x": 0.057,
+      "y": 0.27,
+      "z": 0.235
+    },
+    {
+      "tick": 745,
+      "dim": "minecraft:the_nether",
+      "x": 0.055,
+      "y": 0.27,
+      "z": 0.299
+    },
+    {
+      "tick": 746,
+      "dim": "minecraft:the_nether",
+      "x": 0.053,
+      "y": 0.27,
+      "z": 0.364
+    },
+    {
+      "tick": 747,
+      "dim": "minecraft:the_nether",
+      "x": 0.051,
+      "y": 0.27,
+      "z": 0.428
+    },
+    {
+      "tick": 748,
+      "dim": "minecraft:the_nether",
+      "x": 0.05,
+      "y": 0.27,
+      "z": 0.493
+    },
+    {
+      "tick": 749,
+      "dim": "minecraft:the_nether",
+      "x": 0.048,
+      "y": 0.27,
+      "z": 0.557
+    },
+    {
+      "tick": 750,
+      "dim": "minecraft:the_nether",
+      "x": 0.046,
+      "y": 0.27,
+      "z": 0.622
+    },
+    {
+      "tick": 751,
+      "dim": "minecraft:the_nether",
+      "x": 0.044,
+      "y": 0.27,
+      "z": 0.686
+    },
+    {
+      "tick": 752,
+      "dim": "minecraft:the_nether",
+      "x": 0.042,
+      "y": 0.27,
+      "z": 0.751
+    },
+    {
+      "tick": 753,
+      "dim": "minecraft:the_nether",
+      "x": 0.04,
+      "y": 0.27,
+      "z": 0.816
+    },
+    {
+      "tick": 754,
+      "dim": "minecraft:the_nether",
+      "x": 0.038,
+      "y": 0.27,
+      "z": 0.88
+    },
+    {
+      "tick": 755,
+      "dim": "minecraft:the_nether",
+      "x": 0.036,
+      "y": 0.27,
+      "z": 0.945
+    },
+    {
+      "tick": 756,
+      "dim": "minecraft:the_nether",
+      "x": 0.034,
+      "y": 0.27,
+      "z": 1.01
+    },
+    {
+      "tick": 757,
+      "dim": "minecraft:the_nether",
+      "x": 0.033,
+      "y": 0.27,
+      "z": 1.074
+    },
+    {
+      "tick": 758,
+      "dim": "minecraft:the_nether",
+      "x": 0.031,
+      "y": 0.27,
+      "z": 1.139
+    },
+    {
+      "tick": 759,
+      "dim": "minecraft:the_nether",
+      "x": 0.029,
+      "y": 0.27,
+      "z": 1.203
+    },
+    {
+      "tick": 760,
+      "dim": "minecraft:the_nether",
+      "x": 0.027,
+      "y": 0.27,
+      "z": 1.268
+    },
+    {
+      "tick": 761,
+      "dim": "minecraft:the_nether",
+      "x": 0.025,
+      "y": 0.27,
+      "z": 1.333
+    },
+    {
+      "tick": 762,
+      "dim": "minecraft:the_nether",
+      "x": 0.023,
+      "y": 0.27,
+      "z": 1.397
+    },
+    {
+      "tick": 763,
+      "dim": "minecraft:the_nether",
+      "x": 0.021,
+      "y": 0.27,
+      "z": 1.462
+    },
+    {
+      "tick": 764,
+      "dim": "minecraft:the_nether",
+      "x": 0.019,
+      "y": 0.27,
+      "z": 1.527
+    },
+    {
+      "tick": 765,
+      "dim": "minecraft:the_nether",
+      "x": 0.017,
+      "y": 0.27,
+      "z": 1.591
+    },
+    {
+      "tick": 766,
+      "dim": "minecraft:the_nether",
+      "x": 0.016,
+      "y": 0.27,
+      "z": 1.656
+    },
+    {
+      "tick": 767,
+      "dim": "minecraft:the_nether",
+      "x": 0.014,
+      "y": 0.27,
+      "z": 1.72
+    },
+    {
+      "tick": 768,
+      "dim": "minecraft:the_nether",
+      "x": 0.012,
+      "y": 0.27,
+      "z": 1.785
+    },
+    {
+      "tick": 769,
+      "dim": "minecraft:the_nether",
+      "x": 0.01,
+      "y": 0.27,
+      "z": 1.85
+    },
+    {
+      "tick": 770,
+      "dim": "minecraft:the_nether",
+      "x": 0.008,
+      "y": 0.27,
+      "z": 1.914
+    },
+    {
+      "tick": 771,
+      "dim": "minecraft:the_nether",
+      "x": 0.006,
+      "y": 0.27,
+      "z": 1.979
+    },
+    {
+      "tick": 772,
+      "dim": "minecraft:the_nether",
+      "x": 0.004,
+      "y": 0.27,
+      "z": 2.044
+    },
+    {
+      "tick": 773,
+      "dim": "minecraft:the_nether",
+      "x": 0.002,
+      "y": 0.27,
+      "z": 2.108
+    },
+    {
+      "tick": 774,
+      "dim": "minecraft:the_nether",
+      "x": 0.0,
+      "y": 0.27,
+      "z": 2.173
+    },
+    {
+      "tick": 775,
+      "dim": "minecraft:the_nether",
+      "x": -0.002,
+      "y": 0.27,
+      "z": 2.237
+    },
+    {
+      "tick": 776,
+      "dim": "minecraft:the_nether",
+      "x": -0.003,
+      "y": 0.27,
+      "z": 2.302
+    },
+    {
+      "tick": 777,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.367
+    },
+    {
+      "tick": 778,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.402
+    },
+    {
+      "tick": 779,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.421
+    },
+    {
+      "tick": 780,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.432
+    },
+    {
+      "tick": 781,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.437
+    },
+    {
+      "tick": 782,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 783,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 784,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 785,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 786,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 787,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 788,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 789,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 790,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 791,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 792,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 793,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 794,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 795,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 796,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 797,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 798,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 799,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 800,
+      "dim": "minecraft:the_nether",
+      "x": -0.003,
+      "y": 0.27,
+      "z": 2.411
+    },
+    {
+      "tick": 801,
+      "dim": "minecraft:the_nether",
+      "x": -0.002,
+      "y": 0.27,
+      "z": 2.366
+    },
+    {
+      "tick": 802,
+      "dim": "minecraft:the_nether",
+      "x": 0.0,
+      "y": 0.27,
+      "z": 2.312
+    },
+    {
+      "tick": 803,
+      "dim": "minecraft:the_nether",
+      "x": 0.002,
+      "y": 0.27,
+      "z": 2.253
+    },
+    {
+      "tick": 804,
+      "dim": "minecraft:the_nether",
+      "x": 0.004,
+      "y": 0.27,
+      "z": 2.191
+    },
+    {
+      "tick": 805,
+      "dim": "minecraft:the_nether",
+      "x": 0.006,
+      "y": 0.27,
+      "z": 2.129
+    },
+    {
+      "tick": 806,
+      "dim": "minecraft:the_nether",
+      "x": 0.008,
+      "y": 0.27,
+      "z": 2.065
+    },
+    {
+      "tick": 807,
+      "dim": "minecraft:the_nether",
+      "x": 0.01,
+      "y": 0.27,
+      "z": 2.001
+    },
+    {
+      "tick": 808,
+      "dim": "minecraft:the_nether",
+      "x": 0.012,
+      "y": 0.27,
+      "z": 1.936
+    },
+    {
+      "tick": 809,
+      "dim": "minecraft:the_nether",
+      "x": 0.014,
+      "y": 0.27,
+      "z": 1.872
+    },
+    {
+      "tick": 810,
+      "dim": "minecraft:the_nether",
+      "x": 0.016,
+      "y": 0.27,
+      "z": 1.807
+    },
+    {
+      "tick": 811,
+      "dim": "minecraft:the_nether",
+      "x": 0.017,
+      "y": 0.27,
+      "z": 1.743
+    },
+    {
+      "tick": 812,
+      "dim": "minecraft:the_nether",
+      "x": 0.019,
+      "y": 0.27,
+      "z": 1.678
+    },
+    {
+      "tick": 813,
+      "dim": "minecraft:the_nether",
+      "x": 0.021,
+      "y": 0.27,
+      "z": 1.614
+    },
+    {
+      "tick": 814,
+      "dim": "minecraft:the_nether",
+      "x": 0.023,
+      "y": 0.27,
+      "z": 1.549
+    },
+    {
+      "tick": 815,
+      "dim": "minecraft:the_nether",
+      "x": 0.025,
+      "y": 0.27,
+      "z": 1.484
+    },
+    {
+      "tick": 816,
+      "dim": "minecraft:the_nether",
+      "x": 0.027,
+      "y": 0.27,
+      "z": 1.42
+    },
+    {
+      "tick": 817,
+      "dim": "minecraft:the_nether",
+      "x": 0.029,
+      "y": 0.27,
+      "z": 1.355
+    },
+    {
+      "tick": 818,
+      "dim": "minecraft:the_nether",
+      "x": 0.031,
+      "y": 0.27,
+      "z": 1.29
+    },
+    {
+      "tick": 819,
+      "dim": "minecraft:the_nether",
+      "x": 0.033,
+      "y": 0.27,
+      "z": 1.226
+    },
+    {
+      "tick": 820,
+      "dim": "minecraft:the_nether",
+      "x": 0.034,
+      "y": 0.27,
+      "z": 1.161
+    },
+    {
+      "tick": 821,
+      "dim": "minecraft:the_nether",
+      "x": 0.036,
+      "y": 0.27,
+      "z": 1.097
+    },
+    {
+      "tick": 822,
+      "dim": "minecraft:the_nether",
+      "x": 0.038,
+      "y": 0.27,
+      "z": 1.032
+    },
+    {
+      "tick": 823,
+      "dim": "minecraft:the_nether",
+      "x": 0.04,
+      "y": 0.27,
+      "z": 0.967
+    },
+    {
+      "tick": 824,
+      "dim": "minecraft:the_nether",
+      "x": 0.042,
+      "y": 0.27,
+      "z": 0.903
+    },
+    {
+      "tick": 825,
+      "dim": "minecraft:the_nether",
+      "x": 0.044,
+      "y": 0.27,
+      "z": 0.838
+    },
+    {
+      "tick": 826,
+      "dim": "minecraft:the_nether",
+      "x": 0.046,
+      "y": 0.27,
+      "z": 0.774
+    },
+    {
+      "tick": 827,
+      "dim": "minecraft:the_nether",
+      "x": 0.048,
+      "y": 0.27,
+      "z": 0.709
+    },
+    {
+      "tick": 828,
+      "dim": "minecraft:the_nether",
+      "x": 0.05,
+      "y": 0.27,
+      "z": 0.644
+    },
+    {
+      "tick": 829,
+      "dim": "minecraft:the_nether",
+      "x": 0.051,
+      "y": 0.27,
+      "z": 0.58
+    },
+    {
+      "tick": 830,
+      "dim": "minecraft:the_nether",
+      "x": 0.053,
+      "y": 0.27,
+      "z": 0.515
+    },
+    {
+      "tick": 831,
+      "dim": "minecraft:the_nether",
+      "x": 0.055,
+      "y": 0.27,
+      "z": 0.45
+    },
+    {
+      "tick": 832,
+      "dim": "minecraft:the_nether",
+      "x": 0.057,
+      "y": 0.27,
+      "z": 0.386
+    },
+    {
+      "tick": 833,
+      "dim": "minecraft:the_nether",
+      "x": 0.059,
+      "y": 0.27,
+      "z": 0.321
+    },
+    {
+      "tick": 834,
+      "dim": "minecraft:the_nether",
+      "x": 0.061,
+      "y": 0.27,
+      "z": 0.257
+    },
+    {
+      "tick": 835,
+      "dim": "minecraft:the_nether",
+      "x": 0.063,
+      "y": 0.27,
+      "z": 0.192
+    },
+    {
+      "tick": 836,
+      "dim": "minecraft:the_nether",
+      "x": 0.065,
+      "y": 0.27,
+      "z": 0.127
+    },
+    {
+      "tick": 837,
+      "dim": "minecraft:the_nether",
+      "x": 0.067,
+      "y": 0.27,
+      "z": 0.063
+    },
+    {
+      "tick": 838,
+      "dim": "minecraft:the_nether",
+      "x": 0.069,
+      "y": 0.27,
+      "z": -0.002
+    },
+    {
+      "tick": 839,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.067
+    },
+    {
+      "tick": 840,
+      "dim": "minecraft:overworld",
+      "x": 0.072,
+      "y": 0.27,
+      "z": -0.131
+    },
+    {
+      "tick": 841,
+      "dim": "minecraft:overworld",
+      "x": 0.074,
+      "y": 0.27,
+      "z": -0.196
+    },
+    {
+      "tick": 842,
+      "dim": "minecraft:overworld",
+      "x": 0.076,
+      "y": 0.27,
+      "z": -0.26
+    },
+    {
+      "tick": 843,
+      "dim": "minecraft:overworld",
+      "x": 0.078,
+      "y": 0.27,
+      "z": -0.325
+    },
+    {
+      "tick": 844,
+      "dim": "minecraft:overworld",
+      "x": 0.08,
+      "y": 0.27,
+      "z": -0.39
+    },
+    {
+      "tick": 845,
+      "dim": "minecraft:overworld",
+      "x": 0.082,
+      "y": 0.27,
+      "z": -0.454
+    },
+    {
+      "tick": 846,
+      "dim": "minecraft:overworld",
+      "x": 0.084,
+      "y": 0.27,
+      "z": -0.519
+    },
+    {
+      "tick": 847,
+      "dim": "minecraft:overworld",
+      "x": 0.086,
+      "y": 0.27,
+      "z": -0.584
+    },
+    {
+      "tick": 848,
+      "dim": "minecraft:overworld",
+      "x": 0.087,
+      "y": 0.27,
+      "z": -0.648
+    },
+    {
+      "tick": 849,
+      "dim": "minecraft:overworld",
+      "x": 0.089,
+      "y": 0.27,
+      "z": -0.713
+    },
+    {
+      "tick": 850,
+      "dim": "minecraft:overworld",
+      "x": 0.091,
+      "y": 0.27,
+      "z": -0.777
+    },
+    {
+      "tick": 851,
+      "dim": "minecraft:overworld",
+      "x": 0.093,
+      "y": 0.27,
+      "z": -0.842
+    },
+    {
+      "tick": 852,
+      "dim": "minecraft:overworld",
+      "x": 0.095,
+      "y": 0.27,
+      "z": -0.907
+    },
+    {
+      "tick": 853,
+      "dim": "minecraft:overworld",
+      "x": 0.097,
+      "y": 0.27,
+      "z": -0.971
+    },
+    {
+      "tick": 854,
+      "dim": "minecraft:overworld",
+      "x": 0.099,
+      "y": 0.27,
+      "z": -1.036
+    },
+    {
+      "tick": 855,
+      "dim": "minecraft:overworld",
+      "x": 0.101,
+      "y": 0.27,
+      "z": -1.101
+    },
+    {
+      "tick": 856,
+      "dim": "minecraft:overworld",
+      "x": 0.103,
+      "y": 0.27,
+      "z": -1.165
+    },
+    {
+      "tick": 857,
+      "dim": "minecraft:overworld",
+      "x": 0.104,
+      "y": 0.27,
+      "z": -1.23
+    },
+    {
+      "tick": 858,
+      "dim": "minecraft:overworld",
+      "x": 0.106,
+      "y": 0.27,
+      "z": -1.294
+    }
+  ]
+}
+```
+
+## FILE: docs/evidence/portals/server-report-fresh.json
+
+```json
+{
+  "phase": "fresh",
+  "immersive_portals_loaded": true,
+  "attune_ms_first": 997.525507,
+  "attune_ms_reuse": 0.405021,
+  "attune_ms_from_nether": 666.082352,
+  "open_pair_a": "24, 69, 24",
+  "open_pair_b": "1, 65, 4",
+  "failures": 0,
+  "checks_total": 58,
+  "checks": [
+    {
+      "name": "door placed in the Hole",
+      "passed": true,
+      "detail": "at BlockPos{x\u003d24, y\u003d69, z\u003d24}"
+    },
+    {
+      "name": "unattuned door does not open",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "attuning in the End is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "flint-and-steel attune pairs the door",
+      "passed": true,
+      "detail": "997.525507 ms"
+    },
+    {
+      "name": "link saved with both anchors",
+      "passed": true,
+      "detail": "Link[id\u003d17bc53f3-f9a0-4f97-991a-6e4f4774cda5, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d69, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d0]"
+    },
+    {
+      "name": "exit is in the Nether",
+      "passed": true,
+      "detail": "ResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+    },
+    {
+      "name": "exit within search radius of the 8:1 target",
+      "passed": true,
+      "detail": "target 3.0,3.0 exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+    },
+    {
+      "name": "exit door faces back toward the traveller",
+      "passed": true,
+      "detail": "Block{dorohedoro:nether_door}[exit\u003dtrue,facing\u003dnorth,half\u003dlower,hinge\u003dright,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "exit door hinge mirrors the source",
+      "passed": true,
+      "detail": "Block{dorohedoro:nether_door}[exit\u003dtrue,facing\u003dnorth,half\u003dlower,hinge\u003dright,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "exit door is marked as an exit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "exit door stands on a safe spot",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "second attune is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner sneak-use locks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "stranger cannot open a locked door",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "stranger cannot unlock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner sneak-use unlocks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: both ends passable",
+      "passed": true,
+      "detail": "OPENING / OPENING"
+    },
+    {
+      "name": "opened by a stranger once unlocked: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal sits in the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "source door is OPEN",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "exit door is OPEN",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "door stays open with an entity in the threshold",
+      "passed": true,
+      "detail": "OPEN"
+    },
+    {
+      "name": "both doors closing once the doorway is clear",
+      "passed": true,
+      "detail": "CLOSING / CLOSING"
+    },
+    {
+      "name": "a closing door lets nobody through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "collision is shut while closing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "both doors CLOSED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no door portals remain on either side",
+      "passed": true,
+      "detail": "0 / 0"
+    },
+    {
+      "name": "an entity moving through arrives in the Nether",
+      "passed": true,
+      "detail": "arrived at (1.328706074181678, 65.0, 4.263455819309987)"
+    },
+    {
+      "name": "it arrives on the far side of the exit door",
+      "passed": true,
+      "detail": "(1.328706074181678, 65.0, 4.263455819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+    },
+    {
+      "name": "exactly one copy exists after crossing",
+      "passed": true,
+      "detail": "1 / 0"
+    },
+    {
+      "name": "breaking the source drops its link",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "partner closed and unlinked",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "partner portal removed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "re-attuning reuses the orphaned exit",
+      "passed": true,
+      "detail": "Link[id\u003d203d4fe2-5890-489b-a4b2-ca02c99852f5, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d69, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d127]"
+    },
+    {
+      "name": "no extra exit doors created",
+      "passed": true,
+      "detail": "1 -\u003e 1"
+    },
+    {
+      "name": "exit door drops nothing",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "crafted door drops itself",
+      "passed": true,
+      "detail": "[1 dorohedoro:nether_door]"
+    },
+    {
+      "name": "a door built in the Nether pairs with the Hole",
+      "passed": true,
+      "detail": "ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d328, y\u003d65, z\u003d352}"
+    },
+    {
+      "name": "Hole exit near the 8:1 target",
+      "passed": true,
+      "detail": "target 328,352 exit BlockPos{x\u003d328, y\u003d65, z\u003d352}"
+    },
+    {
+      "name": "pair open before shutdown: both ends passable",
+      "passed": true,
+      "detail": "OPEN / OPEN"
+    },
+    {
+      "name": "pair open before shutdown: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1"
+    },
+    {
+      "name": "pair open before shutdown: portal sits in the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0)"
+    },
+    {
+      "name": "pair open before shutdown: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0)"
+    },
+    {
+      "name": "pair open before shutdown: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "pair open before shutdown: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "pair open before shutdown: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    }
+  ]
+}
+```
+
+## FILE: docs/evidence/portals/server-report-restart.json
+
+```json
+{
+  "phase": "restart",
+  "immersive_portals_loaded": true,
+  "links_after_restart": 2,
+  "failures": 0,
+  "checks_total": 14,
+  "checks": [
+    {
+      "name": "door still present after restart",
+      "passed": true,
+      "detail": "BlockPos{x\u003d24, y\u003d69, z\u003d24}"
+    },
+    {
+      "name": "link survives restart",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: both ends passable",
+      "passed": true,
+      "detail": "OPEN / OPEN"
+    },
+    {
+      "name": "open pair restored after restart: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1"
+    },
+    {
+      "name": "open pair restored after restart: portal sits in the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0)"
+    },
+    {
+      "name": "open pair restored after restart: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0)"
+    },
+    {
+      "name": "open pair restored after restart: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "open pair restored after restart: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "open pair restored after restart: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "restored pair closes cleanly",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}
 ```
 
 ## FILE: docs/evidence/qa-summary.txt
@@ -6264,6 +11027,726 @@ Everything below is original to this mod.
 | Sewers, mine galleries and street hatches | `adaptation` |
 | Layout of Hungry Bug, the Hospital, the Department Store and the Research Manor | `adaptation`, inspired by named places |
 | Lake of Refuse layout | `adaptation`. The landmark name comes from the spec |
+```
+
+## FILE: docs/portals/NETHER_DOOR.md
+
+````markdown
+# Nether Door
+
+The first dimensional door, and the reference for the other four. It links the Hole (the overworld) and the Nether.
+
+## Player flow
+
+1. **Craft** (recipe pending owner approval, see below) and place it like a vanilla door. It is a 1×2 iron-door-like block: diamond pickaxe, hardness 25, blast resistance 1200, immune to pistons, the Wither and the Ender Dragon. It gives off a faint ember glow (light 3).
+2. **Attune** by using flint and steel on it (costs 1 durability). The server finds or builds the paired door on the other side. The door says "attuned" and plays a sound.
+3. **Open** with right-click. Both doors swing open together. The doorway shows the real Nether, live.
+4. **Walk through.** There is no loading screen and no teleport. You walk from one world into the other.
+5. **Close** with right-click. If anything is standing in either doorway, the close waits ("waiting for the doorway to clear") and happens as soon as it's empty. The portal is never cut while someone is inside it.
+6. **Lock**: the owner (or an op) sneak-right-clicks to lock or unlock. A locked door can't be opened or attuned by others.
+
+## Destination rules
+
+- **Scale 8:1**, using vanilla's `DimensionType.getTeleportationScale`. A door at overworld (x, z) targets Nether (x/8, z/8), clamped inside the destination world border. The server test checks that the exit lands near that target.
+- **Order of search:**
+  1. Reuse an unlinked Nether Door of the same type within 12 blocks horizontally of the target (an orphaned exit from a broken pair). Re-attuning never piles up extra doors.
+  2. Otherwise find the nearest safe spot within 12 blocks horizontally and 48 vertically. Distance is weighted dx² + dz² + 2·dy², so the search prefers staying at the same height.
+  3. Otherwise build a small platform: clear a 3×2×3 pocket, lay an obsidian floor, and turn nearby fluids to obsidian.
+- **A safe spot** means:
+  - both door cells and the arrival cell in front are replaceable, with no fluid and no fire;
+  - sturdy floors that are not magma or another door;
+  - no lava within one block;
+  - inside the world border.
+- **In the Nether** the platform's Y is kept below the bedrock ceiling. Elsewhere it uses the surface heightmap.
+- The exit door faces the opposite way to the entrance, so walking forward through one door walks you forward out of the other. Its hinge is mirrored, so the two panels swing the same way as seen by someone walking through.
+- Exit doors (`EXIT=true`) drop nothing when broken, so a pair can't be duplicated. Breaking either door unlinks both, removes both portals and closes the survivor. Using flint and steel on the survivor re-attunes it (re-using the orphan).
+- Attuning from the Nether side works too. It targets the overworld at ×8 (tested: a Nether door at (41,65,44) paired with overworld (328,65,352)).
+- Attuning in a dimension the door doesn't serve (e.g. the End) is refused with a message.
+
+## Pairing persistence
+
+- Links are saved in `data/dorohedoro_doors.dat` in the overworld (`DoorLinks`, a `SavedData`): id, type, owner, both positions and creation time.
+- Each door's block entity stores its link id, owner, lock, phase and current portal id.
+- Portals are entities that live only while a pair is open. Each checks its door every 10 ticks and removes itself if the door is gone or shut. The server restart test shows an open pair survives a restart with a working portal.
+
+## Vanilla Nether portals
+
+Unchanged. Immersive Portals' `netherPortalMode` defaults to `adaptive`: obsidian portals still light, link and teleport as vanilla, and IP makes them see-through where it can. Server owners can set it to `vanilla` in `config/immersive_portals.json`. The Nether Door neither uses nor blocks vanilla portals.
+
+## Recipe — pending owner approval
+
+```
+O O O     O = obsidian
+O D O     D = iron door
+O R O     R = block of redstone
+```
+
+- **Why this shape:** it needs obsidian, so the player has a diamond pickaxe and lava access, which is the same gate as a vanilla Nether portal (10–14 obsidian plus flint and steel).
+- **Why it doesn't trivialize progression:** it costs six obsidian, an iron door and a redstone block, and it only reaches the Nether.
+- **Why it's a gameplay adaptation:** it isn't from the source material. The owner should approve or replace it. The recipe is in `ModRecipes` with that comment.
+
+## Messages
+
+See the `dorohedoro.door.*` keys in `en_us.json`:
+- not_attuned, already_attuned, attuned, link_broken
+- wrong_dimension.nether_door, no_destination, no_safe_exit, refused
+- locked, unlocked, locked_by_owner
+- busy, waiting_for_clear
+
+## Known limits
+
+- The **first attune into an unvisited area takes about 1 second** on the server thread while the Nether chunks generate (measured 997 ms; 666 ms from the Nether side; 0.4 ms when re-using an exit). See [PORTAL_PERFORMANCE.md](PORTAL_PERFORMANCE.md).
+- The safe-spot search is limited to 12 blocks around the target. If nothing is safe it builds a platform, so attuning succeeds unless the event is cancelled or the destination is missing.
+````
+
+## FILE: docs/portals/PORTAL_COLLISION.md
+
+```markdown
+# Portal collision
+
+## What happens in the doorway
+
+Immersive Portals' cross-portal collision (`collision/CollisionHelper.java`, `IPGlobal.crossPortalCollision = true` by default) is what lets an entity stand half in each world:
+- While an entity's box straddles a portal plane, its movement is collided against **both** worlds.
+- **Near-world collision:** the near world's shapes are clipped to the near side of the plane. The door frame doesn't stop you, and blocks behind the doorway in the Hole don't exist for you.
+- **Far-world collision:** the far world's shapes, moved through the portal transform, apply on the far side. You stand on the Nether floor as you step out.
+
+## What our door adds
+
+- The **open door panel** lies along the hinge strip, outside the 13/16-wide aperture. It never overlaps the portal rectangle, so the panel's collision box (vanilla open-door shape) can't trap anyone in the doorway.
+- The **door cell itself** is the passage. Vanilla `DoorBlock` collision is empty along the passage when open, which is what we keep.
+- The **arrival cell** in front of the exit door must be clear at placement time (`DoorPlacement.isSafe`). You never step out into a wall, fluid or fire.
+- **Exits have floors.** A sturdy floor under the exit door and arrival cell is required (not magma, not another door). If none exists, a platform is built with an obsidian floor.
+- **Closing never cuts anyone.** The close waits while any entity's box touches either doorway.
+
+## Tested
+
+| Check | Result | Where |
+| --- | --- | --- |
+| Item entity pushed through at 0.15 blocks/tick crosses and arrives once (no duplicate, no loss) | pass | dedicated-server test |
+| Close is deferred while an armor stand stands in the doorway, completes after it's removed | pass | dedicated-server test |
+| A real player walks through at sneaking speed with vanilla movement physics | see [PORTAL_QA_REPORT.md](PORTAL_QA_REPORT.md) | client test |
+
+## Not tested
+
+- Mobs path-finding through a door. IP lets entities cross, but vanilla pathfinding doesn't plan routes through portals.
+- Minecarts and boats through a door. The door is a 1-wide, 2-tall passage on the floor of the cell, so rails could pass; that's untested.
+- Projectiles. IP teleports them, but we haven't tested it.
+```
+
+## FILE: docs/portals/PORTAL_COMPATIBILITY.md
+
+```markdown
+# Portal compatibility
+
+Immersive Portals changes the renderer, chunk loading and player movement deeply. IP's own welcome screen says so plainly: it is incompatible with some mods, and it isn't recommended in large modpacks without careful checking. Everything below is marked tested or untested.
+
+## Tested together (in this repository's runs)
+
+| Combination | Result |
+| --- | --- |
+| NeoForge 21.1.265 + IP 6.0.7 + Cloth Config 15.0.140 + Dorohedoro | Dedicated server starts. The server door test passes (72/72 checks over fresh and restart). |
+| Same, client (Mesa llvmpipe, GL 4.5 core) | Client starts, quick-plays a world, renders the door portal, walks through both ways. |
+| Vanilla Nether portals with IP `netherPortalMode = adaptive` (default) | Not exercised by our tests. IP's documented behaviour keeps them working. Needs a manual check. |
+
+## Not tested — must be checked before shipping a modpack
+
+| Mod / feature | Why it matters | What to check |
+| --- | --- | --- |
+| **Iris / Oculus shader packs** | Shaders replace the render pipeline IP hooks into. IP has historically supported Iris only partially. | Open a door with a shader pack on. If the doorway is black or wrong, IP's `compatibilityRenderMode` is the fallback. |
+| **Create** (contraptions, trains) | Contraptions near or through a door. Create's renderer and moving block entities. | A train or contraption moving near an open door, and a player riding one into the doorway. The CE fork's changelog shows work on Create/Sable ship crossings, which suggests upstream 6.0.7 may not handle them. |
+| **Sodium-like renderers** (Embeddium etc.) | IP replaces chunk rendering paths. | Startup and door rendering. |
+| **Distant Horizons** | LOD rendering beyond the far plane. | Whether the far side shows LODs or holes. |
+| **FTB Chunks / claim mods** | Exit placement in claimed land. | Our `DimensionalDoorEvent` (ATTUNE, BUILD_EXIT, OPEN) is the hook. A claim mod, or a small bridge, must cancel it. We have not written that bridge. |
+| **Other portal mods** (Dimensional Doors, etc.) | Two portal engines is exactly what the directive forbids. | Don't ship them together. |
+
+## Rules we follow so compatibility stays fixable
+
+- **One engine.** IP is the only portal engine, and we don't vendor or shade it.
+- **Public API only:** we use `Portal`'s public API and the `canTeleportEntity` override. We add no mixins into IP or the renderer.
+- **Datagen without IP.** The data run excludes IP from the classpath, so data generation never depends on a client.
+- **Off switch.** If a pack must ship without seamless rendering, server owners can set IP's `compatibilityRenderMode` (client) or `reducedPortalRendering`. Crossing still works and is still validated by the server.
+```
+
+## FILE: docs/portals/PORTAL_CROSSING.md
+
+```markdown
+# Portal crossing
+
+## Mechanism
+
+Crossing is Immersive Portals' own, unchanged:
+- **Client:** each frame, the client checks whether the camera moved across a portal's rectangle (`ClientTeleportationManager.tryTeleport`). If it did, it switches the player to the destination world and transformed position in that same frame. There's no screen, fade or respawn.
+- **Server:** the client's request is validated by `ServerTeleportationManager.validatePlayerTeleportationAndGetReason`. On top of IP's checks, our `DoorPortal.canTeleportEntity` refuses if:
+  - either door is not open (OPENING or OPEN), or
+  - the door no longer owns this portal.
+- **Non-player entities** are moved by the server when their eye position crosses the plane during their tick.
+
+## Measured (graphical client test, final run)
+
+The player walked through with vanilla movement input at sneaking speed, crossed into the Nether, turned around, and walked back. The eye position is logged every tick relative to the doorway of the side the player is in. Both doorways share axes, so a seamless crossing shows no jump.
+
+| | Before | After | Eye step |
+| --- | --- | --- | --- |
+| Hole → Nether (tick 741→742) | (0.063, 0.27, 0.047) | (0.061, 0.27, 0.109) | 0.06 blocks |
+| Nether → Hole (tick 838→839) | (0.069, 0.27, −0.002) | (0.070, 0.27, −0.067) | 0.065 blocks |
+
+The eye step at each crossing equals one tick of sneak walking. The only larger steps in the whole track (0.35 blocks) are the eye-height change between standing and sneaking.
+
+**No screen** was shown while walking (`screens_shown_while_walking: []`). A loading or "downloading terrain" screen would appear there.
+
+Raw data: [`docs/evidence/portals/client-report.json`](../evidence/portals/client-report.json) (`eye_track`).
+
+## Server side (dedicated-server test)
+
+| Check | Result |
+| --- | --- |
+| Portal at the door's far face, mapping aperture to aperture | pass |
+| Portal normal faces the approaching player; walking in continues out of the exit in the same direction | pass |
+| Round trip (A→B→A transform) returns to the start | pass |
+| Each side's portal leads to the other's dimension | pass |
+| A closing door lets nobody through (`canTeleportEntity` false) | pass |
+| Item entity moving at 0.15 blocks/tick crosses into the Nether and arrives on the far side of the exit door, exactly one copy | pass |
+| Open pair survives a server restart and still validates | pass |
+
+## Bidirectional
+
+Each open pair has two portals, A→B and B→A, created and removed together. The client test walked both ways.
+
+## Not verified
+
+- **Other players watching a crossing** (needs a dedicated server plus 2–3 real clients).
+- **Fast movement**: sprinting, elytra or ender pearls through a door.
+- **Riding entities** (boats, minecarts, horses) through a door.
+- **Lag:** crossing under high latency, where IP's `lagAttackProof` validation may snap players back.
+```
+
+## FILE: docs/portals/PORTAL_ENGINE_RESEARCH.md
+
+```markdown
+# Portal engine research
+
+Audit date: 2026-12-03. Every source below was cloned and read at the commit given; nothing here comes from memory alone.
+
+## Sources audited
+
+| Source | Commit (date) | Version | Loader / MC | License | Notes |
+| --- | --- | --- | --- | --- | --- |
+| iPortalTeam/ImmersivePortalsModForNeo, branch `1.21` | `aede93a4865fe4aab5dd2781fb38ab3e5cecd63b` (2025-06-18, tag "v6.0.7") | 6.0.7 | NeoForge 1.21.1 | Apache-2.0 (`LICENSE` in repo) | The official NeoForge port. **This is the build we depend on.** It matches the jar on Modrinth. |
+| Modrinth `immersive-portals-neoforge` 6.0.7 | sha256 `a7ec4e0f…8b403d` | 6.0.7 | NeoForge 1.21.1 | Apache-2.0 (declared; the jar ships no LICENSE file) | Mod ids: `immersive_portals_core`, `q_misc_util`, `imm_ptl`. Needs Cloth Config 15.0.140+neoforge at runtime. |
+| UpperMoon0/ImmersivePortals ("CE"), `main` | `ad2e7ee5d73e4ff78bd0befade4f797265e65939` (2026-10-18) | 6.1.4 (changelog: "Unreleased") | NeoForge 21.1.228 | Apache-2.0 + `NOTICE` | Community fork. Most of its recent work is Sable/Create Aeronautics ship crossings and UDP snapshot sync. Not on Modrinth, so there's no reproducible artifact to depend on. |
+| arthoou/immersive-portals-neoforge, `main` | `008e62c086c2e8f7f5634a1edbdfd4af0d425eb0` (2026-11-16) | 6.0.7 (NeoForge folder) / 6.0.7-arthous.1 (Fabric 1.21.11) | NeoForge 1.21.1, Fabric 1.21.11 | Apache-2.0 (`LICENSE` per variant folder) | Repackaging of the 6.0.7 source with build guides in Portuguese. Nothing it adds is needed for 1.21.1 NeoForge. |
+| Voidlighter/SeamlessPortals, branch `1.21` | `b21ea71c9f5070976ab8c00db0da571483f0ca83` (2026-07-09) | 6.0.10 | NeoForge 1.21.1 | Apache-2.0 | Fork with Gravity API work. No published artifact. |
+| Original iPortalTeam/ImmersivePortalsMod (Fabric) | not cloned | — | Fabric | Apache-2.0 | The NeoForge port is the same code base (`qouteall.imm_ptl.*`). Not needed for a NeoForge build. |
+
+**Choice:** the official NeoForge 6.0.7 from Modrinth. It's the only one of these with a published, hash-pinned artifact for our exact loader and MC version. The forks are references, not dependencies. Only one portal engine is ever loaded.
+
+## How Immersive Portals works (as read in `aede93a`)
+
+Paths below are relative to `src/main/java/qouteall/imm_ptl/core/`.
+
+### Portal entity — `portal/Portal.java`
+
+- A portal is an `Entity`: origin, two unit axes `axisW` / `axisH`, `width`, `height`, and a destination (dimension, point, `rotation` quaternion, scale).
+- Its normal is `axisW × axisH`. Entities on the front side (positive normal side) can enter.
+- `canTeleportEntity(Entity)` is the per-portal server hook. **We override it to make the server refuse any crossing unless both doors are physically open.**
+- `isInteractable` controls cross-portal block interaction. We turn it off, so nobody can mine or place blocks through a door.
+- `Portal.createPortalEntityType(factory)` builds an entity type with the client-side settings IP needs.
+- `PortalManipulation.createReversePortal` negates `axisW`. That is the same relation our two doors have, which is why a pair of doors needs no rotation when they face opposite ways.
+
+### Rendering — `render/`
+
+- `renderer/RendererUsingStencil` (default) and `renderer/RendererUsingFrameBuffer`: draw the destination world through the portal's shape. The far side is a real second render of the destination level from a transformed camera. It is not a texture or a fake view.
+- `FrontClipping` clips the destination geometry at the portal plane, so nothing between the far camera and the far portal leaks into view.
+- `CrossPortalEntityRenderer`: when an entity straddles the plane, it renders the entity in both worlds, each copy clipped at the plane. This is how partial-body rendering works for any player, including other players seen in third person.
+- `IPGlobal.maxPortalLayer = 5` (recursion depth), `portalRenderLimit = 200`, `reducedPortalRendering`, `cullSectionsBehind`, `offsetOcclusionQuery` are the performance knobs.
+- `PortalEntityRenderer` is the entity renderer the portal type registers. The real drawing happens in IP's own pipeline.
+
+### Crossing — `teleportation/`
+
+- Client: `ClientTeleportationManager.tryTeleport` compares the camera position at the start and end of a frame. If the segment crosses a portal's rectangle, the client switches world and position in the same frame, with no screen and no fade.
+- Server: `ServerTeleportationManager.validatePlayerTeleportationAndGetReason` checks the client's request: the portal exists, `canTeleportEntity`, distance and movement limits (`lagAttackProof`, `looseMovementCheck`). A bad request is refused, and the player is pulled back.
+- Non-player entities: the server checks every entity each tick (`shouldEntityTeleport`, eye position at tick start vs end). Our server test pushes an item through a door and sees exactly one copy arrive.
+
+### Collision — `collision/CollisionHelper.java`
+
+- `IPGlobal.crossPortalCollision = true`. While an entity straddles a portal, its movement is collided against both worlds. Shapes behind the plane on the near side are clipped away, and the far side's blocks apply past the plane. That's why you can stand in a doorway half in each world without falling or getting stuck in the door frame.
+
+### Chunk loading — `chunk_loading/ChunkVisibility.java`
+
+- Players near a portal get the destination's chunks sent to them. `indirectLoadingRadiusCap = 8` chunks. Portal loading range is scaled by distance to the portal. This is why the far side can render without the player having been there.
+
+### Vanilla Nether portals — `portal/nether_portal/`
+
+- `IPConfig.netherPortalMode` defaults to `adaptive`: vanilla obsidian portals keep working and keep their vanilla linking, but become see-through and seamless when IP can do it. A server can set `vanilla` to keep them exactly vanilla. Either way, **conventional Nether portals still work**, as the directive requires.
+
+### Animation — `portal/animation/DefaultPortalAnimation.java`
+
+- IP can animate a portal's own shape (sine ease, 10 ticks). We don't use it: our doorway is a fixed rectangle, and the physical door panel swinging in front of it does the reveal. That's simpler and looks like a door.
+
+## Stage 2: can we be standalone?
+
+- **License:** Apache-2.0 allows copying or adapting the code into our mod. The conditions: ship the license, keep the copyright and attribution notices, carry the CE `NOTICE` if we take CE code, and mark modified files.
+- **Practice:** IP is about 100k lines, with hundreds of mixins into the renderer, chunk loading, networking and the player controller. Copying it in means owning all of that and its compatibility work, and means our jar would collide with anyone who also installs IP. Two engines at once is exactly what the directive forbids.
+- **Decision:** we depend on IP as a **required external mod**. We do not claim to be standalone. Our code uses its public API (`Portal`, `PortalEntityRenderer`) and the documented `canTeleportEntity` hook, and it vendors no IP source. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+- **Revisit:** a narrow standalone renderer (one portal, no recursion, no cross-portal collision) is possible later. It would be a new engine that would have to pass the same tests, and it can't be loaded alongside IP.
+
+## Things IP does that we rely on but did not write
+
+- Rendering of the far side, recursion and clipping.
+- Client crossing and server validation.
+- Cross-portal collision.
+- Cross-portal entity rendering (partial bodies).
+- Destination chunk loading.
+
+## Known IP limits that affect us
+
+- The datagen run has no `Minecraft` instance, and IP's client init crashes there. `build.gradle` takes IP off the data run's classpath, and `tools/datagen-fml.toml` overrides the required dependency for that run only.
+- IP shows a one-time welcome screen on the first client launch. The client test pre-sets `initialScreenShown` in `config/immersive_portals.json`.
+- IP warns that it is incompatible with some mods. See [PORTAL_COMPATIBILITY.md](PORTAL_COMPATIBILITY.md).
+```
+
+## FILE: docs/portals/PORTAL_NETWORKING.md
+
+```markdown
+# Portal networking
+
+## What we send
+
+We add **no packets of our own**. Door state reaches clients through vanilla channels:
+
+| Data | Channel | When |
+| --- | --- | --- |
+| Door open/closed, hinge, half, `EXIT` | Block state updates (`Block.UPDATE_CLIENTS`) | Each phase change |
+| Phase, phase start tick, lock, link id | Block entity update packet (`ClientboundBlockEntityDataPacket` via `getUpdateTag`) | Each phase or lock change, and on chunk send |
+| Portal geometry and destination | Immersive Portals' entity spawn and sync for `DoorPortal` | On open; removed on close |
+
+- The client animates the panel from the phase and `phaseStart` alone, using the shared game time. There's no per-tick traffic while a door swings.
+- The **link id and owner UUID** are sent so the client could show them in a tooltip later. Positions of the far door are never sent to the client by us. IP sends the portal's destination, which it needs to render.
+
+## What Immersive Portals sends
+
+Read from `aede93a`:
+- **Destination chunks.** `ChunkVisibility` decides which chunks of the far dimension a player near a portal can see. IP sends them on its own packet channel and keeps a client world per dimension. Players near an open door receive Nether chunks while standing in the overworld.
+- **Entities on the far side** are tracked to players who can see them through a portal. That's why the piglin behind the exit shows up in the client test screenshot.
+- **Crossing.** The client sends a teleport request when its camera crosses a portal. The server validates it (`ServerTeleportationManager.validatePlayerTeleportationAndGetReason`). A refused request snaps the player back.
+- **Other players crossing.** The server moves the player entity between dimensions and IP keeps it visible on both sides while it straddles (`CrossPortalEntityRenderer`).
+
+## Multiplayer
+
+- **Server-authoritative:** all door actions run on the server thread. Two players clicking the same door in the same tick are served in order. The second sees "busy" if the door is mid-swing.
+- **Occupancy check:** the close waits until no non-spectator entity's box touches either doorway (threshold box inflated by 0.05). A player standing in the door on either side blocks closing for everyone.
+- **What's verified:** the dedicated-server test runs with fake players, which exercises every server path but not real network clients. The graphical test runs one real client against its integrated server. A test with a dedicated server and **2–3 real clients has not been run** yet; see [PORTAL_QA_REPORT.md](PORTAL_QA_REPORT.md).
+
+## Bandwidth notes
+
+- An open door costs what IP costs: destination chunks inside the loading radius (capped at `indirectLoadingRadiusCap = 8` chunks), plus far-side entity tracking.
+- A closed door costs nothing. No portal entity exists, so IP loads nothing for it.
+- That's the main reason the doors close: an open door is a live window that keeps far chunks loaded for nearby players.
+```
+
+## FILE: docs/portals/PORTAL_PERFORMANCE.md
+
+```markdown
+# Portal performance
+
+## Measured
+
+### Server (dedicated-server test, this container's CPU)
+
+| Operation | Time on server thread |
+| --- | --- |
+| First attune into an unvisited Nether area (chunk generation + safe-spot search + exit placement) | **997 ms** |
+| Attune from the Nether into the Hole (unvisited area) | 666 ms |
+| Re-attune that reuses an orphaned exit | 0.4 ms |
+| Open / close / tick of a pair | not separately measured; no tick-time spike was logged |
+
+**The first attune is a known problem: it stalls the server for about a second.** On a busy server that's a visible lag spike for everyone. The cost is generating destination chunks (`DoorPlacement.loadArea`). Options, in order of preference:
+1. Load the destination chunks asynchronously with a chunk ticket, and finish the attune a few ticks later ("the door hums while it finds its other side"). This needs a pending-attune state in `DoorService`.
+2. Lower the search radius from 12 blocks, which shrinks the area to generate.
+3. Leave as is for single-player and small servers, since it happens once per door pair.
+
+### Client (graphical test, Mesa llvmpipe software rendering, 1280×720, render distance 6)
+
+| Sample | Frames | Avg FPS | 1% low FPS |
+| --- | --- | --- | --- |
+| Door closed (sampled right after world load) | 116 | 11.7 | 6.9 |
+| Door open, looking through it | 163 | 16.3 | 7.2 |
+
+**These numbers say nothing about real hardware**, for two reasons:
+- **Software rendering:** llvmpipe runs on the CPU of a shared container.
+- **Unfair order:** the "closed" sample ran first, while the client was still building chunk meshes after joining. That's why it's slower than the "open" sample. It doesn't mean an open portal is free.
+
+What they do show: an open door renders, and doesn't crash or collapse the frame rate under a software rasteriser.
+
+A proper benchmark has to:
+- run on a real GPU;
+- sample closed and open in random order after a warm-up;
+- include several open doors in view at once.
+
+## Built-in limits
+
+**Ours:**
+- **Closed doors cost nothing.** A portal entity exists only while a pair is open, and IP loads and renders nothing for a closed door.
+- **One portal per side**, 13/16 × 2 blocks.
+- **Doorway check:** a pair's close-pending check runs every 4 ticks and is a single AABB query per door.
+- **Self-check:** each `DoorPortal` checks its door every 10 ticks.
+
+**From Immersive Portals** (`IPGlobal`, set in `config/immersive_portals.json`):
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `maxPortalLayer` | 5 | Portal-in-portal recursion depth |
+| `portalRenderLimit` | 200 | Maximum portals rendered per frame |
+| `indirectLoadingRadiusCap` | 8 | Chunk radius loaded through portals |
+| `reducedPortalRendering` | false | Server owners can turn on to cut cost |
+| `cullSectionsBehind`, `offsetOcclusionQuery`, `cacheGlBuffer` | true | Culling and buffer reuse |
+
+## Recommendations for the modpack
+
+- Keep IP's defaults until real-GPU numbers exist.
+- If FPS drops near doors on low-end machines, turn on `reducedPortalRendering` or lower `maxPortalLayer` to 2. Two facing open doors are the case that recurses.
+- Teach players that doors are meant to be closed. An open door is a live window that keeps the far side loaded for anyone nearby.
+```
+
+## FILE: docs/portals/PORTAL_QA_REPORT.md
+
+````markdown
+# Portal QA report
+
+Date: 2026-12-03.
+Build: NeoForge 21.1.265, Immersive Portals 6.0.7, Cloth Config 15.0.140, Java 21.
+Everything below was run in this repository's headless container. Nothing listed as passed is inferred: each row comes from a test that ran.
+
+## How to reproduce
+
+```bash
+tools/door-qa.sh 12345          # dedicated server: fresh phase, then restart phase on the same world
+tools/door-qa-client.sh 12345   # graphical client (xvfb + Mesa), on the world the server test left
+```
+
+- **Server reports:** `runs/doorqa/<seed>/doorqa/report-{fresh,restart}.json`
+- **Client output:** `runs/doorqa-client/doorqa-client/report.json` and `runs/doorqa-client/screenshots/`
+- **Committed copies:** [`docs/evidence/portals/`](../evidence/portals/)
+
+## Directive milestones
+
+| # | Milestone | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Audit sources, record commits and licenses | Done | [PORTAL_ENGINE_RESEARCH.md](PORTAL_ENGINE_RESEARCH.md), [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) |
+| 2 | One verified backend loads in dev (client + server) | Done | IP 6.0.7 loads on dedicated server and client. `immersive_portals_loaded: true` in both server reports. |
+| 3 | Physical door with open/close animation | Done (single player) | Client-measured openness 0.11 → 0.50 → 0.89 → 1.0 while opening, 0.81 → 0 while closing. Shots 02a–c, 11b, 12. |
+| 4 | Live destination in the doorway, correct perspective | Done, with a known first-open flash | Shots 03, 05, 09. The blank fill during the first ~10 ticks is in [PORTAL_RENDERING.md](PORTAL_RENDERING.md). |
+| 5 | Walk through, no loading screen, no teleport jump | Done (single player) | Eye step 0.06 blocks at both crossings, no screen shown ([PORTAL_CROSSING.md](PORTAL_CROSSING.md)). |
+| 6 | Partial-body rendering / others see the crossing | **Partly**: IP's cross-portal entity rendering is on, and shot 07 shows the player through the portal from the far side. No multi-client test. | Shots 06, 07 |
+| 7 | Cross-portal collision, bidirectional, server-authoritative | Done for what's tested | Server checks below; walk back in the client test. |
+| 8 | Performance limits and benchmark | **Partly**: limits documented; server timings measured; client numbers are software-rendered only | [PORTAL_PERFORMANCE.md](PORTAL_PERFORMANCE.md) |
+| 9 | Shader / Create compatibility | **Not tested** | [PORTAL_COMPATIBILITY.md](PORTAL_COMPATIBILITY.md) |
+| 10 | Five doors on one backend; Nether Door complete | Nether Door complete. The other four are defined in `DoorType` and blocked on their dimensions (Phase 3). | [SEAMLESS_DOORS_ARCHITECTURE.md](SEAMLESS_DOORS_ARCHITECTURE.md), [NETHER_DOOR.md](NETHER_DOOR.md) |
+
+## Not yet run
+
+- **Multiplayer with a dedicated server and 3 real clients**, first and third person, each watching the others cross. The server test uses fake players. The client test is one player on an integrated server.
+- **Real GPU** frame times.
+- **Shader packs, Create, Distant Horizons, claim mods.**
+- **Vanilla obsidian Nether portal** lit and used with IP installed (expected to work in IP's `adaptive` mode; not exercised).
+- **Fast movement, riding and projectiles** through a door.
+
+## Graphical client test (final run)
+
+Renderer: llvmpipe (LLVM 20.1.2, 256 bits), OpenGL 4.5 core, Mesa 25.2.8, 1280×720, render distance 6.
+
+| Measure | Value |
+| --- | --- |
+| Crossings observed | 2 (Hole → Nether, Nether → Hole) |
+| Eye step at crossing (door-local) | 0.065 blocks max |
+| Largest eye step anywhere in the walk | 0.363 blocks (sneak ↔ stand eye height, not a crossing) |
+| Screens shown while walking | none |
+| Dimension after walking forward / back | `minecraft:the_nether` / `minecraft:overworld` |
+
+**Earlier runs and the fixes they prompted.** All the fixes were to the test driver; no door code changed between runs.
+- **IP's welcome screen** blocked quick play. Fixed by presetting `initialScreenShown`.
+- **The "wait until halfway" step** fired at once, so the player walked straight through. Fixed.
+- **Eye-jump measurement:** the first measurement read the render camera, which lags the dimension switch by a frame. It reported a bogus 31-block jump on one crossing. The tracker now reads the player's own eye position, whose position and world change together.
+- **Side views** were placed off the test pad. Fixed with a viewing floor.
+
+## Dedicated-server test
+
+#### fresh — 58/58 passed
+
+| Check | Result | Detail |
+| --- | --- | --- |
+| door placed in the Hole | pass | at BlockPos{x=24, y=69, z=24} |
+| unattuned door does not open | pass |  |
+| attuning in the End is refused | pass |  |
+| flint-and-steel attune pairs the door | pass | 997.525507 ms |
+| link saved with both anchors | pass | Link[id=17bc53f3-f9a0-4f97-991a-6e4f4774cda5, type=NETHER_DOOR, owner=00000000-0 |
+| exit is in the Nether | pass | ResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x=1, y=65, z=4} |
+| exit within search radius of the 8:1 target | pass | target 3.0,3.0 exit BlockPos{x=1, y=65, z=4} |
+| exit door faces back toward the traveller | pass | Block{dorohedoro:nether_door}[exit=true,facing=north,half=lower,hinge=right,open |
+| exit door hinge mirrors the source | pass | Block{dorohedoro:nether_door}[exit=true,facing=north,half=lower,hinge=right,open |
+| exit door is marked as an exit | pass |  |
+| exit door stands on a safe spot | pass |  |
+| second attune is refused | pass |  |
+| owner sneak-use locks | pass |  |
+| stranger cannot open a locked door | pass |  |
+| stranger cannot unlock | pass |  |
+| owner sneak-use unlocks | pass |  |
+| opened by a stranger once unlocked: both ends passable | pass | OPENING / OPENING |
+| opened by a stranger once unlocked: one portal on each side | pass | 1 / 1 |
+| opened by a stranger once unlocked: portal sits in the door's far face | pass | (24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0) |
+| opened by a stranger once unlocked: portal maps aperture to aperture | pass | (1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0) |
+| opened by a stranger once unlocked: portal faces the approaching player | pass | (0.0, 0.0, -1.0) |
+| opened by a stranger once unlocked: walking in continues out of the exit | pass | (0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0) |
+| opened by a stranger once unlocked: round trip returns to the start | pass |  |
+| opened by a stranger once unlocked: portals lead to each other's dimension | pass |  |
+| opened by a stranger once unlocked: no cross-door block interaction | pass |  |
+| opened by a stranger once unlocked: open door lets players through | pass |  |
+| opened by a stranger once unlocked: aperture is 13/16 by 2 blocks | pass | 0.8125 x 2.0 |
+| source door is OPEN | pass |  |
+| exit door is OPEN | pass |  |
+| door stays open with an entity in the threshold | pass | OPEN |
+| both doors closing once the doorway is clear | pass | CLOSING / CLOSING |
+| a closing door lets nobody through | pass |  |
+| collision is shut while closing | pass |  |
+| both doors CLOSED | pass |  |
+| no door portals remain on either side | pass | 0 / 0 |
+| an entity moving through arrives in the Nether | pass | arrived at (1.328706074181678, 65.0, 4.263455819309987) |
+| it arrives on the far side of the exit door | pass | (1.328706074181678, 65.0, 4.263455819309987) exit BlockPos{x=1, y=65, z=4} |
+| exactly one copy exists after crossing | pass | 1 / 0 |
+| breaking the source drops its link | pass |  |
+| partner closed and unlinked | pass |  |
+| partner portal removed | pass |  |
+| re-attuning reuses the orphaned exit | pass | Link[id=203d4fe2-5890-489b-a4b2-ca02c99852f5, type=NETHER_DOOR, owner=00000000-0 |
+| no extra exit doors created | pass | 1 -> 1 |
+| exit door drops nothing | pass | [] |
+| crafted door drops itself | pass | [1 dorohedoro:nether_door] |
+| a door built in the Nether pairs with the Hole | pass | ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x=328, y=65, z=3 |
+| Hole exit near the 8:1 target | pass | target 328,352 exit BlockPos{x=328, y=65, z=352} |
+| pair open before shutdown: both ends passable | pass | OPEN / OPEN |
+| pair open before shutdown: one portal on each side | pass | 1 / 1 |
+| pair open before shutdown: portal sits in the door's far face | pass | (24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0) |
+| pair open before shutdown: portal maps aperture to aperture | pass | (1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0) |
+| pair open before shutdown: portal faces the approaching player | pass | (0.0, 0.0, -1.0) |
+| pair open before shutdown: walking in continues out of the exit | pass | (0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0) |
+| pair open before shutdown: round trip returns to the start | pass |  |
+| pair open before shutdown: portals lead to each other's dimension | pass |  |
+| pair open before shutdown: no cross-door block interaction | pass |  |
+| pair open before shutdown: open door lets players through | pass |  |
+| pair open before shutdown: aperture is 13/16 by 2 blocks | pass | 0.8125 x 2.0 |
+
+#### restart — 14/14 passed
+
+| Check | Result | Detail |
+| --- | --- | --- |
+| door still present after restart | pass | BlockPos{x=24, y=69, z=24} |
+| link survives restart | pass |  |
+| open pair restored after restart: both ends passable | pass | OPEN / OPEN |
+| open pair restored after restart: one portal on each side | pass | 1 / 1 |
+| open pair restored after restart: portal sits in the door's far face | pass | (24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0) |
+| open pair restored after restart: portal maps aperture to aperture | pass | (1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0) |
+| open pair restored after restart: portal faces the approaching player | pass | (0.0, 0.0, -1.0) |
+| open pair restored after restart: walking in continues out of the exit | pass | (0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0) |
+| open pair restored after restart: round trip returns to the start | pass |  |
+| open pair restored after restart: portals lead to each other's dimension | pass |  |
+| open pair restored after restart: no cross-door block interaction | pass |  |
+| open pair restored after restart: open door lets players through | pass |  |
+| open pair restored after restart: aperture is 13/16 by 2 blocks | pass | 0.8125 x 2.0 |
+| restored pair closes cleanly | pass |  |
+````
+
+## FILE: docs/portals/PORTAL_RENDERING.md
+
+```markdown
+# Portal rendering
+
+## Two layers
+
+1. **The door panel.** Our own `DimensionalDoorRenderer` is a block entity renderer.
+   - It draws the 3/16-thick panel as two textured boxes (the bottom and top halves).
+   - It rotates the panel about the hinge edge by `openness × 90°`.
+   - `openness` comes from the synced phase and its start tick, with cosine easing over 14 ticks. It's evaluated every frame with partial ticks, so the swing is smooth at any frame rate.
+   - The block model itself only provides the particle texture. The block entity renderer draws everything else, so the panel can animate.
+2. **The far world.** Immersive Portals draws the destination through the `DoorPortal` entity's rectangle:
+   - It renders the destination level from a camera moved through the portal transform, then clips at the portal plane (`FrontClipping`).
+   - It uses the stencil renderer by default.
+   - This is a real render of the real destination: its terrain, its entities, its time of day. It is not a texture, a screenshot or a particle effect.
+
+The panel sits in front of the portal plane: the portal is the cell's far face, and the panel swings inside the cell. So as the door opens, the panel really occludes the far world, then uncovers it. No compositing trick is involved.
+
+## Perspective
+
+IP renders the far side from the viewer's actual eye position. Side views show the far world at the matching angle and parallax. The client test takes a view from each side (shots 04 and 05).
+- From the hinge side, the open panel's face covers most of the doorway, as a real door would.
+- From the other side, the Nether shows through at an angle.
+
+## Evidence
+
+Graphical client test, 1280×720, Mesa llvmpipe (software GL 4.5), render distance 6. Screenshots are in [`docs/evidence/portals/client/`](../evidence/portals/client/):
+
+| Shot | What it shows |
+| --- | --- |
+| `01_closed` | Closed Nether Door in the Hole. |
+| `02a/b/c_opening_t4/t8/t12` | Swing at client-measured openness 0.11 / 0.50 / 0.89. |
+| `03_open_live_nether` | Open door: Nether netherrack and a piglin standing in the Nether, seen live through the doorway from the Hole. |
+| `04_perspective_right`, `05_perspective_left` | Off-axis views. |
+| `06_third_person_halfway` | Third person from behind while the player straddles the doorway. |
+| `07_third_person_front_halfway` | Same moment, third-person front camera. The camera itself has passed through the portal: we look from the Nether back through the exit door at the player, who is still in the Hole, with the Hole live behind them. |
+| `08_arrived_first_person` | In the Nether. Vanilla's "We Need to Go Deeper" advancement fired, so the dimension change is real. |
+| `09_look_back_through_exit` | Looking back from the Nether through the exit door: the Hole, live. |
+| `10_returned_to_hole` | Walked back; in the overworld again. |
+| `11a/b_closing`, `12_closed_again` | Closing swing and closed door. |
+
+## Known visual issue: blank fill on first open
+
+**What happens:** on the first open of a pair, during the first ~10 ticks of the swing, the uncovered part of the doorway shows a flat pale fill instead of the Nether (shot `02b_opening_t8`). By full open (`03`) the Nether is drawn.
+
+**Cause:** the portal entity is created when the door starts opening, and the client doesn't have the destination chunks yet. IP renders a placeholder until they arrive.
+
+**Possible fixes (not done):**
+- Spawn the portal entity a few ticks before the panel starts moving, or when a player first approaches a linked door. Either needs a short "pre-open" phase in `DoorService`.
+- Hold the door shut until the client reports the far chunks are ready. That needs a client-to-server packet.
+
+## Partial-body rendering
+
+IP's `CrossPortalEntityRenderer` draws an entity that straddles a portal in both worlds, clipped at the plane. This is on by default (`correctCrossPortalEntityRendering = true`). Shot `07` shows the player rendered through the portal from the far side while still standing in the Hole.
+
+We have **not** taken a dedicated close-up proving the clip line on the body, for example from a side camera at the plane. That's on the QA list.
+
+## Not verified
+
+- Shader packs (Iris/Oculus) and Distant Horizons. See [PORTAL_COMPATIBILITY.md](PORTAL_COMPATIBILITY.md).
+- Real GPUs. All graphical evidence so far is software rendering in a headless container.
+- Other players seeing the crossing in multiplayer (no multi-client test yet).
+```
+
+## FILE: docs/portals/SEAMLESS_DOORS_ARCHITECTURE.md
+
+````markdown
+# Seamless doors — architecture
+
+## One backend, five doors
+
+All dimensional doors share one block class, one block entity, one service and one portal entity. A door type is a row in an enum: its two dimensions and its name. Nothing else is per-door code.
+
+```
+DoorType (enum)              SMOKE_DOOR, ARTIFICIAL_DOOR, EN_FAMILY_DOOR, DEVIL_GATE, NETHER_DOOR
+  └─ sideA / sideB dims      e.g. NETHER_DOOR = overworld ↔ minecraft:the_nether
+DimensionalDoorBlock         extends vanilla DoorBlock (+ EXIT property), one instance per type
+DimensionalDoorBlockEntity   phase (CLOSED/OPENING/OPEN/CLOSING), link id, owner, lock, portal id
+DoorService                  attune · open · close · tick · break — all server logic
+DoorPlacement                8:1 scaling, safe-spot search, platform, exit door placement
+DoorLinks (SavedData)        pairs of GlobalPos, persisted in the overworld's data folder
+DoorGeometry                 aperture rectangle, axes and rotation from facing + hinge
+DoorPortal extends Portal    Immersive Portals entity; server veto in canTeleportEntity
+DimensionalDoorEvent         cancellable hook (ATTUNE / BUILD_EXIT / OPEN) for claims & permissions
+DimensionalDoorRenderer      client: draws the swinging panel
+DoorClient                   client: renderer registration
+```
+
+| Door | Status |
+| --- | --- |
+| Nether Door | **Implemented and tested** (server, restart, and a graphical client test) |
+| Smoke Door, Artificial Door, En Family Door, Devil Gate | **Enum rows exist, no block yet.** The Sorcerers' World and Hell dimensions are Phase 3 and don't exist yet. `DoorType.isAvailable(server)` returns false until both dimensions are registered. Adding each door is: one `DeferredBlock` like `NETHER_DOOR`, a texture pair, a loot table and a recipe. No new logic. |
+
+## Life of a door pair
+
+```
+place ──► CLOSED, unlinked
+          │ flint & steel (server: DoorService.attune)
+          ▼
+  find target (8:1 for Nether) ─► reuse orphan │ safe spot │ build platform
+  ATTUNE event (cancellable) ─► place exit door (EXIT=true) ─► DoorLinks.create
+          │
+          ▼
+CLOSED, linked ── right-click (OPEN event) ──► OPENING (14 ticks, both doors)
+          │  two DoorPortal entities spawned at once, A→B and B→A
+          ▼
+        OPEN  ── right-click ──► close requested
+          │  every 4 ticks: is anything in either doorway? yes → wait
+          ▼
+       CLOSING (14 ticks) ─► portals removed ─► CLOSED
+```
+
+- **Break either door:** its portal is removed and the link is deleted. The partner's chunk is loaded, its portal removed, and it is set to CLOSED and unlinked.
+- **Each `DoorPortal` checks itself every 10 ticks** and discards itself if its anchor door is gone, closed, or points at a different portal. That guards against stray portals after crashes, `/fill`, or explosions.
+
+## Geometry
+
+Doors follow vanilla's convention:
+- `FACING` is the direction the placer looked.
+- The closed panel sits on the near face.
+- The open panel lies along the hinge side.
+
+The portal is the cell's **far face**:
+- **Normal and axes:** normal = −facing, `axisW` = facing.clockwise, `axisH` = up.
+- **Size:** 13/16 wide (the 3/16 hinge strip, where the open panel lies, is excluded) × 2 tall.
+- **Pairing:** the paired door faces the opposite way, so the transform has no rotation. Walking south into one door, you walk south out of the other. Its hinge is mirrored (`DoorGeometry.partnerHinge`), so both panels swing to the same side from the traveller's view.
+- **Occlusion:** the swinging panel is between the viewer and the portal, so the opening reveal is real occlusion, not an effect.
+
+`DoorGeometry.rotationBetween` also handles pairs that aren't opposite (any of the four yaw rotations). This is for future doors placed by hand.
+
+## Server authority
+
+The client never decides anything about doors:
+- **Open, close, lock and attune** run in `DoorService` on the server. The block entity syncs only the phase, the lock and the link to clients, for rendering.
+- **Crossings** are requested by the IP client and validated by the IP server (`ServerTeleportationManager`). Our `DoorPortal.canTeleportEntity` adds the server-side rule that both doors must be passable and that the portal must be the one the door currently owns. A modified client can't use a closed, broken or stale door.
+- **Permissions:** `DimensionalDoorEvent` is posted on the NeoForge event bus before attuning, building an exit, and opening. Claims and permission mods cancel it to refuse.
+- **Lock:** only the owner or a permission-level-2 op may lock or unlock.
+
+## Fallback
+
+- The mod declares Immersive Portals as a **required** dependency. Without it, NeoForge refuses to start and names the missing mod, so there is no half-working state.
+- In the datagen run (no client, no IP), the door blocks still register, and the portal entity type and renderer are skipped (`ModDoors.backendPresent()`).
+- **Server operators:** if IP's rendering conflicts with a shader pack or another mod, IP's own config (`config/immersive_portals.json`) can lower rendering. For example, `compatibilityRenderMode` or reduced portal rendering. The doors still teleport, because the portal entities still exist and are still validated.
+
+## Files
+
+```
+src/main/java/com/dorohedoro/hole/
+  door/DoorType.java  DoorGeometry.java  DoorLinks.java  DoorService.java  DoorPlacement.java
+  door/DimensionalDoorBlock.java  DimensionalDoorBlockEntity.java  DimensionalDoorEvent.java  DoorPortal.java
+  door/DoorQa.java (server test)  DoorClientQa.java (client test)
+  registry/ModDoors.java
+  client/DimensionalDoorRenderer.java  client/DoorClient.java
+tools/door-qa.sh  tools/door-qa-client.sh  tools/datagen-fml.toml
+```
+````
+
+## FILE: docs/portals/THIRD_PARTY_LICENSES.md
+
+```markdown
+# Third-party licenses for the portal system
+
+## Runtime dependencies (not bundled)
+
+These are separate mods the player installs. Our jar does not contain them or any of their code.
+
+| Mod | Version | Source | License | How we use it |
+| --- | --- | --- | --- | --- |
+| Immersive Portals (NeoForge) | 6.0.7 | Modrinth `immersive-portals-neoforge`, source iPortalTeam/ImmersivePortalsModForNeo `aede93a` | Apache License 2.0 | Required dependency (`immersive_portals_core`). We extend its public `Portal` class and register its `PortalEntityRenderer`. |
+| Cloth Config API (NeoForge) | 15.0.140+neoforge | Modrinth `cloth-config` | LGPL-3.0 | Needed by Immersive Portals for its config screen. Only on our dev runtime classpath; players install it themselves. |
+
+Copyright notice for Immersive Portals: "Copyright 2020 qouteall and contributors" (from the CE fork's `NOTICE`; the upstream repo has the Apache-2.0 `LICENSE` and no `NOTICE`).
+
+## Source studied, not copied
+
+We read these to understand the engine. No file, class or method body from them is in this repository. If code is ever adapted from them, the Apache-2.0 conditions apply:
+- add the license text;
+- keep their notices (including the CE `NOTICE`);
+- mark changed files;
+- add a row to this table.
+
+| Repository | Commit | License |
+| --- | --- | --- |
+| iPortalTeam/ImmersivePortalsModForNeo (`1.21`) | `aede93a4865fe4aab5dd2781fb38ab3e5cecd63b` | Apache-2.0 |
+| UpperMoon0/ImmersivePortals (`main`) | `ad2e7ee5d73e4ff78bd0befade4f797265e65939` | Apache-2.0 + NOTICE |
+| arthoou/immersive-portals-neoforge (`main`) | `008e62c086c2e8f7f5634a1edbdfd4af0d425eb0` | Apache-2.0 |
+| Voidlighter/SeamlessPortals (`1.21`) | `b21ea71c9f5070976ab8c00db0da571483f0ca83` | Apache-2.0 |
+
+## Our own assets
+
+The Nether Door's textures (`nether_door_top.png`, `nether_door_bottom.png`, `item/nether_door.png`) are generated procedurally by `tools/make-textures.mjs`. They are original and use no Minecraft, Dorohedoro or Immersive Portals art.
 ```
 
 ## FILE: docs/PROJECT_AUDIT.md
@@ -7435,6 +12918,17 @@ SOFTWARE.
 }
 ```
 
+## FILE: src/generated/resources/assets/dorohedoro/models/item/nether_door.json
+
+```json
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/nether_door"
+  }
+}
+```
+
 ## FILE: src/generated/resources/assets/dorohedoro/models/item/rusted_plating.json
 
 ```json
@@ -7565,6 +13059,43 @@ SOFTWARE.
 }
 ```
 
+## FILE: src/generated/resources/data/dorohedoro/advancement/recipes/transportation/nether_door.json
+
+```json
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_obsidian": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:obsidian"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "dorohedoro:nether_door"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_obsidian"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "dorohedoro:nether_door"
+    ]
+  }
+}
+```
+
 ## FILE: src/generated/resources/data/dorohedoro/loot_table/blocks/industrial_debris.json
 
 ```json
@@ -7621,6 +13152,40 @@ SOFTWARE.
     }
   ],
   "random_sequence": "dorohedoro:blocks/industrial_debris"
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/loot_table/blocks/nether_door.json
+
+```json
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "block": "dorohedoro:nether_door",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "exit": "false",
+            "half": "lower"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dorohedoro:nether_door"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "dorohedoro:blocks/nether_door"
 }
 ```
 
@@ -10510,6 +16075,35 @@ SOFTWARE.
 }
 ```
 
+## FILE: src/generated/resources/data/dorohedoro/recipe/nether_door.json
+
+```json
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "minecraft:iron_door"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "pattern": [
+    "OOO",
+    "ODO",
+    "ORO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:nether_door"
+  }
+}
+```
+
 ## FILE: src/generated/resources/data/dorohedoro/recipe/rusted_plating.json
 
 ```json
@@ -11923,13 +17517,44 @@ SOFTWARE.
 }
 ```
 
+## FILE: src/generated/resources/data/minecraft/tags/block/dragon_immune.json
+
+```json
+{
+  "values": [
+    "dorohedoro:nether_door"
+  ]
+}
+```
+
 ## FILE: src/generated/resources/data/minecraft/tags/block/mineable/pickaxe.json
 
 ```json
 {
   "values": [
     "dorohedoro:industrial_debris",
-    "dorohedoro:rusted_plating"
+    "dorohedoro:rusted_plating",
+    "dorohedoro:nether_door"
+  ]
+}
+```
+
+## FILE: src/generated/resources/data/minecraft/tags/block/needs_diamond_tool.json
+
+```json
+{
+  "values": [
+    "dorohedoro:nether_door"
+  ]
+}
+```
+
+## FILE: src/generated/resources/data/minecraft/tags/block/wither_immune.json
+
+```json
+{
+  "values": [
+    "dorohedoro:nether_door"
   ]
 }
 ```

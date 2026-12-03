@@ -1,0 +1,79 @@
+{
+  "phase": "restart",
+  "immersive_portals_loaded": true,
+  "links_after_restart": 2,
+  "failures": 0,
+  "checks_total": 14,
+  "checks": [
+    {
+      "name": "door still present after restart",
+      "passed": true,
+      "detail": "BlockPos{x\u003d24, y\u003d69, z\u003d24}"
+    },
+    {
+      "name": "link survives restart",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: both ends passable",
+      "passed": true,
+      "detail": "OPEN / OPEN"
+    },
+    {
+      "name": "open pair restored after restart: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1"
+    },
+    {
+      "name": "open pair restored after restart: portal sits in the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0)"
+    },
+    {
+      "name": "open pair restored after restart: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0)"
+    },
+    {
+      "name": "open pair restored after restart: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "open pair restored after restart: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "open pair restored after restart: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "restored pair closes cleanly",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

@@ -43,12 +43,13 @@ Evidence is in `docs/TEST_RESULTS.md` and `docs/evidence/`. All of this ran on a
 | No ore or replaceable rock at street level or above | Passed |
 | City layer identical when chunks generate in opposite order | Seeds 1 and 555: 625 of 625 chunks. **Seed 8675309 is intermittent, see Known defects** |
 | Generation speed | About 33 to 57 ms per chunk on this machine, by wall clock on a blocking load. Not a tick-time measurement |
+| Nether Door (seamless dimensional door on Immersive Portals 6.0.7) | 72/72 dedicated-server checks (fresh + restart). Graphical client test: live Nether in the doorway, walked both ways, no screen, eye step ≤0.065 blocks. See `docs/portals/PORTAL_QA_REPORT.md` |
 
 ### Implemented but NOT verified
 
 Do not describe these as working yet.
 
-- **`runClient` has never been launched.** No one has seen this world rendered. The Create World screen, the "The Hole" label, textures, lighting, fog and any visual result are unconfirmed.
+- **The client has only been launched by the automated door test** (`tools/door-qa-client.sh`, software GL). Its screenshots in `docs/evidence/portals/client/` show the Hole's market district around the test door, but nobody has looked around the world in a client. The Create World screen, the "The Hole" label, textures, lighting, fog and any visual result are unconfirmed.
 - The "no experimental settings warning" claim comes from reading the source, not from running the client.
 - No GameTests exist, and `runGameTestServer` has not been run.
 - Nobody has played a survival loop by hand. Sleeping, respawning, crafting, smelting, villager trading, breeding and redstone are vanilla and should work, but no test has shown it.
@@ -59,6 +60,8 @@ Do not describe these as working yet.
 - Landmarks other than the Research Manor have not been inspected on a map. Hospital, Department Store and Lake of Refuse exist in code.
 
 ### Known defects and gaps
+
+- **Doors:** the first attune into an unvisited area stalls the server thread for about 1 s, from chunk generation. On the first open of a pair, the doorway shows a blank fill for about 10 ticks before the far side appears. Multiplayer with real clients, real GPUs, shaders and Create are untested. Only the Nether Door has a block; the other four need Phase 3 dimensions. The Nether Door recipe is a gameplay adaptation awaiting owner approval.
 
 - **Open bug, cause unknown:** on seed 8675309, 1 to 2 of 625 chunks intermittently differ at y≥64 between runs, in 3 of 5 comparisons. The differing blocks have never been captured. Read the plan in `docs/TEST_RESULTS.md` under Determinism before relying on strict order independence.
 - The street layout is still fairly regular despite 32-block jitter. The owner explicitly said to avoid repetitive grids. Next idea: merge some superblocks or terminate some lines at T-junctions.
@@ -98,6 +101,8 @@ node tools/qa-compare.mjs runs/qa/12345/forward/qa/report-forward.json runs/qa/1
 - **Long paths.** The folder is deep inside the Claude app's scratch space. `core.longpaths=true` is set. Moving the repo to a short path is recommended.
 - **Large bash heredocs** with mixed quotes failed once. Put patch scripts in files.
 - `python.exe` is only the Windows Store stub. Use Node or PowerShell.
+- **Immersive Portals is a required dependency.** It is pulled from Modrinth's maven (`api.modrinth.com/maven`), with Cloth Config at runtime. The data run cannot load it: IP's client init needs a `Minecraft` instance. So `build.gradle` drops it from `runData`'s classpath, and `prepareDataRunConfig` copies `tools/datagen-fml.toml` (a `dependencyOverrides` entry) into `runs/data/config/`. Never ship that override.
+- **IP shows a welcome screen on a client's first launch.** It blocks `--quickPlaySingleplayer`. `tools/door-qa-client.sh` presets `initialScreenShown` in `config/immersive_portals.json`.
 - **Fandom blocks automated fetching with HTTP 402.** The lore wiki pages were not read. Do not assume their contents. See `docs/LORE_REFERENCE.md`.
 
 ## Architecture
@@ -130,11 +135,12 @@ The core idea: **the city is a pure function of seed and coordinates.**
 ## What to do next, in order
 
 1. If the owner has launched the client, read their feedback first. It outranks everything below.
-2. **Launch the client.** Add an automatic path that opens `CreateWorldScreen`, creates a default world, takes screenshots with `Screenshot.grab`, and quits, or use `--quickPlaySingleplayer`. Confirm the world really renders as the Hole. This is the largest unverified risk.
-3. Add GameTests. Purity of the plan, recipes, loot tables, door and bed placement.
-4. **Phase 3.** Apply the draft in `docs/handoff/phase3-draft/`. See below.
-5. **Phase 4, portals.** See below.
-6. Then Phases 5 to 8 in `docs/ROADMAP.md`.
+2. **Doors:** run the 3-client multiplayer test and a real-GPU check, and make the first attune asynchronous. See `docs/portals/PORTAL_QA_REPORT.md`, "Not yet run".
+3. **Look around the world in a client.** Add an automatic path that opens `CreateWorldScreen`, creates a default world, takes screenshots with `Screenshot.grab`, and quits, or use `--quickPlaySingleplayer`. Confirm the world really renders as the Hole. This is the largest unverified risk.
+4. Add GameTests. Purity of the plan, recipes, loot tables, door and bed placement.
+5. **Phase 3.** Apply the draft in `docs/handoff/phase3-draft/`. See below.
+6. **Phase 4, the other four doors.** The shared backend exists (`docs/portals/SEAMLESS_DOORS_ARCHITECTURE.md`). Each door is a block registration, textures, loot and a recipe once its dimension exists.
+7. Then Phases 5 to 8 in `docs/ROADMAP.md`.
 
 ### Phase 3 draft, written but never compiled
 
@@ -149,7 +155,10 @@ The core idea: **the city is a pure function of seed and coordinates.**
 
 Phase 3 limits to keep in mind: Hydra Forest uses vanilla dark forest trees for now, so custom tree species are still needed. City land in the Sorcerers' World is flat basin with no buildings yet. Cities belong to Phase 6. Hell has an empty mob table on purpose, because the spec bans reskinned zombies and Devils arrive in Phase 7.
 
-### Phase 4 design, not started
+### Phase 4 design (original plan, superseded in part)
+
+The seamless door backend replaced the `changeDimension` teleport plan below: doors are Immersive Portals portals between two physical door blocks, with `DoorLinks` as the registry. See `docs/portals/`. The frame, item and multiblock ideas below still apply to the Artificial Door and Devil Gate.
+
 
 - `PortalRecord`: UUID, type (`SMOKE_DOOR`, `ARTIFICIAL_DOOR`, `EN_FAMILY_DOOR`, `DEVIL_GATE`), owner or faction, source and destination `GlobalPos`, state, cost, expiry, access rules, linked return UUID, cooldown.
 - `PortalRegistry extends SavedData` on the overworld data store, codec-backed.
@@ -167,6 +176,6 @@ Do not claim something works without evidence. Separate verified, implemented an
 
 ## Files still required by the specs
 
-`README.md` (real one, the template's is still present), `WORLD_GENERATION.md`, `PORTAL_SYSTEM.md`, `SURVIVAL_BALANCE.md`, `CRAFTING_RECIPES.md`, `VANILLA_COMPATIBILITY_MATRIX.csv` built from the real registry, and the magic documents once that work begins. `docs/LORE_REFERENCE.md`, `docs/ROADMAP.md`, `docs/IMPLEMENTATION_STATUS.md` and `docs/TEST_RESULTS.md` exist.
+`README.md` (real one, the template's is still present), `WORLD_GENERATION.md`, `PORTAL_SYSTEM.md` (largely covered by `docs/portals/`), `SURVIVAL_BALANCE.md`, `CRAFTING_RECIPES.md`, `VANILLA_COMPATIBILITY_MATRIX.csv` built from the real registry, and the magic documents once that work begins. `docs/LORE_REFERENCE.md`, `docs/ROADMAP.md`, `docs/IMPLEMENTATION_STATUS.md` and `docs/TEST_RESULTS.md` exist.
 
 ---

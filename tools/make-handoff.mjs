@@ -6,7 +6,7 @@ import { extname } from 'node:path';
 
 const BRIEF = 'docs/HANDOFF_BRIEF.md';
 const OUTPUT = 'HANDOFF.md';
-const binary = new Set(['.png', '.jar', '.zip', '.ogg', '.bundle']);
+const binary = new Set(['.png', '.jpg', '.jpeg', '.jar', '.zip', '.ogg', '.bundle']);
 const fenceFor = { '.java': 'java', '.json': 'json', '.gradle': 'groovy', '.ps1': 'powershell', '.sh': 'bash', '.mjs': 'js', '.toml': 'toml', '.md': 'markdown', '.csv': 'csv', '.properties': 'properties' };
 
 const listed = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
@@ -32,7 +32,7 @@ const fenceAround = (text) => {
   return '`'.repeat(longest + 1);
 };
 
-const parts = [readFileSync(BRIEF, 'utf8').trimEnd(), '', '## Contents of the rest of this file', '', `${files.length} files follow. Generated JSON is last and can be rebuilt with \`runData\`. Binary files are not included: three PNG textures rebuilt by \`tools/make-textures.mjs\`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.`, ''];
+const parts = [readFileSync(BRIEF, 'utf8').trimEnd(), '', '## Contents of the rest of this file', '', `${files.length} files follow. Generated JSON is last and can be rebuilt with \`runData\`. Binary files are not included: PNG textures rebuilt by \`tools/make-textures.mjs\`, screenshots in \`docs/evidence/\`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.`, ''];
 for (const file of files) parts.push(`- \`${file}\``);
 parts.push('');
 for (const file of files) {

@@ -80,6 +80,21 @@ Bug found by this test: vanilla ore features replaced `tuff` in road surfaces, p
 
 Below the city, whole-chunk hashes differ. A block-level diff of one chunk showed vanilla decoration overlapping across chunk borders (moss, cave vines, clay in lush caves, and an `ore_gravel` and `ore_dirt` overlap), which depends on generation order. Vanilla worlds have the same property.
 
+## Dimensional doors (2026-12-03)
+
+Environment: Linux cloud container, Java 21, Gradle 9.2.1, NeoForge 21.1.265, Immersive Portals 6.0.7, Cloth Config 15.0.140. Client graphics: Mesa llvmpipe (software GL 4.5) under Xvfb.
+
+| Command | Result |
+| --- | --- |
+| `gradlew compileJava`, `gradlew runData` (data run without IP) | Passed |
+| `tools/door-qa.sh 12345` (dedicated server, fresh phase) | 58/58 checks passed. First attune 997 ms, re-attune 0.4 ms, attune from the Nether 666 ms |
+| `tools/door-qa.sh 12345` (restart phase, same world) | 14/14 checks passed. Open pair and link survive a restart |
+| `tools/door-qa-client.sh 12345` (graphical client) | Door renders and swings. Live Nether visible through the doorway. Player walked Hole → Nether → Hole with no screen shown and a ≤0.065-block eye step at each crossing. 15 screenshots |
+
+Full tables: `docs/portals/PORTAL_QA_REPORT.md`. Evidence: `docs/evidence/portals/`.
+
+Not run for doors: multiplayer with real clients, real GPU, shader packs, Create, vanilla Nether portal with IP installed.
+
 ## Known not verified
 
-Rendering, Create World screen, experimental warning, survival play, stairs beyond ground entry, chest loot in game, mob behaviour, vanilla structures, End access, multiplayer with real clients, tick performance, restart and save integrity.
+Rendering (except the Nether Door), Create World screen, experimental warning, survival play, stairs beyond ground entry, chest loot in game, mob behaviour, vanilla structures, End access, multiplayer with real clients, tick performance, restart and save integrity.

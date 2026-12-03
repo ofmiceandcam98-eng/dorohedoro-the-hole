@@ -1,0 +1,1479 @@
+{
+  "door_a": "24, 69, 24",
+  "door_b": "1, 65, 4",
+  "door_a_facing": "south (0,1)",
+  "frames_door_closed": {
+    "frames": 116,
+    "avg_frame_ms": 85.512,
+    "avg_fps": 11.694,
+    "one_percent_low_fps": 6.855
+  },
+  "frames_door_open_view": {
+    "frames": 163,
+    "avg_frame_ms": 61.262,
+    "avg_fps": 16.323,
+    "one_percent_low_fps": 7.235
+  },
+  "crossings_observed": 2,
+  "max_eye_step_per_tick": 0.363,
+  "eye_step_at_crossing": 0.065,
+  "screens_shown_while_walking": [],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "gl_version": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "window": "1280x720",
+  "render_distance": 6,
+  "events": [
+    {
+      "tick": 140,
+      "kind": "screenshot",
+      "detail": "01_closed dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    },
+    {
+      "tick": 345,
+      "kind": "screenshot",
+      "detail": "02a_opening_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.109"
+    },
+    {
+      "tick": 349,
+      "kind": "screenshot",
+      "detail": "02b_opening_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.5"
+    },
+    {
+      "tick": 353,
+      "kind": "screenshot",
+      "detail": "02c_opening_t12 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.891"
+    },
+    {
+      "tick": 373,
+      "kind": "screenshot",
+      "detail": "03_open_live_nether dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 603,
+      "kind": "screenshot",
+      "detail": "04_perspective_right dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 633,
+      "kind": "screenshot",
+      "detail": "05_perspective_left dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 725,
+      "kind": "screenshot",
+      "detail": "06_third_person_halfway dim\u003dminecraft:overworld cam\u003dTHIRD_PERSON_BACK door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 736,
+      "kind": "screenshot",
+      "detail": "07_third_person_front_halfway dim\u003dminecraft:overworld cam\u003dTHIRD_PERSON_FRONT door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 776,
+      "kind": "screenshot",
+      "detail": "08_arrived_first_person dim\u003dminecraft:the_nether cam\u003dFIRST_PERSON"
+    },
+    {
+      "tick": 776,
+      "kind": "dimension_after_walk",
+      "detail": "minecraft:the_nether"
+    },
+    {
+      "tick": 798,
+      "kind": "screenshot",
+      "detail": "09_look_back_through_exit dim\u003dminecraft:the_nether cam\u003dFIRST_PERSON"
+    },
+    {
+      "tick": 858,
+      "kind": "dimension_after_return",
+      "detail": "minecraft:overworld"
+    },
+    {
+      "tick": 858,
+      "kind": "screenshot",
+      "detail": "10_returned_to_hole dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 882,
+      "kind": "screenshot",
+      "detail": "11a_closing_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+    },
+    {
+      "tick": 886,
+      "kind": "screenshot",
+      "detail": "11b_closing_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.812"
+    },
+    {
+      "tick": 910,
+      "kind": "screenshot",
+      "detail": "12_closed_again dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    }
+  ],
+  "eye_track": [
+    {
+      "tick": 664,
+      "dim": "minecraft:overworld",
+      "x": 0.194,
+      "y": 0.62,
+      "z": -3.0
+    },
+    {
+      "tick": 665,
+      "dim": "minecraft:overworld",
+      "x": 0.187,
+      "y": 0.27,
+      "z": -2.902
+    },
+    {
+      "tick": 666,
+      "dim": "minecraft:overworld",
+      "x": 0.182,
+      "y": 0.27,
+      "z": -2.819
+    },
+    {
+      "tick": 667,
+      "dim": "minecraft:overworld",
+      "x": 0.18,
+      "y": 0.27,
+      "z": -2.745
+    },
+    {
+      "tick": 668,
+      "dim": "minecraft:overworld",
+      "x": 0.178,
+      "y": 0.27,
+      "z": -2.675
+    },
+    {
+      "tick": 669,
+      "dim": "minecraft:overworld",
+      "x": 0.176,
+      "y": 0.27,
+      "z": -2.607
+    },
+    {
+      "tick": 670,
+      "dim": "minecraft:overworld",
+      "x": 0.175,
+      "y": 0.27,
+      "z": -2.541
+    },
+    {
+      "tick": 671,
+      "dim": "minecraft:overworld",
+      "x": 0.173,
+      "y": 0.27,
+      "z": -2.476
+    },
+    {
+      "tick": 672,
+      "dim": "minecraft:overworld",
+      "x": 0.171,
+      "y": 0.27,
+      "z": -2.411
+    },
+    {
+      "tick": 673,
+      "dim": "minecraft:overworld",
+      "x": 0.169,
+      "y": 0.27,
+      "z": -2.346
+    },
+    {
+      "tick": 674,
+      "dim": "minecraft:overworld",
+      "x": 0.167,
+      "y": 0.27,
+      "z": -2.281
+    },
+    {
+      "tick": 675,
+      "dim": "minecraft:overworld",
+      "x": 0.165,
+      "y": 0.27,
+      "z": -2.216
+    },
+    {
+      "tick": 676,
+      "dim": "minecraft:overworld",
+      "x": 0.163,
+      "y": 0.27,
+      "z": -2.152
+    },
+    {
+      "tick": 677,
+      "dim": "minecraft:overworld",
+      "x": 0.161,
+      "y": 0.27,
+      "z": -2.087
+    },
+    {
+      "tick": 678,
+      "dim": "minecraft:overworld",
+      "x": 0.159,
+      "y": 0.27,
+      "z": -2.022
+    },
+    {
+      "tick": 679,
+      "dim": "minecraft:overworld",
+      "x": 0.157,
+      "y": 0.27,
+      "z": -1.958
+    },
+    {
+      "tick": 680,
+      "dim": "minecraft:overworld",
+      "x": 0.156,
+      "y": 0.27,
+      "z": -1.893
+    },
+    {
+      "tick": 681,
+      "dim": "minecraft:overworld",
+      "x": 0.154,
+      "y": 0.27,
+      "z": -1.828
+    },
+    {
+      "tick": 682,
+      "dim": "minecraft:overworld",
+      "x": 0.152,
+      "y": 0.27,
+      "z": -1.764
+    },
+    {
+      "tick": 683,
+      "dim": "minecraft:overworld",
+      "x": 0.15,
+      "y": 0.27,
+      "z": -1.699
+    },
+    {
+      "tick": 684,
+      "dim": "minecraft:overworld",
+      "x": 0.148,
+      "y": 0.27,
+      "z": -1.634
+    },
+    {
+      "tick": 685,
+      "dim": "minecraft:overworld",
+      "x": 0.146,
+      "y": 0.27,
+      "z": -1.57
+    },
+    {
+      "tick": 686,
+      "dim": "minecraft:overworld",
+      "x": 0.144,
+      "y": 0.27,
+      "z": -1.505
+    },
+    {
+      "tick": 687,
+      "dim": "minecraft:overworld",
+      "x": 0.142,
+      "y": 0.27,
+      "z": -1.441
+    },
+    {
+      "tick": 688,
+      "dim": "minecraft:overworld",
+      "x": 0.14,
+      "y": 0.27,
+      "z": -1.376
+    },
+    {
+      "tick": 689,
+      "dim": "minecraft:overworld",
+      "x": 0.139,
+      "y": 0.27,
+      "z": -1.311
+    },
+    {
+      "tick": 690,
+      "dim": "minecraft:overworld",
+      "x": 0.137,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 691,
+      "dim": "minecraft:overworld",
+      "x": 0.135,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 692,
+      "dim": "minecraft:overworld",
+      "x": 0.133,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 693,
+      "dim": "minecraft:overworld",
+      "x": 0.131,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 694,
+      "dim": "minecraft:overworld",
+      "x": 0.129,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 695,
+      "dim": "minecraft:overworld",
+      "x": 0.127,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 696,
+      "dim": "minecraft:overworld",
+      "x": 0.125,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 697,
+      "dim": "minecraft:overworld",
+      "x": 0.123,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 698,
+      "dim": "minecraft:overworld",
+      "x": 0.122,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 699,
+      "dim": "minecraft:overworld",
+      "x": 0.12,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 700,
+      "dim": "minecraft:overworld",
+      "x": 0.118,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 701,
+      "dim": "minecraft:overworld",
+      "x": 0.116,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 702,
+      "dim": "minecraft:overworld",
+      "x": 0.114,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 703,
+      "dim": "minecraft:overworld",
+      "x": 0.112,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 704,
+      "dim": "minecraft:overworld",
+      "x": 0.11,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 705,
+      "dim": "minecraft:overworld",
+      "x": 0.108,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 706,
+      "dim": "minecraft:overworld",
+      "x": 0.106,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 707,
+      "dim": "minecraft:overworld",
+      "x": 0.104,
+      "y": 0.27,
+      "z": -1.3
+    },
+    {
+      "tick": 708,
+      "dim": "minecraft:overworld",
+      "x": 0.103,
+      "y": 0.27,
+      "z": -1.271
+    },
+    {
+      "tick": 709,
+      "dim": "minecraft:overworld",
+      "x": 0.101,
+      "y": 0.27,
+      "z": -1.225
+    },
+    {
+      "tick": 710,
+      "dim": "minecraft:overworld",
+      "x": 0.099,
+      "y": 0.27,
+      "z": -1.171
+    },
+    {
+      "tick": 711,
+      "dim": "minecraft:overworld",
+      "x": 0.097,
+      "y": 0.27,
+      "z": -1.112
+    },
+    {
+      "tick": 712,
+      "dim": "minecraft:overworld",
+      "x": 0.095,
+      "y": 0.27,
+      "z": -1.051
+    },
+    {
+      "tick": 713,
+      "dim": "minecraft:overworld",
+      "x": 0.093,
+      "y": 0.27,
+      "z": -0.988
+    },
+    {
+      "tick": 714,
+      "dim": "minecraft:overworld",
+      "x": 0.091,
+      "y": 0.27,
+      "z": -0.924
+    },
+    {
+      "tick": 715,
+      "dim": "minecraft:overworld",
+      "x": 0.089,
+      "y": 0.27,
+      "z": -0.86
+    },
+    {
+      "tick": 716,
+      "dim": "minecraft:overworld",
+      "x": 0.087,
+      "y": 0.27,
+      "z": -0.796
+    },
+    {
+      "tick": 717,
+      "dim": "minecraft:overworld",
+      "x": 0.086,
+      "y": 0.27,
+      "z": -0.731
+    },
+    {
+      "tick": 718,
+      "dim": "minecraft:overworld",
+      "x": 0.084,
+      "y": 0.27,
+      "z": -0.667
+    },
+    {
+      "tick": 719,
+      "dim": "minecraft:overworld",
+      "x": 0.082,
+      "y": 0.27,
+      "z": -0.602
+    },
+    {
+      "tick": 720,
+      "dim": "minecraft:overworld",
+      "x": 0.08,
+      "y": 0.27,
+      "z": -0.538
+    },
+    {
+      "tick": 721,
+      "dim": "minecraft:overworld",
+      "x": 0.078,
+      "y": 0.27,
+      "z": -0.473
+    },
+    {
+      "tick": 722,
+      "dim": "minecraft:overworld",
+      "x": 0.076,
+      "y": 0.27,
+      "z": -0.408
+    },
+    {
+      "tick": 723,
+      "dim": "minecraft:overworld",
+      "x": 0.074,
+      "y": 0.27,
+      "z": -0.344
+    },
+    {
+      "tick": 724,
+      "dim": "minecraft:overworld",
+      "x": 0.072,
+      "y": 0.27,
+      "z": -0.279
+    },
+    {
+      "tick": 725,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.214
+    },
+    {
+      "tick": 726,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.179
+    },
+    {
+      "tick": 727,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.16
+    },
+    {
+      "tick": 728,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.149
+    },
+    {
+      "tick": 729,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.144
+    },
+    {
+      "tick": 730,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 731,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 732,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 733,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 734,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 735,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 736,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 737,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.141
+    },
+    {
+      "tick": 738,
+      "dim": "minecraft:overworld",
+      "x": 0.069,
+      "y": 0.27,
+      "z": -0.111
+    },
+    {
+      "tick": 739,
+      "dim": "minecraft:overworld",
+      "x": 0.067,
+      "y": 0.27,
+      "z": -0.066
+    },
+    {
+      "tick": 740,
+      "dim": "minecraft:overworld",
+      "x": 0.065,
+      "y": 0.27,
+      "z": -0.012
+    },
+    {
+      "tick": 741,
+      "dim": "minecraft:overworld",
+      "x": 0.063,
+      "y": 0.27,
+      "z": 0.047
+    },
+    {
+      "tick": 742,
+      "dim": "minecraft:the_nether",
+      "x": 0.061,
+      "y": 0.27,
+      "z": 0.109
+    },
+    {
+      "tick": 743,
+      "dim": "minecraft:the_nether",
+      "x": 0.059,
+      "y": 0.27,
+      "z": 0.172
+    },
+    {
+      "tick": 744,
+      "dim": "minecraft:the_nether",
+      "x": 0.057,
+      "y": 0.27,
+      "z": 0.235
+    },
+    {
+      "tick": 745,
+      "dim": "minecraft:the_nether",
+      "x": 0.055,
+      "y": 0.27,
+      "z": 0.299
+    },
+    {
+      "tick": 746,
+      "dim": "minecraft:the_nether",
+      "x": 0.053,
+      "y": 0.27,
+      "z": 0.364
+    },
+    {
+      "tick": 747,
+      "dim": "minecraft:the_nether",
+      "x": 0.051,
+      "y": 0.27,
+      "z": 0.428
+    },
+    {
+      "tick": 748,
+      "dim": "minecraft:the_nether",
+      "x": 0.05,
+      "y": 0.27,
+      "z": 0.493
+    },
+    {
+      "tick": 749,
+      "dim": "minecraft:the_nether",
+      "x": 0.048,
+      "y": 0.27,
+      "z": 0.557
+    },
+    {
+      "tick": 750,
+      "dim": "minecraft:the_nether",
+      "x": 0.046,
+      "y": 0.27,
+      "z": 0.622
+    },
+    {
+      "tick": 751,
+      "dim": "minecraft:the_nether",
+      "x": 0.044,
+      "y": 0.27,
+      "z": 0.686
+    },
+    {
+      "tick": 752,
+      "dim": "minecraft:the_nether",
+      "x": 0.042,
+      "y": 0.27,
+      "z": 0.751
+    },
+    {
+      "tick": 753,
+      "dim": "minecraft:the_nether",
+      "x": 0.04,
+      "y": 0.27,
+      "z": 0.816
+    },
+    {
+      "tick": 754,
+      "dim": "minecraft:the_nether",
+      "x": 0.038,
+      "y": 0.27,
+      "z": 0.88
+    },
+    {
+      "tick": 755,
+      "dim": "minecraft:the_nether",
+      "x": 0.036,
+      "y": 0.27,
+      "z": 0.945
+    },
+    {
+      "tick": 756,
+      "dim": "minecraft:the_nether",
+      "x": 0.034,
+      "y": 0.27,
+      "z": 1.01
+    },
+    {
+      "tick": 757,
+      "dim": "minecraft:the_nether",
+      "x": 0.033,
+      "y": 0.27,
+      "z": 1.074
+    },
+    {
+      "tick": 758,
+      "dim": "minecraft:the_nether",
+      "x": 0.031,
+      "y": 0.27,
+      "z": 1.139
+    },
+    {
+      "tick": 759,
+      "dim": "minecraft:the_nether",
+      "x": 0.029,
+      "y": 0.27,
+      "z": 1.203
+    },
+    {
+      "tick": 760,
+      "dim": "minecraft:the_nether",
+      "x": 0.027,
+      "y": 0.27,
+      "z": 1.268
+    },
+    {
+      "tick": 761,
+      "dim": "minecraft:the_nether",
+      "x": 0.025,
+      "y": 0.27,
+      "z": 1.333
+    },
+    {
+      "tick": 762,
+      "dim": "minecraft:the_nether",
+      "x": 0.023,
+      "y": 0.27,
+      "z": 1.397
+    },
+    {
+      "tick": 763,
+      "dim": "minecraft:the_nether",
+      "x": 0.021,
+      "y": 0.27,
+      "z": 1.462
+    },
+    {
+      "tick": 764,
+      "dim": "minecraft:the_nether",
+      "x": 0.019,
+      "y": 0.27,
+      "z": 1.527
+    },
+    {
+      "tick": 765,
+      "dim": "minecraft:the_nether",
+      "x": 0.017,
+      "y": 0.27,
+      "z": 1.591
+    },
+    {
+      "tick": 766,
+      "dim": "minecraft:the_nether",
+      "x": 0.016,
+      "y": 0.27,
+      "z": 1.656
+    },
+    {
+      "tick": 767,
+      "dim": "minecraft:the_nether",
+      "x": 0.014,
+      "y": 0.27,
+      "z": 1.72
+    },
+    {
+      "tick": 768,
+      "dim": "minecraft:the_nether",
+      "x": 0.012,
+      "y": 0.27,
+      "z": 1.785
+    },
+    {
+      "tick": 769,
+      "dim": "minecraft:the_nether",
+      "x": 0.01,
+      "y": 0.27,
+      "z": 1.85
+    },
+    {
+      "tick": 770,
+      "dim": "minecraft:the_nether",
+      "x": 0.008,
+      "y": 0.27,
+      "z": 1.914
+    },
+    {
+      "tick": 771,
+      "dim": "minecraft:the_nether",
+      "x": 0.006,
+      "y": 0.27,
+      "z": 1.979
+    },
+    {
+      "tick": 772,
+      "dim": "minecraft:the_nether",
+      "x": 0.004,
+      "y": 0.27,
+      "z": 2.044
+    },
+    {
+      "tick": 773,
+      "dim": "minecraft:the_nether",
+      "x": 0.002,
+      "y": 0.27,
+      "z": 2.108
+    },
+    {
+      "tick": 774,
+      "dim": "minecraft:the_nether",
+      "x": 0.0,
+      "y": 0.27,
+      "z": 2.173
+    },
+    {
+      "tick": 775,
+      "dim": "minecraft:the_nether",
+      "x": -0.002,
+      "y": 0.27,
+      "z": 2.237
+    },
+    {
+      "tick": 776,
+      "dim": "minecraft:the_nether",
+      "x": -0.003,
+      "y": 0.27,
+      "z": 2.302
+    },
+    {
+      "tick": 777,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.367
+    },
+    {
+      "tick": 778,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.402
+    },
+    {
+      "tick": 779,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.421
+    },
+    {
+      "tick": 780,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.432
+    },
+    {
+      "tick": 781,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.437
+    },
+    {
+      "tick": 782,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 783,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 784,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 785,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 786,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 787,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 788,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 789,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 790,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 791,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 792,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 793,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 794,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 795,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 796,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 797,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 798,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 799,
+      "dim": "minecraft:the_nether",
+      "x": -0.005,
+      "y": 0.27,
+      "z": 2.441
+    },
+    {
+      "tick": 800,
+      "dim": "minecraft:the_nether",
+      "x": -0.003,
+      "y": 0.27,
+      "z": 2.411
+    },
+    {
+      "tick": 801,
+      "dim": "minecraft:the_nether",
+      "x": -0.002,
+      "y": 0.27,
+      "z": 2.366
+    },
+    {
+      "tick": 802,
+      "dim": "minecraft:the_nether",
+      "x": 0.0,
+      "y": 0.27,
+      "z": 2.312
+    },
+    {
+      "tick": 803,
+      "dim": "minecraft:the_nether",
+      "x": 0.002,
+      "y": 0.27,
+      "z": 2.253
+    },
+    {
+      "tick": 804,
+      "dim": "minecraft:the_nether",
+      "x": 0.004,
+      "y": 0.27,
+      "z": 2.191
+    },
+    {
+      "tick": 805,
+      "dim": "minecraft:the_nether",
+      "x": 0.006,
+      "y": 0.27,
+      "z": 2.129
+    },
+    {
+      "tick": 806,
+      "dim": "minecraft:the_nether",
+      "x": 0.008,
+      "y": 0.27,
+      "z": 2.065
+    },
+    {
+      "tick": 807,
+      "dim": "minecraft:the_nether",
+      "x": 0.01,
+      "y": 0.27,
+      "z": 2.001
+    },
+    {
+      "tick": 808,
+      "dim": "minecraft:the_nether",
+      "x": 0.012,
+      "y": 0.27,
+      "z": 1.936
+    },
+    {
+      "tick": 809,
+      "dim": "minecraft:the_nether",
+      "x": 0.014,
+      "y": 0.27,
+      "z": 1.872
+    },
+    {
+      "tick": 810,
+      "dim": "minecraft:the_nether",
+      "x": 0.016,
+      "y": 0.27,
+      "z": 1.807
+    },
+    {
+      "tick": 811,
+      "dim": "minecraft:the_nether",
+      "x": 0.017,
+      "y": 0.27,
+      "z": 1.743
+    },
+    {
+      "tick": 812,
+      "dim": "minecraft:the_nether",
+      "x": 0.019,
+      "y": 0.27,
+      "z": 1.678
+    },
+    {
+      "tick": 813,
+      "dim": "minecraft:the_nether",
+      "x": 0.021,
+      "y": 0.27,
+      "z": 1.614
+    },
+    {
+      "tick": 814,
+      "dim": "minecraft:the_nether",
+      "x": 0.023,
+      "y": 0.27,
+      "z": 1.549
+    },
+    {
+      "tick": 815,
+      "dim": "minecraft:the_nether",
+      "x": 0.025,
+      "y": 0.27,
+      "z": 1.484
+    },
+    {
+      "tick": 816,
+      "dim": "minecraft:the_nether",
+      "x": 0.027,
+      "y": 0.27,
+      "z": 1.42
+    },
+    {
+      "tick": 817,
+      "dim": "minecraft:the_nether",
+      "x": 0.029,
+      "y": 0.27,
+      "z": 1.355
+    },
+    {
+      "tick": 818,
+      "dim": "minecraft:the_nether",
+      "x": 0.031,
+      "y": 0.27,
+      "z": 1.29
+    },
+    {
+      "tick": 819,
+      "dim": "minecraft:the_nether",
+      "x": 0.033,
+      "y": 0.27,
+      "z": 1.226
+    },
+    {
+      "tick": 820,
+      "dim": "minecraft:the_nether",
+      "x": 0.034,
+      "y": 0.27,
+      "z": 1.161
+    },
+    {
+      "tick": 821,
+      "dim": "minecraft:the_nether",
+      "x": 0.036,
+      "y": 0.27,
+      "z": 1.097
+    },
+    {
+      "tick": 822,
+      "dim": "minecraft:the_nether",
+      "x": 0.038,
+      "y": 0.27,
+      "z": 1.032
+    },
+    {
+      "tick": 823,
+      "dim": "minecraft:the_nether",
+      "x": 0.04,
+      "y": 0.27,
+      "z": 0.967
+    },
+    {
+      "tick": 824,
+      "dim": "minecraft:the_nether",
+      "x": 0.042,
+      "y": 0.27,
+      "z": 0.903
+    },
+    {
+      "tick": 825,
+      "dim": "minecraft:the_nether",
+      "x": 0.044,
+      "y": 0.27,
+      "z": 0.838
+    },
+    {
+      "tick": 826,
+      "dim": "minecraft:the_nether",
+      "x": 0.046,
+      "y": 0.27,
+      "z": 0.774
+    },
+    {
+      "tick": 827,
+      "dim": "minecraft:the_nether",
+      "x": 0.048,
+      "y": 0.27,
+      "z": 0.709
+    },
+    {
+      "tick": 828,
+      "dim": "minecraft:the_nether",
+      "x": 0.05,
+      "y": 0.27,
+      "z": 0.644
+    },
+    {
+      "tick": 829,
+      "dim": "minecraft:the_nether",
+      "x": 0.051,
+      "y": 0.27,
+      "z": 0.58
+    },
+    {
+      "tick": 830,
+      "dim": "minecraft:the_nether",
+      "x": 0.053,
+      "y": 0.27,
+      "z": 0.515
+    },
+    {
+      "tick": 831,
+      "dim": "minecraft:the_nether",
+      "x": 0.055,
+      "y": 0.27,
+      "z": 0.45
+    },
+    {
+      "tick": 832,
+      "dim": "minecraft:the_nether",
+      "x": 0.057,
+      "y": 0.27,
+      "z": 0.386
+    },
+    {
+      "tick": 833,
+      "dim": "minecraft:the_nether",
+      "x": 0.059,
+      "y": 0.27,
+      "z": 0.321
+    },
+    {
+      "tick": 834,
+      "dim": "minecraft:the_nether",
+      "x": 0.061,
+      "y": 0.27,
+      "z": 0.257
+    },
+    {
+      "tick": 835,
+      "dim": "minecraft:the_nether",
+      "x": 0.063,
+      "y": 0.27,
+      "z": 0.192
+    },
+    {
+      "tick": 836,
+      "dim": "minecraft:the_nether",
+      "x": 0.065,
+      "y": 0.27,
+      "z": 0.127
+    },
+    {
+      "tick": 837,
+      "dim": "minecraft:the_nether",
+      "x": 0.067,
+      "y": 0.27,
+      "z": 0.063
+    },
+    {
+      "tick": 838,
+      "dim": "minecraft:the_nether",
+      "x": 0.069,
+      "y": 0.27,
+      "z": -0.002
+    },
+    {
+      "tick": 839,
+      "dim": "minecraft:overworld",
+      "x": 0.07,
+      "y": 0.27,
+      "z": -0.067
+    },
+    {
+      "tick": 840,
+      "dim": "minecraft:overworld",
+      "x": 0.072,
+      "y": 0.27,
+      "z": -0.131
+    },
+    {
+      "tick": 841,
+      "dim": "minecraft:overworld",
+      "x": 0.074,
+      "y": 0.27,
+      "z": -0.196
+    },
+    {
+      "tick": 842,
+      "dim": "minecraft:overworld",
+      "x": 0.076,
+      "y": 0.27,
+      "z": -0.26
+    },
+    {
+      "tick": 843,
+      "dim": "minecraft:overworld",
+      "x": 0.078,
+      "y": 0.27,
+      "z": -0.325
+    },
+    {
+      "tick": 844,
+      "dim": "minecraft:overworld",
+      "x": 0.08,
+      "y": 0.27,
+      "z": -0.39
+    },
+    {
+      "tick": 845,
+      "dim": "minecraft:overworld",
+      "x": 0.082,
+      "y": 0.27,
+      "z": -0.454
+    },
+    {
+      "tick": 846,
+      "dim": "minecraft:overworld",
+      "x": 0.084,
+      "y": 0.27,
+      "z": -0.519
+    },
+    {
+      "tick": 847,
+      "dim": "minecraft:overworld",
+      "x": 0.086,
+      "y": 0.27,
+      "z": -0.584
+    },
+    {
+      "tick": 848,
+      "dim": "minecraft:overworld",
+      "x": 0.087,
+      "y": 0.27,
+      "z": -0.648
+    },
+    {
+      "tick": 849,
+      "dim": "minecraft:overworld",
+      "x": 0.089,
+      "y": 0.27,
+      "z": -0.713
+    },
+    {
+      "tick": 850,
+      "dim": "minecraft:overworld",
+      "x": 0.091,
+      "y": 0.27,
+      "z": -0.777
+    },
+    {
+      "tick": 851,
+      "dim": "minecraft:overworld",
+      "x": 0.093,
+      "y": 0.27,
+      "z": -0.842
+    },
+    {
+      "tick": 852,
+      "dim": "minecraft:overworld",
+      "x": 0.095,
+      "y": 0.27,
+      "z": -0.907
+    },
+    {
+      "tick": 853,
+      "dim": "minecraft:overworld",
+      "x": 0.097,
+      "y": 0.27,
+      "z": -0.971
+    },
+    {
+      "tick": 854,
+      "dim": "minecraft:overworld",
+      "x": 0.099,
+      "y": 0.27,
+      "z": -1.036
+    },
+    {
+      "tick": 855,
+      "dim": "minecraft:overworld",
+      "x": 0.101,
+      "y": 0.27,
+      "z": -1.101
+    },
+    {
+      "tick": 856,
+      "dim": "minecraft:overworld",
+      "x": 0.103,
+      "y": 0.27,
+      "z": -1.165
+    },
+    {
+      "tick": 857,
+      "dim": "minecraft:overworld",
+      "x": 0.104,
+      "y": 0.27,
+      "z": -1.23
+    },
+    {
+      "tick": 858,
+      "dim": "minecraft:overworld",
+      "x": 0.106,
+      "y": 0.27,
+      "z": -1.294
+    }
+  ]
+}
