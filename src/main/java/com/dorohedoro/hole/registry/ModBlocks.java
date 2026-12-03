@@ -181,6 +181,11 @@ public final class ModBlocks {
             ignored -> new com.dorohedoro.hole.world.HungMeatBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK)
                     .strength(0.5F).sound(SoundType.WOOL).noCollission().noOcclusion()));
 
+    /** A sorcerer's corpse hung up as a warning (the Torture Square's fence, the shrine gateway); no item. */
+    public static final DeferredBlock<com.dorohedoro.hole.world.HungCorpseBlock> HUNG_CORPSE = BLOCKS.register("hung_corpse",
+            ignored -> new com.dorohedoro.hole.world.HungCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+                    .strength(0.5F).sound(SoundType.WOOL).noCollission().noOcclusion()));
+
     private ModBlocks() {}
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {

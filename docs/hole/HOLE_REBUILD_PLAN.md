@@ -278,3 +278,46 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     suffocated. From v59 the Hole refuses villages and pillager outposts (`SorcererStructureFilterMixin`, the same
     filter the Sorcerers' World uses). With it, a fresh world logs no deaths and the store tour still passes 64/64.
   - Next: the Torture Square baseball field.
+- 2026-12-03: the Torture Square baseball field (`HoleTortureSquare`, the `TORTURE_SQUARE` landmark), from the wiki's
+  Torture Square page and the match in the anime (season 1, episode 7).
+  - [CANON] The Militia's public torture ground, where they tortured and killed sorcerers, behind a patched fence of
+    scrap wood and metal with spikes and the corpses of executed sorcerers. After Shin wiped the Militia out it became a
+    baseball field. The old corpses still hang there as a reminder, and the ground is irregular with chasms of water.
+    Dr. Vaux's Worms (Central Hospital) and the Hole clinic's Sharks play their yearly match there, and it never ends.
+  - [CANON anime] A wall covered in graffiti behind home plate; dugouts with a concrete front; cables, torn chain-link
+    and scrap strung over the field.
+  - Built:
+    - The fence round the whole square: panels of spruce and dark oak planks, rusted and galvanized plating, oxidized
+      copper, between dark oak posts, each panel its own height, mended in patches, with lightning rods, dripstone
+      points, iron bars and end rods for spikes. It stands eight high behind the stands.
+    - Corpses on the fence (a new block, `hung_corpse`: masked sorcerers in black, some hanged by the neck and some
+      strung up by the feet), on the street face for passers-by and inside, every few blocks, from a bracket under the
+      rail.
+    - The diamond: infield skin and grass, the mound with its rubber, chalk foul lines to the fence, batters' boxes, the
+      bases, on-deck circles. Cracks of water two deep with mud under them wander across the outfield and foul ground.
+    - The graffiti backstop: a concrete wall three high, sprayed in ragged tags of colour (glazed blocks for the paint's
+      sheen, a dark shadow beside some), with chain-link above it torn in one place.
+    - [RECON] Bleachers in four rows stepping up to the street fence, a stair at each end.
+    - Two dugouts sunk a step below the field behind concrete fronts: the Worms (pink banners) on the third-base side,
+      the Sharks (blue) on the first, each with a bench, a cooler, a bat rack and the team's sign.
+    - [INTERPRETATION] The old gallows at the back of the outfield, kept, now carry the scoreboard, with three of its
+      last victims still hanging from the beam. The board shows the runs in lamps under each team's colour, [AU] 3-2
+      where the match stopped, and a "MATCH SUSPENDED" sign on its sill. [RECON] Stakes in foul ground, one with a corpse, one
+      with a cage of bones.
+    - Two cables slung across the field between masts, with chains, lamps and scraps of chain-link hanging from them.
+    - Two gates in the street fence, standing open under log lintels, signed TORTURE SQUARE / BASEBALL 野球場 and WORMS
+      vs SHARKS / NO MAGIC ON THE FIELD. The street slopes along a lot this wide, so each gate is graded to the street
+      in front of it (`CityTerrain40.offset` at the gate): a cut with steps where the street runs lower, a plank-sided
+      ramp where it runs higher, up to four blocks. A kit chest (`chests/square`).
+  - City: from v59 the square takes the second hospital's turn in the landmark rotation, on a 55x51 lot on its
+    superblock's south street (`Superblock.quarter`). Where the superblock is too small for it, the lot is a communal
+    court.
+  - Tour: `-Pqa_mode=hole:TORTURE_SQUARE`. Views: shopfront, gate, home, mound, dugout, outfield, fence, overhead. The
+    walk goes in at the left gate, through the Worms' dugout, to home plate, up the bleachers, round the bases, to the
+    outfield, through the Sharks' dugout, and out at the right gate. The tour also counts the corpses.
+    It also counts the water in the chasms; in a cold district the world freezes their surface, so ice counts too.
+    On a fresh world the three fields (residential, industrial and a snowed-under one) pass all 57 checks: 12 walk
+    legs, 34 corpses and 74-90 cells of water or ice each. Evidence: `docs/evidence/hole/square/`.
+  - Datagen fails on a missing loot table for `sorcerers_door` (not from this change), so the `square` chest table is
+    written by hand in the generated format, and `hung_corpse`'s loot is in `src/main/resources` like `hung_meat`'s.
+  - Next: the shrine gateway hung with corpses, then the Neighborhood Council and the guard post.

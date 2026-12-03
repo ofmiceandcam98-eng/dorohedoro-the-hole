@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bone",
+              "conditions": [
+                { "condition": "minecraft:block_state_property", "block": "dorohedoro:hung_corpse", "properties": { "kind": "hanged_top" } }
+              ],
+              "functions": [
+                { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }, "add": false }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bone",
+              "conditions": [
+                { "condition": "minecraft:block_state_property", "block": "dorohedoro:hung_corpse", "properties": { "kind": "strung_bottom" } }
+              ],
+              "functions": [
+                { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }, "add": false }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:rotten_flesh",
+              "functions": [
+                { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 2.0 }, "add": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

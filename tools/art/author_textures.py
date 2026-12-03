@@ -765,6 +765,104 @@ def hung_meat_sausages():
     ])
 
 
+
+# Hung corpses [CANON]: the Torture Square's fence is hung with the corpses of the sorcerers the Militia executed, and
+# Migimaru-Hole's shrine gateway with more. Two-block cross sprites like the carcass above: a sorcerer in a black suit
+# and a pale mask [CANON: sorcerers mask themselves in the Hole], the skin gone grey-green, hanged by the neck or strung
+# up by the ankles. Light from the left.
+CORPSE = {'.': None, 'r': '#7a5c3a', 'R': '#a3804f', 'm': '#d6cfbf', 'M': '#aea796', 'e': '#262022',
+          'b': '#6b1f1f', 'B': '#8f2a26', 'k': '#2e2e37', 'K': '#474753', 'j': '#1b1b21', 'w': '#cfc8b4',
+          'S': '#a3ad92', 's': '#7d876f', 'h': '#3b2b22', 'H': '#5a4232'}
+
+
+@texture('hung_corpse_hanged_top')
+def hung_corpse_hanged_top():
+    return grid('hung_corpse_hanged_top', CORPSE, [
+        '.......rR.......',
+        '.......rR.......',
+        '.......rR.......',
+        '......mmmM......',
+        '.....mmmmmM.....',
+        '.....meemeM.....',
+        '.....mmmmmM.....',
+        '.....mmBmmM.....',
+        '......rRrR......',
+        '....Kkkkkkkk....',
+        '...KkkkjjkkKk...',
+        '...KkkkjjkkKk...',
+        '...Kk.kjjk.Kk...',
+        '...Kk.kjjk.Kk...',
+        '...SS.HhhH.Ss...',
+        '...s..KkkK..s...',
+    ])
+
+
+@texture('hung_corpse_hanged_bottom')
+def hung_corpse_hanged_bottom():
+    return grid('hung_corpse_hanged_bottom', CORPSE, [
+        '......KkkK......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......SsSs......',
+        '......SsSs......',
+        '......HhHh......',
+        '......h..h......',
+        '................',
+        '.......b........',
+        '................',
+    ])
+
+
+@texture('hung_corpse_strung_top')
+def hung_corpse_strung_top():
+    return grid('hung_corpse_strung_top', CORPSE, [
+        '.......rR.......',
+        '.......rR.......',
+        '......rRrR......',
+        '......HhHh......',
+        '......SsSs......',
+        '......SsSs......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkKk......',
+        '......KkkK......',
+        '......HhhH......',
+    ])
+
+
+@texture('hung_corpse_strung_bottom')
+def hung_corpse_strung_bottom():
+    return grid('hung_corpse_strung_bottom', CORPSE, [
+        '......kjjk......',
+        '.....kkjjkk.....',
+        '.....kkjjkk.....',
+        '....Kkkjjkkk....',
+        '...KKkkjjkkKK...',
+        '...KkkkkkkkkK...',
+        '...Kk.MmmM.kK...',
+        '...Kk.mBmm.kK...',
+        '...Kk.mmmm.kK...',
+        '...Kk.meem.kK...',
+        '...SS.mmmm.Ss...',
+        '...s...MM...s...',
+        '........b.......',
+        '................',
+        '.......b........',
+        '................',
+    ])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=ROOT)

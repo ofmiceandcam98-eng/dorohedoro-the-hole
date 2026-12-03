@@ -77,6 +77,21 @@ final class ModLoot {
                                                     .Builder.properties().hasProperty(com.dorohedoro.hole.world.HungMeatBlock.KIND,
                                                             com.dorohedoro.hole.world.HungMeatBlock.Kind.CARCASS_BOTTOM))),
                             LootItem.lootTableItem(Items.PORKCHOP).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))))));
+            // A hung corpse comes down as bones (the upper half) and rotten flesh (the lower).
+            Block corpse = ModBlocks.HUNG_CORPSE.get();
+            add(corpse, LootTable.lootTable().withPool(LootPool.lootPool()
+                    .add(net.minecraft.world.level.storage.loot.entries.AlternativesEntry.alternatives(
+                            LootItem.lootTableItem(Items.BONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
+                                    .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                            .hasBlockStateProperties(corpse).setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate
+                                                    .Builder.properties().hasProperty(com.dorohedoro.hole.world.HungCorpseBlock.KIND,
+                                                            com.dorohedoro.hole.world.HungCorpseBlock.Kind.HANGED_TOP))),
+                            LootItem.lootTableItem(Items.BONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))
+                                    .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition
+                                            .hasBlockStateProperties(corpse).setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate
+                                                    .Builder.properties().hasProperty(com.dorohedoro.hole.world.HungCorpseBlock.KIND,
+                                                            com.dorohedoro.hole.world.HungCorpseBlock.Kind.STRUNG_BOTTOM))),
+                            LootItem.lootTableItem(Items.ROTTEN_FLESH).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))))));
             dropSelf(ModBlocks.SMOKE_STAINED_CONCRETE.get());
             dropSelf(ModBlocks.WATER_DAMAGED_PLASTER.get());
             dropSelf(ModBlocks.SOOT_BLACKENED_BRICK.get());
@@ -241,6 +256,12 @@ final class ModLoot {
                     entry(Items.LEATHER_CHESTPLATE, 5, 1, 1), entry(Items.IRON_HELMET, 2, 1, 1), entry(Items.CLOCK, 3, 1, 1), entry(Items.COMPASS, 3, 1, 1),
                     entry(Items.MAP, 3, 1, 1), entry(Items.SPYGLASS, 2, 1, 1), entry(Items.DIAMOND, 1, 1, 1), entry(Items.EMERALD, 4, 1, 3),
                     entry(Items.BOOK, 5, 1, 3), entry(Items.WHITE_BANNER, 3, 1, 1), entry(Items.TOTEM_OF_UNDYING, 1, 1, 1), entry(Items.MUSIC_DISC_CAT, 1, 1, 1));
+            // The kit box by the Torture Square's fence: what the Worms and the Sharks left after the match, and what the
+            // Militia left before them.
+            table(out, "square", 3, 5,
+                    entry(Items.STICK, 8, 1, 2), entry(Items.LEATHER, 6, 1, 3), entry(Items.STRING, 6, 1, 4), entry(Items.BONE, 7, 1, 3),
+                    entry(Items.ROTTEN_FLESH, 5, 1, 3), entry(Items.WHITE_WOOL, 3, 1, 2), entry(ModItems.SCRAP_METAL.get(), 6, 1, 4),
+                    entry(Items.IRON_NUGGET, 5, 2, 5), entry(Items.CHAIN, 3, 1, 2), entry(Items.BREAD, 3, 1, 2), entry(Items.EMERALD, 2, 1, 2));
             // A Cross-Eye camp's supply barrels: what a gang living rough keeps, and the smoke goods they deal in.
             table(out, "cross_eyes_camp", 3, 5,
                     entry(ModItems.SCRAP_METAL.get(), 10, 2, 5), entry(Items.IRON_NUGGET, 8, 2, 6), entry(Items.BREAD, 6, 1, 3),

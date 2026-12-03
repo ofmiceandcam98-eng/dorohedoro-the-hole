@@ -259,7 +259,9 @@ public final class CityPlan {
             District district = districtAt((west.center() + east.center()) >> 1, (north.center() + south.center()) >> 1);
             return new LandmarkSite(blockI, blockJ, DistrictIdentity18.landmarkType(district, hash));
         }
-        LotType[] rotation = {LotType.HOSPITAL, LotType.DEPARTMENT_STORE, LotType.RESEARCH_MANOR, LotType.HOSPITAL,
+        // v59: the Torture Square's baseball field [CANON] takes the second hospital's turn.
+        LotType[] rotation = {LotType.HOSPITAL, LotType.DEPARTMENT_STORE, LotType.RESEARCH_MANOR,
+                settings.worldDetailVersion() >= 59 ? LotType.TORTURE_SQUARE : LotType.HOSPITAL,
                 LotType.DEPARTMENT_STORE, LotType.LAKE_OF_REFUSE};
         return new LandmarkSite(blockI, blockJ, rotation[CityHash.range(hash >>> 24, rotation.length)]);
     }

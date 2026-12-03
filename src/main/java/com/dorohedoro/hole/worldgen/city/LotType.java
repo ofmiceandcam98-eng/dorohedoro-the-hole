@@ -25,6 +25,7 @@ public enum LotType {
     DEPARTMENT_STORE(true),
     RESEARCH_MANOR(true),
     LAKE_OF_REFUSE(false),
+    TORTURE_SQUARE(false),
     COMMUNAL_COURT(false),
     BAZAAR(false),
     MACHINE_YARD(false),
