@@ -460,6 +460,10 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     and vanilla's trident drawn the same way for comparison. `-Pqa_mode=wearables`: the five suits and the trousers on
     armour stands, front and back, and the icons. Evidence: `docs/evidence/militia/spear/`,
     `docs/evidence/militia/wearables/`.
-  - Not yet seen: the Militia stabbing in a real fight (the feud mode checks they fight, not how it looks), and the En
-    Family goons and the Cast, which are also plain `PathfinderMob`s and so may also swing without a stroke.
+  - Not yet seen: the Militia stabbing in a real fight (the feud mode checks they fight, not how it looks).
+  - The same fix for the En Family goons and the Cast (`EnGoonEntity`, `CastEntity`), also plain `PathfinderMob`s whose
+    blows were never drawn: every Cast member's punch, Chidaruma's flick, and Jonson's own reach (`JonsonRenderer`
+    drives his arms from the same swing) now play. `-Pqa_mode=swing` (new) makes a goon, Noi, Ebisu, Jonson and a
+    Militia member swing and checks each arm is part-way through the blow three ticks on: without the fix the four
+    failed at 0, with it all five passed at 0.17. Evidence: `docs/evidence/militia/swing/`.
   - The landmark list is done.

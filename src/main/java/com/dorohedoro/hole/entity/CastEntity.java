@@ -358,6 +358,16 @@ public final class CastEntity extends PathfinderMob {
         if (p != null) p.displayClientMessage(Component.literal(text), true);
     }
 
+    /**
+     * Advance the arm's swing, as monsters and players do (a plain {@code PathfinderMob} never does, so its blows land
+     * with no stroke drawn).
+     */
+    @Override
+    public void aiStep() {
+        updateSwingTime();
+        super.aiStep();
+    }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();

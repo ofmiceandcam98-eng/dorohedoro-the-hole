@@ -441,6 +441,55 @@ final class MilitiaClientQa {
         return new net.minecraft.world.phys.AABB(bx - 8, my - 2, bz - 12, bx + 8, my + 6, bz + 6);
     }
 
+    // ---- -Pqa_mode=swing: mobs that are not monsters must still draw their blows (an En goon, three of the Cast, a
+    // Militia member): each is made to swing on this client, and a few ticks on its arm must be part-way through.
+
+    private static final String[] SWINGERS = {"en_goon", "noi", "ebisu", "jonson", "militia_member"};
+
+    static void swing(Minecraft mc, int t) {
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamerule doDaylightCycle false");
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "weather clear");
+            command(mc, "time set 6000");
+            command(mc, "gamemode spectator @a");
+            mc.options.hideGui = true;
+            bx = (int) Math.floor(ClientQa.home.x);
+            bz = (int) Math.floor(ClientQa.home.z);
+            my = (int) Math.floor(ClientQa.home.y) + 30;
+        } else if (t == 60) {
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:polished_andesite", bx - 8, my, bz - 4, bx + 8, my, bz + 4));
+            for (int i = 0; i < SWINGERS.length; i++) {
+                command(mc, String.format(Locale.ROOT,
+                        "summon dorohedoro:%s %d.5 %d %d.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f]}",
+                        SWINGERS[i], bx - 6 + i * 3, my + 1, bz));
+            }
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 8", bx + 0.5, my + 2.2, bz + 9.5));
+        } else if (t == 120) {
+            shot(mc, "swing-rest");
+        } else if (t == 130 && mc.level != null) {
+            for (var e : mc.level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class, box())) {
+                e.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+        } else if (t == 133 && mc.level != null) {
+            shot(mc, "swing-mid");
+            var seen = new java.util.TreeMap<String, Float>();
+            for (var e : mc.level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class, box())) {
+                seen.put(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), e.getAttackAnim(0.0F));
+            }
+            for (String id : SWINGERS) {
+                Float anim = seen.get(id);
+                log((anim != null && anim > 0.0F ? "PASS" : "FAIL") + " swing_drawn_" + id + ": arm "
+                        + (anim == null ? "missing" : String.format(Locale.ROOT, "%.2f", anim)) + " of the way through the blow");
+            }
+        } else if (t == 150) {
+            log("swing look-check complete, quitting");
+            mc.stop();
+        }
+    }
+
     // ---- -Pqa_mode=feud: a militia volunteer and a Cross-Eye on one platform must go for each other unprovoked. ----
 
     private static boolean militiaTargeted, gangTargeted;

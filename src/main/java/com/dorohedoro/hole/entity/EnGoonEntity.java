@@ -159,6 +159,16 @@ public final class EnGoonEntity extends PathfinderMob {
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
+    /**
+     * Advance the arm's swing, as monsters and players do (a plain {@code PathfinderMob} never does, so its blows land
+     * with no stroke drawn).
+     */
+    @Override
+    public void aiStep() {
+        updateSwingTime();
+        super.aiStep();
+    }
+
     @Override
     public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
         swing(InteractionHand.MAIN_HAND);
