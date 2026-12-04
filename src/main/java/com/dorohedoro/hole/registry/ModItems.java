@@ -5,7 +5,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -42,6 +45,23 @@ public final class ModItems {
                     .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 300, 0), 0.4F).build()));
     public static final DeferredItem<Item> GYOZA = ITEMS.registerSimpleItem("gyoza",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.75F).fast().build()));
+    /**
+     * Scavenged weapons and tools [AU, in the Hole's spirit: its people fight with whatever the junk heaps give them].
+     * Damage counts the fist: a rusted pipe hits for 5 at 1.2 a second, the combat knife for 4 at 2.4, the pipe wrench
+     * for 6 at 1.0, the industrial hatchet for 7 at 1.2 and chops like an iron axe. Swords take sword enchantments.
+     */
+    /** Stone's numbers, but mended with scrap metal rather than cobblestone. */
+    public static final net.neoforged.neoforge.common.SimpleTier SCRAP_TIER = new net.neoforged.neoforge.common.SimpleTier(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_STONE_TOOL, 131, 4.0F, 1.0F, 5,
+            () -> net.minecraft.world.item.crafting.Ingredient.of(SCRAP_METAL.get()));
+    public static final DeferredItem<SwordItem> RUSTED_PIPE = ITEMS.register("rusted_pipe",
+            () -> new SwordItem(SCRAP_TIER, new Item.Properties().attributes(SwordItem.createAttributes(SCRAP_TIER, 3, -2.8F))));
+    public static final DeferredItem<SwordItem> COMBAT_KNIFE = ITEMS.register("combat_knife",
+            () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 1, -1.6F))));
+    public static final DeferredItem<SwordItem> PIPE_WRENCH = ITEMS.register("pipe_wrench",
+            () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 3, -3.0F))));
+    public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = ITEMS.register("industrial_hatchet",
+            () -> new AxeItem(Tiers.IRON, new Item.Properties().attributes(AxeItem.createAttributes(Tiers.IRON, 4.0F, -2.8F))));
     public static final DeferredItem<Item> RAW_SULFUR = ITEMS.registerSimpleItem("raw_sulfur");
     public static final DeferredItem<Item> ROCK_SALT = ITEMS.registerSimpleItem("rock_salt");
     public static final DeferredItem<Item> LIME_POWDER = ITEMS.registerSimpleItem("lime_powder");

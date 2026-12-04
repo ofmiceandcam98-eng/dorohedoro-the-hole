@@ -120,6 +120,20 @@ final class ModRecipes extends RecipeProvider {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.STICK, 2)
                 .requires(ModItems.SCRAP_WOOD.get())
                 .unlockedBy("has_scrap_wood", has(ModItems.SCRAP_WOOD.get())).save(output, id("sticks_from_scrap_wood"));
+        // Scavenged weapons: a pipe is two lengths of scrap on a stick; the knife an ingot on a leather-bound stick; the
+        // wrench three ingots round its jaw; the hatchet an ingot head backed with scrap.
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.RUSTED_PIPE.get())
+                .pattern("M").pattern("M").pattern("S").define('M', ModItems.SCRAP_METAL.get()).define('S', Items.STICK)
+                .unlockedBy("has_scrap_metal", has(ModItems.SCRAP_METAL.get())).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.COMBAT_KNIFE.get())
+                .pattern("I").pattern("L").pattern("S").define('I', Items.IRON_INGOT).define('L', Items.LEATHER).define('S', Items.STICK)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.PIPE_WRENCH.get())
+                .pattern("I I").pattern(" I ").pattern(" S ").define('I', Items.IRON_INGOT).define('S', Items.STICK)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.INDUSTRIAL_HATCHET.get())
+                .pattern("MI").pattern("MS").define('M', ModItems.SCRAP_METAL.get()).define('I', Items.IRON_INGOT).define('S', Items.STICK)
+                .unlockedBy("has_scrap_metal", has(ModItems.SCRAP_METAL.get())).save(output);
         // Gyoza: two wheat and a bucket of water make four wrappers (the bucket comes back); a raw meat and a vegetable
         // or mushroom make four fillings; a wrapper folded round a filling is a raw gyoza, fried in any cooker.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.GYOZA_WRAPPER.get(), 4)

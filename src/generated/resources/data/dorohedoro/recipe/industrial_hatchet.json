@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "dorohedoro:scrap_metal"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "MI",
+    "MS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:industrial_hatchet"
+  }
+}

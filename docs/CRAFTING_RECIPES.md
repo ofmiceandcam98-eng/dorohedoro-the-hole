@@ -21,3 +21,20 @@ cooking recipes, the fuel, the loot, and a gyoza eaten. Evidence: `docs/evidence
 
 Two wheat, one meat and one vegetable make four gyoza: 16 hunger and 24 saturation, against 13 hunger for bread, a
 cooked porkchop and a carrot made from the same field.
+
+## Phase 5: scavenged weapons and tools (2026-12-04)
+
+Checked in game by `-Pqa_mode=tools` (17 of 17 passed): each recipe laid out in a real crafting table; each weapon held
+(first person and from the front) and swung at a still, unarmoured iron golem, which lost exactly the expected hit;
+sword enchantments on all four; the right repair material; the hatchet chops oak at iron-axe speed and strips logs.
+Evidence: `docs/evidence/phase5/tools/`, with the sprites beside vanilla's iron sword, iron axe, stick and iron hoe.
+
+The Hole's people fight with whatever the junk heaps give them; the four are [AU] in that spirit (Caiman's knives are
+[CANON], this knife is not his). Damage counts the fist, as the tooltip does.
+
+| Item | ID | Recipe | Hit, attacks per second | Notes |
+| --- | --- | --- | --- | --- |
+| Rusted Pipe | `dorohedoro:rusted_pipe` | 2 scrap metal over a stick, in a column | 5, 1.2 | Stone's durability (131), mended with scrap metal. A sword for enchanting |
+| Combat Knife | `dorohedoro:combat_knife` | Iron ingot, leather, stick, in a column | 4, 2.4 | Iron tier (250 uses), mended with iron. Fastest of the four |
+| Pipe Wrench | `dorohedoro:pipe_wrench` | `I I` / ` I ` / ` S `: three iron ingots round the jaw, a stick | 6, 1.0 | Iron tier. Its machinery use (the seed's "machinery interactions") is not built yet |
+| Industrial Hatchet | `dorohedoro:industrial_hatchet` | `MI` / `MS`: scrap metal and an iron ingot for the head, scrap metal and a stick below | 7, 1.2 | An iron axe in all but damage (the iron axe hits for 9 at 0.9): chops, strips, takes axe enchantments |

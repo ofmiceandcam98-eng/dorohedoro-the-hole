@@ -103,6 +103,10 @@ final class ModModels {
             basicItem(ModItems.GYOZA_FILLING.get());
             basicItem(ModItems.RAW_GYOZA.get());
             basicItem(ModItems.GYOZA.get());
+            handheldItem(ModItems.RUSTED_PIPE.get());
+            handheldItem(ModItems.COMBAT_KNIFE.get());
+            handheldItem(ModItems.PIPE_WRENCH.get());
+            handheldItem(ModItems.INDUSTRIAL_HATCHET.get());
             basicItem(ModItems.RAW_SULFUR.get());
             basicItem(ModItems.ROCK_SALT.get());
             basicItem(ModItems.LIME_POWDER.get());

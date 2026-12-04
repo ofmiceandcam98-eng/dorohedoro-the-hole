@@ -9,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.core.RegistrySetBuilder;
@@ -146,6 +147,9 @@ public final class ModDataGen {
             tag(itemTag("ingots/zinc")).add(ModItems.ZINC_INGOT.get());
             tag(itemTag("ingots/brass")).add(ModItems.BRASS_INGOT.get());
             tag(Tags.Items.INGOTS).addTag(itemTag("ingots/zinc")).addTag(itemTag("ingots/brass"));
+            // The scavenged weapons take sword enchantments; the hatchet axe ones (and strips logs).
+            tag(ItemTags.SWORDS).add(ModItems.RUSTED_PIPE.get(), ModItems.COMBAT_KNIFE.get(), ModItems.PIPE_WRENCH.get());
+            tag(ItemTags.AXES).add(ModItems.INDUSTRIAL_HATCHET.get());
             // What goes into gyoza filling: any raw meat, and a vegetable or a mushroom.
             tag(GYOZA_MEATS).add(Items.PORKCHOP, Items.BEEF, Items.CHICKEN, Items.MUTTON, Items.RABBIT, ModItems.RAW_RAT_MEAT.get());
             tag(GYOZA_VEGETABLES).add(Items.CARROT, Items.POTATO, Items.BEETROOT, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM);
