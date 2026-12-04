@@ -60,27 +60,27 @@ COMBAT_KNIFE_PAL = {'a': '#444444', 'b': '#ffffff', 'd': '#bebebe', 'c': '#18181
                     'g': '#2e3035', 'G': '#8a8e95', 'i': '#5c6068', 'I': '#a9adb3',
                     'k': '#2a1d16', 'H': '#6f5341', 'K': '#4f3a2d', 'h': '#3a2a20', 'q': '#160f0b'}
 
-# A red-painted pipe wrench: the hook jaw at the end bent toward the lit side, the heel jaw below it across the
-# mouth, the knurled nut that sets the gap, the paint worn through on the handle.
+# A red-painted pipe wrench: the hook jaw at the top overhangs the open mouth, its teeth facing the heel jaw's; the
+# knurled nut that sets the gap sits in the housing below, and the handle is plain painted steel.
 PIPE_WRENCH = [
     '................',
-    '.......gggggg...',
-    '......gIIIIIIg..',
-    '......giiiiiIIg.',
-    '.......gtgtgiIg.',
-    '...........giIg.',
-    '.......gtgtgiIg.',
-    '......gIIIIIIig.',
-    '.......gnNnNng..',
-    '......gnNnNng...',
-    '.....aR2og......',
-    '....aR2o........',
-    '...a42o.........',
+    '.........gg.....',
+    '........gIWg....',
+    '........tiIWg...',
+    '.........tiIWg..',
+    '......g...tiIig.',
+    '.....gIt..gIig..',
+    '.....giItgIig...',
+    '......ginIig....',
+    '.......gNng.....',
+    '......aR2Nng....',
+    '.....aR2ogNg....',
+    '....aR2o..g.....',
+    '...aR2o.........',
     '..aR2o..........',
-    '.aR2o...........',
-    '..oo............',
+    '.aoo............',
 ]
-PIPE_WRENCH_PAL = {'g': '#2e3035', 'I': '#8a8e95', 'i': '#5c6068', 'n': '#4c4f56', 'N': '#a9adb3', 't': '#8a8e95',
+PIPE_WRENCH_PAL = {'g': '#2e3035', 'I': '#8a8e95', 'i': '#5c6068', 'n': '#4c4f56', 'N': '#a9adb3', 't': '#5c6068', 'W': '#a9adb3',
                    'a': '#4a1512', 'R': '#b8352c', '4': '#d24a3d', '2': '#7e2019', 'o': '#2e0c0a'}
 
 # A short axe for prising crates and breaking doors: a narrow iron head, a wooden haft with an iron ferrule.
