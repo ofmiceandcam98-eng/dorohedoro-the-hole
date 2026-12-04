@@ -145,6 +145,10 @@ public final class ClientQa {
             MilitiaClientQa.swing(mc, t);
             return;
         }
+        if ("brawlfilm".equals(MODE)) {
+            MilitiaClientQa.brawl(mc, t, true);
+            return;
+        }
         if ("brawl".equals(MODE)) {
             MilitiaClientQa.brawl(mc, t);
             return;

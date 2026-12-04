@@ -498,6 +498,23 @@ final class MilitiaClientQa {
     private static double closest = Double.MAX_VALUE;
 
     static void brawl(Minecraft mc, int t) {
+        brawl(mc, t, false);
+    }
+
+    /**
+     * The brawl filmed ({@code -Pqa_mode=brawlfilm}): the camera nearer, and from five seconds in, a frame every other
+     * tick for five seconds ({@code qa-film-NNN.png}), for an animated picture of the stab. No checks.
+     */
+    static void brawl(Minecraft mc, int t, boolean film) {
+        if (film && t > 60 && t < 600) {
+            if (t == 61) command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 14", bx + 0.5, my + 2.6, bz + 5.2));
+            if (t >= 200 && t < 300 && t % 2 == 0) shot(mc, String.format(Locale.ROOT, "film-%03d", (t - 200) / 2));
+            if (t == 320) {
+                log("brawl film complete, quitting");
+                mc.stop();
+            }
+            if (t != 70) return;
+        }
         var server = mc.getSingleplayerServer();
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
         else if (t == 40) {
