@@ -32,7 +32,8 @@ import net.minecraft.world.item.component.CustomData;
  *   <li>The Residents' Petition (the Neighborhood Council's records room)</li>
  *   <li>The Last Log (the captain's office)</li>
  * </ol>
- * Guard posts also hold a stray record now and then.
+ * Guard posts also hold a stray record now and then (any of the eight, so a world made before the ruin existed can still
+ * find them all), and militia captains sell a copy of the Charter.
  */
 public final class MilitiaRecords {
     private MilitiaRecords() {}

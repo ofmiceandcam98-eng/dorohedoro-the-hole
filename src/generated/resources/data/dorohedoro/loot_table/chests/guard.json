@@ -15,6 +15,16 @@
           "functions": [
             {
               "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:1}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
               "tag": "{militia_record:2}"
             }
           ],

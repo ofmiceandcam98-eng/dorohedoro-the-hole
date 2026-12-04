@@ -197,7 +197,7 @@ final class ModLoot {
                     entry(Items.GOLDEN_APPLE, 1, 1, 1), entry(Items.SPIDER_EYE, 4, 1, 2), entry(Items.WHITE_WOOL, 5, 1, 2), entry(Items.HONEY_BOTTLE, 3, 1, 1));
             // The old militia's records (MilitiaRecords): a stray one in some guard posts, Orders for the Square at the
             // square, the residents' petition in the Council's records room, and the rest in the ruined headquarters.
-            tableWith(out, "guard", new LootPool.Builder[]{records(0.35F, 2, 3, 4, 5, 6, 7, 8)}, 2, 4,
+            tableWith(out, "guard", new LootPool.Builder[]{records(0.35F, 1, 2, 3, 4, 5, 6, 7, 8)}, 2, 4,
                     entry(Items.ARROW, 8, 3, 8), entry(Items.IRON_SWORD, 2, 1, 1), entry(Items.SHIELD, 3, 1, 1), entry(Items.BOW, 3, 1, 1),
                     entry(Items.IRON_INGOT, 6, 1, 3), entry(Items.COOKED_BEEF, 8, 1, 3), entry(Items.GUNPOWDER, 3, 1, 2), entry(Items.SADDLE, 1, 1, 1));
             table(out, "warehouse", 3, 6,

@@ -328,7 +328,49 @@ final class RestorationClientQa {
         });
         step(mc -> shot(mc, "restoration-10-record-lastlog-3"));
         step(mc -> closeScreen(mc));
+        // Buying a copy of the Charter from the captain, through the real trade screen: a world made before the ruined
+        // headquarters existed has no other copy, and the first order needs one.
+        server(p -> {
+            p.getInventory().clearContent();
+            p.getInventory().setItem(0, new ItemStack(Items.EMERALD, 3));
+        });
+        step(mc -> {
+            select(mc, 2);
+            interact(mc, captain);
+        });
+        step(mc -> {
+            charterOffer = -1;
+            if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.MerchantScreen ms) {
+                var offers = ms.getMenu().getOffers();
+                for (int k = 0; k < offers.size(); k++)
+                    if (MilitiaRecords.number(offers.get(k).getResult()) == MilitiaRecords.CHARTER) charterOffer = k;
+                if (charterOffer >= 0) {
+                    ms.getMenu().setSelectionHint(charterOffer);
+                    ms.getMenu().tryMoveItems(charterOffer);
+                    mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSelectTradePacket(charterOffer));
+                }
+            }
+            log("restoration: trade screen " + mc.screen + ", Charter offer " + charterOffer);
+        });
+        step(mc -> shot(mc, "restoration-11-charter-for-sale"));
+        step(mc -> {
+            if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.MerchantScreen ms)
+                mc.gameMode.handleInventoryMouseClick(ms.getMenu().containerId, 2, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
+        });
+        step(mc -> closeScreen(mc));
+        server(p -> {
+            int charters = 0, emeralds = 0;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                ItemStack st = p.getInventory().getItem(i);
+                if (MilitiaRecords.number(st) == MilitiaRecords.CHARTER) charters += st.getCount();
+                if (st.is(Items.EMERALD)) emeralds += st.getCount();
+            }
+            check("charter_bought", charterOffer >= 0 && charters == 1 && emeralds == 0,
+                    "offer " + charterOffer + ", Charters held " + charters + ", emeralds left " + emeralds + " (want 1 and 0)");
+        });
     }
+
+    private static int charterOffer = -1;
 
     // ------------------------------------------------------------------------------------------------- helpers
 

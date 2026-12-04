@@ -791,6 +791,9 @@ count toward them. When all three are done, the stage goes up by one: +5 support
 - The villager becomes a VOLUNTEER militia member: persistent, with its home set where it stood. Its POIs are
   released.
 - Captains now sell the militia spear to players who are Liked (5 emeralds).
+- Captains also sell a copy of the Charter to anyone they trade with (3 emeralds). A world made before 0.7 has no
+  ruin, and the first order needs the Charter. Guard posts can likewise hold any of the eight records, so such a
+  world can still find them all.
 - Refusals have their own chat lines: stranger, employed, child.
 
 **Records** (`militia/MilitiaRecords`, `item/MilitiaRecordItem`, `client/MilitiaRecordReader`).
@@ -804,7 +807,8 @@ count toward them. When all three are done, the stage goes up by one: +5 support
   - its captain's office: 8;
   - the Neighborhood Council's records room: 7;
   - the Torture Square's chest: 5;
-  - guard posts: a 35% chance of one record from 2 to 8.
+  - guard posts: a 35% chance of one record from 1 to 8;
+  - captains: a copy of the Charter, for 3 emeralds.
 - Icon: `tools/art/author_records.py`.
 
 **The ruined headquarters** (`worldgen/hole/HoleMilitiaRuin`, LotType `MILITIA_RUIN`, world_detail_version 60).
@@ -827,7 +831,7 @@ count toward them. When all three are done, the stage goes up by one: +5 support
 
 **QA.**
 - `-Pqa_mode=restoration` (`client/qa/RestorationClientQa`) drives a survival player from stage 0 to stage 4 through
-  real client clicks: **19 of 19 PASS**. Evidence: `docs/evidence/militia/restoration/`.
+  real client clicks, then buys the Charter through the trade screen: **20 of 20 PASS**. Evidence: `docs/evidence/militia/restoration/`.
 - `-Pqa_mode=hole:MILITIA_RUIN` tours three ruins (residential, industrial, waterfront). For each one, 10 walk legs, 4
   of 4 chests, the records and 3 of 3 skulls all PASS. Evidence: `docs/evidence/hole/militia_ruin/`.
 - The tour no longer re-runs a lot's checks on the retaken first shot. The ruin's check unpacks the chest loot, so a

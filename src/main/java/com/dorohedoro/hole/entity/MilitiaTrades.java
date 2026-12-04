@@ -84,6 +84,9 @@ final class MilitiaTrades {
                 base.add(buy(Items.IRON_INGOT, 4, 8));
                 base.add(sell(Items.SHIELD, 1, 4, 3));
                 base.add(sell(ModWearables.MILITIA_TROUSERS.get(), 1, 4, 2));
+                // A copy of the Charter, which the militia hands its recruits: the first order needs it, and a world
+                // made before the ruined headquarters existed has no other copy (MilitiaOrders, MilitiaRecords).
+                base.add(sell(com.dorohedoro.hole.militia.MilitiaRecords.stack(com.dorohedoro.hole.militia.MilitiaRecords.CHARTER), 3, 1));
                 liked.add(sell(ModWearables.MASKS.get("volunteer").get(), 1, 3, 2));
                 // Spears for the residents a friend of the militia recruits (MilitiaOrders).
                 liked.add(sell(ModItems.MILITIA_SPEAR.get(), 1, 5, 2));
@@ -97,6 +100,11 @@ final class MilitiaTrades {
     /** The militia buys {@code count} of an item for one emerald. */
     private static MerchantOffer buy(ItemLike item, int count, int maxUses) {
         return new MerchantOffer(new ItemCost(item, count), new ItemStack(Items.EMERALD), maxUses, 0, 0.05F);
+    }
+
+    /** The militia sells a particular stack (one carrying data, such as a record) for {@code emeralds}. */
+    private static MerchantOffer sell(ItemStack stack, int emeralds, int maxUses) {
+        return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), Optional.empty(), stack, maxUses, 0, 0.05F);
     }
 
     /** The militia sells {@code count} of an item for {@code emeralds}. */
