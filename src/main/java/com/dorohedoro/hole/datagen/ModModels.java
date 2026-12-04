@@ -98,6 +98,11 @@ final class ModModels {
         @Override
         protected void registerModels() {
             basicItem(ModItems.SCRAP_METAL.get());
+            basicItem(ModItems.SCRAP_WOOD.get());
+            basicItem(ModItems.GYOZA_WRAPPER.get());
+            basicItem(ModItems.GYOZA_FILLING.get());
+            basicItem(ModItems.RAW_GYOZA.get());
+            basicItem(ModItems.GYOZA.get());
             basicItem(ModItems.RAW_SULFUR.get());
             basicItem(ModItems.ROCK_SALT.get());
             basicItem(ModItems.LIME_POWDER.get());

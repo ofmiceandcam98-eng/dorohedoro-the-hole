@@ -114,6 +114,7 @@ final class ModLoot {
             dropSelf(ModBlocks.INFERNAL_DOOR_CORE.get());
             add(ModBlocks.INDUSTRIAL_DEBRIS.get(), LootTable.lootTable()
                     .withPool(LootPool.lootPool().add(item(ModItems.SCRAP_METAL.get(), 1, 3)))
+                    .withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.5F)).add(item(ModItems.SCRAP_WOOD.get(), 1, 2)))
                     .withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.25F)).add(item(Items.IRON_NUGGET, 1, 2)))
                     .withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.16F))
                             .add(item(ModItems.SMOKE_SOAKED_FILTER.get(), 1, 1))));
@@ -160,7 +161,10 @@ final class ModLoot {
                             && block != ModBlocks.GENERATED_DOOR_FRAME.get()
                             && block != ModBlocks.GENERATED_GATE_STONE.get()
                             && block != ModBlocks.GENERATED_ARTIFICIAL_CORE.get()
-                            && block != ModBlocks.GENERATED_INFERNAL_CORE.get()).toList();
+                            && block != ModBlocks.GENERATED_INFERNAL_CORE.get()
+                            // Hand-written tables in src/main/resources (the realm doors drop as one item from either half).
+                            && block != com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get()
+                            && block != com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get()).toList();
         }
     }
 
@@ -197,13 +201,15 @@ final class ModLoot {
             table(out, "warehouse", 3, 6,
                     entry(Items.OAK_PLANKS, 10, 4, 8), entry(Items.OAK_LOG, 8, 2, 6), entry(Items.SPRUCE_LOG, 6, 2, 6), entry(Items.SAND, 6, 3, 8),
                     entry(Items.GRAVEL, 6, 3, 8), entry(Items.CLAY_BALL, 5, 3, 8), entry(Items.GLASS, 5, 2, 6), entry(Items.RAIL, 5, 3, 8),
-                    entry(Items.MINECART, 2, 1, 1), entry(Items.HOPPER, 2, 1, 1), entry(Items.REDSTONE, 4, 2, 6), entry(Items.PAPER, 4, 2, 6));
+                    entry(Items.MINECART, 2, 1, 1), entry(Items.HOPPER, 2, 1, 1), entry(Items.REDSTONE, 4, 2, 6), entry(Items.PAPER, 4, 2, 6),
+                    entry(ModItems.SCRAP_WOOD.get(), 8, 2, 6));
             table(out, "factory", 3, 5,
                     entry(ModItems.SCRAP_METAL.get(), 12, 2, 6), entry(Items.COAL, 10, 3, 8), entry(Items.IRON_NUGGET, 8, 2, 6), entry(Items.IRON_INGOT, 4, 1, 3),
                     entry(Items.COPPER_INGOT, 6, 1, 4), entry(Items.REDSTONE, 5, 2, 5), entry(Items.PISTON, 2, 1, 1), entry(Items.BUCKET, 3, 1, 1), entry(ModItems.SMOKE_SOAKED_FILTER.get(), 2, 1, 2));
             table(out, "scrap", 2, 4,
                     entry(ModItems.SCRAP_METAL.get(), 12, 2, 5), entry(Items.IRON_NUGGET, 8, 1, 4), entry(Items.STRING, 6, 1, 3), entry(Items.ROTTEN_FLESH, 5, 1, 3),
-                    entry(Items.BONE, 5, 1, 3), entry(Items.FLINT, 6, 1, 3), entry(Items.LEATHER, 3, 1, 2), entry(Items.NAME_TAG, 1, 1, 1));
+                    entry(Items.BONE, 5, 1, 3), entry(Items.FLINT, 6, 1, 3), entry(Items.LEATHER, 3, 1, 2), entry(Items.NAME_TAG, 1, 1, 1),
+                    entry(ModItems.SCRAP_WOOD.get(), 10, 2, 5));
             // Low-value fishery supplies are optional shoreline discoveries, not high-tier dungeon rewards.
             table(out, "canal_supply", 1, 3,
                     entry(Items.STRING, 12, 1, 3), entry(Items.STICK, 12, 1, 4),
@@ -215,7 +221,8 @@ final class ModLoot {
                     entry(Items.TORCH, 10, 2, 6), entry(Items.IRON_NUGGET, 8, 1, 4),
                     entry(ModItems.SCRAP_METAL.get(), 12, 1, 5), entry(Items.COPPER_INGOT, 5, 1, 3),
                     entry(Items.BREAD, 5, 1, 2), entry(Items.BUCKET, 2, 1, 1),
-                    entry(Items.STRING, 6, 1, 3), entry(ModItems.SMOKE_SOAKED_FILTER.get(), 3, 1, 2));
+                    entry(Items.STRING, 6, 1, 3), entry(ModItems.SMOKE_SOAKED_FILTER.get(), 3, 1, 2),
+                    entry(ModItems.SCRAP_WOOD.get(), 6, 1, 4));
             // Pass 22 dungeon loot: supplies -> filters -> risky vault rewards.
             table(out, "sewer_maintenance", 2, 4,
                     entry(Items.TORCH, 12, 2, 6), entry(Items.IRON_NUGGET, 10, 2, 6),
@@ -244,7 +251,9 @@ final class ModLoot {
                     entry(Items.BONE_MEAL, 6, 2, 5), entry(Items.DIRT, 6, 3, 8), entry(Items.APPLE, 4, 1, 2), entry(Items.HONEYCOMB, 2, 1, 2));
             table(out, "hungry_bug", 4, 7,
                     entry(Items.BREAD, 10, 2, 4), entry(Items.COOKED_PORKCHOP, 8, 1, 3), entry(Items.COOKED_CHICKEN, 8, 1, 3), entry(Items.COOKED_BEEF, 6, 1, 3),
-                    entry(Items.BAKED_POTATO, 8, 2, 4), entry(Items.WHEAT, 8, 2, 5), entry(Items.CARROT, 6, 2, 4), entry(Items.EGG, 4, 1, 3));
+                    entry(Items.BAKED_POTATO, 8, 2, 4), entry(Items.WHEAT, 8, 2, 5), entry(Items.CARROT, 6, 2, 4), entry(Items.EGG, 4, 1, 3),
+                    entry(ModItems.GYOZA.get(), 12, 3, 8), entry(ModItems.RAW_GYOZA.get(), 6, 2, 6),
+                    entry(ModItems.GYOZA_WRAPPER.get(), 6, 2, 6), entry(ModItems.GYOZA_FILLING.get(), 4, 1, 4));
             table(out, "crypt", 2, 4,
                     entry(Items.BONE, 10, 2, 5), entry(Items.ROTTEN_FLESH, 8, 2, 4), entry(Items.GOLD_NUGGET, 6, 1, 5), entry(Items.CANDLE, 5, 1, 2),
                     entry(Items.GOLD_INGOT, 2, 1, 1), entry(Items.MUSIC_DISC_13, 1, 1, 1), entry(Items.EMERALD, 2, 1, 1),

@@ -130,6 +130,22 @@
             }
           ],
           "name": "minecraft:name_tag"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 5.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "dorohedoro:scrap_wood",
+          "weight": 10
         }
       ],
       "rolls": {

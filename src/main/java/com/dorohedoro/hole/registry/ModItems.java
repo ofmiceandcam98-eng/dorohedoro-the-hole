@@ -27,6 +27,21 @@ public final class ModItems {
 
     /** Salvaged metal. Nine craft into an iron ingot, so scavenging alone can reach iron tools. */
     public static final DeferredItem<Item> SCRAP_METAL = ITEMS.registerSimpleItem("scrap_metal");
+    /** Broken boards and crate slats picked out of the city's debris [AU]: the Hole's everyday wood, made into planks
+     *  and sticks, or burnt. */
+    public static final DeferredItem<Item> SCRAP_WOOD = ITEMS.registerSimpleItem("scrap_wood");
+    /**
+     * Gyoza, the Hole's food [CANON: Nikaido's Hungry Bug, and Caiman's favourite]. The chain [AU]: wheat and water make
+     * wrappers, meat and a vegetable or mushroom make the filling, the two fold into raw gyoza, which fry in a furnace,
+     * smoker or over a campfire. Small and quick to eat, they feed well.
+     */
+    public static final DeferredItem<Item> GYOZA_WRAPPER = ITEMS.registerSimpleItem("gyoza_wrapper");
+    public static final DeferredItem<Item> GYOZA_FILLING = ITEMS.registerSimpleItem("gyoza_filling");
+    public static final DeferredItem<Item> RAW_GYOZA = ITEMS.registerSimpleItem("raw_gyoza",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1F)
+                    .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 300, 0), 0.4F).build()));
+    public static final DeferredItem<Item> GYOZA = ITEMS.registerSimpleItem("gyoza",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.75F).fast().build()));
     public static final DeferredItem<Item> RAW_SULFUR = ITEMS.registerSimpleItem("raw_sulfur");
     public static final DeferredItem<Item> ROCK_SALT = ITEMS.registerSimpleItem("rock_salt");
     public static final DeferredItem<Item> LIME_POWDER = ITEMS.registerSimpleItem("lime_powder");

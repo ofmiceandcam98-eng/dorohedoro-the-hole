@@ -2,6 +2,9 @@
   "values": {
     "dorohedoro:coagulated_tar": {
       "burn_time": 1600
+    },
+    "dorohedoro:scrap_wood": {
+      "burn_time": 200
     }
   }
 }

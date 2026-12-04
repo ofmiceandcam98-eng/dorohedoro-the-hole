@@ -24,6 +24,7 @@ import java.util.function.Supplier;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
@@ -126,7 +127,7 @@ public final class ModDataGen {
     }
 
     /** Item twins of the ore tags, plus the metal convention tags other mods look up. */
-    private static final class HoleItemTags extends ItemTagsProvider {
+    static final class HoleItemTags extends ItemTagsProvider {
         HoleItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup,
                 CompletableFuture<TagsProvider.TagLookup<Block>> blocks, ExistingFileHelper files) {
             super(output, lookup, blocks, Dorohedoro.MOD_ID, files);
@@ -145,7 +146,13 @@ public final class ModDataGen {
             tag(itemTag("ingots/zinc")).add(ModItems.ZINC_INGOT.get());
             tag(itemTag("ingots/brass")).add(ModItems.BRASS_INGOT.get());
             tag(Tags.Items.INGOTS).addTag(itemTag("ingots/zinc")).addTag(itemTag("ingots/brass"));
+            // What goes into gyoza filling: any raw meat, and a vegetable or a mushroom.
+            tag(GYOZA_MEATS).add(Items.PORKCHOP, Items.BEEF, Items.CHICKEN, Items.MUTTON, Items.RABBIT, ModItems.RAW_RAT_MEAT.get());
+            tag(GYOZA_VEGETABLES).add(Items.CARROT, Items.POTATO, Items.BEETROOT, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM);
         }
+
+        static final TagKey<Item> GYOZA_MEATS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "gyoza_meats"));
+        static final TagKey<Item> GYOZA_VEGETABLES = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "gyoza_vegetables"));
 
         private static TagKey<Item> itemTag(String path) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));

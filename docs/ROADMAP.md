@@ -12,7 +12,7 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 | 2.5 | Sewer–cave hybrid | **Implemented only.** Still to verify in the real client (see below) |
 | 3 | Sorcerers' World and Hell generation | Hell: **client_verified**. Sorcerers' World: vanilla Overworld terrain, never rains, its own cities, towns, hamlets and capitals in place of villages (16 building types, including the community-built Exchange). **server_verified** on two seeds, seen in the client. World seeds drive both realms |
 | 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). **En Family Door: planned** |
-| 5 | Resources, crafting, wood sources, gyoza | **Planned** |
+| 5 | Resources, crafting, wood sources, gyoza | **First batch client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel) and the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug). See `docs/CRAFTING_RECIPES.md`. Open: the rest of the crafting seed (`docs/spec/CRAFTING_AND_ITEMS_SEED.csv`) |
 | 6 | Structures, NPCs, trading, environment | **Mostly client_verified:** Cross-Eyes headquarters (gang of 6 to 8); the Hole Militia (5 ranks, patrols that grow with the restoration stage, headquarters with garrisons of 6 to 8); faction standing for residents, the Cross-Eyes and the militia, with opposed gains; trades that differ by rank and dealer role; faction clothing drops; a Factions tab in the menu. Still open: militia restoration quests, historical records, a ruined original headquarters, recruitment |
 | 7 | Combat, magic, masks, hostile sorcerers | **In progress** through the queued magic system. Open: sorcerer masks, hostile sorcerers, rare powers, smoke equipment, magic types beyond the first six |
 | 8 | Optimization and full survival testing | **Planned** |
@@ -22,7 +22,8 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 
 ## Open items, in rough order of size
 
-1. **Phase 5:** resources, crafting chains, wood sources in the Hole, and gyoza. The quest book is waiting on these.
+1. **Phase 5:** scrap wood and gyoza are in (2026-12-04). Still open: the rest of the crafting seed (tools such as the
+   pipe wrench and combat knife, the rain cloak and respirator, the frying pan, the mask bench).
 2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
 3. **The militia's own content:** restoration quests, so the stage moves through play, not only by command
    (`/dorohedoro militia stage`); historical records; a ruined original headquarters; recruitment.

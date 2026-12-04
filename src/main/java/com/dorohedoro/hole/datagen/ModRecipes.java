@@ -112,6 +112,32 @@ final class ModRecipes extends RecipeProvider {
                 .define('R', Items.REDSTONE).define('S', Items.GOLD_INGOT).define('B', Items.BONE)
                 .unlockedBy("has_sigil", has(ModItems.DEVIL_SIGIL.get())).save(output);
 
+        // Scrap wood: the Hole's everyday wood. Four boards make two planks (the weathered spruce of the city's shacks),
+        // one makes two sticks.
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, Items.SPRUCE_PLANKS, 2)
+                .pattern("##").pattern("##").define('#', ModItems.SCRAP_WOOD.get())
+                .unlockedBy("has_scrap_wood", has(ModItems.SCRAP_WOOD.get())).save(output, id("spruce_planks_from_scrap_wood"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.STICK, 2)
+                .requires(ModItems.SCRAP_WOOD.get())
+                .unlockedBy("has_scrap_wood", has(ModItems.SCRAP_WOOD.get())).save(output, id("sticks_from_scrap_wood"));
+        // Gyoza: two wheat and a bucket of water make four wrappers (the bucket comes back); a raw meat and a vegetable
+        // or mushroom make four fillings; a wrapper folded round a filling is a raw gyoza, fried in any cooker.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.GYOZA_WRAPPER.get(), 4)
+                .requires(Items.WHEAT, 2).requires(Items.WATER_BUCKET)
+                .unlockedBy("has_wheat", has(Items.WHEAT)).save(output, id("gyoza_wrapper"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.GYOZA_FILLING.get(), 4)
+                .requires(Ingredient.of(ModDataGen.HoleItemTags.GYOZA_MEATS)).requires(Ingredient.of(ModDataGen.HoleItemTags.GYOZA_VEGETABLES))
+                .unlockedBy("has_wrapper", has(ModItems.GYOZA_WRAPPER.get())).save(output, id("gyoza_filling"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.RAW_GYOZA.get())
+                .requires(ModItems.GYOZA_WRAPPER.get()).requires(ModItems.GYOZA_FILLING.get())
+                .unlockedBy("has_filling", has(ModItems.GYOZA_FILLING.get())).save(output, id("raw_gyoza"));
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.RAW_GYOZA.get()), RecipeCategory.FOOD, ModItems.GYOZA.get(), 0.35F, 200)
+                .unlockedBy("has_raw_gyoza", has(ModItems.RAW_GYOZA.get())).save(output, id("gyoza"));
+        SimpleCookingRecipeBuilder.smoking(Ingredient.of(ModItems.RAW_GYOZA.get()), RecipeCategory.FOOD, ModItems.GYOZA.get(), 0.35F, 100)
+                .unlockedBy("has_raw_gyoza", has(ModItems.RAW_GYOZA.get())).save(output, id("gyoza_from_smoking"));
+        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.RAW_GYOZA.get()), RecipeCategory.FOOD, ModItems.GYOZA.get(), 0.35F, 600)
+                .unlockedBy("has_raw_gyoza", has(ModItems.RAW_GYOZA.get())).save(output, id("gyoza_from_campfire"));
+
         // Every mob resource has a real survival use rather than being decorative loot.
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.RAW_RAT_MEAT.get()),
                 RecipeCategory.FOOD, ModItems.COOKED_RAT_MEAT.get(), 0.2F, 200)
