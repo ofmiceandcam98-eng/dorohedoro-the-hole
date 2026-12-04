@@ -3,6 +3,88 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "chance": 0.35,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:2}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:3}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:4}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:5}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:6}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:7}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:8}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",

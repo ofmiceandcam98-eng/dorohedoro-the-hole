@@ -1,19 +1,19 @@
-# Roadmap (status as of BETA 0.5.1, 2026-12-02)
+# Roadmap (status as of BETA 0.6, 2026-12-04)
 
-The current handoffs are `docs/HANDOFF_NEXT_ASSISTANT.md` (start here) and `docs/PASS71_HANDOFF.md` (§18 to §20 cover the
-militia, headquarters, clothing and doors). Older checkpoint notes are under History at the end of this file.
+The current handoffs are `docs/HANDOFF_NEXT_ASSISTANT.md` (start here) and `docs/PASS71_HANDOFF.md` (§18 to §21 cover the
+militia, headquarters, clothing, doors and the militia's restoration). Older checkpoint notes are under History at the end of this file.
 
 The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified` and `server_verified`. Evidence for anything past `implemented` is in `docs/TEST_RESULTS.md` and `docs/evidence/`.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project audit | Done, see `docs/PROJECT_AUDIT.md` |
-| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 58: v57 adds militia headquarters, v58 the Cross-Eyes headquarters; older worlds keep their own version. Continuing |
+| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 60: v57 adds militia headquarters, v58 the Cross-Eyes headquarters, v60 the militia's ruined original headquarters beside the Torture Square; older worlds keep their own version. Continuing |
 | 2.5 | Sewer–cave hybrid | **Implemented only.** Still to verify in the real client (see below) |
 | 3 | Sorcerers' World and Hell generation | Hell: **client_verified**. Sorcerers' World: vanilla Overworld terrain, never rains, its own cities, towns, hamlets and capitals in place of villages (16 building types, including the community-built Exchange). **server_verified** on two seeds, seen in the client. World seeds drive both realms |
 | 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). **En Family Door: planned** |
 | 5 | Resources, crafting, wood sources, gyoza | **Three batches client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel), the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug), the scavenged weapons (rusted pipe, combat knife, pipe wrench, industrial hatchet; 17 of 17 in game), and gear against the Hole (respirator, rain cloak, medical bandage; 19 of 19). See `docs/CRAFTING_RECIPES.md`. Open: the rest of the crafting seed (`docs/spec/CRAFTING_AND_ITEMS_SEED.csv`) |
-| 6 | Structures, NPCs, trading, environment | **Mostly client_verified:** Cross-Eyes headquarters (gang of 6 to 8); the Hole Militia (5 ranks, patrols that grow with the restoration stage, headquarters with garrisons of 6 to 8); faction standing for residents, the Cross-Eyes and the militia, with opposed gains; trades that differ by rank and dealer role; faction clothing drops; a Factions tab in the menu. Still open: militia restoration quests, historical records, a ruined original headquarters, recruitment |
+| 6 | Structures, NPCs, trading, environment | **Mostly client_verified:** Cross-Eyes headquarters (gang of 6 to 8); the Hole Militia (5 ranks, patrols that grow with the restoration stage, headquarters with garrisons of 6 to 8); faction standing for residents, the Cross-Eyes and the militia, with opposed gains; trades that differ by rank and dealer role; faction clothing drops; a Factions tab in the menu. The militia's own content is **client_verified** (2026-12-04): world-shared orders that raise the restoration stage through play (three per stage, `-Pqa_mode=restoration`, 19 of 19), eight historical records read as books, the ruined original headquarters (`-Pqa_mode=hole:MILITIA_RUIN`, three ruins toured), and recruitment of jobless villagers with a militia spear. See `docs/PASS71_HANDOFF.md` §21 |
 | 7 | Combat, magic, masks, hostile sorcerers | **In progress** through the queued magic system. Open: sorcerer masks, hostile sorcerers, rare powers, smoke equipment, magic types beyond the first six |
 | 8 | Optimization and full survival testing | **Planned** |
 | Deferred | Ash-Snow, Sludge-Ice, environmental poisoning, faction and villager overhaul | **Implemented and client_verified** (Pass 78, `docs/PASS78_DEFERRED_FEATURES.md`) |
@@ -26,8 +26,8 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    (2026-12-04). Still open: the rest of the crafting seed (twin knives, the frying pan, the mask bench, the reagent
    jar, the smoke detector), and the pipe wrench's machinery use.
 2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
-3. **The militia's own content:** restoration quests, so the stage moves through play, not only by command
-   (`/dorohedoro militia stage`); historical records; a ruined original headquarters; recruitment.
+3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
+   in the militia chapter (they are tracked in the world state, so a quest can read them).
 4. **The quest book:** from 30 to about 150 to 200 quests.
 5. **The En Family Door.**
 6. **Phase 8:** optimization and a full survival playthrough.

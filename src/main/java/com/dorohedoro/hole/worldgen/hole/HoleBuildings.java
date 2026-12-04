@@ -110,6 +110,11 @@ public final class HoleBuildings {
                 HoleCouncil.paint(c, frame, lot);
                 return true;
             }
+            case MILITIA_RUIN -> {
+                if (!HoleMilitiaRuin.fits(w, d)) return false;
+                HoleMilitiaRuin.paint(c, frame, lot);
+                return true;
+            }
             case GUARD_POST -> {
                 if (!HoleGuardPost.fits(w, d)) return false;
                 HoleGuardPost.paint(c, frame, lot);

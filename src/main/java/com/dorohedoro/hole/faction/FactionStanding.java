@@ -186,13 +186,18 @@ public record FactionStanding(int residents, int crossEyes, int militia, long da
     // ---- Client sync, for the Status tab.
 
     /** Standing with the three factions, and the world's militia restoration (stage and its three measures). */
-    public record Sync(int residents, int crossEyes, int militia, int stage, int support, int strength, int extremism)
+    public record Sync(int residents, int crossEyes, int militia, int stage, int support, int strength, int extremism,
+                       int order0, int order1, int order2, int records)
             implements CustomPacketPayload {
         public static final Type<Sync> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "faction_standing"));
         public static final StreamCodec<ByteBuf, Sync> CODEC = StreamCodec.of((buf, v) -> {
-            for (int n : new int[]{v.residents, v.crossEyes, v.militia, v.stage, v.support, v.strength, v.extremism}) ByteBufCodecs.VAR_INT.encode(buf, n);
-        }, buf -> new Sync(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
-                ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
+            for (int n : new int[]{v.residents, v.crossEyes, v.militia, v.stage, v.support, v.strength, v.extremism,
+                    v.order0, v.order1, v.order2, v.records}) ByteBufCodecs.VAR_INT.encode(buf, n);
+        }, buf -> {
+            int[] n = new int[11];
+            for (int i = 0; i < n.length; i++) n[i] = ByteBufCodecs.VAR_INT.decode(buf);
+            return new Sync(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10]);
+        });
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -200,11 +205,15 @@ public record FactionStanding(int residents, int crossEyes, int militia, long da
     public static int clientResidents, clientCrossEyes, clientMilitia;
     /** The world's militia restoration as last sent. Client side only. */
     public static int clientMilitiaStage, clientMilitiaSupport, clientMilitiaStrength, clientMilitiaExtremism;
+    /** Progress on the current stage's restoration orders, and the records handed in, as last sent. Client side only. */
+    public static int[] clientMilitiaOrders = new int[3];
+    public static int clientMilitiaRecords;
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         // "faction_2": the payload gained the militia field, so old clients are refused rather than misread.
         // "faction_3": the payload gained the militia's world state.
-        event.registrar("faction_3").playToClient(Sync.TYPE, Sync.CODEC, (payload, ctx) -> {
+        // "faction_4": the payload gained the restoration orders' progress and the records.
+        event.registrar("faction_4").playToClient(Sync.TYPE, Sync.CODEC, (payload, ctx) -> {
             if (FMLEnvironment.dist == Dist.CLIENT) ctx.enqueueWork(() -> {
                 clientResidents = payload.residents();
                 clientCrossEyes = payload.crossEyes();
@@ -213,6 +222,8 @@ public record FactionStanding(int residents, int crossEyes, int militia, long da
                 clientMilitiaSupport = payload.support();
                 clientMilitiaStrength = payload.strength();
                 clientMilitiaExtremism = payload.extremism();
+                clientMilitiaOrders = new int[]{payload.order0(), payload.order1(), payload.order2()};
+                clientMilitiaRecords = payload.records();
             });
         });
     }
@@ -220,7 +231,9 @@ public record FactionStanding(int residents, int crossEyes, int militia, long da
     static void sync(ServerPlayer player) {
         FactionStanding s = player.getData(STANDING);
         var m = com.dorohedoro.hole.militia.MilitiaState.get(player.server);
-        PacketDistributor.sendToPlayer(player, new Sync(s.residents, s.crossEyes, s.militia, m.stage(), m.support(), m.strength(), m.extremism()));
+        PacketDistributor.sendToPlayer(player, new Sync(s.residents, s.crossEyes, s.militia, m.stage(), m.support(), m.strength(), m.extremism(),
+                com.dorohedoro.hole.militia.MilitiaOrders.progress(m, 0), com.dorohedoro.hole.militia.MilitiaOrders.progress(m, 1),
+                com.dorohedoro.hole.militia.MilitiaOrders.progress(m, 2), m.recordCount()));
     }
 
     /** Sends everyone their standing again, after the world's militia state changed. */

@@ -18,7 +18,8 @@ import net.minecraft.world.level.ItemLike;
  *   <li>hunters deal in the hunt: hides and string in, arrows and bows out, a crossbow for friends;</li>
  *   <li>the Old Guard keep the armoury: iron and scrap in, swords, axes and shields out, iron armour for the trusted;</li>
  *   <li>reformists run the clinic: Hole remedies' ingredients in, salves and poultices out;</li>
- *   <li>captains equip the militia: iron in, shields out, and the militia's own clothing for those they trust.</li>
+ *   <li>captains equip the militia: iron in, shields out, spears for friends who recruit, and the militia's own clothing
+ *       for those they trust.</li>
  * </ul>
  * Players they like (standing {@value #LIKED}) see more; the trusted ({@value #TRUSTED}) see everything. Stock restocks
  * each day. Every trade raises militia standing (see {@link MilitiaMemberEntity#notifyTrade}).
@@ -84,6 +85,8 @@ final class MilitiaTrades {
                 base.add(sell(Items.SHIELD, 1, 4, 3));
                 base.add(sell(ModWearables.MILITIA_TROUSERS.get(), 1, 4, 2));
                 liked.add(sell(ModWearables.MASKS.get("volunteer").get(), 1, 3, 2));
+                // Spears for the residents a friend of the militia recruits (MilitiaOrders).
+                liked.add(sell(ModItems.MILITIA_SPEAR.get(), 1, 5, 2));
                 liked.add(sell(ModWearables.COATS.get("volunteer").get(), 1, 5, 2));
                 trusted.add(sell(ModWearables.MASKS.get("captain").get(), 1, 8, 1));
                 trusted.add(sell(ModWearables.COATS.get("captain").get(), 1, 12, 1));

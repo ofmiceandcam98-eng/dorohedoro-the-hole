@@ -17,8 +17,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 /**
- * The Hole Militia's world state, patrols and commands. {@code /dorohedoro militia} shows the state; subcommands set
- * the stage, the three measures and whether patrols spawn, and {@code patrol} calls one near you now.
+ * The Hole Militia's world state, patrols, restoration orders, recruitment and commands. {@code /dorohedoro militia}
+ * shows the state; subcommands set the stage, the three measures and whether patrols spawn, {@code patrol} calls one
+ * near you now, {@code orders} reads out the current orders and {@code record <n>} hands you one of the records.
  */
 public final class Militia {
     private Militia() {}
@@ -26,6 +27,56 @@ public final class Militia {
     public static void register() {
         MilitiaSpawner.register();
         NeoForge.EVENT_BUS.addListener(Militia::death);
+        NeoForge.EVENT_BUS.addListener(MilitiaOrders::death);
+        NeoForge.EVENT_BUS.addListener(Militia::recruitInteract);
+    }
+
+    // ------------------------------------------------------------------------------------------------- recruitment
+
+    /**
+     * Recruitment [AU]: sneak and use a Militia Spear on a resident with no trade (an unemployed villager or a nitwit),
+     * and they take it up and join the militia as a volunteer who keeps watch where they lived. The militia must know
+     * the player ({@link MilitiaOrders#RECRUIT_STANDING} standing). Each recruit counts towards the recruitment orders.
+     */
+    private static void recruitInteract(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof net.minecraft.world.entity.npc.Villager villager)) return;
+        if (!event.getEntity().isShiftKeyDown() || !event.getItemStack().is(com.dorohedoro.hole.registry.ModItems.MILITIA_SPEAR.get())) return;
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        if (event.getEntity() instanceof ServerPlayer player) recruit(player, villager, event.getItemStack());
+    }
+
+    /** Turns a resident into a volunteer, if they and the militia are willing. Returns the recruit, or null. */
+    public static MilitiaMemberEntity recruit(ServerPlayer player, net.minecraft.world.entity.npc.Villager villager, net.minecraft.world.item.ItemStack spear) {
+        var profession = villager.getVillagerData().getProfession();
+        String refusal = villager.isBaby() ? "young"
+                : profession != net.minecraft.world.entity.npc.VillagerProfession.NONE && profession != net.minecraft.world.entity.npc.VillagerProfession.NITWIT ? "employed"
+                : FactionStanding.of(player).militia() < MilitiaOrders.RECRUIT_STANDING ? "unknown" : null;
+        if (refusal != null) {
+            player.displayClientMessage(Component.translatable("militia.dorohedoro.recruit." + refusal), true);
+            return null;
+        }
+        ServerLevel level = player.serverLevel();
+        MilitiaMemberEntity m = com.dorohedoro.hole.registry.ModEntities.MILITIA.get().create(level);
+        if (m == null) return null;
+        m.moveTo(villager.getX(), villager.getY(), villager.getZ(), villager.getYRot(), villager.getXRot());
+        m.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), net.minecraft.world.entity.MobSpawnType.CONVERSION, null);
+        m.setRank(MilitiaMemberEntity.Rank.VOLUNTEER);
+        m.setHome(villager.blockPosition());
+        m.setPersistenceRequired();
+        if (villager.hasCustomName()) m.setCustomName(villager.getCustomName());
+        // Free the bed and meeting point they held, as a villager who dies does.
+        for (var memory : java.util.List.of(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME,
+                net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE, net.minecraft.world.entity.ai.memory.MemoryModuleType.POTENTIAL_JOB_SITE,
+                net.minecraft.world.entity.ai.memory.MemoryModuleType.MEETING_POINT)) villager.releasePoi(memory);
+        villager.discard();
+        level.addFreshEntity(m);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + 1.2, m.getZ(), 10, 0.4, 0.5, 0.4, 0.0);
+        level.playSound(null, m.blockPosition(), net.minecraft.sounds.SoundEvents.VILLAGER_YES, net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F);
+        if (!player.getAbilities().instabuild) spear.shrink(1);
+        player.sendSystemMessage(Component.translatable("militia.dorohedoro.recruit.joined").withStyle(net.minecraft.ChatFormatting.GOLD));
+        MilitiaOrders.contribute(player, MilitiaOrders.Kind.RECRUITS, 1);
+        return m;
     }
 
     /** A player who kills a militia member loses the militia's and the residents' trust; the Cross-Eyes approve. */
@@ -60,7 +111,18 @@ public final class Militia {
                             state.setSpawning(BoolArgumentType.getBool(ctx, "on"));
                             return show(ctx.getSource());
                         })))
-                .then(Commands.literal("patrol").executes(ctx -> patrol(ctx.getSource())));
+                .then(Commands.literal("patrol").executes(ctx -> patrol(ctx.getSource())))
+                .then(Commands.literal("orders").executes(ctx -> {
+                    ctx.getSource().getPlayerOrException();
+                    MilitiaOrders.tell(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("record").then(Commands.argument("n", IntegerArgumentType.integer(1, MilitiaRecords.COUNT))
+                        .executes(ctx -> {
+                            ServerPlayer p = ctx.getSource().getPlayerOrException();
+                            p.getInventory().add(MilitiaRecords.stack(IntegerArgumentType.getInteger(ctx, "n")));
+                            return 1;
+                        })));
     }
 
     private static int show(CommandSourceStack source) {

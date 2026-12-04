@@ -195,7 +195,9 @@ final class ModLoot {
             table(out, "clinic", 2, 4,
                     entry(Items.GLASS_BOTTLE, 8, 1, 3), entry(Items.PAPER, 6, 1, 3), entry(Items.SUGAR, 5, 1, 3), entry(Items.GLISTERING_MELON_SLICE, 2, 1, 1),
                     entry(Items.GOLDEN_APPLE, 1, 1, 1), entry(Items.SPIDER_EYE, 4, 1, 2), entry(Items.WHITE_WOOL, 5, 1, 2), entry(Items.HONEY_BOTTLE, 3, 1, 1));
-            table(out, "guard", 2, 4,
+            // The old militia's records (MilitiaRecords): a stray one in some guard posts, Orders for the Square at the
+            // square, the residents' petition in the Council's records room, and the rest in the ruined headquarters.
+            tableWith(out, "guard", new LootPool.Builder[]{records(0.35F, 2, 3, 4, 5, 6, 7, 8)}, 2, 4,
                     entry(Items.ARROW, 8, 3, 8), entry(Items.IRON_SWORD, 2, 1, 1), entry(Items.SHIELD, 3, 1, 1), entry(Items.BOW, 3, 1, 1),
                     entry(Items.IRON_INGOT, 6, 1, 3), entry(Items.COOKED_BEEF, 8, 1, 3), entry(Items.GUNPOWDER, 3, 1, 2), entry(Items.SADDLE, 1, 1, 1));
             table(out, "warehouse", 3, 6,
@@ -267,10 +269,26 @@ final class ModLoot {
                     entry(Items.BOOK, 5, 1, 3), entry(Items.WHITE_BANNER, 3, 1, 1), entry(Items.TOTEM_OF_UNDYING, 1, 1, 1), entry(Items.MUSIC_DISC_CAT, 1, 1, 1));
             // The kit box by the Torture Square's fence: what the Worms and the Sharks left after the match, and what the
             // Militia left before them.
-            table(out, "square", 3, 5,
+            tableWith(out, "square", new LootPool.Builder[]{records(1F, 5)}, 3, 5,
                     entry(Items.STICK, 8, 1, 2), entry(Items.LEATHER, 6, 1, 3), entry(Items.STRING, 6, 1, 4), entry(Items.BONE, 7, 1, 3),
                     entry(Items.ROTTEN_FLESH, 5, 1, 3), entry(Items.WHITE_WOOL, 3, 1, 2), entry(ModItems.SCRAP_METAL.get(), 6, 1, 4),
                     entry(Items.IRON_NUGGET, 5, 2, 5), entry(Items.CHAIN, 3, 1, 2), entry(Items.BREAD, 3, 1, 2), entry(Items.EMERALD, 2, 1, 2));
+            // The ruined militia headquarters (HoleMilitiaRuin): what was left behind when it burned.
+            tableWith(out, "militia_ruin_records", new LootPool.Builder[]{records(1F, 1), records(1F, 2)}, 2, 4,
+                    entry(Items.PAPER, 10, 2, 6), entry(Items.BOOK, 4, 1, 2), entry(Items.INK_SAC, 5, 1, 2), entry(Items.CANDLE, 3, 1, 2),
+                    entry(Items.CHARCOAL, 6, 1, 3));
+            tableWith(out, "militia_ruin_armoury", new LootPool.Builder[]{records(1F, 3)}, 3, 5,
+                    entry(ModItems.SCRAP_METAL.get(), 10, 2, 5), entry(Items.IRON_NUGGET, 8, 2, 6), entry(Items.STICK, 6, 2, 4),
+                    entry(Items.LEATHER, 5, 1, 3), entry(Items.CHAIN, 4, 1, 2), entry(ModItems.MILITIA_SPEAR.get(), 2, 1, 1),
+                    entry(Items.IRON_INGOT, 3, 1, 2), entry(Items.STRING, 4, 1, 3));
+            tableWith(out, "militia_ruin_filing", new LootPool.Builder[]{records(1F, 4, 6)}, 1, 3,
+                    entry(Items.PAPER, 10, 2, 6), entry(Items.CHARCOAL, 4, 1, 2), entry(Items.STRING, 3, 1, 2));
+            tableWith(out, "militia_ruin_office", new LootPool.Builder[]{records(1F, 8)}, 2, 4,
+                    entry(Items.PAPER, 8, 1, 4), entry(Items.EMERALD, 4, 1, 3), entry(Items.CANDLE, 4, 1, 2), entry(Items.GLASS_BOTTLE, 4, 1, 2),
+                    entry(Items.COMPASS, 1, 1, 1), entry(Items.BOOK, 3, 1, 1));
+            // The Neighborhood Council's records room: the residents' petition against the militia.
+            tableWith(out, "council_records", new LootPool.Builder[]{records(1F, 7)}, 2, 4,
+                    entry(Items.PAPER, 10, 2, 6), entry(Items.BOOK, 5, 1, 2), entry(Items.INK_SAC, 4, 1, 2), entry(Items.FEATHER, 3, 1, 2));
             // A Cross-Eye camp's supply barrels: what a gang living rough keeps, and the smoke goods they deal in.
             table(out, "cross_eyes_camp", 3, 5,
                     entry(ModItems.SCRAP_METAL.get(), 10, 2, 5), entry(Items.IRON_NUGGET, 8, 2, 6), entry(Items.BREAD, 6, 1, 3),
@@ -287,12 +305,33 @@ final class ModLoot {
         @SafeVarargs
         private static void table(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> out, String name, int minRolls, int maxRolls,
                                   LootPoolSingletonContainer.Builder<?>... entries) {
+            tableWith(out, name, new LootPool.Builder[0], minRolls, maxRolls, entries);
+        }
+
+        /** A chest table with extra pools (records) rolled before the usual one. */
+        private static void tableWith(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> out, String name, LootPool.Builder[] extra,
+                                      int minRolls, int maxRolls, LootPoolSingletonContainer.Builder<?>... entries) {
             LootPool.Builder pool = LootPool.lootPool().setRolls(UniformGenerator.between(minRolls, maxRolls));
             for (LootPoolSingletonContainer.Builder<?> entry : entries) {
                 pool.add(entry);
             }
+            LootTable.Builder table = LootTable.lootTable();
+            for (LootPool.Builder e : extra) table.withPool(e);
             out.accept(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "chests/" + name)),
-                    LootTable.lootTable().withPool(pool));
+                    table.withPool(pool));
+        }
+
+        /** One of the given militia records (MilitiaRecords), with the given chance. */
+        private static LootPool.Builder records(float chance, int... numbers) {
+            LootPool.Builder pool = LootPool.lootPool().setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1));
+            for (int n : numbers) {
+                net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+                tag.putInt(com.dorohedoro.hole.militia.MilitiaRecords.TAG, n);
+                pool.add(LootItem.lootTableItem(ModItems.MILITIA_RECORD.get())
+                        .apply(net.minecraft.world.level.storage.loot.functions.SetCustomDataFunction.setCustomData(tag)));
+            }
+            if (chance < 1F) pool.when(LootItemRandomChanceCondition.randomChance(chance));
+            return pool;
         }
     }
 }

@@ -28,6 +28,8 @@ public enum LotType {
     TORTURE_SQUARE(false),
     MIGIMARU_GATE(false),
     NEIGHBORHOOD_COUNCIL(true),
+    /** v60: the ruins of the old militia's headquarters, beside the Torture Square. */
+    MILITIA_RUIN(true),
     COMMUNAL_COURT(false),
     BAZAAR(false),
     MACHINE_YARD(false),

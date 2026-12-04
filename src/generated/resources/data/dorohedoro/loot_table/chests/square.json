@@ -8,6 +8,22 @@
           "type": "minecraft:item",
           "functions": [
             {
+              "function": "minecraft:set_custom_data",
+              "tag": "{militia_record:5}"
+            }
+          ],
+          "name": "dorohedoro:militia_record"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
               "add": false,
               "count": {
                 "type": "minecraft:uniform",

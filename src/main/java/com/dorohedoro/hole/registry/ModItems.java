@@ -87,6 +87,9 @@ public final class ModItems {
     public static final DeferredItem<Item> MILITIA_SPEAR = ITEMS.register("militia_spear",
             () -> new com.dorohedoro.hole.item.MilitiaSpearItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
                     .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.8F))));
+    /** One of the old militia's eight records, its number in custom_data ({@link com.dorohedoro.hole.militia.MilitiaRecords}). */
+    public static final DeferredItem<Item> MILITIA_RECORD = ITEMS.register("militia_record",
+            () -> new com.dorohedoro.hole.item.MilitiaRecordItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> MOTH_SILK = ITEMS.registerSimpleItem("moth_silk");
     public static final DeferredItem<Item> GLOW_TONIC = ITEMS.registerSimpleItem("glow_tonic",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F)
@@ -250,7 +253,13 @@ public final class ModItems {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("hole", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.dorohedoro.hole"))
             .icon(() -> new ItemStack(SCRAP_METAL.get()))
-            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> {
+                // The records, each one, in place of a blank record.
+                if (item.get() == MILITIA_RECORD.get()) {
+                    for (int n = 1; n <= com.dorohedoro.hole.militia.MilitiaRecords.COUNT; n++)
+                        output.accept(com.dorohedoro.hole.militia.MilitiaRecords.stack(n));
+                } else output.accept(item.get());
+            }))
             .build());
 
     /** Dedicated, searchable testing tab. Eggs are also present under The Hole and vanilla Spawn Eggs. */

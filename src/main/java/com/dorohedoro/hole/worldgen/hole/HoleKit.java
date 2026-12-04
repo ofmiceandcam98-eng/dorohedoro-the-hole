@@ -40,7 +40,8 @@ public final class HoleKit {
     public static final ResourceKey<LootTable> APARTMENT = loot("apartment"), SHOP = loot("shop"), CLINIC = loot("clinic"),
             WAREHOUSE = loot("warehouse"), FACTORY = loot("factory"), MARKET = loot("market"), SCRAP = loot("scrap"),
             GUARD = loot("guard"), HUNGRY_BUG = loot("hungry_bug"), DEPARTMENT = loot("department"),
-            SQUARE = loot("square");
+            SQUARE = loot("square"), COUNCIL_RECORDS = loot("council_records"), RUIN_RECORDS = loot("militia_ruin_records"),
+            RUIN_ARMOURY = loot("militia_ruin_armoury"), RUIN_FILING = loot("militia_ruin_filing"), RUIN_OFFICE = loot("militia_ruin_office");
 
     private static ResourceKey<LootTable> loot(String name) {
         return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "chests/" + name));

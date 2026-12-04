@@ -748,3 +748,87 @@ the new layout behind v58.
 - Cross-Eyes HQ: `CrossEyeHideout58`, v58, garrison 6–8.
 - Clothing drops: `registry/ModWearables`, art approved by the owner; look-check with `-Pqa_mode=wearables`.
 - Shipped in the rebuilt BETA 0.5 jar (commit 23f863c).
+
+## 21. The militia's own content: orders, records, the ruined headquarters, recruitment (2026-12-04)
+
+Owner request: quests that raise the restoration stage through play (until now only `/dorohedoro militia stage` did),
+historical records, a ruined original headquarters, and recruitment. All four are built and tested in the real
+client.
+
+**Orders** (`militia/MilitiaOrders`). Each stage has three orders, shared by the whole world. Every player's deeds
+count toward them. When all three are done, the stage goes up by one: +5 support, +5 strength, a broadcast and a bell.
+
+| Stage | Orders |
+| --- | --- |
+| 0 Scattered | File the Charter (1); kill 5 Cross-Eyes; recruit 2 residents |
+| 1 Regrouping | Hand over 32 iron or scrap metal; kill 20 monsters in the Hole; recruit 4 |
+| 2 Organised | File 5 records; hand over 48 food; kill 15 Cross-Eyes |
+| 3 Restored | Recruit 6; hand over 8 weapons; file all 8 records |
+
+- **Effect on the measures:**
+  - Cross-Eyes kill: strength +1, extremism +1.
+  - Recruit: strength +3, support +1.
+  - Supplies: +1 strength per 4.
+  - Monsters: +1 support per 2.
+  - Food: +1 support per 6.
+  - Arms: +1 strength each.
+  - New record: +2 support.
+- **Taking part:**
+  - Contributing needs militia standing of at least -20.
+  - Handing over: sneak and right-click any militia member while holding the goods. Iron or scrap counts as supplies.
+    A spear, sword or axe counts as arms. Food worth at least 2 hunger counts as food. Each record can be filed once.
+  - Sneak-click with an empty hand, and the member reads out the orders.
+  - The Factions tab shows the three orders under the measure gauges.
+- **Saving and sync:** progress is saved in `MilitiaState` as `orders` (int[3], reset on every stage change) and
+  `records` (a bitmask). The CHARTER and RECORDS orders are read from the bitmask. The client sync payload went to
+  channel `faction_4`.
+- **Commands:** `/dorohedoro militia orders` and `/dorohedoro militia record <n>` (gives a record).
+
+**Recruitment** (`Militia.recruitInteract`, `Militia.recruit`).
+- Sneak and right-click an adult villager while holding a militia spear.
+- Needs standing of at least +20 with the militia.
+- The villager must have no trade (NONE) or be a nitwit.
+- The villager becomes a VOLUNTEER militia member: persistent, with its home set where it stood. Its POIs are
+  released.
+- Captains now sell the militia spear to players who are Liked (5 emeralds).
+- Refusals have their own chat lines: stranger, employed, child.
+
+**Records** (`militia/MilitiaRecords`, `item/MilitiaRecordItem`, `client/MilitiaRecordReader`).
+- Eight documents, each a `militia_record` item with `custom_data {militia_record:n}`. Using one opens the vanilla
+  book screen, with the text from the lang file.
+- [CANON] background with [AU] wording; see the class javadoc.
+- Where they are found:
+  - the ruin's records room: 1 and 2;
+  - its armoury: 3;
+  - its filing barrels: 4 or 6;
+  - its captain's office: 8;
+  - the Neighborhood Council's records room: 7;
+  - the Torture Square's chest: 5;
+  - guard posts: a 35% chance of one record from 2 to 8.
+- Icon: `tools/art/author_records.py`.
+
+**The ruined headquarters** (`worldgen/hole/HoleMilitiaRuin`, LotType `MILITIA_RUIN`, world_detail_version 60).
+- **Placement:** one per city, beside the Torture Square (`Superblock.beside`, which generalises the old `council()`
+  placement). Older worlds keep their version.
+- **The yard:**
+  - a broken wall and the gate's pikes, the left with its skull, the right fallen;
+  - the 自警団 本部 sign;
+  - a cold drum fire and a toppled dummy.
+- **The building (23×23):** three storeys. The back right corner has collapsed, and the upper storey has burned out
+  over the right and back.
+- **Wall look:** concrete, with soot running one to three blocks down from the broken tops and brick quoins. A window
+  with no lintel left breaks open to the top. The first wall rule scattered three materials at random; the screenshots
+  showed it as a checkerboard, so it was redone.
+- **Ground floor:** hall (empty lectern, founding board); records room; armoury; assembly room; cells.
+- **First floor:** captain's office (reached by ladder) and the barracks with numbered lockers.
+- **Top:** a lookout with the militia bell.
+- **Loot:** four chests, from the tables `militia_ruin_records`, `_armoury`, `_filing` and `_office`.
+- **Probe:** `ruin`.
+
+**QA.**
+- `-Pqa_mode=restoration` (`client/qa/RestorationClientQa`) drives a survival player from stage 0 to stage 4 through
+  real client clicks: **19 of 19 PASS**. Evidence: `docs/evidence/militia/restoration/`.
+- `-Pqa_mode=hole:MILITIA_RUIN` tours three ruins (residential, industrial, waterfront). For each one, 10 walk legs, 4
+  of 4 chests, the records and 3 of 3 skulls all PASS. Evidence: `docs/evidence/hole/militia_ruin/`.
+- The tour no longer re-runs a lot's checks on the retaken first shot. The ruin's check unpacks the chest loot, so a
+  second pass read 0.

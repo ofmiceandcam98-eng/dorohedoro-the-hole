@@ -57,7 +57,7 @@ final class HoleClientQa {
     /** The types built so far, in tour order. */
     private static final LotType[] BUILT = {LotType.TENEMENT, LotType.SHOP, LotType.WAREHOUSE, LotType.FACTORY, LotType.CLINIC,
             LotType.APARTMENT, LotType.HUNGRY_BUG, LotType.HOSPITAL, LotType.RESEARCH_MANOR, LotType.DEPARTMENT_STORE,
-            LotType.TORTURE_SQUARE, LotType.MIGIMARU_GATE, LotType.NEIGHBORHOOD_COUNCIL, LotType.GUARD_POST};
+            LotType.TORTURE_SQUARE, LotType.MIGIMARU_GATE, LotType.NEIGHBORHOOD_COUNCIL, LotType.GUARD_POST, LotType.MILITIA_RUIN};
 
     /** One building found: its lot, its frame (as {@code HoleBuildings} builds it) and its ground y. */
     private record Site(Lot lot, TownFrame f, int y) {
@@ -86,6 +86,7 @@ final class HoleClientQa {
             case MIGIMARU_GATE -> new String[]{"shopfront", "plaque", "approach", "statue", "pagoda", "shrine", "estate", "tents", "back"};
             case NEIGHBORHOOD_COUNCIL -> new String[]{"shopfront", "board", "hall", "prizes", "records", "meeting", "funeral"};
             case GUARD_POST -> new String[]{"shopfront", "gate", "yard", "desk", "cell", "lockers", "lookout"};
+            case MILITIA_RUIN -> new String[]{"shopfront", "gate", "hall", "records", "armoury", "assembly", "cells", "office", "barracks", "lookout"};
             default -> new String[0];
         };
         String[] all = new String[OUTSIDE.length + inside.length];
@@ -130,7 +131,9 @@ final class HoleClientQa {
             Site site = SITES.get(s);
             String[] views = views(site.type());
             String view = views[STEPS.get(k)[1]];
-            boolean last = k + 1 >= STEPS.size() || STEPS.get(k + 1)[0] != s;
+            // The lot's checks run once, after its last view; the retaken first shot at the end of the tour (see find)
+            // is a picture only (the ruin's check unpacks its chests' loot, which a second pass would find gone).
+            boolean last = k + 1 < STEPS.size() ? STEPS.get(k + 1)[0] != s : STEPS.size() == 1;
             if (step == 0 && server != null) server.execute(() -> aim(server, site, view));
             else if (step == VIEW - 5 && last && server != null) server.execute(() -> walk(server.overworld(), s, site));
             else if (step == VIEW - 10) shot(mc, "hole-" + site.type().name().toLowerCase(Locale.ROOT) + "-" + (s + 1) + "-" + view);
@@ -167,20 +170,23 @@ final class HoleClientQa {
         }
         if (types.contains(LotType.HOSPITAL) || types.contains(LotType.RESEARCH_MANOR) || types.contains(LotType.DEPARTMENT_STORE)
                 || types.contains(LotType.TORTURE_SQUARE) || types.contains(LotType.MIGIMARU_GATE)
-                || types.contains(LotType.NEIGHBORHOOD_COUNCIL)) {
+                || types.contains(LotType.NEIGHBORHOOD_COUNCIL) || types.contains(LotType.MILITIA_RUIN)) {
             hospitalStoreys = HoleHospital.storeys(plan.settings.maxFloors());
             int rx = Math.floorDiv(Math.floorDiv(hx, CityPlan.LINE_PITCH), CityPlan.LANDMARK_REGION);
             int rz = Math.floorDiv(Math.floorDiv(hz, CityPlan.LINE_PITCH), CityPlan.LANDMARK_REGION);
             // The gateway stands only on the city's east side, one landmark region in twelve or so: look further.
-            int reach = types.contains(LotType.MIGIMARU_GATE) ? 5 : types.contains(LotType.NEIGHBORHOOD_COUNCIL) ? 3 : 2;
+            int reach = types.contains(LotType.MIGIMARU_GATE) ? 5 : types.contains(LotType.NEIGHBORHOOD_COUNCIL) || types.contains(LotType.MILITIA_RUIN) ? 3 : 2;
             // The council stands next door to a department store, in the store's superblock.
             boolean council = types.contains(LotType.NEIGHBORHOOD_COUNCIL);
+            // The militia's ruined headquarters stands beside a Torture Square, in the square's superblock.
+            boolean ruin = types.contains(LotType.MILITIA_RUIN);
             for (int i = rx - reach; i <= rx + reach; i++)
                 for (int j = rz - reach; j <= rz + reach; j++) {
                     CityPlan.LandmarkSite site = plan.landmarkSite(i, j);
                     if (site.type() != LotType.HOSPITAL && site.type() != LotType.RESEARCH_MANOR && site.type() != LotType.DEPARTMENT_STORE
                             && site.type() != LotType.TORTURE_SQUARE && site.type() != LotType.MIGIMARU_GATE
-                            || !types.contains(site.type()) && !(council && site.type() == LotType.DEPARTMENT_STORE)) continue;
+                            || !types.contains(site.type()) && !(council && site.type() == LotType.DEPARTMENT_STORE)
+                            && !(ruin && site.type() == LotType.TORTURE_SQUARE)) continue;
                     // The sea takes some landmark sites at the city's edge: nothing is built there to tour.
                     var a = plan.superblock(site.blockI(), site.blockJ()).area();
                     if (plan.oceanDepthAt(a.centerX(), a.centerZ()) > 0) continue;
@@ -246,6 +252,7 @@ final class HoleClientQa {
             case MIGIMARU_GATE -> HoleShrineGate.fits(w, d);
             case NEIGHBORHOOD_COUNCIL -> HoleCouncil.fits(w, d);
             case GUARD_POST -> HoleGuardPost.fits(w, d);
+            case MILITIA_RUIN -> com.dorohedoro.hole.worldgen.hole.HoleMilitiaRuin.fits(w, d);
             default -> false;
         };
     }
@@ -469,6 +476,23 @@ final class HoleClientQa {
                 };
                 return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
             }
+            case MILITIA_RUIN -> {
+                // Drawn from the viewer's left, as the store.
+                int up1 = com.dorohedoro.hole.worldgen.hole.HoleMilitiaRuin.UP1, up2 = com.dorohedoro.hole.worldgen.hole.HoleMilitiaRuin.UP2;
+                double[][] pair = switch (view) {
+                    case "shopfront" -> new double[][]{{11.5, 0.5, -9.5}, {11, 4, 8}};
+                    case "gate" -> new double[][]{{11.5, 0.5, -2.5}, {11, 2.5, 8}};
+                    case "hall" -> new double[][]{{11.5, 0, 9.4}, {11, 1.2, 17}};
+                    case "records" -> new double[][]{{6.4, 0, 12.6}, {2, 1.2, 10}};
+                    case "armoury" -> new double[][]{{6.4, 0, 15.4}, {2, 1, 19.5}};
+                    case "assembly" -> new double[][]{{16.5, 0, 13.6}, {20, 1.6, 10}};
+                    case "cells" -> new double[][]{{11.5, 0, 15.2}, {11, 1, 20}};
+                    case "office" -> new double[][]{{6.4, up1, 13.4}, {2.5, up1 + 0.8, 9.5}};
+                    case "barracks" -> new double[][]{{12.5, up1, 15.5}, {10, up1 + 1, 9}};
+                    default -> new double[][]{{9.6, up2, 13.4}, {4, up2 + 0.5, 10}};
+                };
+                return new double[][]{local(f, w - pair[0][0], pair[0][1], pair[0][2]), local(f, w - pair[1][0], pair[1][1], pair[1][2])};
+            }
             case WAREHOUSE, FACTORY -> {
                 int zm = HoleWorks.galleryFront(d), mid = (w - 1) / 2;
                 return switch (view) {
@@ -584,6 +608,15 @@ final class HoleClientQa {
                 for (int[] p : pts) p[0] = w - 1 - p[0];
                 yield pts;
             }
+            case MILITIA_RUIN -> {
+                // The street, in at the broken gate, across the yard, the hall, the records room, back through the hall to
+                // the armoury, then up the stair to the barracks and the captain's office, and down and out. Mirrored cells.
+                int up1 = com.dorohedoro.hole.worldgen.hole.HoleMilitiaRuin.UP1;
+                int[][] pts = {{11, 0, -2}, {11, 0, 1}, {11, 0, 6}, {11, 0, 10}, {4, 0, 12}, {9, 0, 16}, {4, 0, 17},
+                        {8, up1, 16}, {10, up1, 12}, {4, up1, 12}, {11, 0, 6}};
+                for (int[] p : pts) p[0] = w - 1 - p[0];
+                yield pts;
+            }
             default -> new int[][]{{w / 2, 0, -2}};
         };
     }
@@ -629,6 +662,7 @@ final class HoleClientQa {
         if (s.type() == LotType.MIGIMARU_GATE) return s.y() + HoleShrineGate.KASAGI + 2;
         if (s.type() == LotType.NEIGHBORHOOD_COUNCIL) return s.y() + HoleCouncil.ridge();
         if (s.type() == LotType.GUARD_POST) return s.y() + HoleGuardPost.ROOF + 2;
+        if (s.type() == LotType.MILITIA_RUIN) return s.y() + com.dorohedoro.hole.worldgen.hole.HoleMilitiaRuin.ROOF + 2;
         if (s.type() == LotType.HOSPITAL) {
             // The ridge of the gable.
             int x = f.worldX(f.w() / 2, HoleHospital.BD / 2), z = f.worldZ(f.w() / 2, HoleHospital.BD / 2), top = s.y() + 20;
@@ -781,6 +815,33 @@ final class HoleClientQa {
             for (var m : ms) at.append(" ").append(m.blockPosition().toShortString()).append(m.rank().id);
             boolean captain = ms.stream().anyMatch(m -> m.rank() == com.dorohedoro.hole.entity.MilitiaMemberEntity.Rank.CAPTAIN);
             log((ms.size() >= 2 && captain ? "PASS" : "FAIL") + " " + tag + "_militia: " + ms.size() + " member(s):" + at);
+            int skulls = 0;
+            for (int x = f.minX(); x <= f.maxX(); x++)
+                for (int z = f.minZ(); z <= f.maxZ(); z++)
+                    for (int y = s.y(); y < s.y() + 6; y++)
+                        if (level.getBlockState(new BlockPos(x, y, z)).is(Blocks.SKELETON_SKULL)) skulls++;
+            log((skulls == 3 ? "PASS" : "FAIL") + " " + tag + "_skulls: " + skulls + " of 3");
+        }
+        if (s.type() == LotType.MILITIA_RUIN) {
+            // The four chests of the old militia's papers and stores, and in the records chest the Charter and the Roster.
+            int chests = 0;
+            java.util.Set<Integer> found = new java.util.TreeSet<>();
+            for (int x = f.minX(); x <= f.maxX(); x++)
+                for (int z = f.minZ(); z <= f.maxZ(); z++)
+                    for (int y = s.y(); y < s.y() + 10; y++) {
+                        var be = level.getBlockEntity(new BlockPos(x, y, z));
+                        if (!(be instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity c) || c.getLootTable() == null
+                                || !c.getLootTable().location().getPath().startsWith("chests/militia_ruin")) continue;
+                        chests++;
+                        c.unpackLootTable(null);
+                        for (int i = 0; i < c.getContainerSize(); i++) {
+                            int n = com.dorohedoro.hole.militia.MilitiaRecords.number(c.getItem(i));
+                            if (n > 0) found.add(n);
+                        }
+                    }
+            log((chests == 4 ? "PASS" : "FAIL") + " " + tag + "_stores: " + chests + " of 4 chests and cabinets");
+            boolean records = found.containsAll(List.of(1, 2, 3, 8)) && (found.contains(4) || found.contains(6));
+            log((records ? "PASS" : "FAIL") + " " + tag + "_records: records " + found + " (want 1, 2, 3, 8 and 4 or 6)");
             int skulls = 0;
             for (int x = f.minX(); x <= f.maxX(); x++)
                 for (int z = f.minZ(); z <= f.maxZ(); z++)

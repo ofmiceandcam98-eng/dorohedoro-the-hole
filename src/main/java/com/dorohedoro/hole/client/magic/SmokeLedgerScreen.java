@@ -28,7 +28,7 @@ public final class SmokeLedgerScreen extends Screen {
         TECHNIQUES("Techniques", "techniques", "Practice your family's smoke techniques and equip them to your keys.", true),
         LOADOUTS("Loadouts", "loadouts", "Nine quick-cast sets of three techniques. R cycles them, Shift+R goes back.", true),
         BODY("Body", "body", "Your wounds and severed limbs, and what will put you back together.", false),
-        FACTIONS("Factions", "factions", "Where you stand with the Hole's residents, the Cross-Eyes and the militia, and how far the militia has been rebuilt.", false);
+        FACTIONS("Factions", "factions", "Where you stand with the Hole's residents, the Cross-Eyes and the militia, and the orders that rebuild the militia.", false);
 
         final String title, icon, reason;
         final boolean sorcererOnly;
@@ -375,6 +375,25 @@ public final class SmokeLedgerScreen extends Screen {
         mini(g, "Support", com.dorohedoro.hole.faction.FactionStanding.clientMilitiaSupport, cx, ry, third, 0xFF69CFC2);
         mini(g, "Strength", com.dorohedoro.hole.faction.FactionStanding.clientMilitiaStrength, cx + third + 3, ry, third, HoleUiTheme.BRASS);
         mini(g, "Extremism", com.dorohedoro.hole.faction.FactionStanding.clientMilitiaExtremism, cx + 2 * (third + 3), ry, third, HoleUiTheme.BLOOD);
+        ry += 21;
+        // The restoration orders that lead to the next stage, shared by everyone in the world (MilitiaOrders).
+        var orders = com.dorohedoro.hole.militia.MilitiaOrders.forStage(stage);
+        if (orders.isEmpty()) {
+            g.drawString(font, HoleUiTheme.fit(font, "Fully mobilised: no orders left.", cw - 4), cx + 2, ry, HoleUiTheme.MUTED, true);
+            return;
+        }
+        for (int i = 0; i < orders.size(); i++) {
+            var o = orders.get(i);
+            int have = Math.min(o.goal(), com.dorohedoro.hole.faction.FactionStanding.clientMilitiaOrders[i]);
+            boolean done = have >= o.goal();
+            String count = have + "/" + o.goal();
+            int color = done ? HoleUiTheme.ACCENT : HoleUiTheme.TEXT;
+            g.drawString(font, done ? "✔" : "•", cx + 3, ry, done ? HoleUiTheme.ACCENT : HoleUiTheme.BRASS, true);
+            g.drawString(font, HoleUiTheme.fit(font, net.minecraft.client.resources.language.I18n.get(o.kind().key()), cw - 22 - font.width(count)),
+                    cx + 12, ry, color, true);
+            g.drawString(font, count, cx + cw - 2 - font.width(count), ry, color, true);
+            ry += 10;
+        }
     }
 
     /** A small labelled 0-100 gauge, three to a row. */

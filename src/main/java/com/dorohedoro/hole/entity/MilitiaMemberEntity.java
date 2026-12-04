@@ -212,6 +212,11 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
             serverPlayer.displayClientMessage(Component.translatable("message.dorohedoro.militia.no_deal"), true);
             return InteractionResult.CONSUME;
         }
+        // Sneaking: hand something over for the restoration orders, or hear the orders (com.dorohedoro.hole.militia.MilitiaOrders).
+        if (serverPlayer.isShiftKeyDown() && getTarget() == null
+                && com.dorohedoro.hole.militia.MilitiaOrders.handOver(serverPlayer, this, player.getItemInHand(hand))) {
+            return InteractionResult.CONSUME;
+        }
         if (tradingPlayer == null && getTarget() == null) {
             offers = MilitiaTrades.forPlayer(this, FactionStanding.of(serverPlayer).militia());
             setTradingPlayer(player);

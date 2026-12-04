@@ -161,6 +161,10 @@ public final class ClientQa {
             HellClientQa.script(mc, t);
             return;
         }
+        if ("restoration".equals(MODE)) {
+            RestorationClientQa.script(mc, t);
+            return;
+        }
         if ("factions".equals(MODE)) {
             FactionsClientQa.script(mc, t);
             return;

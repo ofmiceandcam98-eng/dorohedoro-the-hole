@@ -307,11 +307,11 @@ public final class HoleCouncil {
             }
         p.sign(6, 2, 10, Blocks.SPRUCE_WALL_SIGN, N, "埋葬記録", "あ～な", "", "");
         p.sign(7, 2, 10, Blocks.SPRUCE_WALL_SIGN, N, "埋葬記録", "は～わ", "", "");
-        // The ledger on its stand, a stool, a barrel of plates.
+        // The ledger on its stand, a stool, a barrel of papers (the residents' petition against the militia among them).
         p.set(11, 0, 13, Blocks.LECTERN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, E)
                 .setValue(BlockStateProperties.HAS_BOOK, true));
         HoleKit.stool(b, 12, 0, 13);
-        p.barrel(11, 0, 16, Direction.UP, null);
+        p.barrel(11, 0, 16, Direction.UP, HoleKit.COUNCIL_RECORDS);
         p.set(11, 1, 16, Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE);
         HoleKit.bulb(b, 4, SLAB, 13, 1);
         HoleKit.bulb(b, 10, SLAB, 12, 1);
