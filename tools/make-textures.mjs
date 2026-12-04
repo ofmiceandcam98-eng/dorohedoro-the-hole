@@ -113,4 +113,21 @@ save(`${root}/item/nether_door.png`, png(16, (x, y) => {
   const [r, g, b] = netherDoor(top)(lx, top ? y * 2 : (y - 8) * 2);
   return [r, g, b, 255];
 }));
+// Hell Rock: near-black stone with faint rust-red veins and pale fracture lines.
+save(`${root}/block/hell_rock.png`, png(16, (x, y) => {
+  let c = mix([30, 26, 26], [52, 44, 42], noise(x >> 1, y >> 1, 41));
+  c = mix(c, [24, 20, 20], noise(x, y, 42) * 0.5);
+  const vein = Math.abs(((x * 3 + y * 5 + Math.floor(noise(x >> 2, y >> 2, 43) * 9)) % 17) - 8) < 1;
+  if (vein) c = mix(c, [110, 38, 30], 0.55);
+  if (noise(x, y, 44) > 0.94) c = [92, 86, 82];
+  return [...c, 255];
+}));
+
+// Ash Soil: grey ash with darker cinders and a few pale flecks.
+save(`${root}/block/ash_soil.png`, png(16, (x, y) => {
+  let c = mix([96, 92, 88], [128, 124, 120], noise(x, y, 51));
+  if (noise(x >> 1, y >> 1, 52) > 0.78) c = mix(c, [54, 50, 48], 0.6);
+  if (noise(x, y, 53) > 0.95) c = [176, 172, 166];
+  return [...c, 255];
+}));
 console.log('textures written');

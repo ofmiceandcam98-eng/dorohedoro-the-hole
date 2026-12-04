@@ -60,7 +60,7 @@ public final class DoorQa {
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         String phase = System.getProperty(PROPERTY, "");
-        if (phase.isEmpty()) {
+        if (phase.isEmpty() || phase.equals("none")) {
             return;
         }
         script = new Script(event.getServer(), phase);

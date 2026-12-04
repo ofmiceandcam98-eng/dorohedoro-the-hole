@@ -4,6 +4,7 @@ import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.registry.ModBlocks;
 import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.worldgen.HoleBiomes;
+import com.dorohedoro.hole.worldgen.RealmBiomes;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -30,7 +31,13 @@ public final class ModDataGen {
     public static void gather(GatherDataEvent event) {
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
-        RegistrySetBuilder registries = new RegistrySetBuilder().add(Registries.BIOME, HoleBiomeData::bootstrap);
+        RegistrySetBuilder registries = new RegistrySetBuilder()
+                .add(Registries.CONFIGURED_FEATURE, RealmBiomeData::configuredFeatures)
+                .add(Registries.PLACED_FEATURE, RealmBiomeData::placedFeatures)
+                .add(Registries.BIOME, context -> {
+                    HoleBiomeData.bootstrap(context);
+                    RealmBiomeData.biomes(context);
+                });
         DatapackBuiltinEntriesProvider entries =
                 new DatapackBuiltinEntriesProvider(output, event.getLookupProvider(), registries, Set.of(Dorohedoro.MOD_ID));
         generator.addProvider(event.includeServer(), entries);
@@ -50,7 +57,8 @@ public final class ModDataGen {
 
         @Override
         protected void addTags(HolderLookup.Provider provider) {
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get(), ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get(), ModBlocks.HELL_ROCK.get(), ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.MINEABLE_WITH_SHOVEL).add(ModBlocks.ASH_SOIL.get());
             tag(BlockTags.NEEDS_DIAMOND_TOOL).add(ModDoors.NETHER_DOOR.get());
             // Endermen, withers and dragons treat it like obsidian.
             tag(BlockTags.WITHER_IMMUNE).add(ModDoors.NETHER_DOOR.get());
@@ -73,6 +81,9 @@ public final class ModDataGen {
             tag(BiomeTags.HAS_MINESHAFT).add(HoleBiomes.RESIDENTIAL, HoleBiomes.MARKET, HoleBiomes.INDUSTRIAL, HoleBiomes.WATERFRONT,
                     HoleBiomes.DERELICT, HoleBiomes.GRAVEYARD, HoleBiomes.OUTSKIRTS, HoleBiomes.UNDERCITY);
             tag(BiomeTags.HAS_TRIAL_CHAMBERS).add(HoleBiomes.UNDERCITY);
+            // The Sorcerers' World keeps mineshafts in its countryside, so its deep caves are worth exploring too.
+            tag(BiomeTags.HAS_MINESHAFT).add(RealmBiomes.SW_FARMLAND, RealmBiomes.SW_WOODLAND, RealmBiomes.SW_HYDRA_FOREST, RealmBiomes.SW_BLIGHT,
+                    RealmBiomes.SW_CITY_EDGE);
         }
     }
 }

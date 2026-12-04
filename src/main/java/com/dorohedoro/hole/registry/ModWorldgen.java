@@ -1,7 +1,11 @@
 package com.dorohedoro.hole.registry;
 
 import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.worldgen.HellBiomeSource;
 import com.dorohedoro.hole.worldgen.HoleBiomeSource;
+import com.dorohedoro.hole.worldgen.OriginBasin;
+import com.dorohedoro.hole.worldgen.SorcererBiomeSource;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import com.dorohedoro.hole.worldgen.HoleChunkGenerator;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
@@ -23,10 +27,21 @@ public final class ModWorldgen {
     public static final Supplier<MapCodec<HoleBiomeSource>> HOLE_BIOME_SOURCE =
             BIOME_SOURCES.register("hole_districts", () -> HoleBiomeSource.CODEC);
 
+    public static final Supplier<MapCodec<SorcererBiomeSource>> SORCERER_BIOME_SOURCE =
+            BIOME_SOURCES.register("sorcerer_lands", () -> SorcererBiomeSource.CODEC);
+    public static final Supplier<MapCodec<HellBiomeSource>> HELL_BIOME_SOURCE =
+            BIOME_SOURCES.register("hell_realms", () -> HellBiomeSource.CODEC);
+
+    private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS =
+            DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Dorohedoro.MOD_ID);
+    public static final Supplier<MapCodec<OriginBasin>> ORIGIN_BASIN =
+            DENSITY_FUNCTIONS.register("origin_basin", () -> OriginBasin.DATA_CODEC);
+
     private ModWorldgen() {}
 
     public static void register(IEventBus modBus) {
         CHUNK_GENERATORS.register(modBus);
         BIOME_SOURCES.register(modBus);
+        DENSITY_FUNCTIONS.register(modBus);
     }
 }

@@ -7,6 +7,11 @@
     "dorohedoro:hole_derelict",
     "dorohedoro:hole_graveyard",
     "dorohedoro:hole_outskirts",
-    "dorohedoro:hole_undercity"
+    "dorohedoro:hole_undercity",
+    "dorohedoro:sw_farmland",
+    "dorohedoro:sw_woodland",
+    "dorohedoro:sw_hydra_forest",
+    "dorohedoro:sw_blight",
+    "dorohedoro:sw_city_edge"
   ]
 }

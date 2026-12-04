@@ -24,6 +24,14 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> RUSTED_PLATING = register("rusted_plating", () -> new Block(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F, 5.0F).sound(SoundType.COPPER).requiresCorrectToolForDrops()));
 
+    /** Hell's bedrock-dark country rock. Hard enough that tunnelling is a commitment, but ordinary tools mine it. */
+    public static final DeferredBlock<Block> HELL_ROCK = register("hell_rock", () -> new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0F, 6.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops()));
+
+    /** Grey ash topsoil of the Hell wastes. Dug with a shovel. Nothing grows in it. */
+    public static final DeferredBlock<Block> ASH_SOIL = register("ash_soil", () -> new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6F).sound(SoundType.SAND)));
+
     private ModBlocks() {}
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {

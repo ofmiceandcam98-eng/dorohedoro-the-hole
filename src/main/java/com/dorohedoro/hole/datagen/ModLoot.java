@@ -62,6 +62,8 @@ final class ModLoot {
         @Override
         protected void generate() {
             dropSelf(ModBlocks.RUSTED_PLATING.get());
+            dropSelf(ModBlocks.HELL_ROCK.get());
+            dropSelf(ModBlocks.ASH_SOIL.get());
             // A crafted Nether Door drops from its lower half. Exit doors made by pairing drop nothing, so linking never duplicates one.
             add(ModDoors.NETHER_DOOR.get(), LootTable.lootTable().withPool(LootPool.lootPool()
                     .add(LootItem.lootTableItem(ModDoors.NETHER_DOOR_ITEM.get()))

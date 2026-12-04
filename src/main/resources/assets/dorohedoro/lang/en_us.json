@@ -10,6 +10,8 @@
   "biome.dorohedoro.hole_undercity": "Undercity",
   "block.dorohedoro.industrial_debris": "Industrial Debris",
   "block.dorohedoro.rusted_plating": "Rusted Plating",
+  "block.dorohedoro.hell_rock": "Hell Rock",
+  "block.dorohedoro.ash_soil": "Ash Soil",
   "item.dorohedoro.scrap_metal": "Scrap Metal",
   "itemGroup.dorohedoro.hole": "The Hole",
   "dorohedoro.world.not_hole": "This world was not created as the Hole, so it has been left unchanged. Create a new world to enter the city.",
