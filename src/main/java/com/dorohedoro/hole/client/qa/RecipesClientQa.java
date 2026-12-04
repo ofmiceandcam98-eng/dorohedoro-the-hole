@@ -265,7 +265,7 @@ final class RecipesClientQa {
         return (found > 0 ? "PASS" : "FAIL") + " " + check + ": " + found + " in 100 rolls of " + table;
     }
 
-    private static void open(MinecraftServer server, String id) {
+    static void open(MinecraftServer server, String id) {
         ServerPlayer player = server.getPlayerList().getPlayers().get(0);
         var holder = server.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("dorohedoro", id));
         if (holder.isEmpty()) {

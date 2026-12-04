@@ -65,7 +65,7 @@ public final class AshSnowball extends ThrowableItemProjectile {
         result.getEntity().hurt(damageSources().thrown(this, getOwner()), 0.0F);
         if (result.getEntity() instanceof LivingEntity living && !level().isClientSide) {
             living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0), getEffectSource());
-            if (living instanceof ServerPlayer player) ToxinExposure.add(player, 120, "ash_snowball");
+            if (living instanceof ServerPlayer player) ToxinExposure.add(player, ToxinExposure.respirator(player) ? 60 : 120, "ash_snowball");
         }
     }
 

@@ -38,3 +38,25 @@ The Hole's people fight with whatever the junk heaps give them; the four are [AU
 | Combat Knife | `dorohedoro:combat_knife` | Iron ingot, leather, stick, in a column | 4, 2.4 | Iron tier (250 uses), mended with iron. Fastest of the four |
 | Pipe Wrench | `dorohedoro:pipe_wrench` | `I I` / ` I ` / ` S `: three iron ingots round the jaw, a stick | 6, 1.0 | Iron tier. Its machinery use (the seed's "machinery interactions") is not built yet |
 | Industrial Hatchet | `dorohedoro:industrial_hatchet` | `MI` / `MS`: scrap metal and an iron ingot for the head, scrap metal and a stick below | 7, 1.2 | An iron axe in all but damage (the iron axe hits for 9 at 0.9): chops, strips, takes axe enchantments |
+
+## Phase 5: gear against the Hole (2026-12-04)
+
+Checked in game by `-Pqa_mode=gear` (19 of 19 passed). Each recipe was laid out in a real crafting table. Both
+wearables were shown on armour stands (alone, together, the hood over an iron helmet, mid-stride) and on the player. The
+Hole Toxin exposure was measured over ten seconds in the Hole's weather:
+
+- snowfall in the Snowfields, as a human;
+- rain on the Mountain Rim, as a sorcerer, since the Hole's rain harms only sorcerers.
+
+Evidence: `docs/evidence/phase5/gear/`.
+
+The poisoned air and the rain are the mod's Hole Toxin (`docs/PASS78_DEFERRED_FEATURES.md`). The gear is [AU].
+
+| Item | ID | Recipe | What it does |
+| --- | --- | --- | --- |
+| Respirator | `dorohedoro:respirator` | `LLL` / `GCG`: 3 leather, 2 glass panes, a charcoal filter | Helmet, 1 armour. Filters what is breathed in: no exposure from ash snowfall or the rain (bare, a sorcerer took 36 in ten seconds of rain, and 20 in an iron helmet; in the respirator, 0). An ash snowball does half (51 against 114). Exposure clears half as fast again (300 fell to 210 in ten seconds; bare it falls to 240). Wears one point for every five seconds it filters; mended with charcoal |
+| Rain Cloak | `dorohedoro:rain_cloak` | `L L` / `WHW` / `WWW`: 2 leather, 6 wool, a honeycomb to wax it | Chest, 2 armour. Its hood keeps the rain and the ash snowfall off (0 in ten seconds of either). Worn, it is a hooded oilcloth coat to the knee; the hood stands clear of a helmet and the skirt parts as the wearer walks. Mended with leather |
+| Medical Bandage x4 | `dorohedoro:medical_bandage` | White wool and 2 string, shapeless | Held to a wound for 1.5 seconds: heals two hearts, then a two-second wait. Not usable at full health |
+
+Both wearables take armour enchantments. Each has its own 3D model (`client/entity/HoleGearModels`), painted by
+`tools/art/author_gear.py`.

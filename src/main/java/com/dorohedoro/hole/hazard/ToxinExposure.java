@@ -3,6 +3,7 @@ package com.dorohedoro.hole.hazard;
 import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.magic.SmokeEngine;
 import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.registry.ModWearables;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -47,6 +48,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  *       ordinary humans.</li>
  *   <li>A hit from an <b>ash snowball</b>: +120 at once.</li>
  * </ul>
+ *
+ * A respirator stops the weather's toxin, halves an ash snowball's and speeds recovery by half; it wears one point for
+ * every five seconds it filters. A rain cloak's hood keeps the rain and the snowfall off.
  *
  * Out of contact it falls by 6 a second, or 12 under a roof. At 150 the player gets a warning naming the cause. At 300,
  * 600 and 900 the {@link HoleToxinEffect} applies at level I, II or III. For sorcerers it also slows smoke regeneration
@@ -124,7 +128,8 @@ public final class ToxinExposure {
             set(player, Math.min(MAX, now + gain));
             if (now < WARN && get(player) >= WARN) warn(player, cause[0]);
         } else if (now > 0) {
-            set(player, Math.max(0, now - (sheltered(player) ? 12 : 6)));
+            int fall = sheltered(player) ? 12 : 6;
+            set(player, Math.max(0, now - (respirator(player) ? fall * 3 / 2 : fall)));
         }
         applyEffect(player);
     }
@@ -159,18 +164,27 @@ public final class ToxinExposure {
             if (hole && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, head).getY() <= head.getY()) {
                 boolean helmet = !player.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
                 boolean sorcerer = SmokeEngine.innate(player) != null;
+                boolean hooded = player.getItemBySlot(EquipmentSlot.CHEST).is(ModWearables.RAIN_CLOAK.get());
+                boolean filtered = respirator(player);
                 Biome.Precipitation weather = biome.value().getPrecipitationAt(head);
-                if (weather == Biome.Precipitation.SNOW && !helmet) {
-                    gain += 2;
-                    if (cause[0] == null) cause[0] = "snowfall";
+                boolean toxic = (weather == Biome.Precipitation.SNOW && !helmet) || (weather == Biome.Precipitation.RAIN && sorcerer);
+                if (toxic && !hooded && !filtered) {
+                    gain += weather == Biome.Precipitation.SNOW ? 2 : (helmet ? 2 : 4);
+                    if (cause[0] == null) cause[0] = weather == Biome.Precipitation.SNOW ? "snowfall" : "rain";
                 }
-                if (weather == Biome.Precipitation.RAIN && sorcerer) {
-                    gain += helmet ? 2 : 4;
-                    if (cause[0] == null) cause[0] = "rain";
+                // The mask filters the weather's toxin, and wears for it, unless the hood already keeps it off.
+                if (filtered && !hooded && (weather == Biome.Precipitation.SNOW || (weather == Biome.Precipitation.RAIN && sorcerer))
+                        && player.tickCount % 100 == 7) {
+                    player.getItemBySlot(EquipmentSlot.HEAD).hurtAndBreak(1, player, EquipmentSlot.HEAD);
                 }
             }
         }
         return gain;
+    }
+
+    /** Whether the player wears a respirator. */
+    public static boolean respirator(ServerPlayer player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD).is(ModWearables.RESPIRATOR.get());
     }
 
     private static boolean sheltered(ServerPlayer player) {

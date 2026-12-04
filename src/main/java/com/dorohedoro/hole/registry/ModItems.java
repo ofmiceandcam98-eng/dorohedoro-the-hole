@@ -62,6 +62,8 @@ public final class ModItems {
             () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 3, -3.0F))));
     public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = ITEMS.register("industrial_hatchet",
             () -> new AxeItem(Tiers.IRON, new Item.Properties().attributes(AxeItem.createAttributes(Tiers.IRON, 4.0F, -2.8F))));
+    public static final DeferredItem<Item> MEDICAL_BANDAGE = ITEMS.register("medical_bandage",
+            () -> new com.dorohedoro.hole.item.MedicalBandageItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> RAW_SULFUR = ITEMS.registerSimpleItem("raw_sulfur");
     public static final DeferredItem<Item> ROCK_SALT = ITEMS.registerSimpleItem("rock_salt");
     public static final DeferredItem<Item> LIME_POWDER = ITEMS.registerSimpleItem("lime_powder");

@@ -165,6 +165,10 @@ public final class ClientQa {
             FactionsClientQa.script(mc, t);
             return;
         }
+        if ("gear".equals(MODE)) {
+            GearClientQa.script(mc, t);
+            return;
+        }
         if ("tools".equals(MODE)) {
             RecipesClientQa.tools(mc, t);
             return;

@@ -39,6 +39,18 @@ public final class ModWearables {
     public static final DeferredItem<ArmorItem> CROSS_EYES_JACKET;
 
     /**
+     * Gear against the Hole's air and rain [AU; the poisoned air and the rain that harms sorcerers are the mod's Hole
+     * Toxin]. The respirator, a gas mask, filters what is breathed in: ash snowfall and the rain's toxin stop, an ash
+     * snowball in the face does half, exposure clears half as fast again while it is worn, and it wears a point for every
+     * five seconds of filtering; mended with charcoal. The rain cloak, hooded oilcloth, keeps the rain and the ash
+     * snowfall off whoever wears it; mended with leather. Their looks are 3D (client: {@code HoleGearModels}).
+     */
+    public static final DeferredItem<ArmorItem> RESPIRATOR = item("respirator",
+            gear("respirator", 1, 0, Items.CHARCOAL), ArmorItem.Type.HELMET);
+    public static final DeferredItem<ArmorItem> RAIN_CLOAK = item("rain_cloak",
+            gear("rain_cloak", 0, 2, Items.LEATHER), ArmorItem.Type.CHESTPLATE);
+
+    /**
      * The masks of En's family and the named Devils [CANON looks], by character id: worn as helmets, each its own 3D
      * model (client: {@code CastMaskModel}); the family drop theirs when they fall.
      */
@@ -70,6 +82,19 @@ public final class ModWearables {
             defense.put(ArmorItem.Type.BOOTS, 1);
             defense.put(ArmorItem.Type.BODY, 3);
             return new ArmorMaterial(defense, 12, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER),
+                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, id))), 0.0F, 0.0F);
+        });
+    }
+
+    private static DeferredHolder<ArmorMaterial, ArmorMaterial> gear(String id, int helmet, int chest, Item repair) {
+        return MATERIALS.register(id, () -> {
+            Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+            defense.put(ArmorItem.Type.HELMET, helmet);
+            defense.put(ArmorItem.Type.CHESTPLATE, chest);
+            defense.put(ArmorItem.Type.LEGGINGS, 0);
+            defense.put(ArmorItem.Type.BOOTS, 0);
+            defense.put(ArmorItem.Type.BODY, 0);
+            return new ArmorMaterial(defense, 12, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(repair),
                     List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, id))), 0.0F, 0.0F);
         });
     }

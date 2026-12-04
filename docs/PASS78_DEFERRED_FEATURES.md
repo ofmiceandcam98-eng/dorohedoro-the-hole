@@ -64,6 +64,8 @@ Owner rules that shaped this pass:
   - Level III (900+): also 1 damage every 4 seconds, never below 1 heart. Its damage type bypasses armor and causes no
     knockback.
 - **Sorcerers:** each level costs one point of smoke regeneration.
+- **Gear (Phase 5, 2026-12-04):** a respirator stops the weather's toxin, halves an ash snowball's and speeds recovery
+  by half; a rain cloak's hood keeps the rain and snowfall off. See `docs/CRAFTING_RECIPES.md`.
 - **Cures:**
   - The Antidote Poultice clears both the exposure and the effect.
   - Milk clears the effect and halves the exposure.

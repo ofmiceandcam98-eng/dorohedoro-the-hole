@@ -107,6 +107,9 @@ final class ModModels {
             handheldItem(ModItems.COMBAT_KNIFE.get());
             handheldItem(ModItems.PIPE_WRENCH.get());
             handheldItem(ModItems.INDUSTRIAL_HATCHET.get());
+            basicItem(ModItems.MEDICAL_BANDAGE.get());
+            basicItem(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
+            basicItem(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());
             basicItem(ModItems.RAW_SULFUR.get());
             basicItem(ModItems.ROCK_SALT.get());
             basicItem(ModItems.LIME_POWDER.get());

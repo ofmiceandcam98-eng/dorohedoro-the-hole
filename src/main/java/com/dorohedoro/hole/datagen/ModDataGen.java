@@ -150,6 +150,9 @@ public final class ModDataGen {
             // The scavenged weapons take sword enchantments; the hatchet axe ones (and strips logs).
             tag(ItemTags.SWORDS).add(ModItems.RUSTED_PIPE.get(), ModItems.COMBAT_KNIFE.get(), ModItems.PIPE_WRENCH.get());
             tag(ItemTags.AXES).add(ModItems.INDUSTRIAL_HATCHET.get());
+            // The respirator and the rain cloak take armour enchantments.
+            tag(ItemTags.HEAD_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
+            tag(ItemTags.CHEST_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());
             // What goes into gyoza filling: any raw meat, and a vegetable or a mushroom.
             tag(GYOZA_MEATS).add(Items.PORKCHOP, Items.BEEF, Items.CHICKEN, Items.MUTTON, Items.RABBIT, ModItems.RAW_RAT_MEAT.get());
             tag(GYOZA_VEGETABLES).add(Items.CARROT, Items.POTATO, Items.BEETROOT, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM);

@@ -134,6 +134,17 @@ final class ModRecipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.INDUSTRIAL_HATCHET.get())
                 .pattern("MI").pattern("MS").define('M', ModItems.SCRAP_METAL.get()).define('I', Items.IRON_INGOT).define('S', Items.STICK)
                 .unlockedBy("has_scrap_metal", has(ModItems.SCRAP_METAL.get())).save(output);
+        // Gear against the Hole: a respirator of leather, glass eyepieces and a charcoal filter; a rain cloak of wool
+        // waxed with honeycomb, leather at the shoulders; bandages of wool and string.
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get())
+                .pattern("LLL").pattern("GCG").define('L', Items.LEATHER).define('G', Items.GLASS_PANE).define('C', Items.CHARCOAL)
+                .unlockedBy("has_charcoal", has(Items.CHARCOAL)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get())
+                .pattern("L L").pattern("WHW").pattern("WWW").define('L', Items.LEATHER).define('W', net.minecraft.tags.ItemTags.WOOL)
+                .define('H', Items.HONEYCOMB).unlockedBy("has_honeycomb", has(Items.HONEYCOMB)).save(output);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.MEDICAL_BANDAGE.get(), 4)
+                .requires(Items.WHITE_WOOL).requires(Items.STRING, 2)
+                .unlockedBy("has_string", has(Items.STRING)).save(output, id("medical_bandage"));
         // Gyoza: two wheat and a bucket of water make four wrappers (the bucket comes back); a raw meat and a vegetable
         // or mushroom make four fillings; a wrapper folded round a filling is a raw gyoza, fried in any cooker.
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.GYOZA_WRAPPER.get(), 4)
