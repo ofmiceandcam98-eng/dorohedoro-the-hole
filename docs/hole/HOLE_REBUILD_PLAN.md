@@ -460,7 +460,14 @@ Lake of Refuse, the starter shelter and plazas. None has had a canon research pa
     and vanilla's trident drawn the same way for comparison. `-Pqa_mode=wearables`: the five suits and the trousers on
     armour stands, front and back, and the icons. Evidence: `docs/evidence/militia/spear/`,
     `docs/evidence/militia/wearables/`.
-  - Not yet seen: the Militia stabbing in a real fight (the feud mode checks they fight, not how it looks).
+  - Seen in a real fight (`-Pqa_mode=brawl`, new: a hunter and a captain, their AI on, in a fenced pen with a husk
+    that stands still and has 1000 health; shots are taken when a member is caught mid-stab). The first run showed what
+    the posed shots could not: with vanilla's arm's reach they walked right up against the target, and the spears came
+    out of its back. Now a member holding the spear strikes from the spear's length (`getAttackBoundingBox` 1.5 each
+    side instead of about 0.83; it reaches players the same way) and stops closing once the target is in reach
+    (`SpearAttackGoal`), so the tip drives into the target's chest. The run passed: guard seen 407 ticks, mid-stab 100,
+    the husk hit (1000 -> 770), and neither member closer than 1.71 blocks while striking. Reformists, unarmed, keep
+    vanilla's reach. Evidence: `docs/evidence/militia/brawl/` (`before-reach-fix.png`, `after-reach-fix.png`).
   - The same fix for the En Family goons and the Cast (`EnGoonEntity`, `CastEntity`), also plain `PathfinderMob`s whose
     blows were never drawn: every Cast member's punch, Chidaruma's flick, and Jonson's own reach (`JonsonRenderer`
     drives his arms from the same swing) now play. `-Pqa_mode=swing` (new) makes a goon, Noi, Ebisu, Jonson and a

@@ -133,11 +133,41 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
         super.aiStep();
     }
 
+    /** How far past a man's reach the spear strikes, each side of the body (vanilla's arm: about 0.83). */
+    private static final double SPEAR_REACH = 1.5;
+
+    private boolean holdingSpear() {
+        return getMainHandItem().is(com.dorohedoro.hole.registry.ModItems.MILITIA_SPEAR.get());
+    }
+
+    /** With the spear a member strikes from the length of it, not from arm's reach. */
+    @Override
+    protected net.minecraft.world.phys.AABB getAttackBoundingBox() {
+        return holdingSpear() ? getBoundingBox().inflate(SPEAR_REACH, 0.0, SPEAR_REACH) : super.getAttackBoundingBox();
+    }
+
+    /**
+     * The melee attack, but a spearman stops closing once the target is within the spear's reach and stabs from there
+     * (vanilla's goal walks on into the target, and the spear would come out of its back).
+     */
+    private final class SpearAttackGoal extends MeleeAttackGoal {
+        SpearAttackGoal() {
+            super(MilitiaMemberEntity.this, 1.1D, true);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            var target = getTarget();
+            if (target != null && holdingSpear() && isWithinMeleeAttackRange(target)) getNavigation().stop();
+        }
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1D, true));
+        goalSelector.addGoal(2, new SpearAttackGoal());
         goalSelector.addGoal(4, new PatrolGoal());
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6D));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));

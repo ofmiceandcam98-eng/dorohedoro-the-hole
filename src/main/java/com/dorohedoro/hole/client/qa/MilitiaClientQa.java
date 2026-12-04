@@ -490,6 +490,86 @@ final class MilitiaClientQa {
         }
     }
 
+    // ---- -Pqa_mode=brawl: two Militia members, their AI on, fight a husk that stands still and will not die (1000
+    // health). Shot whenever a member is caught mid-stab (at most four, spaced), and once in guard between blows.
+
+    private static int stabs, guards, brawlShots, lastShot;
+    private static boolean guardShot;
+    private static double closest = Double.MAX_VALUE;
+
+    static void brawl(Minecraft mc, int t) {
+        var server = mc.getSingleplayerServer();
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamerule doDaylightCycle false");
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "weather clear");
+            command(mc, "time set 6000");
+            command(mc, "gamemode spectator @a");
+            mc.options.hideGui = true;
+            bx = (int) Math.floor(ClientQa.home.x);
+            bz = (int) Math.floor(ClientQa.home.z);
+            my = (int) Math.floor(ClientQa.home.y) + 30;
+        } else if (t == 60) {
+            // A fenced floor, so nobody wanders off it.
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:polished_andesite", bx - 8, my, bz - 4, bx + 8, my, bz + 4));
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:iron_bars", bx - 8, my + 1, bz - 4, bx + 8, my + 1, bz - 4));
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:iron_bars", bx - 8, my + 1, bz - 4, bx - 8, my + 1, bz + 4));
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:iron_bars", bx + 8, my + 1, bz - 4, bx + 8, my + 1, bz + 4));
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:iron_bars", bx - 8, my + 1, bz + 4, bx + 8, my + 1, bz + 4));
+            command(mc, String.format(Locale.ROOT, "summon minecraft:husk %d.5 %d %d.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f]}", bx, my + 1, bz));
+            command(mc, String.format(Locale.ROOT, "summon dorohedoro:militia_member %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,Rank:\"hunter\",Face:1,Rotation:[-90f,0f]}", bx - 5, my + 1, bz));
+            command(mc, String.format(Locale.ROOT, "summon dorohedoro:militia_member %d.5 %d %d.5 {PersistenceRequired:1b,Silent:1b,Rank:\"captain\",Face:2,Rotation:[90f,0f]}", bx + 5, my + 1, bz));
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 12", bx + 0.5, my + 2.8, bz + 8.5));
+        } else if (t == 70 && server != null) {
+            server.execute(() -> {
+                for (var h : server.overworld().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, box())) {
+                    h.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                    h.setHealth(1000);
+                }
+            });
+        } else if (t > 90 && t < 600 && mc.level != null) {
+            boolean stabbing = false, guarding = false;
+            for (var m : mc.level.getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box())) {
+                if (!m.isAggressive()) continue;
+                float anim = m.getAttackAnim(0.0F);
+                if (anim > 0.25F && anim < 0.75F) stabbing = true;
+                else if (anim == 0.0F) guarding = true;
+            }
+            for (var m : mc.level.getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box())) {
+                if (!m.isAggressive() || m.getAttackAnim(0.0F) <= 0.0F) continue;
+                for (var h : mc.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, box())) {
+                    closest = Math.min(closest, Math.sqrt(m.distanceToSqr(h.getX(), m.getY(), h.getZ())));
+                }
+            }
+            if (stabbing) stabs++;
+            if (guarding) guards++;
+            if (stabbing && brawlShots < 4 && t - lastShot >= 25) {
+                shot(mc, "brawl-stab-" + (++brawlShots));
+                lastShot = t;
+            } else if (guarding && !stabbing && !guardShot && t > 150) {
+                shot(mc, "brawl-guard");
+                guardShot = true;
+            }
+        } else if (t == 600 && server != null) {
+            server.execute(() -> {
+                var husks = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, box());
+                float health = husks.isEmpty() ? -1 : husks.get(0).getHealth();
+                log((health >= 0 && health < 1000 ? "PASS" : "FAIL") + " brawl_militia_hit_the_husk: husk at " + health + " of 1000");
+            });
+            log((guards > 0 ? "PASS" : "FAIL") + " brawl_guard_seen: " + guards + " ticks in guard");
+            log((stabs > 0 ? "PASS" : "FAIL") + " brawl_stab_seen: " + stabs + " ticks mid-stab, " + brawlShots + " shots");
+            // Spearmen strike from the spear's length: neither stands closer than 1.6 blocks (centre to centre) while
+            // fighting. Vanilla's arm's reach would put them at about 1.2.
+            log((closest >= 1.6 ? "PASS" : "FAIL") + " brawl_spear_length_kept: closest " + String.format(Locale.ROOT, "%.2f", closest)
+                    + " blocks from the husk while striking");
+        } else if (t == 620) {
+            log("brawl look-check complete, quitting");
+            mc.stop();
+        }
+    }
+
     // ---- -Pqa_mode=feud: a militia volunteer and a Cross-Eye on one platform must go for each other unprovoked. ----
 
     private static boolean militiaTargeted, gangTargeted;
