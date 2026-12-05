@@ -1,6 +1,10 @@
 # Dorohedoro: The Hole — handoff
 
-Handoff written 2026-10-31 by Claude Code for the next developer or AI assistant. Read this section fully, then use the rest of the file as reference. Everything after the brief is the complete source of the project at the time of writing.
+Handoff written 2026-10-31 by Claude Code, last updated 2026-12-05, for the next developer or AI assistant.
+
+> **Work in progress right now (2026-12-05):** the four remaining doors (Smoke Door, Artificial Door, En Family Door, Devil Gate) and fixes for the two known door defects. Read `docs/portals/DOOR_TYPES_PLAN.md` first: it says what is being built, how, what is done and what is still open. Code for it is not pushed until it compiles and its tests run.
+
+ Read this section fully, then use the rest of the file as reference. Everything after the brief is the complete source of the project at the time of writing.
 
 **Do not trust a claim about this project unless it appears under "Verified" below or in `docs/TEST_RESULTS.md`.**
 
@@ -9,9 +13,8 @@ Handoff written 2026-10-31 by Claude Code for the next developer or AI assistant
 A Minecraft Java total-conversion mod. The Overworld becomes the Hole, the endless polluted city from Dorohedoro by Q Hayashida, with the Sorcerers' World and Hell as further infinite dimensions. It is a **survival sandbox, not a story mod**. There are no mandatory quests. All of vanilla survival must keep working.
 
 - Minecraft 1.21.1, NeoForge 21.1.265, ModDevGradle 2.0.148, Gradle 9.2.1, Java 21, Parchment 2024.11.17. Mod ID `dorohedoro`, base package `com.dorohedoro.hole`.
-- Git branch `gate-0-1-hole-world`, branched from `main`. `main` holds only the unmodified template import.
-- No external mod dependencies yet. GeckoLib 4.9.3 is the planned choice when the first animated entity needs it.
-- The owner's account is on GitHub, but **nothing has been pushed**. The repo is local only.
+- Git: current work is on `claude/seamless-dimensional-doors-wg81cx`, pushed to GitHub (`ofmiceandcam98-eng/dorohedoro-the-hole`). It branched from `gate-0-1-hole-world`. `main` holds only the unmodified template import. No pull request has been opened.
+- Required dependency: Immersive Portals 6.0.7 (with Cloth Config at runtime) for the seamless doors. GeckoLib 4.9.3 is the planned choice when the first animated entity needs it.
 
 ## Spec documents, in priority order
 
@@ -43,6 +46,7 @@ Evidence is in `docs/TEST_RESULTS.md` and `docs/evidence/`. All of this ran on a
 | No ore or replaceable rock at street level or above | Passed |
 | City layer identical when chunks generate in opposite order | Seeds 1 and 555: 625 of 625 chunks. **Seed 8675309 is intermittent, see Known defects** |
 | Generation speed | About 33 to 57 ms per chunk on this machine, by wall clock on a blocking load. Not a tick-time measurement |
+| Sorcerers' World and Hell generate on a dedicated server | 16/16 realm checks on seed 12345 (dry Sorcerers' World with land at the origin; Hell with ash, horns, ore, no water or Nether blocks). See `docs/TEST_RESULTS.md` |
 | Nether Door (seamless dimensional door on Immersive Portals 6.0.7) | 72/72 dedicated-server checks (fresh + restart). Graphical client test: live Nether in the doorway, walked both ways, no screen, eye step ≤0.065 blocks. See `docs/portals/PORTAL_QA_REPORT.md` |
 
 ### Implemented but NOT verified
@@ -61,7 +65,7 @@ Do not describe these as working yet.
 
 ### Known defects and gaps
 
-- **Doors:** the first attune into an unvisited area stalls the server thread for about 1 s, from chunk generation. On the first open of a pair, the doorway shows a blank fill for about 10 ticks before the far side appears. Multiplayer with real clients, real GPUs, shaders and Create are untested. Only the Nether Door has a block; the other four need Phase 3 dimensions. The Nether Door recipe is a gameplay adaptation awaiting owner approval.
+- **Doors:** the first attune into an unvisited area stalls the server thread for about 1 s, from chunk generation. On the first open of a pair, the doorway shows a blank fill for about 10 ticks before the far side appears. Both are being fixed now (async chunk tickets and warm portals, see `docs/portals/DOOR_TYPES_PLAN.md`). Multiplayer with real clients, real GPUs, shaders and Create are untested. Only the Nether Door has a block; the other four are in progress. The Nether Door recipe is a gameplay adaptation awaiting owner approval.
 
 - **Open bug, cause unknown:** on seed 8675309, 1 to 2 of 625 chunks intermittently differ at y≥64 between runs, in 3 of 5 comparisons. The differing blocks have never been captured. Read the plan in `docs/TEST_RESULTS.md` under Determinism before relying on strict order independence.
 - The street layout is still fairly regular despite 32-block jitter. The owner explicitly said to avoid repetitive grids. Next idea: merge some superblocks or terminate some lines at T-junctions.
@@ -135,29 +139,21 @@ The core idea: **the city is a pure function of seed and coordinates.**
 ## What to do next, in order
 
 1. If the owner has launched the client, read their feedback first. It outranks everything below.
-2. **Doors:** run the 3-client multiplayer test and a real-GPU check, and make the first attune asynchronous. See `docs/portals/PORTAL_QA_REPORT.md`, "Not yet run".
+2. **Doors (in progress):** finish the plan in `docs/portals/DOOR_TYPES_PLAN.md`: generalised backend, async attune, warm portals, the four new doors, their tests, then the multiplayer test and a real-GPU check.
 3. **Look around the world in a client.** Add an automatic path that opens `CreateWorldScreen`, creates a default world, takes screenshots with `Screenshot.grab`, and quits, or use `--quickPlaySingleplayer`. Confirm the world really renders as the Hole. This is the largest unverified risk.
 4. Add GameTests. Purity of the plan, recipes, loot tables, door and bed placement.
-5. **Phase 3.** Apply the draft in `docs/handoff/phase3-draft/`. See below.
-6. **Phase 4, the other four doors.** The shared backend exists (`docs/portals/SEAMLESS_DOORS_ARCHITECTURE.md`). Each door is a block registration, textures, loot and a recipe once its dimension exists.
-7. Then Phases 5 to 8 in `docs/ROADMAP.md`.
+5. Phase 3 is applied and survey-verified. Still to do there: cities in the Sorcerers' World, custom Hydra Forest trees, and a client look at both realms.
+6. Then Phases 5 to 8 in `docs/ROADMAP.md`.
 
-### Phase 3 draft, written but never compiled
+### Phase 3, applied
 
-`docs/handoff/phase3-draft/` mirrors the repo layout. It holds `RealmBiomes`, `SorcererBiomeSource`, `HellBiomeSource`, `RealmBiomeData` and the dimension JSON. `tools/make-realm-settings.ps1` builds both noise settings and has not been run. To apply:
+The draft was applied in commit `2e7b829` and deleted. `tools/make-realm-settings.mjs` (Node) builds both noise settings from the pinned client jar; `OriginBasin` (`dorohedoro:origin_basin`) keeps the Sorcerers' World origin on land so one-to-one doors from the Hole's spawn arrive on ground. `tools/realm-qa.sh [seed] [radius]` runs the survey.
 
-1. Copy the draft's `src` tree into `src`.
-2. Add to `ModBlocks`: `HELL_ROCK` (stone-like, `requiresCorrectToolForDrops`, strength around 2/6) and `ASH_SOIL` (shovel, strength around 0.6). Both `dropSelf` in `ModLoot`, both in `HoleBlockTags` under `MINEABLE_WITH_PICKAXE` and `MINEABLE_WITH_SHOVEL`, both in `ModModels.Blocks`, both in `en_us.json`, and add textures to `tools/make-textures.mjs`.
-3. Register `SorcererBiomeSource.CODEC` as `sorcerer_lands` and `HellBiomeSource.CODEC` as `hell_realms` in `ModWorldgen`.
-4. In `ModDataGen`, extend the `RegistrySetBuilder` with `.add(Registries.CONFIGURED_FEATURE, RealmBiomeData::configuredFeatures)` and `.add(Registries.PLACED_FEATURE, RealmBiomeData::placedFeatures)`, and make the biome bootstrap call both `HoleBiomeData.bootstrap` and `RealmBiomeData.biomes`. Add `sw_*` biomes to `HAS_MINESHAFT`.
-5. Run the PowerShell script, `runData`, then extend `HoleQa` to generate and map those two dimensions.
-6. Expected problem areas: a feature order cycle in `RealmBiomeData`, the horn tuning constants, and the experimental warning. `ModBlocks.HELL_ROCK` is referenced by the features.
+Phase 3 limits to keep in mind: Hydra Forest uses vanilla dark forest trees for now, so custom tree species are still needed. City land in the Sorcerers' World is flat basin with no buildings yet. Cities belong to Phase 6. Hell has an empty mob table on purpose, because the spec bans reskinned zombies and Devils arrive in Phase 7. Rule 8 below (the experimental-settings warning) is still untested in a client.
 
-Phase 3 limits to keep in mind: Hydra Forest uses vanilla dark forest trees for now, so custom tree species are still needed. City land in the Sorcerers' World is flat basin with no buildings yet. Cities belong to Phase 6. Hell has an empty mob table on purpose, because the spec bans reskinned zombies and Devils arrive in Phase 7.
+### Phase 4 design (original plan, superseded)
 
-### Phase 4 design (original plan, superseded in part)
-
-The seamless door backend replaced the `changeDimension` teleport plan below: doors are Immersive Portals portals between two physical door blocks, with `DoorLinks` as the registry. See `docs/portals/`. The frame, item and multiblock ideas below still apply to the Artificial Door and Devil Gate.
+The seamless door backend replaced the `changeDimension` teleport plan below: doors are Immersive Portals portals between two physical door blocks, with `DoorLinks` as the registry. See `docs/portals/`. The current plan for the remaining doors is `docs/portals/DOOR_TYPES_PLAN.md`; the list below is kept for history.
 
 
 - `PortalRecord`: UUID, type (`SMOKE_DOOR`, `ARTIFICIAL_DOOR`, `EN_FAMILY_DOOR`, `DEVIL_GATE`), owner or faction, source and destination `GlobalPos`, state, cost, expiry, access rules, linked return UUID, cooldown.

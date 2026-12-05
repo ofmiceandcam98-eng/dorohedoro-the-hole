@@ -6,8 +6,8 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 | --- | --- | --- |
 | 1 | Project audit | Done, see `docs/PROJECT_AUDIT.md` |
 | 2 | Hole sandbox foundation | In progress |
-| 3 | Sorcerers' World and Hell generation | Planned |
-| 4 | Portals: Smoke Door, Artificial Door, En Family Door, Devil Gate | Planned |
+| 3 | Sorcerers' World and Hell generation | Terrain and biomes `server_verified` (2026-12-04). Cities, custom trees and structures belong to Phase 6 |
+| 4 | Portals: Smoke Door, Artificial Door, En Family Door, Devil Gate | **In progress.** Nether Door done. Plan: `docs/portals/DOOR_TYPES_PLAN.md` |
 | 5 | Resources, crafting, wood sources, gyoza | Planned |
 | 6 | Structures, NPCs, trading, environment | Planned |
 | 7 | Combat, magic, masks, hostile sorcerers | Planned |

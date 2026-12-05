@@ -80,6 +80,21 @@ Bug found by this test: vanilla ore features replaced `tuff` in road surfaces, p
 
 Below the city, whole-chunk hashes differ. A block-level diff of one chunk showed vanilla decoration overlapping across chunk borders (moss, cave vines, clay in lush caves, and an `ore_gravel` and `ore_dirt` overlap), which depends on generation order. Vanilla worlds have the same property.
 
+## Sorcerers' World and Hell (2026-12-04)
+
+Command: `tools/realm-qa.sh 12345 3`, a real dedicated server in the cloud container (Linux, Java 21), code at commit `2e7b829`. `RealmQa` generates a 7 by 7 chunk square at each realm's origin and 8 small sites on a 1,600-block grid, samples every 4th column of the live surface, then checks the spec's rules. Raw report: `docs/evidence/realms/report-12345.json`.
+
+**16 of 16 checks passed.**
+
+| Realm, area | Chunks | ms per chunk | Surface y | Land share | Surface biomes |
+| --- | --- | --- | --- | --- | --- |
+| Sorcerers' World, origin | 49 | 84.8 | 62 to 71 | 1.00 | sw_city |
+| Sorcerers' World, far sites | 72 | 142.3 | 18 to 126 | 0.93 | sw_woodland, sw_city, sw_city_edge, sw_hydra_forest, sw_caves |
+| Hell, origin | 49 | 35.0 | 65 to 100 | 1.00 | hell_soul_flats |
+| Hell, far sites | 72 | 53.8 | 65 to 250 | 0.96 | hell_horns, hell_soul_flats, hell_wastes |
+
+Checks: both realms load; the Sorcerers' World has no precipitating biome, at least 3 surface biomes, trees, stone and ore underground, no Hole or Hell blocks, land at the origin and mostly land overall; Hell's surface is Ash Soil and Hell Rock, with no water, no netherrack or soul sand, no trees, ore in Hell Rock, an open sky and at least 2 surface biomes. ms per chunk is wall clock on a blocking load in this container, not tick time. Only one seed has been surveyed, and neither realm has been looked at in a client.
+
 ## Dimensional doors (2026-12-03)
 
 Environment: Linux cloud container, Java 21, Gradle 9.2.1, NeoForge 21.1.265, Immersive Portals 6.0.7, Cloth Config 15.0.140. Client graphics: Mesa llvmpipe (software GL 4.5) under Xvfb.

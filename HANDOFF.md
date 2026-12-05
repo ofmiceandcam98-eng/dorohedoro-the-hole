@@ -1,6 +1,10 @@
 # Dorohedoro: The Hole — handoff
 
-Handoff written 2026-10-31 by Claude Code for the next developer or AI assistant. Read this section fully, then use the rest of the file as reference. Everything after the brief is the complete source of the project at the time of writing.
+Handoff written 2026-10-31 by Claude Code, last updated 2026-12-05, for the next developer or AI assistant.
+
+> **Work in progress right now (2026-12-05):** the four remaining doors (Smoke Door, Artificial Door, En Family Door, Devil Gate) and fixes for the two known door defects. Read `docs/portals/DOOR_TYPES_PLAN.md` first: it says what is being built, how, what is done and what is still open. Code for it is not pushed until it compiles and its tests run.
+
+ Read this section fully, then use the rest of the file as reference. Everything after the brief is the complete source of the project at the time of writing.
 
 **Do not trust a claim about this project unless it appears under "Verified" below or in `docs/TEST_RESULTS.md`.**
 
@@ -9,9 +13,8 @@ Handoff written 2026-10-31 by Claude Code for the next developer or AI assistant
 A Minecraft Java total-conversion mod. The Overworld becomes the Hole, the endless polluted city from Dorohedoro by Q Hayashida, with the Sorcerers' World and Hell as further infinite dimensions. It is a **survival sandbox, not a story mod**. There are no mandatory quests. All of vanilla survival must keep working.
 
 - Minecraft 1.21.1, NeoForge 21.1.265, ModDevGradle 2.0.148, Gradle 9.2.1, Java 21, Parchment 2024.11.17. Mod ID `dorohedoro`, base package `com.dorohedoro.hole`.
-- Git branch `gate-0-1-hole-world`, branched from `main`. `main` holds only the unmodified template import.
-- No external mod dependencies yet. GeckoLib 4.9.3 is the planned choice when the first animated entity needs it.
-- The owner's account is on GitHub, but **nothing has been pushed**. The repo is local only.
+- Git: current work is on `claude/seamless-dimensional-doors-wg81cx`, pushed to GitHub (`ofmiceandcam98-eng/dorohedoro-the-hole`). It branched from `gate-0-1-hole-world`. `main` holds only the unmodified template import. No pull request has been opened.
+- Required dependency: Immersive Portals 6.0.7 (with Cloth Config at runtime) for the seamless doors. GeckoLib 4.9.3 is the planned choice when the first animated entity needs it.
 
 ## Spec documents, in priority order
 
@@ -43,6 +46,7 @@ Evidence is in `docs/TEST_RESULTS.md` and `docs/evidence/`. All of this ran on a
 | No ore or replaceable rock at street level or above | Passed |
 | City layer identical when chunks generate in opposite order | Seeds 1 and 555: 625 of 625 chunks. **Seed 8675309 is intermittent, see Known defects** |
 | Generation speed | About 33 to 57 ms per chunk on this machine, by wall clock on a blocking load. Not a tick-time measurement |
+| Sorcerers' World and Hell generate on a dedicated server | 16/16 realm checks on seed 12345 (dry Sorcerers' World with land at the origin; Hell with ash, horns, ore, no water or Nether blocks). See `docs/TEST_RESULTS.md` |
 | Nether Door (seamless dimensional door on Immersive Portals 6.0.7) | 72/72 dedicated-server checks (fresh + restart). Graphical client test: live Nether in the doorway, walked both ways, no screen, eye step ≤0.065 blocks. See `docs/portals/PORTAL_QA_REPORT.md` |
 
 ### Implemented but NOT verified
@@ -61,7 +65,7 @@ Do not describe these as working yet.
 
 ### Known defects and gaps
 
-- **Doors:** the first attune into an unvisited area stalls the server thread for about 1 s, from chunk generation. On the first open of a pair, the doorway shows a blank fill for about 10 ticks before the far side appears. Multiplayer with real clients, real GPUs, shaders and Create are untested. Only the Nether Door has a block; the other four need Phase 3 dimensions. The Nether Door recipe is a gameplay adaptation awaiting owner approval.
+- **Doors:** the first attune into an unvisited area stalls the server thread for about 1 s, from chunk generation. On the first open of a pair, the doorway shows a blank fill for about 10 ticks before the far side appears. Both are being fixed now (async chunk tickets and warm portals, see `docs/portals/DOOR_TYPES_PLAN.md`). Multiplayer with real clients, real GPUs, shaders and Create are untested. Only the Nether Door has a block; the other four are in progress. The Nether Door recipe is a gameplay adaptation awaiting owner approval.
 
 - **Open bug, cause unknown:** on seed 8675309, 1 to 2 of 625 chunks intermittently differ at y≥64 between runs, in 3 of 5 comparisons. The differing blocks have never been captured. Read the plan in `docs/TEST_RESULTS.md` under Determinism before relying on strict order independence.
 - The street layout is still fairly regular despite 32-block jitter. The owner explicitly said to avoid repetitive grids. Next idea: merge some superblocks or terminate some lines at T-junctions.
@@ -135,29 +139,21 @@ The core idea: **the city is a pure function of seed and coordinates.**
 ## What to do next, in order
 
 1. If the owner has launched the client, read their feedback first. It outranks everything below.
-2. **Doors:** run the 3-client multiplayer test and a real-GPU check, and make the first attune asynchronous. See `docs/portals/PORTAL_QA_REPORT.md`, "Not yet run".
+2. **Doors (in progress):** finish the plan in `docs/portals/DOOR_TYPES_PLAN.md`: generalised backend, async attune, warm portals, the four new doors, their tests, then the multiplayer test and a real-GPU check.
 3. **Look around the world in a client.** Add an automatic path that opens `CreateWorldScreen`, creates a default world, takes screenshots with `Screenshot.grab`, and quits, or use `--quickPlaySingleplayer`. Confirm the world really renders as the Hole. This is the largest unverified risk.
 4. Add GameTests. Purity of the plan, recipes, loot tables, door and bed placement.
-5. **Phase 3.** Apply the draft in `docs/handoff/phase3-draft/`. See below.
-6. **Phase 4, the other four doors.** The shared backend exists (`docs/portals/SEAMLESS_DOORS_ARCHITECTURE.md`). Each door is a block registration, textures, loot and a recipe once its dimension exists.
-7. Then Phases 5 to 8 in `docs/ROADMAP.md`.
+5. Phase 3 is applied and survey-verified. Still to do there: cities in the Sorcerers' World, custom Hydra Forest trees, and a client look at both realms.
+6. Then Phases 5 to 8 in `docs/ROADMAP.md`.
 
-### Phase 3 draft, written but never compiled
+### Phase 3, applied
 
-`docs/handoff/phase3-draft/` mirrors the repo layout. It holds `RealmBiomes`, `SorcererBiomeSource`, `HellBiomeSource`, `RealmBiomeData` and the dimension JSON. `tools/make-realm-settings.ps1` builds both noise settings and has not been run. To apply:
+The draft was applied in commit `2e7b829` and deleted. `tools/make-realm-settings.mjs` (Node) builds both noise settings from the pinned client jar; `OriginBasin` (`dorohedoro:origin_basin`) keeps the Sorcerers' World origin on land so one-to-one doors from the Hole's spawn arrive on ground. `tools/realm-qa.sh [seed] [radius]` runs the survey.
 
-1. Copy the draft's `src` tree into `src`.
-2. Add to `ModBlocks`: `HELL_ROCK` (stone-like, `requiresCorrectToolForDrops`, strength around 2/6) and `ASH_SOIL` (shovel, strength around 0.6). Both `dropSelf` in `ModLoot`, both in `HoleBlockTags` under `MINEABLE_WITH_PICKAXE` and `MINEABLE_WITH_SHOVEL`, both in `ModModels.Blocks`, both in `en_us.json`, and add textures to `tools/make-textures.mjs`.
-3. Register `SorcererBiomeSource.CODEC` as `sorcerer_lands` and `HellBiomeSource.CODEC` as `hell_realms` in `ModWorldgen`.
-4. In `ModDataGen`, extend the `RegistrySetBuilder` with `.add(Registries.CONFIGURED_FEATURE, RealmBiomeData::configuredFeatures)` and `.add(Registries.PLACED_FEATURE, RealmBiomeData::placedFeatures)`, and make the biome bootstrap call both `HoleBiomeData.bootstrap` and `RealmBiomeData.biomes`. Add `sw_*` biomes to `HAS_MINESHAFT`.
-5. Run the PowerShell script, `runData`, then extend `HoleQa` to generate and map those two dimensions.
-6. Expected problem areas: a feature order cycle in `RealmBiomeData`, the horn tuning constants, and the experimental warning. `ModBlocks.HELL_ROCK` is referenced by the features.
+Phase 3 limits to keep in mind: Hydra Forest uses vanilla dark forest trees for now, so custom tree species are still needed. City land in the Sorcerers' World is flat basin with no buildings yet. Cities belong to Phase 6. Hell has an empty mob table on purpose, because the spec bans reskinned zombies and Devils arrive in Phase 7. Rule 8 below (the experimental-settings warning) is still untested in a client.
 
-Phase 3 limits to keep in mind: Hydra Forest uses vanilla dark forest trees for now, so custom tree species are still needed. City land in the Sorcerers' World is flat basin with no buildings yet. Cities belong to Phase 6. Hell has an empty mob table on purpose, because the spec bans reskinned zombies and Devils arrive in Phase 7.
+### Phase 4 design (original plan, superseded)
 
-### Phase 4 design (original plan, superseded in part)
-
-The seamless door backend replaced the `changeDimension` teleport plan below: doors are Immersive Portals portals between two physical door blocks, with `DoorLinks` as the registry. See `docs/portals/`. The frame, item and multiblock ideas below still apply to the Artificial Door and Devil Gate.
+The seamless door backend replaced the `changeDimension` teleport plan below: doors are Immersive Portals portals between two physical door blocks, with `DoorLinks` as the registry. See `docs/portals/`. The current plan for the remaining doors is `docs/portals/DOOR_TYPES_PLAN.md`; the list below is kept for history.
 
 
 - `PortalRecord`: UUID, type (`SMOKE_DOOR`, `ARTIFICIAL_DOOR`, `EN_FAMILY_DOOR`, `DEVIL_GATE`), owner or faction, source and destination `GlobalPos`, state, cost, expiry, access rules, linked return UUID, cooldown.
@@ -182,7 +178,7 @@ Do not claim something works without evidence. Separate verified, implemented an
 
 ## Contents of the rest of this file
 
-163 files follow. Generated JSON is last and can be rebuilt with `runData`. Binary files are not included: PNG textures rebuilt by `tools/make-textures.mjs`, screenshots in `docs/evidence/`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.
+208 files follow. Generated JSON is last and can be rebuilt with `runData`. Binary files are not included: PNG textures rebuilt by `tools/make-textures.mjs`, screenshots in `docs/evidence/`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.
 
 - `docs/IMPLEMENTATION_STATUS.md`
 - `docs/ROADMAP.md`
@@ -201,6 +197,7 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/main/java/com/dorohedoro/hole/datagen/ModLoot.java`
 - `src/main/java/com/dorohedoro/hole/datagen/ModModels.java`
 - `src/main/java/com/dorohedoro/hole/datagen/ModRecipes.java`
+- `src/main/java/com/dorohedoro/hole/datagen/RealmBiomeData.java`
 - `src/main/java/com/dorohedoro/hole/door/DimensionalDoorBlock.java`
 - `src/main/java/com/dorohedoro/hole/door/DimensionalDoorBlockEntity.java`
 - `src/main/java/com/dorohedoro/hole/door/DimensionalDoorEvent.java`
@@ -214,6 +211,7 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/main/java/com/dorohedoro/hole/door/DoorType.java`
 - `src/main/java/com/dorohedoro/hole/Dorohedoro.java`
 - `src/main/java/com/dorohedoro/hole/qa/HoleQa.java`
+- `src/main/java/com/dorohedoro/hole/qa/RealmQa.java`
 - `src/main/java/com/dorohedoro/hole/registry/ModBlocks.java`
 - `src/main/java/com/dorohedoro/hole/registry/ModDoors.java`
 - `src/main/java/com/dorohedoro/hole/registry/ModItems.java`
@@ -237,31 +235,39 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/main/java/com/dorohedoro/hole/worldgen/city/Style.java`
 - `src/main/java/com/dorohedoro/hole/worldgen/city/Superblock.java`
 - `src/main/java/com/dorohedoro/hole/worldgen/city/Tower.java`
+- `src/main/java/com/dorohedoro/hole/worldgen/HellBiomeSource.java`
 - `src/main/java/com/dorohedoro/hole/worldgen/HoleBiomes.java`
 - `src/main/java/com/dorohedoro/hole/worldgen/HoleBiomeSource.java`
 - `src/main/java/com/dorohedoro/hole/worldgen/HoleChunkGenerator.java`
+- `src/main/java/com/dorohedoro/hole/worldgen/OriginBasin.java`
+- `src/main/java/com/dorohedoro/hole/worldgen/RealmBiomes.java`
+- `src/main/java/com/dorohedoro/hole/worldgen/SorcererBiomeSource.java`
 - `src/main/java/com/dorohedoro/hole/worldgen/WorldGuard.java`
-- `docs/handoff/phase3-draft/src/main/java/com/dorohedoro/hole/datagen/RealmBiomeData.java`
-- `docs/handoff/phase3-draft/src/main/java/com/dorohedoro/hole/worldgen/HellBiomeSource.java`
-- `docs/handoff/phase3-draft/src/main/java/com/dorohedoro/hole/worldgen/RealmBiomes.java`
-- `docs/handoff/phase3-draft/src/main/java/com/dorohedoro/hole/worldgen/SorcererBiomeSource.java`
-- `docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension_type/hell.json`
-- `docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension_type/sorcerers_world.json`
-- `docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension/hell.json`
-- `docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension/sorcerers_world.json`
 - `tools/datagen-fml.toml`
 - `tools/door-qa-client.sh`
 - `tools/door-qa.sh`
 - `tools/make-handoff.mjs`
 - `tools/make-noise-settings.ps1`
-- `tools/make-realm-settings.ps1`
+- `tools/make-realm-settings.mjs`
 - `tools/make-textures.mjs`
 - `tools/qa-compare.mjs`
 - `tools/qa-world.sh`
+- `tools/realm-qa.sh`
 - `src/main/resources/assets/dorohedoro/blockstates/nether_door.json`
 - `src/main/resources/assets/dorohedoro/lang/en_us.json`
 - `src/main/resources/assets/dorohedoro/models/block/nether_door.json`
 - `src/main/resources/assets/minecraft/lang/en_us.json`
+- `src/main/resources/data/dorohedoro/dimension_type/hell.json`
+- `src/main/resources/data/dorohedoro/dimension_type/sorcerers_world.json`
+- `src/main/resources/data/dorohedoro/dimension/hell.json`
+- `src/main/resources/data/dorohedoro/dimension/sorcerers_world.json`
+- `src/main/resources/data/dorohedoro/worldgen/noise_settings/hell.json`
+- `src/main/resources/data/dorohedoro/worldgen/noise_settings/sorcerers_world.json`
+- `src/main/resources/data/dorohedoro/worldgen/noise/city_basin.json`
+- `src/main/resources/data/dorohedoro/worldgen/noise/hell_ground.json`
+- `src/main/resources/data/dorohedoro/worldgen/noise/hell_horns.json`
+- `src/main/resources/data/dorohedoro/worldgen/noise/hell_mesas.json`
+- `src/main/resources/data/dorohedoro/worldgen/noise/hell_regions.json`
 - `src/main/resources/data/minecraft/tags/worldgen/world_preset/extended.json`
 - `src/main/resources/data/minecraft/tags/worldgen/world_preset/normal.json`
 - `src/main/resources/data/minecraft/worldgen/world_preset/normal.json`
@@ -270,8 +276,10 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `docs/evidence/portals/server-report-fresh.json`
 - `docs/evidence/portals/server-report-restart.json`
 - `docs/evidence/qa-summary.txt`
+- `docs/evidence/realms/report-12345.json`
 - `docs/INSTALL_FOR_FRIENDS.md`
 - `docs/LORE_REFERENCE.md`
+- `docs/portals/DOOR_TYPES_PLAN.md`
 - `docs/portals/NETHER_DOOR.md`
 - `docs/portals/PORTAL_COLLISION.md`
 - `docs/portals/PORTAL_COMPATIBILITY.md`
@@ -296,10 +304,16 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `gradlew.bat`
 - `README.md`
 - `TEMPLATE_LICENSE.txt`
+- `src/generated/resources/assets/dorohedoro/blockstates/ash_soil.json`
+- `src/generated/resources/assets/dorohedoro/blockstates/hell_rock.json`
 - `src/generated/resources/assets/dorohedoro/blockstates/industrial_debris.json`
 - `src/generated/resources/assets/dorohedoro/blockstates/rusted_plating.json`
+- `src/generated/resources/assets/dorohedoro/models/block/ash_soil.json`
+- `src/generated/resources/assets/dorohedoro/models/block/hell_rock.json`
 - `src/generated/resources/assets/dorohedoro/models/block/industrial_debris.json`
 - `src/generated/resources/assets/dorohedoro/models/block/rusted_plating.json`
+- `src/generated/resources/assets/dorohedoro/models/item/ash_soil.json`
+- `src/generated/resources/assets/dorohedoro/models/item/hell_rock.json`
 - `src/generated/resources/assets/dorohedoro/models/item/industrial_debris.json`
 - `src/generated/resources/assets/dorohedoro/models/item/nether_door.json`
 - `src/generated/resources/assets/dorohedoro/models/item/rusted_plating.json`
@@ -308,6 +322,8 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/generated/resources/data/dorohedoro/advancement/recipes/misc/iron_ingot_from_scrap.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/misc/iron_nugget_from_smelting_scrap.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/transportation/nether_door.json`
+- `src/generated/resources/data/dorohedoro/loot_table/blocks/ash_soil.json`
+- `src/generated/resources/data/dorohedoro/loot_table/blocks/hell_rock.json`
 - `src/generated/resources/data/dorohedoro/loot_table/blocks/industrial_debris.json`
 - `src/generated/resources/data/dorohedoro/loot_table/blocks/nether_door.json`
 - `src/generated/resources/data/dorohedoro/loot_table/blocks/rusted_plating.json`
@@ -330,6 +346,10 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/generated/resources/data/dorohedoro/recipe/iron_nugget_from_smelting_scrap.json`
 - `src/generated/resources/data/dorohedoro/recipe/nether_door.json`
 - `src/generated/resources/data/dorohedoro/recipe/rusted_plating.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/hell_caverns.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/hell_horns.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/hell_soul_flats.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/hell_wastes.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_derelict.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_graveyard.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_industrial.json`
@@ -338,8 +358,29 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_residential.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_undercity.json`
 - `src/generated/resources/data/dorohedoro/worldgen/biome/hole_waterfront.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/sw_blight.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/sw_caves.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/sw_city_edge.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/sw_city.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/sw_farmland.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/sw_hydra_forest.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/sw_waters.json`
+- `src/generated/resources/data/dorohedoro/worldgen/biome/sw_woodland.json`
+- `src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_coal.json`
+- `src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_copper.json`
+- `src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_diamond.json`
+- `src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_gold.json`
+- `src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_iron.json`
+- `src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_redstone.json`
+- `src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_coal.json`
+- `src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_copper.json`
+- `src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_diamond.json`
+- `src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_gold.json`
+- `src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_iron.json`
+- `src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_redstone.json`
 - `src/generated/resources/data/minecraft/tags/block/dragon_immune.json`
 - `src/generated/resources/data/minecraft/tags/block/mineable/pickaxe.json`
+- `src/generated/resources/data/minecraft/tags/block/mineable/shovel.json`
 - `src/generated/resources/data/minecraft/tags/block/needs_diamond_tool.json`
 - `src/generated/resources/data/minecraft/tags/block/wither_immune.json`
 - `src/generated/resources/data/minecraft/tags/worldgen/biome/has_structure/mineshaft.json`
@@ -375,11 +416,12 @@ Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, 
 | Strongholds, mineshafts, trial chambers | `implemented` | Biome tags only. Not located |
 | Headless QA harness | `server_verified` | |
 | GameTests | `planned` | None exist |
-| Sorcerers' World, Hell | `planned` | Draft in `docs/handoff/phase3-draft/`, never compiled |
-| Dimensional door backend (Immersive Portals 6.0.7, required dependency) | `server_verified`, `client_verified` | `docs/portals/`. One backend shared by all door types |
+| Sorcerers' World (8 biomes, dry, natural terrain with flat city basins, land at the origin) | `server_verified` | Realm survey 16/16 on seed 12345. Not seen in a client. No cities or custom trees yet |
+| Hell (4 biomes, ash wastes, curved horns, caverns, ore in Hell Rock, no water or Nether blocks) | `server_verified` | Same survey. Not seen in a client. No mobs yet, by design |
+| Dimensional door backend (Immersive Portals 6.0.7, required dependency) | `server_verified`, `client_verified` | `docs/portals/`. Being generalised for frame gates, async attune and warm portals: **in progress, see `docs/portals/DOOR_TYPES_PLAN.md`** |
 | Nether Door (craft, attune with flint and steel, open, walk through, close, lock, break) | `server_verified`, `client_verified` | 72/72 server checks. Client: live Nether in the doorway, walked both ways with no screen and a 0.06-block eye step. Recipe pending owner approval. First open briefly shows a blank doorway. First attune stalls the server about 1 s |
 | Door multiplayer (3 real clients), shaders, Create | `planned` | Not run. See `docs/portals/PORTAL_QA_REPORT.md` |
-| Smoke Door, Artificial Door, En Family Door, Devil Gate | `planned` | Defined in `DoorType`. Need Sorcerers' World and Hell |
+| Smoke Door, Artificial Door, En Family Door, Devil Gate | `planned`, **in progress** | Dimensions now exist. Plan and current state: `docs/portals/DOOR_TYPES_PLAN.md` |
 | Sorcerers, smoke, magic, masks | `planned` | `docs/spec/MAGIC_SYSTEM_DIRECTIVE.md` |
 | NPCs, factions, trading beyond vanilla villagers | `planned` | |
 | FTB Quests | `planned`, on hold | Owner asked not to start |
@@ -397,8 +439,8 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 | --- | --- | --- |
 | 1 | Project audit | Done, see `docs/PROJECT_AUDIT.md` |
 | 2 | Hole sandbox foundation | In progress |
-| 3 | Sorcerers' World and Hell generation | Planned |
-| 4 | Portals: Smoke Door, Artificial Door, En Family Door, Devil Gate | Planned |
+| 3 | Sorcerers' World and Hell generation | Terrain and biomes `server_verified` (2026-12-04). Cities, custom trees and structures belong to Phase 6 |
+| 4 | Portals: Smoke Door, Artificial Door, En Family Door, Devil Gate | **In progress.** Nether Door done. Plan: `docs/portals/DOOR_TYPES_PLAN.md` |
 | 5 | Resources, crafting, wood sources, gyoza | Planned |
 | 6 | Structures, NPCs, trading, environment | Planned |
 | 7 | Combat, magic, masks, hostile sorcerers | Planned |
@@ -507,6 +549,21 @@ Next step: make `HoleQa` write a per-column hash of y≥64 for every chunk on ea
 Bug found by this test: vanilla ore features replaced `tuff` in road surfaces, putting `deepslate_coal_ore` in the streets. Fixed by removing every feature-replaceable block from city palettes. QA now enforces this.
 
 Below the city, whole-chunk hashes differ. A block-level diff of one chunk showed vanilla decoration overlapping across chunk borders (moss, cave vines, clay in lush caves, and an `ore_gravel` and `ore_dirt` overlap), which depends on generation order. Vanilla worlds have the same property.
+
+## Sorcerers' World and Hell (2026-12-04)
+
+Command: `tools/realm-qa.sh 12345 3`, a real dedicated server in the cloud container (Linux, Java 21), code at commit `2e7b829`. `RealmQa` generates a 7 by 7 chunk square at each realm's origin and 8 small sites on a 1,600-block grid, samples every 4th column of the live surface, then checks the spec's rules. Raw report: `docs/evidence/realms/report-12345.json`.
+
+**16 of 16 checks passed.**
+
+| Realm, area | Chunks | ms per chunk | Surface y | Land share | Surface biomes |
+| --- | --- | --- | --- | --- | --- |
+| Sorcerers' World, origin | 49 | 84.8 | 62 to 71 | 1.00 | sw_city |
+| Sorcerers' World, far sites | 72 | 142.3 | 18 to 126 | 0.93 | sw_woodland, sw_city, sw_city_edge, sw_hydra_forest, sw_caves |
+| Hell, origin | 49 | 35.0 | 65 to 100 | 1.00 | hell_soul_flats |
+| Hell, far sites | 72 | 53.8 | 65 to 250 | 0.96 | hell_horns, hell_soul_flats, hell_wastes |
+
+Checks: both realms load; the Sorcerers' World has no precipitating biome, at least 3 surface biomes, trees, stone and ore underground, no Hole or Hell blocks, land at the origin and mostly land overall; Hell's surface is Ash Soil and Hell Rock, with no water, no netherrack or soul sand, no trees, ore in Hell Rock, an open sky and at least 2 surface biomes. ms per chunk is wall clock on a blocking load in this container, not tick time. Only one seed has been surveyed, and neither realm has been looked at in a client.
 
 ## Dimensional doors (2026-12-03)
 
@@ -886,6 +943,7 @@ neoForge {
             gameDirectory = project.file(project.findProperty('qa_dir') ?: 'runs/doorqa/manual')
             programArgument '--nogui'
             systemProperty 'dorohedoro.doorqa', project.findProperty('doorqa_phase') ?: 'fresh'
+            if (project.hasProperty('realmqa')) { systemProperty 'dorohedoro.realmqa', project.findProperty('realmqa') }
             systemProperty 'java.awt.headless', 'true'
         }
 
@@ -1526,6 +1584,7 @@ import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.registry.ModBlocks;
 import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.worldgen.HoleBiomes;
+import com.dorohedoro.hole.worldgen.RealmBiomes;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
@@ -1552,7 +1611,13 @@ public final class ModDataGen {
     public static void gather(GatherDataEvent event) {
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
-        RegistrySetBuilder registries = new RegistrySetBuilder().add(Registries.BIOME, HoleBiomeData::bootstrap);
+        RegistrySetBuilder registries = new RegistrySetBuilder()
+                .add(Registries.CONFIGURED_FEATURE, RealmBiomeData::configuredFeatures)
+                .add(Registries.PLACED_FEATURE, RealmBiomeData::placedFeatures)
+                .add(Registries.BIOME, context -> {
+                    HoleBiomeData.bootstrap(context);
+                    RealmBiomeData.biomes(context);
+                });
         DatapackBuiltinEntriesProvider entries =
                 new DatapackBuiltinEntriesProvider(output, event.getLookupProvider(), registries, Set.of(Dorohedoro.MOD_ID));
         generator.addProvider(event.includeServer(), entries);
@@ -1572,7 +1637,8 @@ public final class ModDataGen {
 
         @Override
         protected void addTags(HolderLookup.Provider provider) {
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get(), ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get(), ModBlocks.HELL_ROCK.get(), ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.MINEABLE_WITH_SHOVEL).add(ModBlocks.ASH_SOIL.get());
             tag(BlockTags.NEEDS_DIAMOND_TOOL).add(ModDoors.NETHER_DOOR.get());
             // Endermen, withers and dragons treat it like obsidian.
             tag(BlockTags.WITHER_IMMUNE).add(ModDoors.NETHER_DOOR.get());
@@ -1595,6 +1661,9 @@ public final class ModDataGen {
             tag(BiomeTags.HAS_MINESHAFT).add(HoleBiomes.RESIDENTIAL, HoleBiomes.MARKET, HoleBiomes.INDUSTRIAL, HoleBiomes.WATERFRONT,
                     HoleBiomes.DERELICT, HoleBiomes.GRAVEYARD, HoleBiomes.OUTSKIRTS, HoleBiomes.UNDERCITY);
             tag(BiomeTags.HAS_TRIAL_CHAMBERS).add(HoleBiomes.UNDERCITY);
+            // The Sorcerers' World keeps mineshafts in its countryside, so its deep caves are worth exploring too.
+            tag(BiomeTags.HAS_MINESHAFT).add(RealmBiomes.SW_FARMLAND, RealmBiomes.SW_WOODLAND, RealmBiomes.SW_HYDRA_FOREST, RealmBiomes.SW_BLIGHT,
+                    RealmBiomes.SW_CITY_EDGE);
         }
     }
 }
@@ -1667,6 +1736,8 @@ final class ModLoot {
         @Override
         protected void generate() {
             dropSelf(ModBlocks.RUSTED_PLATING.get());
+            dropSelf(ModBlocks.HELL_ROCK.get());
+            dropSelf(ModBlocks.ASH_SOIL.get());
             // A crafted Nether Door drops from its lower half. Exit doors made by pairing drop nothing, so linking never duplicates one.
             add(ModDoors.NETHER_DOOR.get(), LootTable.lootTable().withPool(LootPool.lootPool()
                     .add(LootItem.lootTableItem(ModDoors.NETHER_DOOR_ITEM.get()))
@@ -1787,6 +1858,8 @@ final class ModModels {
         protected void registerStatesAndModels() {
             simpleBlockWithItem(ModBlocks.INDUSTRIAL_DEBRIS.get(), cubeAll(ModBlocks.INDUSTRIAL_DEBRIS.get()));
             simpleBlockWithItem(ModBlocks.RUSTED_PLATING.get(), cubeAll(ModBlocks.RUSTED_PLATING.get()));
+            simpleBlockWithItem(ModBlocks.HELL_ROCK.get(), cubeAll(ModBlocks.HELL_ROCK.get()));
+            simpleBlockWithItem(ModBlocks.ASH_SOIL.get(), cubeAll(ModBlocks.ASH_SOIL.get()));
         }
     }
 
@@ -1860,6 +1933,285 @@ final class ModRecipes extends RecipeProvider {
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, path);
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/datagen/RealmBiomeData.java
+
+```java
+package com.dorohedoro.hole.datagen;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.worldgen.RealmBiomes;
+import java.util.List;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BiomeDefaultFeatures;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.data.worldgen.features.FeatureUtils;
+import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
+import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.data.worldgen.placement.VegetationPlacements;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.biome.AmbientMoodSettings;
+import net.minecraft.world.level.biome.AmbientParticleSettings;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeGenerationSettings;
+import net.minecraft.world.level.biome.BiomeSpecialEffects;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
+import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.placement.BiomeFilter;
+import net.minecraft.world.level.levelgen.placement.CountPlacement;
+import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
+import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
+
+/**
+ * Biomes and ores of the Sorcerers' World and Hell. No Sorcerers' World biome has precipitation: weather is shared
+ * between dimensions in vanilla, so the biome flag is the only thing that keeps that world dry during a Hole storm.
+ */
+final class RealmBiomeData {
+    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_COAL_C = configured("hell_ore_coal");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_IRON_C = configured("hell_ore_iron");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_COPPER_C = configured("hell_ore_copper");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_GOLD_C = configured("hell_ore_gold");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_REDSTONE_C = configured("hell_ore_redstone");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_DIAMOND_C = configured("hell_ore_diamond");
+
+    private static final ResourceKey<PlacedFeature> HELL_COAL = placed("hell_ore_coal");
+    private static final ResourceKey<PlacedFeature> HELL_IRON = placed("hell_ore_iron");
+    private static final ResourceKey<PlacedFeature> HELL_COPPER = placed("hell_ore_copper");
+    private static final ResourceKey<PlacedFeature> HELL_GOLD = placed("hell_ore_gold");
+    private static final ResourceKey<PlacedFeature> HELL_REDSTONE = placed("hell_ore_redstone");
+    private static final ResourceKey<PlacedFeature> HELL_DIAMOND = placed("hell_ore_diamond");
+
+    private RealmBiomeData() {}
+
+    private static ResourceKey<ConfiguredFeature<?, ?>> configured(String name) {
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, name));
+    }
+
+    private static ResourceKey<PlacedFeature> placed(String name) {
+        return ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, name));
+    }
+
+    /** Vanilla ores do not replace hell rock, so Hell declares its own veins. Mining stays worthwhile in every realm. */
+    static void configuredFeatures(BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        ore(context, HELL_COAL_C, Blocks.DEEPSLATE_COAL_ORE, 14);
+        ore(context, HELL_IRON_C, Blocks.DEEPSLATE_IRON_ORE, 9);
+        ore(context, HELL_COPPER_C, Blocks.DEEPSLATE_COPPER_ORE, 10);
+        ore(context, HELL_GOLD_C, Blocks.DEEPSLATE_GOLD_ORE, 9);
+        ore(context, HELL_REDSTONE_C, Blocks.DEEPSLATE_REDSTONE_ORE, 8);
+        ore(context, HELL_DIAMOND_C, Blocks.DEEPSLATE_DIAMOND_ORE, 7);
+    }
+
+    private static void ore(BootstrapContext<ConfiguredFeature<?, ?>> context, ResourceKey<ConfiguredFeature<?, ?>> key, Block ore, int size) {
+        FeatureUtils.register(context, key, Feature.ORE, new OreConfiguration(
+                List.of(OreConfiguration.target(new BlockMatchTest(ModBlocks.HELL_ROCK.get()), ore.defaultBlockState())), size));
+    }
+
+    static void placedFeatures(BootstrapContext<PlacedFeature> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> features = context.lookup(Registries.CONFIGURED_FEATURE);
+        vein(context, features, HELL_COAL, HELL_COAL_C, 24, -40, 200);
+        vein(context, features, HELL_IRON, HELL_IRON_C, 16, -50, 120);
+        vein(context, features, HELL_COPPER, HELL_COPPER_C, 12, -40, 120);
+        vein(context, features, HELL_GOLD, HELL_GOLD_C, 8, -60, 70);
+        vein(context, features, HELL_REDSTONE, HELL_REDSTONE_C, 8, -60, 40);
+        vein(context, features, HELL_DIAMOND, HELL_DIAMOND_C, 5, -60, 24);
+    }
+
+    private static void vein(BootstrapContext<PlacedFeature> context, HolderGetter<ConfiguredFeature<?, ?>> features,
+                             ResourceKey<PlacedFeature> key, ResourceKey<ConfiguredFeature<?, ?>> configured, int count, int minY, int maxY) {
+        PlacementUtils.register(context, key, features.getOrThrow(configured), List.of(
+                CountPlacement.of(count), InSquarePlacement.spread(),
+                HeightRangePlacement.uniform(VerticalAnchor.absolute(minY), VerticalAnchor.absolute(maxY)), BiomeFilter.biome()));
+    }
+
+    static void biomes(BootstrapContext<Biome> context) {
+        sorcerers(context);
+        hell(context);
+    }
+
+    private record Air(int fog, int sky, int water, int waterFog, int grass, int foliage) {}
+
+    private static final Air OPEN_SKY = new Air(0xB9C6C4, 0x8FB4C4, 0x3F76E4, 0x050533, 0x7DA24E, 0x5F8F3E);
+    private static final Air CITY_AIR = new Air(0xA9A7A0, 0x8D9CA6, 0x3F6D9E, 0x050533, 0x76924E, 0x5C7E3C);
+    private static final Air DEEP_WOOD = new Air(0x7D9184, 0x6E8E86, 0x3D6A6E, 0x06242A, 0x3E6B38, 0x2F5A2D);
+    private static final Air BLIGHT_AIR = new Air(0x9C8E8E, 0x8A7F86, 0x5A5A6E, 0x1B1420, 0x7A6E56, 0x6C5F4C);
+
+    private static void sorcerers(BootstrapContext<Biome> context) {
+        context.register(RealmBiomes.SW_CITY, sorcererBiome(CITY_AIR, sorcererSpawns(false), city(context)));
+        context.register(RealmBiomes.SW_CITY_EDGE, sorcererBiome(CITY_AIR, sorcererSpawns(true), countryside(context)));
+        context.register(RealmBiomes.SW_FARMLAND, sorcererBiome(OPEN_SKY, sorcererSpawns(true), countryside(context)));
+        context.register(RealmBiomes.SW_WOODLAND, sorcererBiome(OPEN_SKY, sorcererSpawns(true), woodland(context)));
+        context.register(RealmBiomes.SW_HYDRA_FOREST, sorcererBiome(DEEP_WOOD, sorcererSpawns(true), hydraForest(context)));
+        context.register(RealmBiomes.SW_BLIGHT, sorcererBiome(BLIGHT_AIR, sorcererSpawns(false), blight(context)));
+
+        MobSpawnSettings.Builder waterLife = new MobSpawnSettings.Builder();
+        waterLife.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 4, 1, 2));
+        waterLife.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.COD, 12, 3, 5));
+        waterLife.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.SALMON, 8, 2, 4));
+        context.register(RealmBiomes.SW_WATERS, sorcererBiome(OPEN_SKY, waterLife, waters(context)));
+
+        // Only the deep underground keeps vanilla's hostile cave life. Its drops stay reachable for anyone living here.
+        MobSpawnSettings.Builder caveLife = new MobSpawnSettings.Builder();
+        BiomeDefaultFeatures.caveSpawns(caveLife);
+        caveLife.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SKELETON, 60, 2, 3));
+        caveLife.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SPIDER, 60, 1, 3));
+        caveLife.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.CREEPER, 20, 1, 2));
+        caveLife.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 40, 2, 3));
+        context.register(RealmBiomes.SW_CAVES, sorcererBiome(OPEN_SKY, caveLife, countryside(context)));
+    }
+
+    private static MobSpawnSettings.Builder sorcererSpawns(boolean farmAnimals) {
+        MobSpawnSettings.Builder spawns = new MobSpawnSettings.Builder();
+        if (farmAnimals) {
+            BiomeDefaultFeatures.farmAnimals(spawns);
+            spawns.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 4, 2, 4));
+        }
+        return spawns;
+    }
+
+    private static Biome sorcererBiome(Air air, MobSpawnSettings.Builder spawns, BiomeGenerationSettings.Builder generation) {
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(false)
+                .temperature(0.8F)
+                .downfall(0.4F)
+                .specialEffects(new BiomeSpecialEffects.Builder()
+                        .fogColor(air.fog).skyColor(air.sky).waterColor(air.water).waterFogColor(air.waterFog)
+                        .grassColorOverride(air.grass).foliageColorOverride(air.foliage)
+                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build())
+                .mobSpawnSettings(spawns.build())
+                .generationSettings(generation.build())
+                .build();
+    }
+
+    /** The vanilla feature order every Sorcerers' World biome shares, which is what keeps the feature sorter happy. */
+    private static BiomeGenerationSettings.Builder base(BootstrapContext<Biome> context) {
+        HolderGetter<PlacedFeature> features = context.lookup(Registries.PLACED_FEATURE);
+        HolderGetter<ConfiguredWorldCarver<?>> carvers = context.lookup(Registries.CONFIGURED_CARVER);
+        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(features, carvers);
+        BiomeDefaultFeatures.addDefaultCarversAndLakes(generation);
+        BiomeDefaultFeatures.addDefaultCrystalFormations(generation);
+        BiomeDefaultFeatures.addDefaultMonsterRoom(generation);
+        BiomeDefaultFeatures.addDefaultUndergroundVariety(generation);
+        BiomeDefaultFeatures.addDefaultSprings(generation);
+        BiomeDefaultFeatures.addSurfaceFreezing(generation);
+        return generation;
+    }
+
+    private static void minerals(BiomeGenerationSettings.Builder generation) {
+        BiomeDefaultFeatures.addDefaultOres(generation);
+        BiomeDefaultFeatures.addDefaultSoftDisks(generation);
+    }
+
+    private static BiomeGenerationSettings.Builder city(BootstrapContext<Biome> context) {
+        BiomeGenerationSettings.Builder generation = base(context);
+        minerals(generation);
+        return generation;
+    }
+
+    private static BiomeGenerationSettings.Builder countryside(BootstrapContext<Biome> context) {
+        BiomeGenerationSettings.Builder generation = base(context);
+        minerals(generation);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.TREES_PLAINS);
+        BiomeDefaultFeatures.addDefaultFlowers(generation);
+        BiomeDefaultFeatures.addForestGrass(generation);
+        BiomeDefaultFeatures.addDefaultMushrooms(generation);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(generation);
+        return generation;
+    }
+
+    private static BiomeGenerationSettings.Builder woodland(BootstrapContext<Biome> context) {
+        BiomeGenerationSettings.Builder generation = base(context);
+        minerals(generation);
+        BiomeDefaultFeatures.addOtherBirchTrees(generation);
+        BiomeDefaultFeatures.addDefaultFlowers(generation);
+        BiomeDefaultFeatures.addForestGrass(generation);
+        BiomeDefaultFeatures.addDefaultMushrooms(generation);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(generation);
+        return generation;
+    }
+
+    private static BiomeGenerationSettings.Builder hydraForest(BootstrapContext<Biome> context) {
+        BiomeGenerationSettings.Builder generation = base(context);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.DARK_FOREST_VEGETATION);
+        minerals(generation);
+        BiomeDefaultFeatures.addDefaultFlowers(generation);
+        BiomeDefaultFeatures.addForestGrass(generation);
+        BiomeDefaultFeatures.addDefaultMushrooms(generation);
+        BiomeDefaultFeatures.addDefaultExtraVegetation(generation);
+        return generation;
+    }
+
+    private static BiomeGenerationSettings.Builder blight(BootstrapContext<Biome> context) {
+        BiomeGenerationSettings.Builder generation = base(context);
+        minerals(generation);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.MUSHROOM_ISLAND_VEGETATION);
+        BiomeDefaultFeatures.addDefaultMushrooms(generation);
+        return generation;
+    }
+
+    private static BiomeGenerationSettings.Builder waters(BootstrapContext<Biome> context) {
+        BiomeGenerationSettings.Builder generation = base(context);
+        minerals(generation);
+        return generation;
+    }
+
+    private static final Air ASH = new Air(0x3A3532, 0x1C1816, 0x2E2A2A, 0x0E0C0C, 0x4A4438, 0x3E382E);
+    private static final Air HORN_AIR = new Air(0x4A2E2A, 0x241210, 0x2E2A2A, 0x0E0C0C, 0x4A4438, 0x3E382E);
+    private static final Air SOUL_AIR = new Air(0x2E3A40, 0x141C20, 0x2E3A40, 0x0E1416, 0x3A4A48, 0x2E3E3C);
+    private static final Air BLACK_AIR = new Air(0x161413, 0x0C0A0A, 0x1E1C1C, 0x080707, 0x2E2A26, 0x26221E);
+
+    private static void hell(BootstrapContext<Biome> context) {
+        context.register(RealmBiomes.HELL_WASTES, hellBiome(ASH, 0.004F, hellGeneration(context)));
+        context.register(RealmBiomes.HELL_HORNS, hellBiome(HORN_AIR, 0.002F, hellGeneration(context)));
+        context.register(RealmBiomes.HELL_SOUL_FLATS, hellBiome(SOUL_AIR, 0.006F, hellGeneration(context)));
+        context.register(RealmBiomes.HELL_CAVERNS, hellBiome(BLACK_AIR, 0.0F, hellGeneration(context)));
+    }
+
+    private static Biome hellBiome(Air air, float ash, BiomeGenerationSettings.Builder generation) {
+        BiomeSpecialEffects.Builder effects = new BiomeSpecialEffects.Builder()
+                .fogColor(air.fog).skyColor(air.sky).waterColor(air.water).waterFogColor(air.waterFog)
+                .grassColorOverride(air.grass).foliageColorOverride(air.foliage)
+                .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS);
+        if (ash > 0.0F) {
+            effects.ambientParticle(new AmbientParticleSettings(ParticleTypes.WHITE_ASH, ash));
+        }
+        // Devils replace this empty table in Phase 7. Reskinned vanilla undead are ruled out by the spec.
+        return new Biome.BiomeBuilder()
+                .hasPrecipitation(false)
+                .temperature(1.2F)
+                .downfall(0.0F)
+                .specialEffects(effects.build())
+                .mobSpawnSettings(new MobSpawnSettings.Builder().build())
+                .generationSettings(generation.build())
+                .build();
+    }
+
+    private static BiomeGenerationSettings.Builder hellGeneration(BootstrapContext<Biome> context) {
+        HolderGetter<PlacedFeature> features = context.lookup(Registries.PLACED_FEATURE);
+        HolderGetter<ConfiguredWorldCarver<?>> carvers = context.lookup(Registries.CONFIGURED_CARVER);
+        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(features, carvers);
+        for (ResourceKey<PlacedFeature> vein : List.of(HELL_COAL, HELL_IRON, HELL_COPPER, HELL_GOLD, HELL_REDSTONE, HELL_DIAMOND)) {
+            generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, vein);
+        }
+        generation.addFeature(GenerationStep.Decoration.FLUID_SPRINGS, MiscOverworldPlacements.SPRING_LAVA);
+        return generation;
     }
 }
 ```
@@ -3306,7 +3658,7 @@ public final class DoorQa {
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         String phase = System.getProperty(PROPERTY, "");
-        if (phase.isEmpty()) {
+        if (phase.isEmpty() || phase.equals("none")) {
             return;
         }
         script = new Script(event.getServer(), phase);
@@ -4750,6 +5102,250 @@ public final class HoleQa {
 }
 ```
 
+## FILE: src/main/java/com/dorohedoro/hole/qa/RealmQa.java
+
+```java
+package com.dorohedoro.hole.qa;
+
+import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.worldgen.RealmBiomes;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.TreeMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+
+/**
+ * Headless check of the Sorcerers' World and Hell on a real dedicated server. Runs only with
+ * {@code -Ddorohedoro.realmqa=<radius in chunks>}. For each realm it generates two square regions (around the origin and
+ * far out), then records biomes, surface heights and a block census of the surface and underground, checks the rules the
+ * spec sets (the Sorcerers' World is dry; Hell has no water, no Nether blocks and real ore), writes
+ * {@code realmqa/report.json} and stops the server.
+ */
+@EventBusSubscriber(modid = Dorohedoro.MOD_ID)
+public final class RealmQa {
+    private static final String PROPERTY = "dorohedoro.realmqa";
+
+    private RealmQa() {}
+
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event) {
+        String radius = System.getProperty(PROPERTY, "");
+        if (radius.isEmpty()) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        JsonObject report = new JsonObject();
+        JsonArray checks = new JsonArray();
+        int[] failures = {0};
+        int r = Integer.parseInt(radius);
+        try {
+            for (ResourceKey<Level> key : new ResourceKey[]{RealmBiomes.SORCERERS_WORLD, RealmBiomes.HELL}) {
+                ServerLevel level = server.getLevel(key);
+                check(checks, failures, key.location() + " is loaded", level != null, "");
+                if (level == null) {
+                    continue;
+                }
+                JsonObject realm = new JsonObject();
+                Survey near = survey(level, 0, 0, r);
+                // Nine small sites on a 1,600-block grid, for the overall land and biome mix.
+                Survey far = new Survey();
+                for (int gx = -1; gx <= 1; gx++) {
+                    for (int gz = -1; gz <= 1; gz++) {
+                        if (gx != 0 || gz != 0) {
+                            far = far.plus(survey(level, gx * 1600 + 37, gz * 1600 - 91, 1));
+                        }
+                    }
+                }
+                realm.add("origin", near.json());
+                realm.add("far", far.json());
+                report.add(key.location().getPath(), realm);
+                if (key == RealmBiomes.SORCERERS_WORLD) {
+                    sorcerersChecks(checks, failures, near, far);
+                } else {
+                    hellChecks(checks, failures, near, far);
+                }
+            }
+        } catch (Exception e) {
+            Dorohedoro.LOGGER.error("Realm QA failed", e);
+            check(checks, failures, "survey ran without an exception", false, e.toString());
+        }
+        report.addProperty("failures", failures[0]);
+        report.addProperty("checks_total", checks.size());
+        report.add("checks", checks);
+        try {
+            Path dir = server.getServerDirectory().resolve("realmqa");
+            Files.createDirectories(dir);
+            Files.writeString(dir.resolve("report.json"), new GsonBuilder().setPrettyPrinting().create().toJson(report));
+        } catch (Exception e) {
+            Dorohedoro.LOGGER.error("Could not write realm QA report", e);
+        }
+        Dorohedoro.LOGGER.info("REALMQA done: {} of {} checks failed", failures[0], checks.size());
+        server.halt(false);
+    }
+
+    private static void sorcerersChecks(JsonArray checks, int[] failures, Survey near, Survey far) {
+        Survey both = near.plus(far);
+        check(checks, failures, "Sorcerers' World: no biome has precipitation", both.wetBiomes.isEmpty(), both.wetBiomes.toString());
+        check(checks, failures, "Sorcerers' World: at least 3 surface biomes", both.surfaceBiomes.size() >= 3, both.surfaceBiomes.keySet().toString());
+        check(checks, failures, "Sorcerers' World: has trees (logs or leaves on top)", both.count(both.surface, "_log") + both.count(both.surface, "leaves") > 0, "");
+        check(checks, failures, "Sorcerers' World: has stone and ore underground", both.count(both.underground, "stone") > 0 && both.count(both.underground, "_ore") > 0, "");
+        check(checks, failures, "Sorcerers' World: no Hole or Hell blocks", both.count(both.surface, "dorohedoro:hell") == 0, "");
+        check(checks, failures, "Sorcerers' World: the origin is land (doors from the Hole's spawn arrive here)", near.landShare() > 0.9,
+                String.format("%.2f land, biomes %s", near.landShare(), near.surfaceBiomes.keySet()));
+        check(checks, failures, "Sorcerers' World: surface is mostly land between y=50 and y=160",
+                both.landShare() > 0.6, String.format("%.2f land, heights %d..%d", both.landShare(), both.minY, both.maxY));
+    }
+
+    private static void hellChecks(JsonArray checks, int[] failures, Survey near, Survey far) {
+        Survey both = near.plus(far);
+        check(checks, failures, "Hell: surface is ash soil and hell rock", both.count(both.surface, "dorohedoro:ash_soil") + both.count(both.surface, "dorohedoro:hell_rock") > both.columns * 0.8,
+                both.top(both.surface));
+        check(checks, failures, "Hell: no water anywhere sampled", both.count(both.surface, "water") == 0 && both.count(both.underground, "water") == 0, "");
+        check(checks, failures, "Hell: no Nether blocks (not a Nether reskin)",
+                both.count(both.surface, "netherrack") + both.count(both.underground, "netherrack") + both.count(both.surface, "soul_sand") == 0, "");
+        check(checks, failures, "Hell: no trees", both.count(both.surface, "_log") + both.count(both.surface, "leaves") == 0, "");
+        check(checks, failures, "Hell: has ore in hell rock", both.count(both.underground, "_ore") > 0, both.top(both.underground));
+        check(checks, failures, "Hell: open sky (no ceiling): surface below the build top", both.maxY < 300, "max " + both.maxY);
+        check(checks, failures, "Hell: at least 2 surface biomes", both.surfaceBiomes.size() >= 2, both.surfaceBiomes.keySet().toString());
+    }
+
+    private static void check(JsonArray checks, int[] failures, String name, boolean passed, String detail) {
+        JsonObject c = new JsonObject();
+        c.addProperty("name", name);
+        c.addProperty("passed", passed);
+        c.addProperty("detail", detail);
+        checks.add(c);
+        if (!passed) {
+            failures[0]++;
+        }
+        Dorohedoro.LOGGER.info("REALMQA {} {} {}", passed ? "PASS" : "FAIL", name, detail);
+    }
+
+    /** Samples every 4th column of a square of chunks. */
+    private static Survey survey(ServerLevel level, int centreX, int centreZ, int radius) {
+        Survey s = new Survey();
+        long started = System.nanoTime();
+        int cx = centreX >> 4, cz = centreZ >> 4;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                ChunkAccess chunk = level.getChunk(cx + dx, cz + dz);
+                s.chunks++;
+                for (int x = 0; x < 16; x += 4) {
+                    for (int z = 0; z < 16; z += 4) {
+                        int wx = chunk.getPos().getMinBlockX() + x, wz = chunk.getPos().getMinBlockZ() + z;
+                        // The live surface after decoration, so trees and placed features count.
+                        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, chunk.getPos().getMinBlockX() + x, chunk.getPos().getMinBlockZ() + z) - 1;
+                        BlockPos surfacePos = new BlockPos(wx, top, wz);
+                        BlockState surface = level.getBlockState(surfacePos);
+                        s.columns++;
+                        s.minY = Math.min(s.minY, top);
+                        s.maxY = Math.max(s.maxY, top);
+                        if (top >= 50 && top <= 160 && !surface.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                            s.land++;
+                        }
+                        s.add(s.surface, surface);
+                        Holder<Biome> biome = level.getBiome(surfacePos.above());
+                        String biomeId = biome.unwrapKey().map(k -> k.location().toString()).orElse("?");
+                        s.surfaceBiomes.merge(biomeId, 1, Integer::sum);
+                        if (biome.value().getPrecipitationAt(surfacePos.above()) != Biome.Precipitation.NONE) {
+                            s.wetBiomes.merge(biomeId, 1, Integer::sum);
+                        }
+                        for (int y = level.getMinBuildHeight() + 6; y < Math.min(top, 60); y += 3) {
+                            s.add(s.underground, level.getBlockState(new BlockPos(wx, y, wz)));
+                        }
+                    }
+                }
+            }
+        }
+        s.millisPerChunk = (System.nanoTime() - started) / 1.0e6 / s.chunks;
+        return s;
+    }
+
+    private static final class Survey {
+        int chunks;
+        int columns;
+        int land;
+        int minY = Integer.MAX_VALUE;
+        int maxY = Integer.MIN_VALUE;
+        double millisPerChunk;
+        final Map<String, Integer> surface = new TreeMap<>();
+        final Map<String, Integer> underground = new TreeMap<>();
+        final Map<String, Integer> surfaceBiomes = new TreeMap<>();
+        final Map<String, Integer> wetBiomes = new TreeMap<>();
+
+        void add(Map<String, Integer> census, BlockState state) {
+            if (!state.is(Blocks.AIR) && !state.is(Blocks.CAVE_AIR)) {
+                census.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), 1, Integer::sum);
+            }
+        }
+
+        int count(Map<String, Integer> census, String fragment) {
+            return census.entrySet().stream().filter(e -> e.getKey().contains(fragment)).mapToInt(Map.Entry::getValue).sum();
+        }
+
+        double landShare() {
+            return columns == 0 ? 0 : land / (double) columns;
+        }
+
+        String top(Map<String, Integer> census) {
+            return census.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(6)
+                    .map(e -> e.getKey() + "=" + e.getValue()).toList().toString();
+        }
+
+        Survey plus(Survey o) {
+            Survey s = new Survey();
+            s.chunks = chunks + o.chunks;
+            s.millisPerChunk = s.chunks == 0 ? 0 : (millisPerChunk * chunks + o.millisPerChunk * o.chunks) / s.chunks;
+            s.columns = columns + o.columns;
+            s.land = land + o.land;
+            s.minY = Math.min(minY, o.minY);
+            s.maxY = Math.max(maxY, o.maxY);
+            for (Survey from : new Survey[]{this, o}) {
+                from.surface.forEach((k, v) -> s.surface.merge(k, v, Integer::sum));
+                from.underground.forEach((k, v) -> s.underground.merge(k, v, Integer::sum));
+                from.surfaceBiomes.forEach((k, v) -> s.surfaceBiomes.merge(k, v, Integer::sum));
+                from.wetBiomes.forEach((k, v) -> s.wetBiomes.merge(k, v, Integer::sum));
+            }
+            return s;
+        }
+
+        JsonObject json() {
+            JsonObject o = new JsonObject();
+            o.addProperty("chunks", chunks);
+            o.addProperty("ms_per_chunk", Math.round(millisPerChunk * 10) / 10.0);
+            o.addProperty("surface_min_y", minY);
+            o.addProperty("surface_max_y", maxY);
+            o.addProperty("land_share", Math.round(landShare() * 100) / 100.0);
+            o.addProperty("surface_blocks", top(surface));
+            o.addProperty("underground_blocks", top(underground));
+            JsonObject biomes = new JsonObject();
+            surfaceBiomes.forEach(biomes::addProperty);
+            o.add("surface_biomes", biomes);
+            return o;
+        }
+    }
+}
+```
+
 ## FILE: src/main/java/com/dorohedoro/hole/registry/ModBlocks.java
 
 ```java
@@ -4778,6 +5374,14 @@ public final class ModBlocks {
     /** Corroded wall sheet used across the industrial districts. Weathered copper does not scavenge into anything useful. */
     public static final DeferredBlock<Block> RUSTED_PLATING = register("rusted_plating", () -> new Block(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F, 5.0F).sound(SoundType.COPPER).requiresCorrectToolForDrops()));
+
+    /** Hell's bedrock-dark country rock. Hard enough that tunnelling is a commitment, but ordinary tools mine it. */
+    public static final DeferredBlock<Block> HELL_ROCK = register("hell_rock", () -> new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0F, 6.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops()));
+
+    /** Grey ash topsoil of the Hell wastes. Dug with a shovel. Nothing grows in it. */
+    public static final DeferredBlock<Block> ASH_SOIL = register("ash_soil", () -> new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.6F).sound(SoundType.SAND)));
 
     private ModBlocks() {}
 
@@ -4909,7 +5513,11 @@ public final class ModItems {
 package com.dorohedoro.hole.registry;
 
 import com.dorohedoro.hole.Dorohedoro;
+import com.dorohedoro.hole.worldgen.HellBiomeSource;
 import com.dorohedoro.hole.worldgen.HoleBiomeSource;
+import com.dorohedoro.hole.worldgen.OriginBasin;
+import com.dorohedoro.hole.worldgen.SorcererBiomeSource;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import com.dorohedoro.hole.worldgen.HoleChunkGenerator;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
@@ -4931,11 +5539,22 @@ public final class ModWorldgen {
     public static final Supplier<MapCodec<HoleBiomeSource>> HOLE_BIOME_SOURCE =
             BIOME_SOURCES.register("hole_districts", () -> HoleBiomeSource.CODEC);
 
+    public static final Supplier<MapCodec<SorcererBiomeSource>> SORCERER_BIOME_SOURCE =
+            BIOME_SOURCES.register("sorcerer_lands", () -> SorcererBiomeSource.CODEC);
+    public static final Supplier<MapCodec<HellBiomeSource>> HELL_BIOME_SOURCE =
+            BIOME_SOURCES.register("hell_realms", () -> HellBiomeSource.CODEC);
+
+    private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS =
+            DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Dorohedoro.MOD_ID);
+    public static final Supplier<MapCodec<OriginBasin>> ORIGIN_BASIN =
+            DENSITY_FUNCTIONS.register("origin_basin", () -> OriginBasin.DATA_CODEC);
+
     private ModWorldgen() {}
 
     public static void register(IEventBus modBus) {
         CHUNK_GENERATORS.register(modBus);
         BIOME_SOURCES.register(modBus);
+        DENSITY_FUNCTIONS.register(modBus);
     }
 }
 ```
@@ -7362,6 +7981,70 @@ final class Tower {
 }
 ```
 
+## FILE: src/main/java/com/dorohedoro/hole/worldgen/HellBiomeSource.java
+
+```java
+package com.dorohedoro.hole.worldgen;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.DensityFunction;
+
+/** Biomes of Hell. The horn regions match the terrain's region noise, routed through the climate depth slot. */
+public final class HellBiomeSource extends BiomeSource {
+    private static final int UNDERGROUND_TOP = 54;
+
+    public static final MapCodec<HellBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            RegistryOps.retrieveElement(RealmBiomes.HELL_WASTES),
+            RegistryOps.retrieveElement(RealmBiomes.HELL_HORNS),
+            RegistryOps.retrieveElement(RealmBiomes.HELL_SOUL_FLATS),
+            RegistryOps.retrieveElement(RealmBiomes.HELL_CAVERNS)
+    ).apply(instance, instance.stable(HellBiomeSource::new)));
+
+    private final Holder<Biome> wastes;
+    private final Holder<Biome> horns;
+    private final Holder<Biome> soulFlats;
+    private final Holder<Biome> caverns;
+
+    private HellBiomeSource(Holder<Biome> wastes, Holder<Biome> horns, Holder<Biome> soulFlats, Holder<Biome> caverns) {
+        this.wastes = wastes;
+        this.horns = horns;
+        this.soulFlats = soulFlats;
+        this.caverns = caverns;
+    }
+
+    @Override
+    protected MapCodec<? extends BiomeSource> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected Stream<Holder<Biome>> collectPossibleBiomes() {
+        return Stream.of(wastes, horns, soulFlats, caverns);
+    }
+
+    @Override
+    public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
+        if (QuartPos.toBlock(y) < UNDERGROUND_TOP) {
+            return caverns;
+        }
+        DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(QuartPos.toBlock(x), 0, QuartPos.toBlock(z));
+        double regions = sampler.depth().compute(point);
+        if (regions > 0.0) {
+            return horns;
+        }
+        return sampler.humidity().compute(point) > 0.12 ? soulFlats : wastes;
+    }
+}
+```
+
 ## FILE: src/main/java/com/dorohedoro/hole/worldgen/HoleBiomes.java
 
 ```java
@@ -7609,409 +8292,56 @@ public final class HoleChunkGenerator extends NoiseBasedChunkGenerator {
 }
 ```
 
-## FILE: src/main/java/com/dorohedoro/hole/worldgen/WorldGuard.java
+## FILE: src/main/java/com/dorohedoro/hole/worldgen/OriginBasin.java
 
 ```java
 package com.dorohedoro.hole.worldgen;
 
-import com.dorohedoro.hole.Dorohedoro;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-
-/**
- * Places the world spawn and detects worlds that are not the Hole. A world created without this mod keeps its original
- * generator in level.dat, so nothing can convert it silently. It is reported instead.
- */
-@EventBusSubscriber(modid = Dorohedoro.MOD_ID)
-public final class WorldGuard {
-    private WorldGuard() {}
-
-    /** Replaces vanilla's biome-based spawn search, which has nothing to find in a city. */
-    @SubscribeEvent
-    public static void onCreateSpawn(LevelEvent.CreateSpawnPosition event) {
-        if (event.getLevel() instanceof ServerLevel level && level.getChunkSource().getGenerator() instanceof HoleChunkGenerator generator) {
-            BlockPos spawn = generator.plan(level).spawnPoint();
-            event.getSettings().setSpawn(spawn, 0.0F);
-            event.setCanceled(true);
-            Dorohedoro.LOGGER.info("The Hole: world spawn set to {} on seed {}", spawn.toShortString(), level.getSeed());
-        }
-    }
-
-    public static boolean isHoleWorld(ServerLevel overworld) {
-        return overworld.getChunkSource().getGenerator() instanceof HoleChunkGenerator;
-    }
-
-    @SubscribeEvent
-    public static void onServerStarted(ServerStartedEvent event) {
-        ServerLevel overworld = event.getServer().overworld();
-        if (isHoleWorld(overworld)) {
-            Dorohedoro.LOGGER.info("The Hole: Overworld generator verified as {}", overworld.getChunkSource().getGenerator().getClass().getSimpleName());
-        } else {
-            Dorohedoro.LOGGER.warn("The Hole: this world does not use the Hole generator. It was left unchanged. Create a new world for the city.");
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !isHoleWorld(player.getServer().overworld())) {
-            player.sendSystemMessage(Component.translatable("dorohedoro.world.not_hole").withStyle(ChatFormatting.GOLD));
-        }
-    }
-}
-```
-
-## FILE: docs/handoff/phase3-draft/src/main/java/com/dorohedoro/hole/datagen/RealmBiomeData.java
-
-```java
-package com.dorohedoro.hole.datagen;
-
-import com.dorohedoro.hole.Dorohedoro;
-import com.dorohedoro.hole.registry.ModBlocks;
-import com.dorohedoro.hole.worldgen.RealmBiomes;
-import java.util.List;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BiomeDefaultFeatures;
-import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.data.worldgen.features.FeatureUtils;
-import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
-import net.minecraft.data.worldgen.placement.PlacementUtils;
-import net.minecraft.data.worldgen.placement.VegetationPlacements;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.biome.AmbientMoodSettings;
-import net.minecraft.world.level.biome.AmbientParticleSettings;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeGenerationSettings;
-import net.minecraft.world.level.biome.BiomeSpecialEffects;
-import net.minecraft.world.level.biome.MobSpawnSettings;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.VerticalAnchor;
-import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
-import net.minecraft.world.level.levelgen.placement.BiomeFilter;
-import net.minecraft.world.level.levelgen.placement.CountPlacement;
-import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
-import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
-
-/**
- * Biomes and ores of the Sorcerers' World and Hell. No Sorcerers' World biome has precipitation: weather is shared
- * between dimensions in vanilla, so the biome flag is the only thing that keeps that world dry during a Hole storm.
- */
-final class RealmBiomeData {
-    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_COAL_C = configured("hell_ore_coal");
-    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_IRON_C = configured("hell_ore_iron");
-    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_COPPER_C = configured("hell_ore_copper");
-    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_GOLD_C = configured("hell_ore_gold");
-    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_REDSTONE_C = configured("hell_ore_redstone");
-    private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_DIAMOND_C = configured("hell_ore_diamond");
-
-    private static final ResourceKey<PlacedFeature> HELL_COAL = placed("hell_ore_coal");
-    private static final ResourceKey<PlacedFeature> HELL_IRON = placed("hell_ore_iron");
-    private static final ResourceKey<PlacedFeature> HELL_COPPER = placed("hell_ore_copper");
-    private static final ResourceKey<PlacedFeature> HELL_GOLD = placed("hell_ore_gold");
-    private static final ResourceKey<PlacedFeature> HELL_REDSTONE = placed("hell_ore_redstone");
-    private static final ResourceKey<PlacedFeature> HELL_DIAMOND = placed("hell_ore_diamond");
-
-    private RealmBiomeData() {}
-
-    private static ResourceKey<ConfiguredFeature<?, ?>> configured(String name) {
-        return ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, name));
-    }
-
-    private static ResourceKey<PlacedFeature> placed(String name) {
-        return ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, name));
-    }
-
-    /** Vanilla ores do not replace hell rock, so Hell declares its own veins. Mining stays worthwhile in every realm. */
-    static void configuredFeatures(BootstrapContext<ConfiguredFeature<?, ?>> context) {
-        ore(context, HELL_COAL_C, Blocks.DEEPSLATE_COAL_ORE, 14);
-        ore(context, HELL_IRON_C, Blocks.DEEPSLATE_IRON_ORE, 9);
-        ore(context, HELL_COPPER_C, Blocks.DEEPSLATE_COPPER_ORE, 10);
-        ore(context, HELL_GOLD_C, Blocks.DEEPSLATE_GOLD_ORE, 9);
-        ore(context, HELL_REDSTONE_C, Blocks.DEEPSLATE_REDSTONE_ORE, 8);
-        ore(context, HELL_DIAMOND_C, Blocks.DEEPSLATE_DIAMOND_ORE, 7);
-    }
-
-    private static void ore(BootstrapContext<ConfiguredFeature<?, ?>> context, ResourceKey<ConfiguredFeature<?, ?>> key, Block ore, int size) {
-        FeatureUtils.register(context, key, Feature.ORE, new OreConfiguration(
-                List.of(OreConfiguration.target(new BlockMatchTest(ModBlocks.HELL_ROCK.get()), ore.defaultBlockState())), size));
-    }
-
-    static void placedFeatures(BootstrapContext<PlacedFeature> context) {
-        HolderGetter<ConfiguredFeature<?, ?>> features = context.lookup(Registries.CONFIGURED_FEATURE);
-        vein(context, features, HELL_COAL, HELL_COAL_C, 24, -40, 200);
-        vein(context, features, HELL_IRON, HELL_IRON_C, 16, -50, 120);
-        vein(context, features, HELL_COPPER, HELL_COPPER_C, 12, -40, 120);
-        vein(context, features, HELL_GOLD, HELL_GOLD_C, 8, -60, 70);
-        vein(context, features, HELL_REDSTONE, HELL_REDSTONE_C, 8, -60, 40);
-        vein(context, features, HELL_DIAMOND, HELL_DIAMOND_C, 5, -60, 24);
-    }
-
-    private static void vein(BootstrapContext<PlacedFeature> context, HolderGetter<ConfiguredFeature<?, ?>> features,
-                             ResourceKey<PlacedFeature> key, ResourceKey<ConfiguredFeature<?, ?>> configured, int count, int minY, int maxY) {
-        PlacementUtils.register(context, key, features.getOrThrow(configured), List.of(
-                CountPlacement.of(count), InSquarePlacement.spread(),
-                HeightRangePlacement.uniform(VerticalAnchor.absolute(minY), VerticalAnchor.absolute(maxY)), BiomeFilter.biome()));
-    }
-
-    static void biomes(BootstrapContext<Biome> context) {
-        sorcerers(context);
-        hell(context);
-    }
-
-    private record Air(int fog, int sky, int water, int waterFog, int grass, int foliage) {}
-
-    private static final Air OPEN_SKY = new Air(0xB9C6C4, 0x8FB4C4, 0x3F76E4, 0x050533, 0x7DA24E, 0x5F8F3E);
-    private static final Air CITY_AIR = new Air(0xA9A7A0, 0x8D9CA6, 0x3F6D9E, 0x050533, 0x76924E, 0x5C7E3C);
-    private static final Air DEEP_WOOD = new Air(0x7D9184, 0x6E8E86, 0x3D6A6E, 0x06242A, 0x3E6B38, 0x2F5A2D);
-    private static final Air BLIGHT_AIR = new Air(0x9C8E8E, 0x8A7F86, 0x5A5A6E, 0x1B1420, 0x7A6E56, 0x6C5F4C);
-
-    private static void sorcerers(BootstrapContext<Biome> context) {
-        context.register(RealmBiomes.SW_CITY, sorcererBiome(CITY_AIR, sorcererSpawns(false), city(context)));
-        context.register(RealmBiomes.SW_CITY_EDGE, sorcererBiome(CITY_AIR, sorcererSpawns(true), countryside(context)));
-        context.register(RealmBiomes.SW_FARMLAND, sorcererBiome(OPEN_SKY, sorcererSpawns(true), countryside(context)));
-        context.register(RealmBiomes.SW_WOODLAND, sorcererBiome(OPEN_SKY, sorcererSpawns(true), woodland(context)));
-        context.register(RealmBiomes.SW_HYDRA_FOREST, sorcererBiome(DEEP_WOOD, sorcererSpawns(true), hydraForest(context)));
-        context.register(RealmBiomes.SW_BLIGHT, sorcererBiome(BLIGHT_AIR, sorcererSpawns(false), blight(context)));
-
-        MobSpawnSettings.Builder waterLife = new MobSpawnSettings.Builder();
-        waterLife.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.SQUID, 4, 1, 2));
-        waterLife.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.COD, 12, 3, 5));
-        waterLife.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.SALMON, 8, 2, 4));
-        context.register(RealmBiomes.SW_WATERS, sorcererBiome(OPEN_SKY, waterLife, waters(context)));
-
-        // Only the deep underground keeps vanilla's hostile cave life. Its drops stay reachable for anyone living here.
-        MobSpawnSettings.Builder caveLife = new MobSpawnSettings.Builder();
-        BiomeDefaultFeatures.caveSpawns(caveLife);
-        caveLife.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SKELETON, 60, 2, 3));
-        caveLife.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SPIDER, 60, 1, 3));
-        caveLife.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.CREEPER, 20, 1, 2));
-        caveLife.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 40, 2, 3));
-        context.register(RealmBiomes.SW_CAVES, sorcererBiome(OPEN_SKY, caveLife, countryside(context)));
-    }
-
-    private static MobSpawnSettings.Builder sorcererSpawns(boolean farmAnimals) {
-        MobSpawnSettings.Builder spawns = new MobSpawnSettings.Builder();
-        if (farmAnimals) {
-            BiomeDefaultFeatures.farmAnimals(spawns);
-            spawns.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 4, 2, 4));
-        }
-        return spawns;
-    }
-
-    private static Biome sorcererBiome(Air air, MobSpawnSettings.Builder spawns, BiomeGenerationSettings.Builder generation) {
-        return new Biome.BiomeBuilder()
-                .hasPrecipitation(false)
-                .temperature(0.8F)
-                .downfall(0.4F)
-                .specialEffects(new BiomeSpecialEffects.Builder()
-                        .fogColor(air.fog).skyColor(air.sky).waterColor(air.water).waterFogColor(air.waterFog)
-                        .grassColorOverride(air.grass).foliageColorOverride(air.foliage)
-                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS).build())
-                .mobSpawnSettings(spawns.build())
-                .generationSettings(generation.build())
-                .build();
-    }
-
-    /** The vanilla feature order every Sorcerers' World biome shares, which is what keeps the feature sorter happy. */
-    private static BiomeGenerationSettings.Builder base(BootstrapContext<Biome> context) {
-        HolderGetter<PlacedFeature> features = context.lookup(Registries.PLACED_FEATURE);
-        HolderGetter<ConfiguredWorldCarver<?>> carvers = context.lookup(Registries.CONFIGURED_CARVER);
-        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(features, carvers);
-        BiomeDefaultFeatures.addDefaultCarversAndLakes(generation);
-        BiomeDefaultFeatures.addDefaultCrystalFormations(generation);
-        BiomeDefaultFeatures.addDefaultMonsterRoom(generation);
-        BiomeDefaultFeatures.addDefaultUndergroundVariety(generation);
-        BiomeDefaultFeatures.addDefaultSprings(generation);
-        BiomeDefaultFeatures.addSurfaceFreezing(generation);
-        return generation;
-    }
-
-    private static void minerals(BiomeGenerationSettings.Builder generation) {
-        BiomeDefaultFeatures.addDefaultOres(generation);
-        BiomeDefaultFeatures.addDefaultSoftDisks(generation);
-    }
-
-    private static BiomeGenerationSettings.Builder city(BootstrapContext<Biome> context) {
-        BiomeGenerationSettings.Builder generation = base(context);
-        minerals(generation);
-        return generation;
-    }
-
-    private static BiomeGenerationSettings.Builder countryside(BootstrapContext<Biome> context) {
-        BiomeGenerationSettings.Builder generation = base(context);
-        minerals(generation);
-        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.TREES_PLAINS);
-        BiomeDefaultFeatures.addDefaultFlowers(generation);
-        BiomeDefaultFeatures.addForestGrass(generation);
-        BiomeDefaultFeatures.addDefaultMushrooms(generation);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(generation);
-        return generation;
-    }
-
-    private static BiomeGenerationSettings.Builder woodland(BootstrapContext<Biome> context) {
-        BiomeGenerationSettings.Builder generation = base(context);
-        minerals(generation);
-        BiomeDefaultFeatures.addOtherBirchTrees(generation);
-        BiomeDefaultFeatures.addDefaultFlowers(generation);
-        BiomeDefaultFeatures.addForestGrass(generation);
-        BiomeDefaultFeatures.addDefaultMushrooms(generation);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(generation);
-        return generation;
-    }
-
-    private static BiomeGenerationSettings.Builder hydraForest(BootstrapContext<Biome> context) {
-        BiomeGenerationSettings.Builder generation = base(context);
-        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.DARK_FOREST_VEGETATION);
-        minerals(generation);
-        BiomeDefaultFeatures.addDefaultFlowers(generation);
-        BiomeDefaultFeatures.addForestGrass(generation);
-        BiomeDefaultFeatures.addDefaultMushrooms(generation);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(generation);
-        return generation;
-    }
-
-    private static BiomeGenerationSettings.Builder blight(BootstrapContext<Biome> context) {
-        BiomeGenerationSettings.Builder generation = base(context);
-        minerals(generation);
-        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.MUSHROOM_ISLAND_VEGETATION);
-        BiomeDefaultFeatures.addDefaultMushrooms(generation);
-        return generation;
-    }
-
-    private static BiomeGenerationSettings.Builder waters(BootstrapContext<Biome> context) {
-        BiomeGenerationSettings.Builder generation = base(context);
-        minerals(generation);
-        return generation;
-    }
-
-    private static final Air ASH = new Air(0x3A3532, 0x1C1816, 0x2E2A2A, 0x0E0C0C, 0x4A4438, 0x3E382E);
-    private static final Air HORN_AIR = new Air(0x4A2E2A, 0x241210, 0x2E2A2A, 0x0E0C0C, 0x4A4438, 0x3E382E);
-    private static final Air SOUL_AIR = new Air(0x2E3A40, 0x141C20, 0x2E3A40, 0x0E1416, 0x3A4A48, 0x2E3E3C);
-    private static final Air BLACK_AIR = new Air(0x161413, 0x0C0A0A, 0x1E1C1C, 0x080707, 0x2E2A26, 0x26221E);
-
-    private static void hell(BootstrapContext<Biome> context) {
-        context.register(RealmBiomes.HELL_WASTES, hellBiome(ASH, 0.004F, hellGeneration(context)));
-        context.register(RealmBiomes.HELL_HORNS, hellBiome(HORN_AIR, 0.002F, hellGeneration(context)));
-        context.register(RealmBiomes.HELL_SOUL_FLATS, hellBiome(SOUL_AIR, 0.006F, hellGeneration(context)));
-        context.register(RealmBiomes.HELL_CAVERNS, hellBiome(BLACK_AIR, 0.0F, hellGeneration(context)));
-    }
-
-    private static Biome hellBiome(Air air, float ash, BiomeGenerationSettings.Builder generation) {
-        BiomeSpecialEffects.Builder effects = new BiomeSpecialEffects.Builder()
-                .fogColor(air.fog).skyColor(air.sky).waterColor(air.water).waterFogColor(air.waterFog)
-                .grassColorOverride(air.grass).foliageColorOverride(air.foliage)
-                .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS);
-        if (ash > 0.0F) {
-            effects.ambientParticle(new AmbientParticleSettings(ParticleTypes.WHITE_ASH, ash));
-        }
-        // Devils replace this empty table in Phase 7. Reskinned vanilla undead are ruled out by the spec.
-        return new Biome.BiomeBuilder()
-                .hasPrecipitation(false)
-                .temperature(1.2F)
-                .downfall(0.0F)
-                .specialEffects(effects.build())
-                .mobSpawnSettings(new MobSpawnSettings.Builder().build())
-                .generationSettings(generation.build())
-                .build();
-    }
-
-    private static BiomeGenerationSettings.Builder hellGeneration(BootstrapContext<Biome> context) {
-        HolderGetter<PlacedFeature> features = context.lookup(Registries.PLACED_FEATURE);
-        HolderGetter<ConfiguredWorldCarver<?>> carvers = context.lookup(Registries.CONFIGURED_CARVER);
-        BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(features, carvers);
-        for (ResourceKey<PlacedFeature> vein : List.of(HELL_COAL, HELL_IRON, HELL_COPPER, HELL_GOLD, HELL_REDSTONE, HELL_DIAMOND)) {
-            generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, vein);
-        }
-        generation.addFeature(GenerationStep.Decoration.FLUID_SPRINGS, MiscOverworldPlacements.SPRING_LAVA);
-        return generation;
-    }
-}
-```
-
-## FILE: docs/handoff/phase3-draft/src/main/java/com/dorohedoro/hole/worldgen/HellBiomeSource.java
-
-```java
-package com.dorohedoro.hole.worldgen;
-
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.stream.Stream;
-import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
-import net.minecraft.resources.RegistryOps;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Climate;
+import net.minecraft.util.KeyDispatchDataCodec;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
-/** Biomes of Hell. The horn regions match the terrain's region noise, routed through the climate depth slot. */
-public final class HellBiomeSource extends BiomeSource {
-    private static final int UNDERGROUND_TOP = 54;
+/**
+ * Density function {@code dorohedoro:origin_basin}: {@code value} at the world origin, holding flat out to
+ * {@code plateau} blocks and falling to zero at {@code radius}. The Sorcerers' World adds it to its city basin noise so
+ * the land around 0,0, where doors from the Hole's spawn arrive one-to-one, is always a city basin and never open sea.
+ */
+public record OriginBasin(double value, double plateau, double radius) implements DensityFunction.SimpleFunction {
+    public static final MapCodec<OriginBasin> DATA_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Codec.DOUBLE.fieldOf("value").forGetter(OriginBasin::value),
+            Codec.DOUBLE.fieldOf("plateau").forGetter(OriginBasin::plateau),
+            Codec.DOUBLE.fieldOf("radius").forGetter(OriginBasin::radius)
+    ).apply(instance, OriginBasin::new));
+    public static final KeyDispatchDataCodec<OriginBasin> CODEC = KeyDispatchDataCodec.of(DATA_CODEC);
 
-    public static final MapCodec<HellBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            RegistryOps.retrieveElement(RealmBiomes.HELL_WASTES),
-            RegistryOps.retrieveElement(RealmBiomes.HELL_HORNS),
-            RegistryOps.retrieveElement(RealmBiomes.HELL_SOUL_FLATS),
-            RegistryOps.retrieveElement(RealmBiomes.HELL_CAVERNS)
-    ).apply(instance, instance.stable(HellBiomeSource::new)));
-
-    private final Holder<Biome> wastes;
-    private final Holder<Biome> horns;
-    private final Holder<Biome> soulFlats;
-    private final Holder<Biome> caverns;
-
-    private HellBiomeSource(Holder<Biome> wastes, Holder<Biome> horns, Holder<Biome> soulFlats, Holder<Biome> caverns) {
-        this.wastes = wastes;
-        this.horns = horns;
-        this.soulFlats = soulFlats;
-        this.caverns = caverns;
+    @Override
+    public double compute(FunctionContext context) {
+        double distance = Math.sqrt((double) context.blockX() * context.blockX() + (double) context.blockZ() * context.blockZ());
+        double t = Mth.clamp((radius - distance) / Math.max(1.0, radius - plateau), 0.0, 1.0);
+        return value * t * t * (3 - 2 * t);
     }
 
     @Override
-    protected MapCodec<? extends BiomeSource> codec() {
+    public double minValue() {
+        return Math.min(0.0, value);
+    }
+
+    @Override
+    public double maxValue() {
+        return Math.max(0.0, value);
+    }
+
+    @Override
+    public KeyDispatchDataCodec<? extends DensityFunction> codec() {
         return CODEC;
-    }
-
-    @Override
-    protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.of(wastes, horns, soulFlats, caverns);
-    }
-
-    @Override
-    public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
-        if (QuartPos.toBlock(y) < UNDERGROUND_TOP) {
-            return caverns;
-        }
-        DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(QuartPos.toBlock(x), 0, QuartPos.toBlock(z));
-        double regions = sampler.depth().compute(point);
-        if (regions > 0.0) {
-            return horns;
-        }
-        return sampler.humidity().compute(point) > 0.12 ? soulFlats : wastes;
     }
 }
 ```
 
-## FILE: docs/handoff/phase3-draft/src/main/java/com/dorohedoro/hole/worldgen/RealmBiomes.java
+## FILE: src/main/java/com/dorohedoro/hole/worldgen/RealmBiomes.java
 
 ```java
 package com.dorohedoro.hole.worldgen;
@@ -8054,7 +8384,7 @@ public final class RealmBiomes {
 }
 ```
 
-## FILE: docs/handoff/phase3-draft/src/main/java/com/dorohedoro/hole/worldgen/SorcererBiomeSource.java
+## FILE: src/main/java/com/dorohedoro/hole/worldgen/SorcererBiomeSource.java
 
 ```java
 package com.dorohedoro.hole.worldgen;
@@ -8154,55 +8484,62 @@ public final class SorcererBiomeSource extends BiomeSource {
 }
 ```
 
-## FILE: docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension_type/hell.json
+## FILE: src/main/java/com/dorohedoro/hole/worldgen/WorldGuard.java
 
-```json
-{
-  "ambient_light": 0.06, "bed_works": true, "coordinate_scale": 1.0, "effects": "minecraft:overworld",
-  "fixed_time": 18000, "has_ceiling": false, "has_raids": false, "has_skylight": false, "height": 384,
-  "infiniburn": "#minecraft:infiniburn_overworld", "logical_height": 384, "min_y": -64,
-  "monster_spawn_block_light_limit": 15,
-  "monster_spawn_light_level": { "type": "minecraft:uniform", "max_inclusive": 11, "min_inclusive": 0 },
-  "natural": false, "piglin_safe": false, "respawn_anchor_works": false, "ultrawarm": false
-}
-```
+```java
+package com.dorohedoro.hole.worldgen;
 
-## FILE: docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension_type/sorcerers_world.json
+import com.dorohedoro.hole.Dorohedoro;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
-```json
-{
-  "ambient_light": 0.0, "bed_works": true, "coordinate_scale": 1.0, "effects": "minecraft:overworld",
-  "has_ceiling": false, "has_raids": false, "has_skylight": true, "height": 384,
-  "infiniburn": "#minecraft:infiniburn_overworld", "logical_height": 384, "min_y": -64,
-  "monster_spawn_block_light_limit": 0,
-  "monster_spawn_light_level": { "type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0 },
-  "natural": true, "piglin_safe": false, "respawn_anchor_works": false, "ultrawarm": false
-}
-```
+/**
+ * Places the world spawn and detects worlds that are not the Hole. A world created without this mod keeps its original
+ * generator in level.dat, so nothing can convert it silently. It is reported instead.
+ */
+@EventBusSubscriber(modid = Dorohedoro.MOD_ID)
+public final class WorldGuard {
+    private WorldGuard() {}
 
-## FILE: docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension/hell.json
+    /** Replaces vanilla's biome-based spawn search, which has nothing to find in a city. */
+    @SubscribeEvent
+    public static void onCreateSpawn(LevelEvent.CreateSpawnPosition event) {
+        if (event.getLevel() instanceof ServerLevel level && level.getChunkSource().getGenerator() instanceof HoleChunkGenerator generator) {
+            BlockPos spawn = generator.plan(level).spawnPoint();
+            event.getSettings().setSpawn(spawn, 0.0F);
+            event.setCanceled(true);
+            Dorohedoro.LOGGER.info("The Hole: world spawn set to {} on seed {}", spawn.toShortString(), level.getSeed());
+        }
+    }
 
-```json
-{
-  "type": "dorohedoro:hell",
-  "generator": {
-    "type": "minecraft:noise",
-    "biome_source": { "type": "dorohedoro:hell_realms" },
-    "settings": "dorohedoro:hell"
-  }
-}
-```
+    public static boolean isHoleWorld(ServerLevel overworld) {
+        return overworld.getChunkSource().getGenerator() instanceof HoleChunkGenerator;
+    }
 
-## FILE: docs/handoff/phase3-draft/src/main/resources/data/dorohedoro/dimension/sorcerers_world.json
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event) {
+        ServerLevel overworld = event.getServer().overworld();
+        if (isHoleWorld(overworld)) {
+            Dorohedoro.LOGGER.info("The Hole: Overworld generator verified as {}", overworld.getChunkSource().getGenerator().getClass().getSimpleName());
+        } else {
+            Dorohedoro.LOGGER.warn("The Hole: this world does not use the Hole generator. It was left unchanged. Create a new world for the city.");
+        }
+    }
 
-```json
-{
-  "type": "dorohedoro:sorcerers_world",
-  "generator": {
-    "type": "minecraft:noise",
-    "biome_source": { "type": "dorohedoro:sorcerer_lands" },
-    "settings": "dorohedoro:sorcerers_world"
-  }
+    @SubscribeEvent
+    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !isHoleWorld(player.getServer().overworld())) {
+            player.sendSystemMessage(Component.translatable("dorohedoro.world.not_hole").withStyle(ChatFormatting.GOLD));
+        }
+    }
 }
 ```
 
@@ -8445,163 +8782,149 @@ $json = $settings | ConvertTo-Json -Depth 60
 "wrote $Out ($($json.Length) chars)"
 ```
 
-## FILE: tools/make-realm-settings.ps1
+## FILE: tools/make-realm-settings.mjs
 
-```powershell
-# Rebuilds the noise settings for the Sorcerers' World and Hell from the pinned client jar.
-#
-# Sorcerers' World keeps vanilla's natural terrain, caves and aquifers, and blends it into flat basins where cities sit.
-# The basin noise is also routed through the climate "depth" slot, which terrain does not read, so the biome source can
-# find city land without any shared state.
-#
-# Hell is built from scratch and deliberately avoids the Nether's shape: open wastes under an open sky, tablelands,
-# caverns, and huge curved horns. There is no lava sea and no ceiling.
-param(
-    [string]$ClientJar = "$env:USERPROFILE\.gradle\caches\neoformruntime\artifacts\minecraft_1.21.1_client.jar",
-    [string]$OutDir = "src/main/resources/data/dorohedoro/worldgen/noise_settings"
-)
-$ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.IO.Compression.FileSystem
+```js
+// Rebuilds the noise settings for the Sorcerers' World and Hell from the pinned client jar.
+// Node port of make-realm-settings.ps1 (same output). Run: node tools/make-realm-settings.mjs [client.jar]
+//
+// Sorcerers' World keeps vanilla's natural terrain, caves and aquifers, and blends it into flat basins where cities sit.
+// The basin noise is also routed through the climate "depth" slot, which terrain does not read, so the biome source can
+// find city land without any shared state.
+//
+// Hell is built from scratch and deliberately avoids the Nether's shape: open wastes under an open sky, tablelands,
+// caverns, and huge curved horns. There is no lava sea and no ceiling.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { homedir } from 'node:os';
 
-$zip = [IO.Compression.ZipFile]::OpenRead($ClientJar)
-try {
-    $entry = $zip.GetEntry('data/minecraft/worldgen/noise_settings/overworld.json')
-    $reader = New-Object IO.StreamReader($entry.Open())
-    $vanilla = $reader.ReadToEnd() | ConvertFrom-Json
-    $reader.Close()
-} finally {
-    $zip.Dispose()
-}
+const jar = process.argv[2] ?? `${homedir()}/.gradle/caches/neoformruntime/artifacts/minecraft_1.21.1_client.jar`;
+const outDir = 'src/main/resources/data/dorohedoro/worldgen/noise_settings';
+const vanilla = JSON.parse(execFileSync('unzip', ['-p', jar, 'data/minecraft/worldgen/noise_settings/overworld.json'], { encoding: 'utf8' }));
 
-function Gradient([int]$fromY, [int]$toY, [double]$fromValue, [double]$toValue) {
-    [ordered]@{ type = 'minecraft:y_clamped_gradient'; from_y = $fromY; to_y = $toY; from_value = $fromValue; to_value = $toValue }
-}
-function Op([string]$type, $a, $b) { [ordered]@{ type = "minecraft:$type"; argument1 = $a; argument2 = $b } }
-function Noise([string]$name, [double]$xz, [double]$y) { [ordered]@{ type = 'minecraft:noise'; noise = $name; xz_scale = $xz; y_scale = $y } }
-function Clamp($input, [double]$min, [double]$max) { [ordered]@{ type = 'minecraft:clamp'; input = $input; min = $min; max = $max } }
-function Square($a) { [ordered]@{ type = 'minecraft:square'; argument = $a } }
+const gradient = (fromY, toY, fromValue, toValue) => ({ type: 'minecraft:y_clamped_gradient', from_y: fromY, to_y: toY, from_value: fromValue, to_value: toValue });
+const op = (type, a, b) => ({ type: `minecraft:${type}`, argument1: a, argument2: b });
+const noise = (name, xz, y) => ({ type: 'minecraft:noise', noise: name, xz_scale: xz, y_scale: y });
+const clamp = (input, min, max) => ({ type: 'minecraft:clamp', input, min, max });
+const square = (a) => ({ type: 'minecraft:square', argument: a });
 
-$utf8 = New-Object Text.UTF8Encoding($false)
-function Save($object, [string]$path) {
-    $full = Join-Path (Get-Location) $path
-    New-Item -ItemType Directory -Force (Split-Path $full -Parent) | Out-Null
-    $json = $object | ConvertTo-Json -Depth 80
-    [IO.File]::WriteAllText($full, $json + "`n", $utf8)
-    "wrote $path ($($json.Length) chars)"
-}
+const save = (object, path) => {
+  mkdirSync(dirname(path), { recursive: true });
+  const json = JSON.stringify(object, null, 2);
+  writeFileSync(path, json + '\n');
+  console.log(`wrote ${path} (${json.length} chars)`);
+};
 
-# Noise parameters. firstOctave sets feature size: -9 is roughly 512 blocks, -6 roughly 64.
-Save ([ordered]@{ firstOctave = -9; amplitudes = @(1.0, 1.0, 0.5) }) 'src/main/resources/data/dorohedoro/worldgen/noise/city_basin.json'
-Save ([ordered]@{ firstOctave = -6; amplitudes = @(1.0, 0.5) }) 'src/main/resources/data/dorohedoro/worldgen/noise/hell_horns.json'
-Save ([ordered]@{ firstOctave = -9; amplitudes = @(1.0, 0.5) }) 'src/main/resources/data/dorohedoro/worldgen/noise/hell_regions.json'
-Save ([ordered]@{ firstOctave = -7; amplitudes = @(1.0, 0.75, 0.5) }) 'src/main/resources/data/dorohedoro/worldgen/noise/hell_mesas.json'
-Save ([ordered]@{ firstOctave = -5; amplitudes = @(1.0, 0.5, 0.25) }) 'src/main/resources/data/dorohedoro/worldgen/noise/hell_ground.json'
+// Noise parameters. firstOctave sets feature size: -9 is roughly 512 blocks, -6 roughly 64.
+save({ firstOctave: -9, amplitudes: [1.0, 1.0, 0.5] }, 'src/main/resources/data/dorohedoro/worldgen/noise/city_basin.json');
+save({ firstOctave: -6, amplitudes: [1.0, 0.5] }, 'src/main/resources/data/dorohedoro/worldgen/noise/hell_horns.json');
+save({ firstOctave: -9, amplitudes: [1.0, 0.5] }, 'src/main/resources/data/dorohedoro/worldgen/noise/hell_regions.json');
+save({ firstOctave: -7, amplitudes: [1.0, 0.75, 0.5] }, 'src/main/resources/data/dorohedoro/worldgen/noise/hell_mesas.json');
+save({ firstOctave: -5, amplitudes: [1.0, 0.5, 0.25] }, 'src/main/resources/data/dorohedoro/worldgen/noise/hell_ground.json');
 
-# Caves shared by city basins: vanilla's underground, capped so nothing natural opens under foundations.
-$caveLayer = Op 'mul' 4.0 (Square (Noise 'minecraft:cave_layer' 1.0 8.0))
-$cheese = Clamp (Op 'add' 0.27 (Noise 'minecraft:cave_cheese' 1.0 0.6666666666666666)) -1.0 1.0
-$caves = Op 'min' (Op 'min' (Op 'add' $caveLayer $cheese) 'minecraft:overworld/caves/entrances') (Op 'add' 'minecraft:overworld/caves/spaghetti_2d' 'minecraft:overworld/caves/spaghetti_roughness_function')
+// Caves shared by city basins: vanilla's underground, capped so nothing natural opens under foundations.
+const caveLayer = op('mul', 4.0, square(noise('minecraft:cave_layer', 1.0, 8.0)));
+const cheese = clamp(op('add', 0.27, noise('minecraft:cave_cheese', 1.0, 0.6666666666666666)), -1.0, 1.0);
+const caves = op('min', op('min', op('add', caveLayer, cheese), 'minecraft:overworld/caves/entrances'),
+  op('add', 'minecraft:overworld/caves/spaghetti_2d', 'minecraft:overworld/caves/spaghetti_roughness_function'));
 
-# --- Sorcerers' World ---------------------------------------------------------------------------------------------
-$basin = Noise 'dorohedoro:city_basin' 1.0 0.0
-$mask = Clamp (Op 'mul' (Op 'add' $basin -0.30) 7.0) 0.0 1.0
-$inverse = Op 'add' 1.0 (Op 'mul' -1.0 $mask)
-$cityGround = Op 'min' (Gradient 68 76 2.0 -2.0) (Op 'max' (Op 'max' $caves (Gradient 30 48 -1.5 1.5)) (Gradient -64 -56 1.5 -1.5))
+// --- Sorcerers' World ---------------------------------------------------------------------------------------------
+// The basin noise, raised around the origin (dorohedoro:origin_basin, OriginBasin.java) so the land where doors from the
+// Hole's spawn arrive one-to-one is always a city basin, never open sea.
+const basin = op('max', noise('dorohedoro:city_basin', 1.0, 0.0), { type: 'dorohedoro:origin_basin', value: 0.6, plateau: 320, radius: 560 });
+const mask = clamp(op('mul', op('add', basin, -0.30), 7.0), 0.0, 1.0);
+const inverse = op('add', 1.0, op('mul', -1.0, mask));
+const cityGround = op('min', gradient(68, 76, 2.0, -2.0), op('max', op('max', caves, gradient(30, 48, -1.5, 1.5)), gradient(-64, -56, 1.5, -1.5)));
 
-$natural = $vanilla.noise_router.final_density.argument1.argument.argument2.argument.argument
-$blended = Op 'add' (Op 'mul' $mask $cityGround) (Op 'mul' $inverse $natural)
+const natural = vanilla.noise_router.final_density.argument1.argument.argument2.argument.argument;
+const blended = op('add', op('mul', mask, cityGround), op('mul', inverse, natural));
+const finalDensity = structuredClone(vanilla.noise_router.final_density);
+finalDensity.argument1.argument.argument2.argument.argument = blended;
 
-$finalDensity = $vanilla.noise_router.final_density | ConvertTo-Json -Depth 80 | ConvertFrom-Json
-$finalDensity.argument1.argument.argument2.argument.argument = $blended
+save({
+  aquifers_enabled: true,
+  default_block: vanilla.default_block,
+  default_fluid: vanilla.default_fluid,
+  disable_mob_generation: false,
+  legacy_random_source: false,
+  noise: vanilla.noise,
+  noise_router: { ...vanilla.noise_router, final_density: finalDensity, depth: basin },
+  ore_veins_enabled: true,
+  sea_level: 63,
+  spawn_target: vanilla.spawn_target,
+  surface_rule: vanilla.surface_rule,
+}, `${outDir}/sorcerers_world.json`);
 
-$router = [ordered]@{}
-foreach ($name in $vanilla.noise_router.PSObject.Properties.Name) { $router[$name] = $vanilla.noise_router.$name }
-$router['final_density'] = $finalDensity
-$router['depth'] = $basin
+// --- Hell ---------------------------------------------------------------------------------------------------------
+// Column height comes from three layers: gently broken ground around y=70, flat-topped mesas, and horns.
+const slope = op('add', gradient(30, 270, 1.0, -1.0), -0.667);
+const ground = op('mul', 0.05, noise('dorohedoro:hell_ground', 1.0, 0.0));
+const mesa = op('mul', 0.30, clamp(op('mul', op('add', noise('dorohedoro:hell_mesas', 1.0, 0.0), -0.32), 9.0), 0.0, 1.0));
 
-Save ([ordered]@{
-    aquifers_enabled = $true
-    default_block = $vanilla.default_block
-    default_fluid = $vanilla.default_fluid
-    disable_mob_generation = $false
-    legacy_random_source = $false
-    noise = $vanilla.noise
-    noise_router = $router
-    ore_veins_enabled = $true
-    sea_level = 63
-    spawn_target = $vanilla.spawn_target
-    surface_rule = $vanilla.surface_rule
-}) "$OutDir/sorcerers_world.json"
+// Regions decide where horns stand. Everywhere else stays open waste.
+const regions = noise('dorohedoro:hell_regions', 1.0, 0.0);
+const hornField = clamp(op('mul', op('add', regions, 0.05), 6.0), 0.0, 1.0);
 
-# --- Hell ---------------------------------------------------------------------------------------------------------
-# Column height comes from three layers: gently broken ground around y=70, flat-topped mesas, and horns.
-$slope = Op 'add' (Gradient 30 270 1.0 -1.0) -0.667
-$ground = Op 'mul' 0.05 (Noise 'dorohedoro:hell_ground' 1.0 0.0)
-$mesa = Op 'mul' 0.30 (Clamp (Op 'mul' (Op 'add' (Noise 'dorohedoro:hell_mesas' 1.0 0.0) -0.32) 9.0) 0.0 1.0)
+// Shifting the sample point with height bends a straight spike into a curved horn.
+const hornNoise = {
+  type: 'minecraft:shifted_noise', noise: 'dorohedoro:hell_horns',
+  shift_x: gradient(70, 280, 0.0, 34.0), shift_y: 0.0, shift_z: gradient(90, 280, 0.0, -18.0),
+  xz_scale: 1.0, y_scale: 0.0,
+};
+const hornCore = clamp(op('mul', op('add', hornNoise, -0.40), 5.0), 0.0, 1.0);
+const horn = op('mul', 1.50, op('mul', hornField, square(hornCore)));
 
-# Regions decide where horns stand. Everywhere else stays open waste.
-$regions = Noise 'dorohedoro:hell_regions' 1.0 0.0
-$hornField = Clamp (Op 'mul' (Op 'add' $regions 0.05) 6.0) 0.0 1.0
+const surface = op('add', slope, op('add', ground, op('add', mesa, horn)));
 
-# Shifting the sample point with height bends a straight spike into a curved horn.
-$hornNoise = [ordered]@{
-    type = 'minecraft:shifted_noise'; noise = 'dorohedoro:hell_horns'
-    shift_x = (Gradient 70 280 0.0 34.0); shift_y = 0.0; shift_z = (Gradient 90 280 0.0 -18.0)
-    xz_scale = 1.0; y_scale = 0.0
-}
-$hornCore = Clamp (Op 'mul' (Op 'add' $hornNoise -0.40) 5.0) 0.0 1.0
-$horn = Op 'mul' 1.50 (Op 'mul' $hornField (Square $hornCore))
+// Vast caverns below the wastes, closed off from bedrock and the surface.
+const cavern = op('add', 0.22, noise('minecraft:cave_cheese', 0.5, 0.3));
+const cavernCap = op('max', cavern, gradient(24, 54, -1.5, 1.5));
+const cavernFloor = op('max', cavernCap, gradient(-64, -50, 1.5, -1.5));
+const solid = op('min', surface, cavernFloor);
 
-$surface = Op 'add' $slope (Op 'add' $ground (Op 'add' $mesa $horn))
+const hellRouter = {
+  barrier: 0.0,
+  continents: 0.0,
+  depth: regions,
+  erosion: 0.0,
+  final_density: { type: 'minecraft:squeeze', argument: op('mul', 0.64, { type: 'minecraft:interpolated', argument: solid }) },
+  fluid_level_floodedness: 0.0,
+  fluid_level_spread: 0.0,
+  initial_density_without_jaggedness: slope,
+  lava: 0.0,
+  ridges: 0.0,
+  temperature: vanilla.noise_router.temperature,
+  vegetation: vanilla.noise_router.vegetation,
+  vein_gap: 0.0,
+  vein_ridged: 0.0,
+  vein_toggle: 0.0,
+};
 
-# Vast caverns below the wastes, closed off from bedrock and the surface.
-$cavern = Op 'add' 0.22 (Noise 'minecraft:cave_cheese' 0.5 0.3)
-$cavernCap = Op 'max' $cavern (Gradient 24 54 -1.5 1.5)
-$cavernFloor = Op 'max' $cavernCap (Gradient -64 -50 1.5 -1.5)
-$solid = Op 'min' $surface $cavernFloor
+const bedrock = {
+  type: 'minecraft:condition',
+  if_true: { type: 'minecraft:vertical_gradient', random_name: 'minecraft:bedrock_floor', true_at_and_below: { above_bottom: 0 }, false_at_and_above: { above_bottom: 5 } },
+  then_run: { type: 'minecraft:block', result_state: { Name: 'minecraft:bedrock' } },
+};
+const ash = {
+  type: 'minecraft:condition',
+  if_true: { type: 'minecraft:stone_depth', offset: 0, add_surface_depth: true, secondary_depth_range: 0, surface_type: 'floor' },
+  then_run: { type: 'minecraft:block', result_state: { Name: 'dorohedoro:ash_soil' } },
+};
 
-$hellRouter = [ordered]@{
-    barrier = 0.0
-    continents = 0.0
-    depth = $regions
-    erosion = 0.0
-    final_density = [ordered]@{ type = 'minecraft:squeeze'; argument = (Op 'mul' 0.64 ([ordered]@{ type = 'minecraft:interpolated'; argument = $solid })) }
-    fluid_level_floodedness = 0.0
-    fluid_level_spread = 0.0
-    initial_density_without_jaggedness = $slope
-    lava = 0.0
-    ridges = 0.0
-    temperature = $vanilla.noise_router.temperature
-    vegetation = $vanilla.noise_router.vegetation
-    vein_gap = 0.0
-    vein_ridged = 0.0
-    vein_toggle = 0.0
-}
-
-$bedrock = [ordered]@{
-    type = 'minecraft:condition'
-    if_true = [ordered]@{ type = 'minecraft:vertical_gradient'; random_name = 'minecraft:bedrock_floor'; true_at_and_below = @{ above_bottom = 0 }; false_at_and_above = @{ above_bottom = 5 } }
-    then_run = [ordered]@{ type = 'minecraft:block'; result_state = @{ Name = 'minecraft:bedrock' } }
-}
-$ash = [ordered]@{
-    type = 'minecraft:condition'
-    if_true = [ordered]@{ type = 'minecraft:stone_depth'; offset = 0; add_surface_depth = $true; secondary_depth_range = 0; surface_type = 'floor' }
-    then_run = [ordered]@{ type = 'minecraft:block'; result_state = @{ Name = 'dorohedoro:ash_soil' } }
-}
-
-Save ([ordered]@{
-    aquifers_enabled = $false
-    default_block = @{ Name = 'dorohedoro:hell_rock' }
-    default_fluid = @{ Name = 'minecraft:air' }
-    disable_mob_generation = $true
-    legacy_random_source = $false
-    noise = $vanilla.noise
-    noise_router = $hellRouter
-    ore_veins_enabled = $false
-    sea_level = -64
-    spawn_target = @()
-    surface_rule = [ordered]@{ type = 'minecraft:sequence'; sequence = @($bedrock, $ash) }
-}) "$OutDir/hell.json"
+save({
+  aquifers_enabled: false,
+  default_block: { Name: 'dorohedoro:hell_rock' },
+  default_fluid: { Name: 'minecraft:air' },
+  disable_mob_generation: true,
+  legacy_random_source: false,
+  noise: vanilla.noise,
+  noise_router: hellRouter,
+  ore_veins_enabled: false,
+  sea_level: -64,
+  spawn_target: [],
+  surface_rule: { type: 'minecraft:sequence', sequence: [bedrock, ash] },
+}, `${outDir}/hell.json`);
 ```
 
 ## FILE: tools/make-textures.mjs
@@ -8722,6 +9045,23 @@ save(`${root}/item/nether_door.png`, png(16, (x, y) => {
   const [r, g, b] = netherDoor(top)(lx, top ? y * 2 : (y - 8) * 2);
   return [r, g, b, 255];
 }));
+// Hell Rock: near-black stone with faint rust-red veins and pale fracture lines.
+save(`${root}/block/hell_rock.png`, png(16, (x, y) => {
+  let c = mix([30, 26, 26], [52, 44, 42], noise(x >> 1, y >> 1, 41));
+  c = mix(c, [24, 20, 20], noise(x, y, 42) * 0.5);
+  const vein = Math.abs(((x * 3 + y * 5 + Math.floor(noise(x >> 2, y >> 2, 43) * 9)) % 17) - 8) < 1;
+  if (vein) c = mix(c, [110, 38, 30], 0.55);
+  if (noise(x, y, 44) > 0.94) c = [92, 86, 82];
+  return [...c, 255];
+}));
+
+// Ash Soil: grey ash with darker cinders and a few pale flecks.
+save(`${root}/block/ash_soil.png`, png(16, (x, y) => {
+  let c = mix([96, 92, 88], [128, 124, 120], noise(x, y, 51));
+  if (noise(x >> 1, y >> 1, 52) > 0.78) c = mix(c, [54, 50, 48], 0.6);
+  if (noise(x, y, 53) > 0.95) c = [176, 172, 166];
+  return [...c, 255];
+}));
 console.log('textures written');
 ```
 
@@ -8781,6 +9121,32 @@ for (const c of r.checks) if(!c.passed) console.log('  FAIL '+c.name+': '+c.deta
 "
 ```
 
+## FILE: tools/realm-qa.sh
+
+```bash
+#!/usr/bin/env bash
+# Generates and surveys the Sorcerers' World and Hell on a dedicated server.
+#   tools/realm-qa.sh [seed] [radius-in-chunks]
+# Report: runs/realmqa/<seed>/realmqa/report.json
+set -u
+seed="${1:-12345}"
+radius="${2:-4}"
+dir="runs/realmqa/$seed"
+rm -rf "$dir"
+mkdir -p "$dir"
+echo "eula=true" > "$dir/eula.txt"
+printf 'level-seed=%s\nonline-mode=false\nview-distance=4\nsimulation-distance=4\n' "$seed" > "$dir/server.properties"
+./gradlew --no-daemon runDoorQaServer -Pqa_dir="$dir" -Pdoorqa_phase=none -Prealmqa="$radius" > "$dir/gradle.log" 2>&1
+report="$dir/realmqa/report.json"
+[ -f "$report" ] || { echo "NO REPORT. See $dir/gradle.log"; grep -E "ERROR|Exception" "$dir/gradle.log" | head -20; exit 1; }
+node -e "
+const r=JSON.parse(require('fs').readFileSync('$report','utf8'));
+for (const c of r.checks) console.log((c.passed?'PASS ':'FAIL ')+c.name+(c.detail?' | '+c.detail:''));
+for (const k of ['sorcerers_world','hell']) if (r[k]) for (const a of ['origin','far']) { const s=r[k][a]; console.log(k,a,'ms/chunk',s.ms_per_chunk,'y',s.surface_min_y+'..'+s.surface_max_y,JSON.stringify(s.surface_biomes)); }
+console.log('failures',r.failures,'/',r.checks_total);
+"
+```
+
 ## FILE: src/main/resources/assets/dorohedoro/blockstates/nether_door.json
 
 ```json
@@ -8806,6 +9172,8 @@ for (const c of r.checks) if(!c.passed) console.log('  FAIL '+c.name+': '+c.deta
   "biome.dorohedoro.hole_undercity": "Undercity",
   "block.dorohedoro.industrial_debris": "Industrial Debris",
   "block.dorohedoro.rusted_plating": "Rusted Plating",
+  "block.dorohedoro.hell_rock": "Hell Rock",
+  "block.dorohedoro.ash_soil": "Ash Soil",
   "item.dorohedoro.scrap_metal": "Scrap Metal",
   "itemGroup.dorohedoro.hole": "The Hole",
   "dorohedoro.world.not_hole": "This world was not created as the Hole, so it has been left unchanged. Create a new world to enter the city.",
@@ -8847,6 +9215,3099 @@ for (const c of r.checks) if(!c.passed) console.log('  FAIL '+c.name+': '+c.deta
 ```json
 {
   "generator.minecraft.normal": "The Hole"
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/dimension_type/hell.json
+
+```json
+{
+  "ambient_light": 0.06, "bed_works": true, "coordinate_scale": 1.0, "effects": "minecraft:overworld",
+  "fixed_time": 18000, "has_ceiling": false, "has_raids": false, "has_skylight": false, "height": 384,
+  "infiniburn": "#minecraft:infiniburn_overworld", "logical_height": 384, "min_y": -64,
+  "monster_spawn_block_light_limit": 15,
+  "monster_spawn_light_level": { "type": "minecraft:uniform", "max_inclusive": 11, "min_inclusive": 0 },
+  "natural": false, "piglin_safe": false, "respawn_anchor_works": false, "ultrawarm": false
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/dimension_type/sorcerers_world.json
+
+```json
+{
+  "ambient_light": 0.0, "bed_works": true, "coordinate_scale": 1.0, "effects": "minecraft:overworld",
+  "has_ceiling": false, "has_raids": false, "has_skylight": true, "height": 384,
+  "infiniburn": "#minecraft:infiniburn_overworld", "logical_height": 384, "min_y": -64,
+  "monster_spawn_block_light_limit": 0,
+  "monster_spawn_light_level": { "type": "minecraft:uniform", "max_inclusive": 7, "min_inclusive": 0 },
+  "natural": true, "piglin_safe": false, "respawn_anchor_works": false, "ultrawarm": false
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/dimension/hell.json
+
+```json
+{
+  "type": "dorohedoro:hell",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": { "type": "dorohedoro:hell_realms" },
+    "settings": "dorohedoro:hell"
+  }
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/dimension/sorcerers_world.json
+
+```json
+{
+  "type": "dorohedoro:sorcerers_world",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": { "type": "dorohedoro:sorcerer_lands" },
+    "settings": "dorohedoro:sorcerers_world"
+  }
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/worldgen/noise_settings/hell.json
+
+```json
+{
+  "aquifers_enabled": false,
+  "default_block": {
+    "Name": "dorohedoro:hell_rock"
+  },
+  "default_fluid": {
+    "Name": "minecraft:air"
+  },
+  "disable_mob_generation": true,
+  "legacy_random_source": false,
+  "noise": {
+    "height": 384,
+    "min_y": -64,
+    "size_horizontal": 1,
+    "size_vertical": 2
+  },
+  "noise_router": {
+    "barrier": 0,
+    "continents": 0,
+    "depth": {
+      "type": "minecraft:noise",
+      "noise": "dorohedoro:hell_regions",
+      "xz_scale": 1,
+      "y_scale": 0
+    },
+    "erosion": 0,
+    "final_density": {
+      "type": "minecraft:squeeze",
+      "argument": {
+        "type": "minecraft:mul",
+        "argument1": 0.64,
+        "argument2": {
+          "type": "minecraft:interpolated",
+          "argument": {
+            "type": "minecraft:min",
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": {
+                "type": "minecraft:add",
+                "argument1": {
+                  "type": "minecraft:y_clamped_gradient",
+                  "from_y": 30,
+                  "to_y": 270,
+                  "from_value": 1,
+                  "to_value": -1
+                },
+                "argument2": -0.667
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": {
+                  "type": "minecraft:mul",
+                  "argument1": 0.05,
+                  "argument2": {
+                    "type": "minecraft:noise",
+                    "noise": "dorohedoro:hell_ground",
+                    "xz_scale": 1,
+                    "y_scale": 0
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:add",
+                  "argument1": {
+                    "type": "minecraft:mul",
+                    "argument1": 0.3,
+                    "argument2": {
+                      "type": "minecraft:clamp",
+                      "input": {
+                        "type": "minecraft:mul",
+                        "argument1": {
+                          "type": "minecraft:add",
+                          "argument1": {
+                            "type": "minecraft:noise",
+                            "noise": "dorohedoro:hell_mesas",
+                            "xz_scale": 1,
+                            "y_scale": 0
+                          },
+                          "argument2": -0.32
+                        },
+                        "argument2": 9
+                      },
+                      "min": 0,
+                      "max": 1
+                    }
+                  },
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": 1.5,
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:mul",
+                          "argument1": {
+                            "type": "minecraft:add",
+                            "argument1": {
+                              "type": "minecraft:noise",
+                              "noise": "dorohedoro:hell_regions",
+                              "xz_scale": 1,
+                              "y_scale": 0
+                            },
+                            "argument2": 0.05
+                          },
+                          "argument2": 6
+                        },
+                        "min": 0,
+                        "max": 1
+                      },
+                      "argument2": {
+                        "type": "minecraft:square",
+                        "argument": {
+                          "type": "minecraft:clamp",
+                          "input": {
+                            "type": "minecraft:mul",
+                            "argument1": {
+                              "type": "minecraft:add",
+                              "argument1": {
+                                "type": "minecraft:shifted_noise",
+                                "noise": "dorohedoro:hell_horns",
+                                "shift_x": {
+                                  "type": "minecraft:y_clamped_gradient",
+                                  "from_y": 70,
+                                  "to_y": 280,
+                                  "from_value": 0,
+                                  "to_value": 34
+                                },
+                                "shift_y": 0,
+                                "shift_z": {
+                                  "type": "minecraft:y_clamped_gradient",
+                                  "from_y": 90,
+                                  "to_y": 280,
+                                  "from_value": 0,
+                                  "to_value": -18
+                                },
+                                "xz_scale": 1,
+                                "y_scale": 0
+                              },
+                              "argument2": -0.4
+                            },
+                            "argument2": 5
+                          },
+                          "min": 0,
+                          "max": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "argument2": {
+              "type": "minecraft:max",
+              "argument1": {
+                "type": "minecraft:max",
+                "argument1": {
+                  "type": "minecraft:add",
+                  "argument1": 0.22,
+                  "argument2": {
+                    "type": "minecraft:noise",
+                    "noise": "minecraft:cave_cheese",
+                    "xz_scale": 0.5,
+                    "y_scale": 0.3
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:y_clamped_gradient",
+                  "from_y": 24,
+                  "to_y": 54,
+                  "from_value": -1.5,
+                  "to_value": 1.5
+                }
+              },
+              "argument2": {
+                "type": "minecraft:y_clamped_gradient",
+                "from_y": -64,
+                "to_y": -50,
+                "from_value": 1.5,
+                "to_value": -1.5
+              }
+            }
+          }
+        }
+      }
+    },
+    "fluid_level_floodedness": 0,
+    "fluid_level_spread": 0,
+    "initial_density_without_jaggedness": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": 30,
+        "to_y": 270,
+        "from_value": 1,
+        "to_value": -1
+      },
+      "argument2": -0.667
+    },
+    "lava": 0,
+    "ridges": 0,
+    "temperature": {
+      "type": "minecraft:shifted_noise",
+      "noise": "minecraft:temperature",
+      "shift_x": "minecraft:shift_x",
+      "shift_y": 0,
+      "shift_z": "minecraft:shift_z",
+      "xz_scale": 0.25,
+      "y_scale": 0
+    },
+    "vegetation": {
+      "type": "minecraft:shifted_noise",
+      "noise": "minecraft:vegetation",
+      "shift_x": "minecraft:shift_x",
+      "shift_y": 0,
+      "shift_z": "minecraft:shift_z",
+      "xz_scale": 0.25,
+      "y_scale": 0
+    },
+    "vein_gap": 0,
+    "vein_ridged": 0,
+    "vein_toggle": 0
+  },
+  "ore_veins_enabled": false,
+  "sea_level": -64,
+  "spawn_target": [],
+  "surface_rule": {
+    "type": "minecraft:sequence",
+    "sequence": [
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:vertical_gradient",
+          "random_name": "minecraft:bedrock_floor",
+          "true_at_and_below": {
+            "above_bottom": 0
+          },
+          "false_at_and_above": {
+            "above_bottom": 5
+          }
+        },
+        "then_run": {
+          "type": "minecraft:block",
+          "result_state": {
+            "Name": "minecraft:bedrock"
+          }
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:stone_depth",
+          "offset": 0,
+          "add_surface_depth": true,
+          "secondary_depth_range": 0,
+          "surface_type": "floor"
+        },
+        "then_run": {
+          "type": "minecraft:block",
+          "result_state": {
+            "Name": "dorohedoro:ash_soil"
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/worldgen/noise_settings/sorcerers_world.json
+
+```json
+{
+  "aquifers_enabled": true,
+  "default_block": {
+    "Name": "minecraft:stone"
+  },
+  "default_fluid": {
+    "Name": "minecraft:water",
+    "Properties": {
+      "level": "0"
+    }
+  },
+  "disable_mob_generation": false,
+  "legacy_random_source": false,
+  "noise": {
+    "height": 384,
+    "min_y": -64,
+    "size_horizontal": 1,
+    "size_vertical": 2
+  },
+  "noise_router": {
+    "barrier": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_barrier",
+      "xz_scale": 1,
+      "y_scale": 0.5
+    },
+    "continents": "minecraft:overworld/continents",
+    "depth": {
+      "type": "minecraft:max",
+      "argument1": {
+        "type": "minecraft:noise",
+        "noise": "dorohedoro:city_basin",
+        "xz_scale": 1,
+        "y_scale": 0
+      },
+      "argument2": {
+        "type": "dorohedoro:origin_basin",
+        "value": 0.6,
+        "plateau": 320,
+        "radius": 560
+      }
+    },
+    "erosion": "minecraft:overworld/erosion",
+    "final_density": {
+      "type": "minecraft:min",
+      "argument1": {
+        "type": "minecraft:squeeze",
+        "argument": {
+          "type": "minecraft:mul",
+          "argument1": 0.64,
+          "argument2": {
+            "type": "minecraft:interpolated",
+            "argument": {
+              "type": "minecraft:blend_density",
+              "argument": {
+                "type": "minecraft:add",
+                "argument1": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:clamp",
+                    "input": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "minecraft:add",
+                        "argument1": {
+                          "type": "minecraft:max",
+                          "argument1": {
+                            "type": "minecraft:noise",
+                            "noise": "dorohedoro:city_basin",
+                            "xz_scale": 1,
+                            "y_scale": 0
+                          },
+                          "argument2": {
+                            "type": "dorohedoro:origin_basin",
+                            "value": 0.6,
+                            "plateau": 320,
+                            "radius": 560
+                          }
+                        },
+                        "argument2": -0.3
+                      },
+                      "argument2": 7
+                    },
+                    "min": 0,
+                    "max": 1
+                  },
+                  "argument2": {
+                    "type": "minecraft:min",
+                    "argument1": {
+                      "type": "minecraft:y_clamped_gradient",
+                      "from_y": 68,
+                      "to_y": 76,
+                      "from_value": 2,
+                      "to_value": -2
+                    },
+                    "argument2": {
+                      "type": "minecraft:max",
+                      "argument1": {
+                        "type": "minecraft:max",
+                        "argument1": {
+                          "type": "minecraft:min",
+                          "argument1": {
+                            "type": "minecraft:min",
+                            "argument1": {
+                              "type": "minecraft:add",
+                              "argument1": {
+                                "type": "minecraft:mul",
+                                "argument1": 4,
+                                "argument2": {
+                                  "type": "minecraft:square",
+                                  "argument": {
+                                    "type": "minecraft:noise",
+                                    "noise": "minecraft:cave_layer",
+                                    "xz_scale": 1,
+                                    "y_scale": 8
+                                  }
+                                }
+                              },
+                              "argument2": {
+                                "type": "minecraft:clamp",
+                                "input": {
+                                  "type": "minecraft:add",
+                                  "argument1": 0.27,
+                                  "argument2": {
+                                    "type": "minecraft:noise",
+                                    "noise": "minecraft:cave_cheese",
+                                    "xz_scale": 1,
+                                    "y_scale": 0.6666666666666666
+                                  }
+                                },
+                                "min": -1,
+                                "max": 1
+                              }
+                            },
+                            "argument2": "minecraft:overworld/caves/entrances"
+                          },
+                          "argument2": {
+                            "type": "minecraft:add",
+                            "argument1": "minecraft:overworld/caves/spaghetti_2d",
+                            "argument2": "minecraft:overworld/caves/spaghetti_roughness_function"
+                          }
+                        },
+                        "argument2": {
+                          "type": "minecraft:y_clamped_gradient",
+                          "from_y": 30,
+                          "to_y": 48,
+                          "from_value": -1.5,
+                          "to_value": 1.5
+                        }
+                      },
+                      "argument2": {
+                        "type": "minecraft:y_clamped_gradient",
+                        "from_y": -64,
+                        "to_y": -56,
+                        "from_value": 1.5,
+                        "to_value": -1.5
+                      }
+                    }
+                  }
+                },
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": {
+                    "type": "minecraft:add",
+                    "argument1": 1,
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": -1,
+                      "argument2": {
+                        "type": "minecraft:clamp",
+                        "input": {
+                          "type": "minecraft:mul",
+                          "argument1": {
+                            "type": "minecraft:add",
+                            "argument1": {
+                              "type": "minecraft:max",
+                              "argument1": {
+                                "type": "minecraft:noise",
+                                "noise": "dorohedoro:city_basin",
+                                "xz_scale": 1,
+                                "y_scale": 0
+                              },
+                              "argument2": {
+                                "type": "dorohedoro:origin_basin",
+                                "value": 0.6,
+                                "plateau": 320,
+                                "radius": 560
+                              }
+                            },
+                            "argument2": -0.3
+                          },
+                          "argument2": 7
+                        },
+                        "min": 0,
+                        "max": 1
+                      }
+                    }
+                  },
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": 0.1171875,
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": {
+                        "type": "minecraft:y_clamped_gradient",
+                        "from_value": 0,
+                        "from_y": -64,
+                        "to_value": 1,
+                        "to_y": -40
+                      },
+                      "argument2": {
+                        "type": "minecraft:add",
+                        "argument1": -0.1171875,
+                        "argument2": {
+                          "type": "minecraft:add",
+                          "argument1": -0.078125,
+                          "argument2": {
+                            "type": "minecraft:mul",
+                            "argument1": {
+                              "type": "minecraft:y_clamped_gradient",
+                              "from_value": 1,
+                              "from_y": 240,
+                              "to_value": 0,
+                              "to_y": 256
+                            },
+                            "argument2": {
+                              "type": "minecraft:add",
+                              "argument1": 0.078125,
+                              "argument2": {
+                                "type": "minecraft:range_choice",
+                                "input": "minecraft:overworld/sloped_cheese",
+                                "max_exclusive": 1.5625,
+                                "min_inclusive": -1000000,
+                                "when_in_range": {
+                                  "type": "minecraft:min",
+                                  "argument1": "minecraft:overworld/sloped_cheese",
+                                  "argument2": {
+                                    "type": "minecraft:mul",
+                                    "argument1": 5,
+                                    "argument2": "minecraft:overworld/caves/entrances"
+                                  }
+                                },
+                                "when_out_of_range": {
+                                  "type": "minecraft:max",
+                                  "argument1": {
+                                    "type": "minecraft:min",
+                                    "argument1": {
+                                      "type": "minecraft:min",
+                                      "argument1": {
+                                        "type": "minecraft:add",
+                                        "argument1": {
+                                          "type": "minecraft:mul",
+                                          "argument1": 4,
+                                          "argument2": {
+                                            "type": "minecraft:square",
+                                            "argument": {
+                                              "type": "minecraft:noise",
+                                              "noise": "minecraft:cave_layer",
+                                              "xz_scale": 1,
+                                              "y_scale": 8
+                                            }
+                                          }
+                                        },
+                                        "argument2": {
+                                          "type": "minecraft:add",
+                                          "argument1": {
+                                            "type": "minecraft:clamp",
+                                            "input": {
+                                              "type": "minecraft:add",
+                                              "argument1": 0.27,
+                                              "argument2": {
+                                                "type": "minecraft:noise",
+                                                "noise": "minecraft:cave_cheese",
+                                                "xz_scale": 1,
+                                                "y_scale": 0.6666666666666666
+                                              }
+                                            },
+                                            "max": 1,
+                                            "min": -1
+                                          },
+                                          "argument2": {
+                                            "type": "minecraft:clamp",
+                                            "input": {
+                                              "type": "minecraft:add",
+                                              "argument1": 1.5,
+                                              "argument2": {
+                                                "type": "minecraft:mul",
+                                                "argument1": -0.64,
+                                                "argument2": "minecraft:overworld/sloped_cheese"
+                                              }
+                                            },
+                                            "max": 0.5,
+                                            "min": 0
+                                          }
+                                        }
+                                      },
+                                      "argument2": "minecraft:overworld/caves/entrances"
+                                    },
+                                    "argument2": {
+                                      "type": "minecraft:add",
+                                      "argument1": "minecraft:overworld/caves/spaghetti_2d",
+                                      "argument2": "minecraft:overworld/caves/spaghetti_roughness_function"
+                                    }
+                                  },
+                                  "argument2": {
+                                    "type": "minecraft:range_choice",
+                                    "input": "minecraft:overworld/caves/pillars",
+                                    "max_exclusive": 0.03,
+                                    "min_inclusive": -1000000,
+                                    "when_in_range": -1000000,
+                                    "when_out_of_range": "minecraft:overworld/caves/pillars"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "argument2": "minecraft:overworld/caves/noodle"
+    },
+    "fluid_level_floodedness": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_floodedness",
+      "xz_scale": 1,
+      "y_scale": 0.67
+    },
+    "fluid_level_spread": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_spread",
+      "xz_scale": 1,
+      "y_scale": 0.7142857142857143
+    },
+    "initial_density_without_jaggedness": {
+      "type": "minecraft:add",
+      "argument1": 0.1171875,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:y_clamped_gradient",
+          "from_value": 0,
+          "from_y": -64,
+          "to_value": 1,
+          "to_y": -40
+        },
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": -0.1171875,
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": -0.078125,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": {
+                "type": "minecraft:y_clamped_gradient",
+                "from_value": 1,
+                "from_y": 240,
+                "to_value": 0,
+                "to_y": 256
+              },
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": 0.078125,
+                "argument2": {
+                  "type": "minecraft:clamp",
+                  "input": {
+                    "type": "minecraft:add",
+                    "argument1": -0.703125,
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": 4,
+                      "argument2": {
+                        "type": "minecraft:quarter_negative",
+                        "argument": {
+                          "type": "minecraft:mul",
+                          "argument1": "minecraft:overworld/depth",
+                          "argument2": {
+                            "type": "minecraft:cache_2d",
+                            "argument": "minecraft:overworld/factor"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "max": 64,
+                  "min": -64
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lava": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_lava",
+      "xz_scale": 1,
+      "y_scale": 1
+    },
+    "ridges": "minecraft:overworld/ridges",
+    "temperature": {
+      "type": "minecraft:shifted_noise",
+      "noise": "minecraft:temperature",
+      "shift_x": "minecraft:shift_x",
+      "shift_y": 0,
+      "shift_z": "minecraft:shift_z",
+      "xz_scale": 0.25,
+      "y_scale": 0
+    },
+    "vegetation": {
+      "type": "minecraft:shifted_noise",
+      "noise": "minecraft:vegetation",
+      "shift_x": "minecraft:shift_x",
+      "shift_y": 0,
+      "shift_z": "minecraft:shift_z",
+      "xz_scale": 0.25,
+      "y_scale": 0
+    },
+    "vein_gap": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:ore_gap",
+      "xz_scale": 1,
+      "y_scale": 1
+    },
+    "vein_ridged": {
+      "type": "minecraft:add",
+      "argument1": -0.07999999821186066,
+      "argument2": {
+        "type": "minecraft:max",
+        "argument1": {
+          "type": "minecraft:abs",
+          "argument": {
+            "type": "minecraft:interpolated",
+            "argument": {
+              "type": "minecraft:range_choice",
+              "input": "minecraft:y",
+              "max_exclusive": 51,
+              "min_inclusive": -60,
+              "when_in_range": {
+                "type": "minecraft:noise",
+                "noise": "minecraft:ore_vein_a",
+                "xz_scale": 4,
+                "y_scale": 4
+              },
+              "when_out_of_range": 0
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:abs",
+          "argument": {
+            "type": "minecraft:interpolated",
+            "argument": {
+              "type": "minecraft:range_choice",
+              "input": "minecraft:y",
+              "max_exclusive": 51,
+              "min_inclusive": -60,
+              "when_in_range": {
+                "type": "minecraft:noise",
+                "noise": "minecraft:ore_vein_b",
+                "xz_scale": 4,
+                "y_scale": 4
+              },
+              "when_out_of_range": 0
+            }
+          }
+        }
+      }
+    },
+    "vein_toggle": {
+      "type": "minecraft:interpolated",
+      "argument": {
+        "type": "minecraft:range_choice",
+        "input": "minecraft:y",
+        "max_exclusive": 51,
+        "min_inclusive": -60,
+        "when_in_range": {
+          "type": "minecraft:noise",
+          "noise": "minecraft:ore_veininess",
+          "xz_scale": 1.5,
+          "y_scale": 1.5
+        },
+        "when_out_of_range": 0
+      }
+    }
+  },
+  "ore_veins_enabled": true,
+  "sea_level": 63,
+  "spawn_target": [
+    {
+      "continentalness": [
+        -0.11,
+        1
+      ],
+      "depth": 0,
+      "erosion": [
+        -1,
+        1
+      ],
+      "humidity": [
+        -1,
+        1
+      ],
+      "offset": 0,
+      "temperature": [
+        -1,
+        1
+      ],
+      "weirdness": [
+        -1,
+        -0.16
+      ]
+    },
+    {
+      "continentalness": [
+        -0.11,
+        1
+      ],
+      "depth": 0,
+      "erosion": [
+        -1,
+        1
+      ],
+      "humidity": [
+        -1,
+        1
+      ],
+      "offset": 0,
+      "temperature": [
+        -1,
+        1
+      ],
+      "weirdness": [
+        0.16,
+        1
+      ]
+    }
+  ],
+  "surface_rule": {
+    "type": "minecraft:sequence",
+    "sequence": [
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:vertical_gradient",
+          "false_at_and_above": {
+            "above_bottom": 5
+          },
+          "random_name": "minecraft:bedrock_floor",
+          "true_at_and_below": {
+            "above_bottom": 0
+          }
+        },
+        "then_run": {
+          "type": "minecraft:block",
+          "result_state": {
+            "Name": "minecraft:bedrock"
+          }
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:above_preliminary_surface"
+        },
+        "then_run": {
+          "type": "minecraft:sequence",
+          "sequence": [
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:stone_depth",
+                "add_surface_depth": false,
+                "offset": 0,
+                "secondary_depth_range": 0,
+                "surface_type": "floor"
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:wooded_badlands"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:y_above",
+                        "add_stone_depth": false,
+                        "anchor": {
+                          "absolute": 97
+                        },
+                        "surface_depth_multiplier": 2
+                      },
+                      "then_run": {
+                        "type": "minecraft:sequence",
+                        "sequence": [
+                          {
+                            "type": "minecraft:condition",
+                            "if_true": {
+                              "type": "minecraft:noise_threshold",
+                              "max_threshold": -0.5454,
+                              "min_threshold": -0.909,
+                              "noise": "minecraft:surface"
+                            },
+                            "then_run": {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:coarse_dirt"
+                              }
+                            }
+                          },
+                          {
+                            "type": "minecraft:condition",
+                            "if_true": {
+                              "type": "minecraft:noise_threshold",
+                              "max_threshold": 0.1818,
+                              "min_threshold": -0.1818,
+                              "noise": "minecraft:surface"
+                            },
+                            "then_run": {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:coarse_dirt"
+                              }
+                            }
+                          },
+                          {
+                            "type": "minecraft:condition",
+                            "if_true": {
+                              "type": "minecraft:noise_threshold",
+                              "max_threshold": 0.909,
+                              "min_threshold": 0.5454,
+                              "noise": "minecraft:surface"
+                            },
+                            "then_run": {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:coarse_dirt"
+                              }
+                            }
+                          },
+                          {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:water",
+                                  "add_stone_depth": false,
+                                  "offset": 0,
+                                  "surface_depth_multiplier": 0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:grass_block",
+                                    "Properties": {
+                                      "snowy": "false"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:dirt"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:swamp"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:y_above",
+                        "add_stone_depth": false,
+                        "anchor": {
+                          "absolute": 62
+                        },
+                        "surface_depth_multiplier": 0
+                      },
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:not",
+                          "invert": {
+                            "type": "minecraft:y_above",
+                            "add_stone_depth": false,
+                            "anchor": {
+                              "absolute": 63
+                            },
+                            "surface_depth_multiplier": 0
+                          }
+                        },
+                        "then_run": {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "max_threshold": 1.7976931348623157e+308,
+                            "min_threshold": 0,
+                            "noise": "minecraft:surface_swamp"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:water",
+                              "Properties": {
+                                "level": "0"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:mangrove_swamp"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:y_above",
+                        "add_stone_depth": false,
+                        "anchor": {
+                          "absolute": 60
+                        },
+                        "surface_depth_multiplier": 0
+                      },
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:not",
+                          "invert": {
+                            "type": "minecraft:y_above",
+                            "add_stone_depth": false,
+                            "anchor": {
+                              "absolute": 63
+                            },
+                            "surface_depth_multiplier": 0
+                          }
+                        },
+                        "then_run": {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "max_threshold": 1.7976931348623157e+308,
+                            "min_threshold": 0,
+                            "noise": "minecraft:surface_swamp"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:water",
+                              "Properties": {
+                                "level": "0"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": [
+                  "minecraft:badlands",
+                  "minecraft:eroded_badlands",
+                  "minecraft:wooded_badlands"
+                ]
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": false,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:y_above",
+                            "add_stone_depth": false,
+                            "anchor": {
+                              "absolute": 256
+                            },
+                            "surface_depth_multiplier": 0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:orange_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:y_above",
+                            "add_stone_depth": true,
+                            "anchor": {
+                              "absolute": 74
+                            },
+                            "surface_depth_multiplier": 1
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": -0.5454,
+                                  "min_threshold": -0.909,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:terracotta"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.1818,
+                                  "min_threshold": -0.1818,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:terracotta"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.909,
+                                  "min_threshold": 0.5454,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:terracotta"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:bandlands"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:water",
+                            "add_stone_depth": false,
+                            "offset": -1,
+                            "surface_depth_multiplier": 0
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:stone_depth",
+                                  "add_surface_depth": false,
+                                  "offset": 0,
+                                  "secondary_depth_range": 0,
+                                  "surface_type": "ceiling"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:red_sandstone"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:red_sand"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:not",
+                            "invert": {
+                              "type": "minecraft:hole"
+                            }
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:orange_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:water",
+                            "add_stone_depth": true,
+                            "offset": -6,
+                            "surface_depth_multiplier": -1
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:white_terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:stone_depth",
+                                "add_surface_depth": false,
+                                "offset": 0,
+                                "secondary_depth_range": 0,
+                                "surface_type": "ceiling"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:stone"
+                                }
+                              }
+                            },
+                            {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:gravel"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:y_above",
+                      "add_stone_depth": true,
+                      "anchor": {
+                        "absolute": 63
+                      },
+                      "surface_depth_multiplier": -1
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:y_above",
+                            "add_stone_depth": false,
+                            "anchor": {
+                              "absolute": 63
+                            },
+                            "surface_depth_multiplier": 0
+                          },
+                          "then_run": {
+                            "type": "minecraft:condition",
+                            "if_true": {
+                              "type": "minecraft:not",
+                              "invert": {
+                                "type": "minecraft:y_above",
+                                "add_stone_depth": true,
+                                "anchor": {
+                                  "absolute": 74
+                                },
+                                "surface_depth_multiplier": 1
+                              }
+                            },
+                            "then_run": {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:orange_terracotta"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:bandlands"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": true,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:water",
+                        "add_stone_depth": true,
+                        "offset": -6,
+                        "surface_depth_multiplier": -1
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:white_terracotta"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:stone_depth",
+                "add_surface_depth": false,
+                "offset": 0,
+                "secondary_depth_range": 0,
+                "surface_type": "floor"
+              },
+              "then_run": {
+                "type": "minecraft:condition",
+                "if_true": {
+                  "type": "minecraft:water",
+                  "add_stone_depth": false,
+                  "offset": -1,
+                  "surface_depth_multiplier": 0
+                },
+                "then_run": {
+                  "type": "minecraft:sequence",
+                  "sequence": [
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:biome",
+                        "biome_is": [
+                          "minecraft:frozen_ocean",
+                          "minecraft:deep_frozen_ocean"
+                        ]
+                      },
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:hole"
+                        },
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:water",
+                                "add_stone_depth": false,
+                                "offset": 0,
+                                "surface_depth_multiplier": 0
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:air"
+                                }
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:temperature"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:ice"
+                                }
+                              }
+                            },
+                            {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:water",
+                                "Properties": {
+                                  "level": "0"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:frozen_peaks"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:steep"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:packed_ice"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.2,
+                                  "min_threshold": 0,
+                                  "noise": "minecraft:packed_ice"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:packed_ice"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.025,
+                                  "min_threshold": 0,
+                                  "noise": "minecraft:ice"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:ice"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:water",
+                                  "add_stone_depth": false,
+                                  "offset": 0,
+                                  "surface_depth_multiplier": 0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:snow_block"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:snowy_slopes"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:steep"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.6,
+                                  "min_threshold": 0.35,
+                                  "noise": "minecraft:powder_snow"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:condition",
+                                  "if_true": {
+                                    "type": "minecraft:water",
+                                    "add_stone_depth": false,
+                                    "offset": 0,
+                                    "surface_depth_multiplier": 0
+                                  },
+                                  "then_run": {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:powder_snow"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:water",
+                                  "add_stone_depth": false,
+                                  "offset": 0,
+                                  "surface_depth_multiplier": 0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:snow_block"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:jagged_peaks"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:steep"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:water",
+                                  "add_stone_depth": false,
+                                  "offset": 0,
+                                  "surface_depth_multiplier": 0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:snow_block"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:grove"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.6,
+                                  "min_threshold": 0.35,
+                                  "noise": "minecraft:powder_snow"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:condition",
+                                  "if_true": {
+                                    "type": "minecraft:water",
+                                    "add_stone_depth": false,
+                                    "offset": 0,
+                                    "surface_depth_multiplier": 0
+                                  },
+                                  "then_run": {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:powder_snow"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:water",
+                                  "add_stone_depth": false,
+                                  "offset": 0,
+                                  "surface_depth_multiplier": 0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:snow_block"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:stony_peaks"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:noise_threshold",
+                                      "max_threshold": 0.0125,
+                                      "min_threshold": -0.0125,
+                                      "noise": "minecraft:calcite"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:calcite"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:stone"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:stony_shore"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:noise_threshold",
+                                      "max_threshold": 0.05,
+                                      "min_threshold": -0.05,
+                                      "noise": "minecraft:gravel"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:sequence",
+                                      "sequence": [
+                                        {
+                                          "type": "minecraft:condition",
+                                          "if_true": {
+                                            "type": "minecraft:stone_depth",
+                                            "add_surface_depth": false,
+                                            "offset": 0,
+                                            "secondary_depth_range": 0,
+                                            "surface_type": "ceiling"
+                                          },
+                                          "then_run": {
+                                            "type": "minecraft:block",
+                                            "result_state": {
+                                              "Name": "minecraft:stone"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "type": "minecraft:block",
+                                          "result_state": {
+                                            "Name": "minecraft:gravel"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:stone"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:windswept_hills"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": 0.12121212121212122,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:warm_ocean",
+                                  "minecraft:beach",
+                                  "minecraft:snowy_beach"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:stone_depth",
+                                      "add_surface_depth": false,
+                                      "offset": 0,
+                                      "secondary_depth_range": 0,
+                                      "surface_type": "ceiling"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:sandstone"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:sand"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:desert"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:stone_depth",
+                                      "add_surface_depth": false,
+                                      "offset": 0,
+                                      "secondary_depth_range": 0,
+                                      "surface_type": "ceiling"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:sandstone"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:sand"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:dripstone_caves"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:stone"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:windswept_savanna"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": 0.21212121212121213,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": -0.06060606060606061,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:coarse_dirt"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:windswept_gravelly_hills"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": 0.24242424242424243,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:sequence",
+                                  "sequence": [
+                                    {
+                                      "type": "minecraft:condition",
+                                      "if_true": {
+                                        "type": "minecraft:stone_depth",
+                                        "add_surface_depth": false,
+                                        "offset": 0,
+                                        "secondary_depth_range": 0,
+                                        "surface_type": "ceiling"
+                                      },
+                                      "then_run": {
+                                        "type": "minecraft:block",
+                                        "result_state": {
+                                          "Name": "minecraft:stone"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:gravel"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": 0.12121212121212122,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": -0.12121212121212122,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:sequence",
+                                  "sequence": [
+                                    {
+                                      "type": "minecraft:condition",
+                                      "if_true": {
+                                        "type": "minecraft:water",
+                                        "add_stone_depth": false,
+                                        "offset": 0,
+                                        "surface_depth_multiplier": 0
+                                      },
+                                      "then_run": {
+                                        "type": "minecraft:block",
+                                        "result_state": {
+                                          "Name": "minecraft:grass_block",
+                                          "Properties": {
+                                            "snowy": "false"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:dirt"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:stone_depth",
+                                      "add_surface_depth": false,
+                                      "offset": 0,
+                                      "secondary_depth_range": 0,
+                                      "surface_type": "ceiling"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:stone"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:gravel"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:old_growth_pine_taiga",
+                              "minecraft:old_growth_spruce_taiga"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": 0.21212121212121213,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:coarse_dirt"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": -0.11515151515151514,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:podzol",
+                                    "Properties": {
+                                      "snowy": "false"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:ice_spikes"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:condition",
+                            "if_true": {
+                              "type": "minecraft:water",
+                              "add_stone_depth": false,
+                              "offset": 0,
+                              "surface_depth_multiplier": 0
+                            },
+                            "then_run": {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:snow_block"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:mangrove_swamp"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:mushroom_fields"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:mycelium",
+                              "Properties": {
+                                "snowy": "false"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:water",
+                                "add_stone_depth": false,
+                                "offset": 0,
+                                "surface_depth_multiplier": 0
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:grass_block",
+                                  "Properties": {
+                                    "snowy": "false"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:dirt"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:water",
+                "add_stone_depth": true,
+                "offset": -6,
+                "surface_depth_multiplier": -1
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": false,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:biome",
+                        "biome_is": [
+                          "minecraft:frozen_ocean",
+                          "minecraft:deep_frozen_ocean"
+                        ]
+                      },
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:hole"
+                        },
+                        "then_run": {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "minecraft:water",
+                            "Properties": {
+                              "level": "0"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:stone_depth",
+                      "add_surface_depth": true,
+                      "offset": 0,
+                      "secondary_depth_range": 0,
+                      "surface_type": "floor"
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:frozen_peaks"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:steep"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:packed_ice"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.2,
+                                  "min_threshold": -0.5,
+                                  "noise": "minecraft:packed_ice"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:packed_ice"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.025,
+                                  "min_threshold": -0.0625,
+                                  "noise": "minecraft:ice"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:ice"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:water",
+                                  "add_stone_depth": false,
+                                  "offset": 0,
+                                  "surface_depth_multiplier": 0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:snow_block"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:snowy_slopes"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:steep"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.58,
+                                  "min_threshold": 0.45,
+                                  "noise": "minecraft:powder_snow"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:condition",
+                                  "if_true": {
+                                    "type": "minecraft:water",
+                                    "add_stone_depth": false,
+                                    "offset": 0,
+                                    "surface_depth_multiplier": 0
+                                  },
+                                  "then_run": {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:powder_snow"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:water",
+                                  "add_stone_depth": false,
+                                  "offset": 0,
+                                  "surface_depth_multiplier": 0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:snow_block"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:jagged_peaks"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:grove"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 0.58,
+                                  "min_threshold": 0.45,
+                                  "noise": "minecraft:powder_snow"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:condition",
+                                  "if_true": {
+                                    "type": "minecraft:water",
+                                    "add_stone_depth": false,
+                                    "offset": 0,
+                                    "surface_depth_multiplier": 0
+                                  },
+                                  "then_run": {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:powder_snow"
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:dirt"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:stony_peaks"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:noise_threshold",
+                                      "max_threshold": 0.0125,
+                                      "min_threshold": -0.0125,
+                                      "noise": "minecraft:calcite"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:calcite"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:stone"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:stony_shore"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:noise_threshold",
+                                      "max_threshold": 0.05,
+                                      "min_threshold": -0.05,
+                                      "noise": "minecraft:gravel"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:sequence",
+                                      "sequence": [
+                                        {
+                                          "type": "minecraft:condition",
+                                          "if_true": {
+                                            "type": "minecraft:stone_depth",
+                                            "add_surface_depth": false,
+                                            "offset": 0,
+                                            "secondary_depth_range": 0,
+                                            "surface_type": "ceiling"
+                                          },
+                                          "then_run": {
+                                            "type": "minecraft:block",
+                                            "result_state": {
+                                              "Name": "minecraft:stone"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "type": "minecraft:block",
+                                          "result_state": {
+                                            "Name": "minecraft:gravel"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:stone"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:windswept_hills"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": 0.12121212121212122,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  }
+                                }
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:warm_ocean",
+                                  "minecraft:beach",
+                                  "minecraft:snowy_beach"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:stone_depth",
+                                      "add_surface_depth": false,
+                                      "offset": 0,
+                                      "secondary_depth_range": 0,
+                                      "surface_type": "ceiling"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:sandstone"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:sand"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:desert"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:stone_depth",
+                                      "add_surface_depth": false,
+                                      "offset": 0,
+                                      "secondary_depth_range": 0,
+                                      "surface_type": "ceiling"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:sandstone"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:sand"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:biome",
+                                "biome_is": [
+                                  "minecraft:dripstone_caves"
+                                ]
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": {
+                                  "Name": "minecraft:stone"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:windswept_savanna"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:condition",
+                            "if_true": {
+                              "type": "minecraft:noise_threshold",
+                              "max_threshold": 1.7976931348623157e+308,
+                              "min_threshold": 0.21212121212121213,
+                              "noise": "minecraft:surface"
+                            },
+                            "then_run": {
+                              "type": "minecraft:block",
+                              "result_state": {
+                                "Name": "minecraft:stone"
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:windswept_gravelly_hills"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": 0.24242424242424243,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:sequence",
+                                  "sequence": [
+                                    {
+                                      "type": "minecraft:condition",
+                                      "if_true": {
+                                        "type": "minecraft:stone_depth",
+                                        "add_surface_depth": false,
+                                        "offset": 0,
+                                        "secondary_depth_range": 0,
+                                        "surface_type": "ceiling"
+                                      },
+                                      "then_run": {
+                                        "type": "minecraft:block",
+                                        "result_state": {
+                                          "Name": "minecraft:stone"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:gravel"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": 0.12121212121212122,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:stone"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "max_threshold": 1.7976931348623157e+308,
+                                  "min_threshold": -0.12121212121212122,
+                                  "noise": "minecraft:surface"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": {
+                                    "Name": "minecraft:dirt"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "minecraft:sequence",
+                                "sequence": [
+                                  {
+                                    "type": "minecraft:condition",
+                                    "if_true": {
+                                      "type": "minecraft:stone_depth",
+                                      "add_surface_depth": false,
+                                      "offset": 0,
+                                      "secondary_depth_range": 0,
+                                      "surface_type": "ceiling"
+                                    },
+                                    "then_run": {
+                                      "type": "minecraft:block",
+                                      "result_state": {
+                                        "Name": "minecraft:stone"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "minecraft:block",
+                                    "result_state": {
+                                      "Name": "minecraft:gravel"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "minecraft:mangrove_swamp"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "minecraft:dirt"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:warm_ocean",
+                        "minecraft:beach",
+                        "minecraft:snowy_beach"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:stone_depth",
+                        "add_surface_depth": true,
+                        "offset": 0,
+                        "secondary_depth_range": 6,
+                        "surface_type": "floor"
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:sandstone"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:desert"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:stone_depth",
+                        "add_surface_depth": true,
+                        "offset": 0,
+                        "secondary_depth_range": 30,
+                        "surface_type": "floor"
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:sandstone"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:stone_depth",
+                "add_surface_depth": false,
+                "offset": 0,
+                "secondary_depth_range": 0,
+                "surface_type": "floor"
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:frozen_peaks",
+                        "minecraft:jagged_peaks"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "minecraft:stone"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "minecraft:warm_ocean",
+                        "minecraft:lukewarm_ocean",
+                        "minecraft:deep_lukewarm_ocean"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:stone_depth",
+                            "add_surface_depth": false,
+                            "offset": 0,
+                            "secondary_depth_range": 0,
+                            "surface_type": "ceiling"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:sandstone"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "minecraft:sand"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:sequence",
+                    "sequence": [
+                      {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:stone_depth",
+                          "add_surface_depth": false,
+                          "offset": 0,
+                          "secondary_depth_range": 0,
+                          "surface_type": "ceiling"
+                        },
+                        "then_run": {
+                          "type": "minecraft:block",
+                          "result_state": {
+                            "Name": "minecraft:stone"
+                          }
+                        }
+                      },
+                      {
+                        "type": "minecraft:block",
+                        "result_state": {
+                          "Name": "minecraft:gravel"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:vertical_gradient",
+          "false_at_and_above": {
+            "absolute": 8
+          },
+          "random_name": "minecraft:deepslate",
+          "true_at_and_below": {
+            "absolute": 0
+          }
+        },
+        "then_run": {
+          "type": "minecraft:block",
+          "result_state": {
+            "Name": "minecraft:deepslate",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/worldgen/noise/city_basin.json
+
+```json
+{
+  "firstOctave": -9,
+  "amplitudes": [
+    1,
+    1,
+    0.5
+  ]
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/worldgen/noise/hell_ground.json
+
+```json
+{
+  "firstOctave": -5,
+  "amplitudes": [
+    1,
+    0.5,
+    0.25
+  ]
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/worldgen/noise/hell_horns.json
+
+```json
+{
+  "firstOctave": -6,
+  "amplitudes": [
+    1,
+    0.5
+  ]
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/worldgen/noise/hell_mesas.json
+
+```json
+{
+  "firstOctave": -7,
+  "amplitudes": [
+    1,
+    0.75,
+    0.5
+  ]
+}
+```
+
+## FILE: src/main/resources/data/dorohedoro/worldgen/noise/hell_regions.json
+
+```json
+{
+  "firstOctave": -9,
+  "amplitudes": [
+    1,
+    0.5
+  ]
 }
 ```
 
@@ -10870,6 +14331,155 @@ chunk_hashes_full: 75/625 identical, differing e.g. -12,-12 -12,-10 -12,-9 -12,-
 chunk_hashes: 625/625 identical
 ```
 
+## FILE: docs/evidence/realms/report-12345.json
+
+```json
+{
+  "sorcerers_world": {
+    "origin": {
+      "chunks": 49,
+      "ms_per_chunk": 84.8,
+      "surface_min_y": 62,
+      "surface_max_y": 71,
+      "land_share": 1.0,
+      "surface_blocks": "[minecraft:grass_block\u003d771, minecraft:stone\u003d10, minecraft:dirt\u003d2, minecraft:water\u003d1]",
+      "underground_blocks": "[minecraft:deepslate\u003d12287, minecraft:stone\u003d9499, minecraft:water\u003d1717, minecraft:tuff\u003d1207, minecraft:andesite\u003d1066, minecraft:diorite\u003d1059]",
+      "surface_biomes": {
+        "dorohedoro:sw_city": 784
+      }
+    },
+    "far": {
+      "chunks": 72,
+      "ms_per_chunk": 142.3,
+      "surface_min_y": 18,
+      "surface_max_y": 126,
+      "land_share": 0.93,
+      "surface_blocks": "[minecraft:grass_block\u003d703, minecraft:oak_leaves\u003d239, minecraft:water\u003d80, minecraft:birch_leaves\u003d58, minecraft:dark_oak_leaves\u003d39, minecraft:stone\u003d27]",
+      "underground_blocks": "[minecraft:deepslate\u003d19407, minecraft:stone\u003d14518, minecraft:andesite\u003d1718, minecraft:tuff\u003d1661, minecraft:diorite\u003d1589, minecraft:granite\u003d1468]",
+      "surface_biomes": {
+        "dorohedoro:sw_caves": 1,
+        "dorohedoro:sw_city": 349,
+        "dorohedoro:sw_city_edge": 139,
+        "dorohedoro:sw_hydra_forest": 122,
+        "dorohedoro:sw_woodland": 541
+      }
+    }
+  },
+  "hell": {
+    "origin": {
+      "chunks": 49,
+      "ms_per_chunk": 35.0,
+      "surface_min_y": 65,
+      "surface_max_y": 100,
+      "land_share": 1.0,
+      "surface_blocks": "[dorohedoro:ash_soil\u003d784]",
+      "underground_blocks": "[dorohedoro:hell_rock\u003d30975, minecraft:deepslate_coal_ore\u003d141, minecraft:deepslate_copper_ore\u003d69, minecraft:deepslate_iron_ore\u003d51, minecraft:deepslate_gold_ore\u003d48, minecraft:deepslate_redstone_ore\u003d45]",
+      "surface_biomes": {
+        "dorohedoro:hell_soul_flats": 784
+      }
+    },
+    "far": {
+      "chunks": 72,
+      "ms_per_chunk": 53.8,
+      "surface_min_y": 65,
+      "surface_max_y": 250,
+      "land_share": 0.96,
+      "surface_blocks": "[dorohedoro:ash_soil\u003d1152]",
+      "underground_blocks": "[dorohedoro:hell_rock\u003d35761, minecraft:deepslate_coal_ore\u003d186, dorohedoro:ash_soil\u003d147, minecraft:deepslate_iron_ore\u003d87, minecraft:deepslate_copper_ore\u003d73, minecraft:deepslate_gold_ore\u003d67]",
+      "surface_biomes": {
+        "dorohedoro:hell_horns": 584,
+        "dorohedoro:hell_soul_flats": 288,
+        "dorohedoro:hell_wastes": 280
+      }
+    }
+  },
+  "failures": 0,
+  "checks_total": 16,
+  "checks": [
+    {
+      "name": "dorohedoro:sorcerers_world is loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Sorcerers\u0027 World: no biome has precipitation",
+      "passed": true,
+      "detail": "{}"
+    },
+    {
+      "name": "Sorcerers\u0027 World: at least 3 surface biomes",
+      "passed": true,
+      "detail": "[dorohedoro:sw_caves, dorohedoro:sw_city, dorohedoro:sw_city_edge, dorohedoro:sw_hydra_forest, dorohedoro:sw_woodland]"
+    },
+    {
+      "name": "Sorcerers\u0027 World: has trees (logs or leaves on top)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Sorcerers\u0027 World: has stone and ore underground",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Sorcerers\u0027 World: no Hole or Hell blocks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Sorcerers\u0027 World: the origin is land (doors from the Hole\u0027s spawn arrive here)",
+      "passed": true,
+      "detail": "1.00 land, biomes [dorohedoro:sw_city]"
+    },
+    {
+      "name": "Sorcerers\u0027 World: surface is mostly land between y\u003d50 and y\u003d160",
+      "passed": true,
+      "detail": "0.96 land, heights 18..126"
+    },
+    {
+      "name": "dorohedoro:hell is loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Hell: surface is ash soil and hell rock",
+      "passed": true,
+      "detail": "[dorohedoro:ash_soil\u003d1936]"
+    },
+    {
+      "name": "Hell: no water anywhere sampled",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Hell: no Nether blocks (not a Nether reskin)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Hell: no trees",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Hell: has ore in hell rock",
+      "passed": true,
+      "detail": "[dorohedoro:hell_rock\u003d66736, minecraft:deepslate_coal_ore\u003d327, dorohedoro:ash_soil\u003d147, minecraft:deepslate_copper_ore\u003d142, minecraft:deepslate_iron_ore\u003d138, minecraft:deepslate_gold_ore\u003d115]"
+    },
+    {
+      "name": "Hell: open sky (no ceiling): surface below the build top",
+      "passed": true,
+      "detail": "max 250"
+    },
+    {
+      "name": "Hell: at least 2 surface biomes",
+      "passed": true,
+      "detail": "[dorohedoro:hell_horns, dorohedoro:hell_soul_flats, dorohedoro:hell_wastes]"
+    }
+  ]
+}
+```
+
 ## FILE: docs/INSTALL_FOR_FRIENDS.md
 
 ````markdown
@@ -11027,6 +14637,100 @@ Everything below is original to this mod.
 | Sewers, mine galleries and street hatches | `adaptation` |
 | Layout of Hungry Bug, the Hospital, the Department Store and the Research Manor | `adaptation`, inspired by named places |
 | Lake of Refuse layout | `adaptation`. The landmark name comes from the spec |
+```
+
+## FILE: docs/portals/DOOR_TYPES_PLAN.md
+
+```markdown
+# The four remaining doors: work in progress
+
+**Status: in progress, started 2026-12-04.** This page says what is being built right now, how, and what is still open. It is a plan, not evidence. Nothing here is verified until it appears in `docs/TEST_RESULTS.md` and `docs/IMPLEMENTATION_STATUS.md`.
+
+Owner's request (2026-12-04): "Make those doors and whatever else we need to get it to work how we want." That means the Smoke Door, Artificial Door, En Family Door and Devil Gate from `docs/spec/SANDBOX_DIRECTIVE.md`, on the seamless backend the Nether Door already uses, plus fixes for the two known door defects and a multiplayer test.
+
+## Where things stand
+
+| Step | State | Notes |
+| --- | --- | --- |
+| Sorcerers' World and Hell dimensions | Done, `server_verified` | Commit `2e7b829`. Realm survey 16/16 on seed 12345, `docs/evidence/realms/report-12345.json` |
+| Shared backend generalised for frame gates | **In progress, not committed** | Code is being written locally. It does not compile yet, so it is not pushed |
+| First-attune stall fix (async chunk loading) | Planned, next | Part of the backend change |
+| First-open blank flash fix (warm portals) | Planned, next | Part of the backend change |
+| Artificial Door, Devil Gate | Planned | Blocks, items, recipes, loot, textures |
+| Smoke Door, En Family Door | Planned | Blocks, item, worldgen gatehouse |
+| Tests for every door, multiplayer attempt | Planned | Extend `DoorQa`, `DoorClientQa` |
+| Docs, handoff, commit and push | Planned | After the tests |
+
+The branch is `claude/seamless-dimensional-doors-wg81cx` on GitHub. Work is pushed only once it compiles and its tests have run.
+
+## How the doors will fit together
+
+All five doors share one backend: `DoorLinks` (the saved pair registry), `DoorService` (attune, open, close, cleanup) and `DoorPortal` (the Immersive Portals surface). A door type only says which two dimensions it joins, what shape it is and how it gets linked (`DoorType`).
+
+| Type | Shape | Joins | How it links | Lifetime |
+| --- | --- | --- | --- | --- |
+| Nether Door (exists) | Two-block door | Hole and Nether, 8:1 | Flint and steel | Until broken |
+| Smoke Door | Two-block door, six looks | Hole and Sorcerers' World, 1:1 | Itself, when placed | About 90 s, then dissolves |
+| Artificial Door | 4 by 5 frame, 2 by 3 opening, two leaves | Hole and Sorcerers' World, 1:1 | Door Activation Tool on the core | Until broken |
+| En Family Door | Two-block door in a generated gatehouse | Sorcerers' World and Hole, 1:1 | Itself, on first use | Until broken |
+| Devil Gate | 5 by 5 frame, 3 by 3 opening, two leaves | Hole and Hell, 1:1 | Ritual Dagger on a core holding a Devil Sigil | Until broken |
+
+One-to-one comes from vanilla's `DimensionType.getTeleportationScale`: both new dimension types use coordinate scale 1. Only the Nether keeps 8:1.
+
+### Backend changes
+
+- **`DoorAnchorBlockEntity`** (new, abstract): the shared state every door has (phase, link, owner, lock, portal, close request, expiry) and the geometry questions the service asks: facing, opening centre, size, threshold box, collision. `DimensionalDoorBlockEntity` (two-block doors) and `GateCoreBlockEntity` (frame gates) extend it.
+- **`GateLayout`** (new): where the frame, opening and portal of a gate are, measured from its core. The core sits in the bottom edge. The Artificial Door's core may sit under either opening column.
+- **Frame gates:** the portal is the far face of the opening, like a door. Two leaves are drawn by the core's renderer and swing outward, toward the traveller, so they never cross the portal. Invisible, unbreakable leaf blocks fill the opening: solid while shut, empty while open. Breaking a frame block collapses the gate and unlinks it. The exit gate is built at the destination with a landing platform, from frame blocks that drop nothing, so linking cannot duplicate materials.
+- **Asynchronous attune:** instead of generating the destination chunks on the server thread (the current ~1 s stall), the attune adds a chunk ticket around the target, waits for the chunks on later ticks, then finishes. The player sees a "searching" message. It gives up after 10 s.
+- **Warm portals:** a linked door keeps its portal while a player is nearby, even when shut. The shut door hides it, and crossing stays blocked by the door's state, so opening shows the far side at once instead of a blank doorway. The portal is removed once the door is shut and nobody is within about 36 blocks. Cost: the far side's chunks stay loaded for players near a linked door. This is in the performance doc when it lands.
+- **Temporary doors:** a door can carry an expiry time. When it passes, the door closes once the doorway is clear, then both ends dissolve and drop nothing.
+
+### New content (gameplay adaptations, awaiting owner approval)
+
+Recipes from the spec are used as given. The rest are proposals:
+
+| Item or block | Source |
+| --- | --- |
+| Smoke Residue | Not craftable. Lab, clinic and hospital chests, cleric and wandering-trader trades |
+| Smoke Condenser | Spec recipe `I R I / C S C / I R I` |
+| Smoke Conduit | Proposed `C G C / G S G / C G C` (copper, glass, residue), makes 2 |
+| Preserved Smoke Conduit | Proposed shapeless: conduit, honeycomb, residue |
+| Reinforced Door Frame | Proposed `I B I / B C B / I B I` (iron, stone bricks, copper), makes 8 |
+| Artificial Door Core | Spec recipe `B C B / I M I / B R B` |
+| Door Activation Tool, Door Linking Key | Proposed simple shaped recipes |
+| Etched Gate Stone | Proposed: polished deepslate, bone, redstone, makes 8 |
+| Infernal Door Core | Proposed `E G E / G O G / E R E` |
+| Ritual Dagger | Proposed: iron, gold, bone |
+| Devil Sigil | Not craftable. Crypt, lab and department chests, cleric master trade, wandering-trader rare trade. Never from killing a named Devil. Held in the gate's core, not used up |
+| Bottled Door Smoke | Not craftable. Chests and trades. **Interim stand-in** for the sorcerer ability until the magic system (`MAGIC_SYSTEM_DIRECTIVE.md`) exists |
+
+All materials for the first Devil Gate come from the Hole, so Hell is never needed to reach Hell.
+
+The Door Linking Key pairs two existing Artificial Doors you built yourself, one in each dimension, instead of letting the first one build its own exit. Sneak-use with the key locks or unlocks a gate you own.
+
+### Smoke Door looks
+
+Six looks: custom (the default for players), and five owner styles named in the spec. They are simple original pixel motifs on the panel, not character art: a stitched heart, bandage wraps, mushrooms, a skull mark and a cassette shape. Ops can give a styled bottle with `/give @s dorohedoro:door_smoke[dorohedoro:door_style="shin"]`.
+
+### En Family Door
+
+A small generated gatehouse with mushroom ornaments in Sorcerers' World land biomes (about 1 in 40 chunks), plus one guaranteed near the origin. The door links to the Hole on its first use and stays. **Not done:** the spec's reputation guard. There is no reputation system yet; until there is, the door is open to everyone. It is never the only route.
+
+## Rules the work keeps
+
+- Portals respect protection: building an exit fires a cancellable event, and the smoke bottle goes through normal block placement, which protection mods already hook.
+- Redstone cannot open any dimensional door or gate. Only a player's use does.
+- Magic is never granted automatically.
+- Hell must not look like the Nether: the Devil Gate and its landing use deepslate and etched stone, not obsidian, blackstone or purple.
+- The Sorcerers' World stays dry.
+- Original art only, made by `tools/make-textures.mjs`.
+
+## Open questions for the owner
+
+1. Approve or change the proposed recipes above.
+2. Should Smoke Doors stay as a bottle item until magic exists, or wait for the magic system?
+3. Should gates be enterable only from the front (as now planned, like a real door) or from both sides? Both sides doubles the portals per gate.
 ```
 
 ## FILE: docs/portals/NETHER_DOOR.md
@@ -12864,6 +16568,30 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## FILE: src/generated/resources/assets/dorohedoro/blockstates/ash_soil.json
+
+```json
+{
+  "variants": {
+    "": {
+      "model": "dorohedoro:block/ash_soil"
+    }
+  }
+}
+```
+
+## FILE: src/generated/resources/assets/dorohedoro/blockstates/hell_rock.json
+
+```json
+{
+  "variants": {
+    "": {
+      "model": "dorohedoro:block/hell_rock"
+    }
+  }
+}
+```
+
 ## FILE: src/generated/resources/assets/dorohedoro/blockstates/industrial_debris.json
 
 ```json
@@ -12888,6 +16616,28 @@ SOFTWARE.
 }
 ```
 
+## FILE: src/generated/resources/assets/dorohedoro/models/block/ash_soil.json
+
+```json
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dorohedoro:block/ash_soil"
+  }
+}
+```
+
+## FILE: src/generated/resources/assets/dorohedoro/models/block/hell_rock.json
+
+```json
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dorohedoro:block/hell_rock"
+  }
+}
+```
+
 ## FILE: src/generated/resources/assets/dorohedoro/models/block/industrial_debris.json
 
 ```json
@@ -12907,6 +16657,22 @@ SOFTWARE.
   "textures": {
     "all": "dorohedoro:block/rusted_plating"
   }
+}
+```
+
+## FILE: src/generated/resources/assets/dorohedoro/models/item/ash_soil.json
+
+```json
+{
+  "parent": "dorohedoro:block/ash_soil"
+}
+```
+
+## FILE: src/generated/resources/assets/dorohedoro/models/item/hell_rock.json
+
+```json
+{
+  "parent": "dorohedoro:block/hell_rock"
 }
 ```
 
@@ -13093,6 +16859,58 @@ SOFTWARE.
       "dorohedoro:nether_door"
     ]
   }
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/loot_table/blocks/ash_soil.json
+
+```json
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dorohedoro:ash_soil"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "dorohedoro:blocks/ash_soil"
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/loot_table/blocks/hell_rock.json
+
+```json
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dorohedoro:hell_rock"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "dorohedoro:blocks/hell_rock"
 }
 ```
 
@@ -16126,6 +19944,248 @@ SOFTWARE.
 }
 ```
 
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/hell_caverns.json
+
+```json
+{
+  "carvers": {},
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 1446931,
+    "foliage_color": 2499102,
+    "grass_color": 3025446,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 789002,
+    "water_color": 1973276,
+    "water_fog_color": 526087
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "dorohedoro:hell_ore_coal",
+      "dorohedoro:hell_ore_iron",
+      "dorohedoro:hell_ore_copper",
+      "dorohedoro:hell_ore_gold",
+      "dorohedoro:hell_ore_redstone",
+      "dorohedoro:hell_ore_diamond"
+    ],
+    [],
+    [
+      "minecraft:spring_lava"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 1.2
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/hell_horns.json
+
+```json
+{
+  "carvers": {},
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 4861482,
+    "foliage_color": 4077614,
+    "grass_color": 4867128,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.002
+    },
+    "sky_color": 2363920,
+    "water_color": 3025450,
+    "water_fog_color": 920588
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "dorohedoro:hell_ore_coal",
+      "dorohedoro:hell_ore_iron",
+      "dorohedoro:hell_ore_copper",
+      "dorohedoro:hell_ore_gold",
+      "dorohedoro:hell_ore_redstone",
+      "dorohedoro:hell_ore_diamond"
+    ],
+    [],
+    [
+      "minecraft:spring_lava"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 1.2
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/hell_soul_flats.json
+
+```json
+{
+  "carvers": {},
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 3029568,
+    "foliage_color": 3030588,
+    "grass_color": 3820104,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.006
+    },
+    "sky_color": 1317920,
+    "water_color": 3029568,
+    "water_fog_color": 922646
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "dorohedoro:hell_ore_coal",
+      "dorohedoro:hell_ore_iron",
+      "dorohedoro:hell_ore_copper",
+      "dorohedoro:hell_ore_gold",
+      "dorohedoro:hell_ore_redstone",
+      "dorohedoro:hell_ore_diamond"
+    ],
+    [],
+    [
+      "minecraft:spring_lava"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 1.2
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/hell_wastes.json
+
+```json
+{
+  "carvers": {},
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 3814706,
+    "foliage_color": 4077614,
+    "grass_color": 4867128,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.004
+    },
+    "sky_color": 1841174,
+    "water_color": 3025450,
+    "water_fog_color": 920588
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "dorohedoro:hell_ore_coal",
+      "dorohedoro:hell_ore_iron",
+      "dorohedoro:hell_ore_copper",
+      "dorohedoro:hell_ore_gold",
+      "dorohedoro:hell_ore_redstone",
+      "dorohedoro:hell_ore_diamond"
+    ],
+    [],
+    [
+      "minecraft:spring_lava"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 1.2
+}
+```
+
 ## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/hole_derelict.json
 
 ```json
@@ -17517,6 +21577,1360 @@ SOFTWARE.
 }
 ```
 
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/sw_blight.json
+
+```json
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 10260110,
+    "foliage_color": 7102284,
+    "grass_color": 8023638,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 9076614,
+    "water_color": 5921390,
+    "water_fog_color": 1774624
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "minecraft:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:mushroom_island_vegetation",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.8
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/sw_caves.json
+
+```json
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 12175044,
+    "foliage_color": 6262590,
+    "grass_color": 8233550,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 9417924,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "minecraft:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:trees_plains",
+      "minecraft:flower_default",
+      "minecraft:patch_grass_forest",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal",
+      "minecraft:patch_sugar_cane",
+      "minecraft:patch_pumpkin"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [
+      {
+        "type": "minecraft:bat",
+        "maxCount": 8,
+        "minCount": 8,
+        "weight": 10
+      }
+    ],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [
+      {
+        "type": "minecraft:skeleton",
+        "maxCount": 3,
+        "minCount": 2,
+        "weight": 60
+      },
+      {
+        "type": "minecraft:spider",
+        "maxCount": 3,
+        "minCount": 1,
+        "weight": 60
+      },
+      {
+        "type": "minecraft:creeper",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 20
+      },
+      {
+        "type": "minecraft:slime",
+        "maxCount": 3,
+        "minCount": 2,
+        "weight": 40
+      }
+    ],
+    "underground_water_creature": [
+      {
+        "type": "minecraft:glow_squid",
+        "maxCount": 6,
+        "minCount": 4,
+        "weight": 10
+      }
+    ],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.8
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/sw_city_edge.json
+
+```json
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 11118496,
+    "foliage_color": 6061628,
+    "grass_color": 7770702,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 9280678,
+    "water_color": 4156830,
+    "water_fog_color": 329011
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "minecraft:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:trees_plains",
+      "minecraft:flower_default",
+      "minecraft:patch_grass_forest",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal",
+      "minecraft:patch_sugar_cane",
+      "minecraft:patch_pumpkin"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [
+      {
+        "type": "minecraft:sheep",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 12
+      },
+      {
+        "type": "minecraft:pig",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:chicken",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:cow",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 8
+      },
+      {
+        "type": "minecraft:horse",
+        "maxCount": 4,
+        "minCount": 2,
+        "weight": 4
+      }
+    ],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.8
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/sw_city.json
+
+```json
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 11118496,
+    "foliage_color": 6061628,
+    "grass_color": 7770702,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 9280678,
+    "water_color": 4156830,
+    "water_fog_color": 329011
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "minecraft:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.8
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/sw_farmland.json
+
+```json
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 12175044,
+    "foliage_color": 6262590,
+    "grass_color": 8233550,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 9417924,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "minecraft:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:trees_plains",
+      "minecraft:flower_default",
+      "minecraft:patch_grass_forest",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal",
+      "minecraft:patch_sugar_cane",
+      "minecraft:patch_pumpkin"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [
+      {
+        "type": "minecraft:sheep",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 12
+      },
+      {
+        "type": "minecraft:pig",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:chicken",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:cow",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 8
+      },
+      {
+        "type": "minecraft:horse",
+        "maxCount": 4,
+        "minCount": 2,
+        "weight": 4
+      }
+    ],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.8
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/sw_hydra_forest.json
+
+```json
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 8229252,
+    "foliage_color": 3103277,
+    "grass_color": 4090680,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 7245446,
+    "water_color": 4024942,
+    "water_fog_color": 402474
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "minecraft:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:dark_forest_vegetation",
+      "minecraft:flower_default",
+      "minecraft:patch_grass_forest",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal",
+      "minecraft:patch_sugar_cane",
+      "minecraft:patch_pumpkin"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [
+      {
+        "type": "minecraft:sheep",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 12
+      },
+      {
+        "type": "minecraft:pig",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:chicken",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:cow",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 8
+      },
+      {
+        "type": "minecraft:horse",
+        "maxCount": 4,
+        "minCount": 2,
+        "weight": 4
+      }
+    ],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.8
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/sw_waters.json
+
+```json
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 12175044,
+    "foliage_color": 6262590,
+    "grass_color": 8233550,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 9417924,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "minecraft:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [
+      {
+        "type": "minecraft:cod",
+        "maxCount": 5,
+        "minCount": 3,
+        "weight": 12
+      },
+      {
+        "type": "minecraft:salmon",
+        "maxCount": 4,
+        "minCount": 2,
+        "weight": 8
+      }
+    ],
+    "water_creature": [
+      {
+        "type": "minecraft:squid",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 4
+      }
+    ]
+  },
+  "temperature": 0.8
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/biome/sw_woodland.json
+
+```json
+{
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 12175044,
+    "foliage_color": 6262590,
+    "grass_color": 8233550,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 9417924,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "features": [
+    [],
+    [
+      "minecraft:lake_lava_underground",
+      "minecraft:lake_lava_surface"
+    ],
+    [
+      "minecraft:amethyst_geode"
+    ],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:underwater_magma",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water",
+      "minecraft:spring_lava"
+    ],
+    [
+      "minecraft:glow_lichen",
+      "minecraft:trees_birch_and_oak",
+      "minecraft:flower_default",
+      "minecraft:patch_grass_forest",
+      "minecraft:brown_mushroom_normal",
+      "minecraft:red_mushroom_normal",
+      "minecraft:patch_sugar_cane",
+      "minecraft:patch_pumpkin"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [
+      {
+        "type": "minecraft:sheep",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 12
+      },
+      {
+        "type": "minecraft:pig",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:chicken",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 10
+      },
+      {
+        "type": "minecraft:cow",
+        "maxCount": 4,
+        "minCount": 4,
+        "weight": 8
+      },
+      {
+        "type": "minecraft:horse",
+        "maxCount": 4,
+        "minCount": 2,
+        "weight": 4
+      }
+    ],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.8
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_coal.json
+
+```json
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 14,
+    "targets": [
+      {
+        "state": {
+          "Name": "minecraft:deepslate_coal_ore"
+        },
+        "target": {
+          "block": "dorohedoro:hell_rock",
+          "predicate_type": "minecraft:block_match"
+        }
+      }
+    ]
+  }
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_copper.json
+
+```json
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 10,
+    "targets": [
+      {
+        "state": {
+          "Name": "minecraft:deepslate_copper_ore"
+        },
+        "target": {
+          "block": "dorohedoro:hell_rock",
+          "predicate_type": "minecraft:block_match"
+        }
+      }
+    ]
+  }
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_diamond.json
+
+```json
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 7,
+    "targets": [
+      {
+        "state": {
+          "Name": "minecraft:deepslate_diamond_ore"
+        },
+        "target": {
+          "block": "dorohedoro:hell_rock",
+          "predicate_type": "minecraft:block_match"
+        }
+      }
+    ]
+  }
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_gold.json
+
+```json
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 9,
+    "targets": [
+      {
+        "state": {
+          "Name": "minecraft:deepslate_gold_ore"
+        },
+        "target": {
+          "block": "dorohedoro:hell_rock",
+          "predicate_type": "minecraft:block_match"
+        }
+      }
+    ]
+  }
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_iron.json
+
+```json
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 9,
+    "targets": [
+      {
+        "state": {
+          "Name": "minecraft:deepslate_iron_ore"
+        },
+        "target": {
+          "block": "dorohedoro:hell_rock",
+          "predicate_type": "minecraft:block_match"
+        }
+      }
+    ]
+  }
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/configured_feature/hell_ore_redstone.json
+
+```json
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 8,
+    "targets": [
+      {
+        "state": {
+          "Name": "minecraft:deepslate_redstone_ore",
+          "Properties": {
+            "lit": "false"
+          }
+        },
+        "target": {
+          "block": "dorohedoro:hell_rock",
+          "predicate_type": "minecraft:block_match"
+        }
+      }
+    ]
+  }
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_coal.json
+
+```json
+{
+  "feature": "dorohedoro:hell_ore_coal",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 24
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": 200
+        },
+        "min_inclusive": {
+          "absolute": -40
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_copper.json
+
+```json
+{
+  "feature": "dorohedoro:hell_ore_copper",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 12
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": 120
+        },
+        "min_inclusive": {
+          "absolute": -40
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_diamond.json
+
+```json
+{
+  "feature": "dorohedoro:hell_ore_diamond",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 5
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": 24
+        },
+        "min_inclusive": {
+          "absolute": -60
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_gold.json
+
+```json
+{
+  "feature": "dorohedoro:hell_ore_gold",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 8
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": 70
+        },
+        "min_inclusive": {
+          "absolute": -60
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_iron.json
+
+```json
+{
+  "feature": "dorohedoro:hell_ore_iron",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 16
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": 120
+        },
+        "min_inclusive": {
+          "absolute": -50
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
+```
+
+## FILE: src/generated/resources/data/dorohedoro/worldgen/placed_feature/hell_ore_redstone.json
+
+```json
+{
+  "feature": "dorohedoro:hell_ore_redstone",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 8
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": 40
+        },
+        "min_inclusive": {
+          "absolute": -60
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
+```
+
 ## FILE: src/generated/resources/data/minecraft/tags/block/dragon_immune.json
 
 ```json
@@ -17534,7 +22948,18 @@ SOFTWARE.
   "values": [
     "dorohedoro:industrial_debris",
     "dorohedoro:rusted_plating",
+    "dorohedoro:hell_rock",
     "dorohedoro:nether_door"
+  ]
+}
+```
+
+## FILE: src/generated/resources/data/minecraft/tags/block/mineable/shovel.json
+
+```json
+{
+  "values": [
+    "dorohedoro:ash_soil"
   ]
 }
 ```
@@ -17571,7 +22996,12 @@ SOFTWARE.
     "dorohedoro:hole_derelict",
     "dorohedoro:hole_graveyard",
     "dorohedoro:hole_outskirts",
-    "dorohedoro:hole_undercity"
+    "dorohedoro:hole_undercity",
+    "dorohedoro:sw_farmland",
+    "dorohedoro:sw_woodland",
+    "dorohedoro:sw_hydra_forest",
+    "dorohedoro:sw_blight",
+    "dorohedoro:sw_city_edge"
   ]
 }
 ```
