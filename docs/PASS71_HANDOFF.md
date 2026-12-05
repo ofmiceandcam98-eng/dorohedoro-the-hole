@@ -836,3 +836,8 @@ count toward them. When all three are done, the stage goes up by one: +5 support
   of 4 chests, the records and 3 of 3 skulls all PASS. Evidence: `docs/evidence/hole/militia_ruin/`.
 - The tour no longer re-runs a lot's checks on the retaken first shot. The ruin's check unpacks the chest loot, so a
   second pass read 0.
+
+**Compatibility fix (2026-12-05, BETA 0.7.1).** In the owner's `das` modpack, walking through a Sorcerers' World Door crashed
+the server: Alex's Caves 2.0.4 hooks every vanilla multi-noise biome source and returns null outside the real
+Overworld, and `SorcererVanillaBiomeSource` wraps one. It now falls back to the vanilla parameter lookup on null. To
+reproduce, put `alexscaves` and `citadel` jars in `runs/qaclient/mods` and run `-Pqa_mode=realmdoors`.
