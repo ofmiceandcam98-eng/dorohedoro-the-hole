@@ -2,7 +2,7 @@
 
 Handoff written 2026-10-31 by Claude Code, last updated 2026-12-05, for the next developer or AI assistant.
 
-> **Work in progress right now (2026-12-05):** the four remaining doors (Smoke Door, Artificial Door, En Family Door, Devil Gate) and fixes for the two known door defects. Read `docs/portals/DOOR_TYPES_PLAN.md` first: it says what is being built, how, what is done and what is still open. Work-in-progress code is pushed as it is written, so **the branch head may not compile**; the plan names the last commit that builds.
+> **Latest work (2026-12-05):** all five dimensional doors are built on one backend and tested on a dedicated server; the Nether Door and Artificial Door also in a graphical client. The first-attune stall and first-open blank doorway are fixed. `docs/portals/DOOR_TYPES_PLAN.md` has the per-door state, the evidence and the owner's open questions. The branch head builds.
 
  Read this section fully, then use the rest of the file as reference. Everything after the brief is the complete source of the project at the time of writing.
 
@@ -46,15 +46,15 @@ Evidence is in `docs/TEST_RESULTS.md` and `docs/evidence/`. All of this ran on a
 | No ore or replaceable rock at street level or above | Passed |
 | City layer identical when chunks generate in opposite order | Seeds 1 and 555: 625 of 625 chunks. **Seed 8675309 is intermittent, see Known defects** |
 | Generation speed | About 33 to 57 ms per chunk on this machine, by wall clock on a blocking load. Not a tick-time measurement |
-| Sorcerers' World and Hell generate on a dedicated server | 16/16 realm checks on seed 12345 (dry Sorcerers' World with land at the origin; Hell with ash, horns, ore, no water or Nether blocks). See `docs/TEST_RESULTS.md` |
-| Nether Door (seamless dimensional door on Immersive Portals 6.0.7) | 72/72 dedicated-server checks (fresh + restart). Graphical client test: live Nether in the doorway, walked both ways, no screen, eye step ≤0.065 blocks. See `docs/portals/PORTAL_QA_REPORT.md` |
+| Sorcerers' World and Hell generate on a dedicated server | 18/18 realm checks on seed 12345, including the guaranteed En Family gatehouse (dry Sorcerers' World with land at the origin; Hell with ash, horns, ore, no water or Nether blocks). See `docs/TEST_RESULTS.md` |
+| Five seamless dimensional doors on Immersive Portals 6.0.7 (Nether, Smoke, Artificial, En Family, Devil Gate) | 149/149 fresh + 18/18 restart dedicated-server checks. Linking keeps every tick under 85 ms. Graphical client: Nether Door walked both ways, no screen, eye step ≤0.065 blocks; Artificial Door walked into the Sorcerers' World. Two real clients on a dedicated server both crossed the Nether Door (8/8). See `docs/portals/PORTAL_QA_REPORT.md` |
 
 ### Implemented but NOT verified
 
 Do not describe these as working yet.
 
 - **The client has only been launched by the automated door test** (`tools/door-qa-client.sh`, software GL). Its screenshots in `docs/evidence/portals/client/` show the Hole's market district around the test door, but nobody has looked around the world in a client. The Create World screen, the "The Hole" label, textures, lighting, fog and any visual result are unconfirmed.
-- The "no experimental settings warning" claim comes from reading the source, not from running the client.
+- **The "Experimental Settings" warning does appear.** The door client test (2026-12-05) sees vanilla's "Worlds using Experimental Settings are not supported" screen once when it opens the world, from the mod's data-driven dimensions. Whether to suppress it is an open decision.
 - No GameTests exist, and `runGameTestServer` has not been run.
 - Nobody has played a survival loop by hand. Sleeping, respawning, crafting, smelting, villager trading, breeding and redstone are vanilla and should work, but no test has shown it.
 - Stairs are confirmed only by the column flood fill. It proves a player can get inside a building at ground level, not that every stair flight is climbable.
@@ -65,7 +65,7 @@ Do not describe these as working yet.
 
 ### Known defects and gaps
 
-- **Doors:** the first attune into an unvisited area stalls the server thread for about 1 s, from chunk generation. On the first open of a pair, the doorway shows a blank fill for about 10 ticks before the far side appears. Both are being fixed now (async chunk tickets and warm portals, see `docs/portals/DOOR_TYPES_PLAN.md`). Multiplayer with real clients, real GPUs, shaders and Create are untested. Only the Nether Door has a block; the other four are in progress. The Nether Door recipe is a gameplay adaptation awaiting owner approval.
+- **Doors:** the En Family Door's reputation guard is not built (no reputation system exists). The Smoke Door is an interim bottle item until the magic system exists. Gates are entered from the front only. The Smoke and En doors have no entity crossing test. The Devil Gate has not been seen in a client. Real GPUs, shaders, Create and three or more players are untested. Two real clients on a dedicated server passed with the Nether Door (8/8). Warm portals keep the far side loaded for players near any linked door, even a shut one. Every door recipe is a gameplay adaptation awaiting owner approval. Vanilla shows a one-time "Experimental Settings" prompt per world because of the data-driven dimensions.
 
 - **Open bug, cause unknown:** on seed 8675309, 1 to 2 of 625 chunks intermittently differ at y≥64 between runs, in 3 of 5 comparisons. The differing blocks have never been captured. Read the plan in `docs/TEST_RESULTS.md` under Determinism before relying on strict order independence.
 - The street layout is still fairly regular despite 32-block jitter. The owner explicitly said to avoid repetitive grids. Next idea: merge some superblocks or terminate some lines at T-junctions.
@@ -92,6 +92,17 @@ bash tools/qa-world.sh 12345 16 forward
 bash tools/qa-world.sh 12345 16 reverse
 node tools/qa-compare.mjs runs/qa/12345/forward/qa/report-forward.json runs/qa/12345/reverse/qa/report-reverse.json
 ```
+
+Door and realm tests (Linux or Git Bash; the client ones need `xvfb-run`):
+
+```bash
+tools/realm-qa.sh 12345 3       # Sorcerers' World and Hell survey
+tools/door-qa.sh 12345          # all five doors on a dedicated server, fresh then restart
+tools/door-qa-client.sh 12345   # one graphical client on the world the server test left
+tools/mp-qa.sh 12345            # dedicated server plus two graphical clients
+```
+
+Run them one at a time: each one compiles through Gradle first.
 
 `tools/qa-world.sh <seed> [radius] [forward|reverse]` starts a real dedicated server through the `qaServer` run, generates chunks, writes `qa/report-<order>.json` and `qa/map-<order>.png` under `runs/qa/<seed>/<order>/`, then stops. The owner approved `eula=true` for local test folders. `QA_DUMP="x,z;x,z"` also dumps blocks of those chunks for diffing.
 
@@ -134,12 +145,12 @@ The core idea: **the city is a pure function of seed and coordinates.**
 5. Worldgen tuning belongs in the generator codec (`CitySettings`, saved in level.dat), not in a config file, or editing a config puts seams into existing worlds.
 6. GameTests run on a hard-coded flat world, so generator tests must use the plan directly or go through `qaServer`.
 7. Weather is shared across dimensions, so the Sorcerers' World stays dry only through `has_precipitation: false` on every biome.
-8. Any extra dimension is expected to make the world `Lifecycle.experimental` (`WorldDimensions.java:121,180`). Test the warning in a real client and decide whether to suppress it.
+8. The extra dimensions make the world `Lifecycle.experimental` (`WorldDimensions.java:121,180`), and the client confirms the warning appears once per world. Decide with the owner whether to suppress it.
 
 ## What to do next, in order
 
 1. If the owner has launched the client, read their feedback first. It outranks everything below.
-2. **Doors (in progress):** finish the plan in `docs/portals/DOOR_TYPES_PLAN.md`: generalised backend, async attune, warm portals, the four new doors, their tests, then the multiplayer test and a real-GPU check.
+2. **Doors:** get the owner's answers to the open questions in `docs/portals/DOOR_TYPES_PLAN.md` (recipes, Smoke Door item, front-only gates). Then a real-GPU check and a three-player test. The En reputation guard waits for a reputation system; the Smoke Door ability waits for magic.
 3. **Look around the world in a client.** Add an automatic path that opens `CreateWorldScreen`, creates a default world, takes screenshots with `Screenshot.grab`, and quits, or use `--quickPlaySingleplayer`. Confirm the world really renders as the Hole. This is the largest unverified risk.
 4. Add GameTests. Purity of the plan, recipes, loot tables, door and bed placement.
 5. Phase 3 is applied and survey-verified. Still to do there: cities in the Sorcerers' World, custom Hydra Forest trees, and a client look at both realms.

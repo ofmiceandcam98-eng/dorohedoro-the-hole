@@ -2,24 +2,24 @@
   "sorcerers_world": {
     "origin": {
       "chunks": 49,
-      "ms_per_chunk": 84.8,
+      "ms_per_chunk": 90.8,
       "surface_min_y": 62,
-      "surface_max_y": 71,
+      "surface_max_y": 77,
       "land_share": 1.0,
-      "surface_blocks": "[minecraft:grass_block\u003d771, minecraft:stone\u003d10, minecraft:dirt\u003d2, minecraft:water\u003d1]",
-      "underground_blocks": "[minecraft:deepslate\u003d12287, minecraft:stone\u003d9499, minecraft:water\u003d1717, minecraft:tuff\u003d1207, minecraft:andesite\u003d1066, minecraft:diorite\u003d1059]",
+      "surface_blocks": "[minecraft:grass_block\u003d762, minecraft:stone\u003d10, minecraft:red_mushroom_block\u003d9, minecraft:dirt\u003d2, minecraft:water\u003d1]",
+      "underground_blocks": "[minecraft:deepslate\u003d12287, minecraft:stone\u003d9499, minecraft:water\u003d1717, minecraft:tuff\u003d1207, minecraft:andesite\u003d1066, minecraft:diorite\u003d1062]",
       "surface_biomes": {
         "dorohedoro:sw_city": 784
       }
     },
     "far": {
       "chunks": 72,
-      "ms_per_chunk": 142.3,
+      "ms_per_chunk": 148.0,
       "surface_min_y": 18,
       "surface_max_y": 126,
       "land_share": 0.93,
-      "surface_blocks": "[minecraft:grass_block\u003d703, minecraft:oak_leaves\u003d239, minecraft:water\u003d80, minecraft:birch_leaves\u003d58, minecraft:dark_oak_leaves\u003d39, minecraft:stone\u003d27]",
-      "underground_blocks": "[minecraft:deepslate\u003d19407, minecraft:stone\u003d14518, minecraft:andesite\u003d1718, minecraft:tuff\u003d1661, minecraft:diorite\u003d1589, minecraft:granite\u003d1468]",
+      "surface_blocks": "[minecraft:grass_block\u003d699, minecraft:oak_leaves\u003d239, minecraft:water\u003d80, minecraft:birch_leaves\u003d54, minecraft:dark_oak_leaves\u003d39, minecraft:stone\u003d27]",
+      "underground_blocks": "[minecraft:deepslate\u003d19407, minecraft:stone\u003d14518, minecraft:andesite\u003d1722, minecraft:tuff\u003d1661, minecraft:diorite\u003d1588, minecraft:granite\u003d1465]",
       "surface_biomes": {
         "dorohedoro:sw_caves": 1,
         "dorohedoro:sw_city": 349,
@@ -27,12 +27,14 @@
         "dorohedoro:sw_hydra_forest": 122,
         "dorohedoro:sw_woodland": 541
       }
-    }
+    },
+    "en_gatehouses_within_radius": 1,
+    "guaranteed_chunk_stems_caps_doors": "16/106/2"
   },
   "hell": {
     "origin": {
       "chunks": 49,
-      "ms_per_chunk": 35.0,
+      "ms_per_chunk": 33.7,
       "surface_min_y": 65,
       "surface_max_y": 100,
       "land_share": 1.0,
@@ -44,7 +46,7 @@
     },
     "far": {
       "chunks": 72,
-      "ms_per_chunk": 53.8,
+      "ms_per_chunk": 62.1,
       "surface_min_y": 65,
       "surface_max_y": 250,
       "land_share": 0.96,
@@ -58,7 +60,7 @@
     }
   },
   "failures": 0,
-  "checks_total": 16,
+  "checks_total": 18,
   "checks": [
     {
       "name": "dorohedoro:sorcerers_world is loaded",
@@ -99,6 +101,16 @@
       "name": "Sorcerers\u0027 World: surface is mostly land between y\u003d50 and y\u003d160",
       "passed": true,
       "detail": "0.96 land, heights 18..126"
+    },
+    {
+      "name": "Sorcerers\u0027 World: the guaranteed En Family gatehouse stands in chunk 0, 2",
+      "passed": true,
+      "detail": "[8, 72, 37]"
+    },
+    {
+      "name": "Sorcerers\u0027 World: generated En Family Doors are ownerless and unlinked",
+      "passed": true,
+      "detail": ""
     },
     {
       "name": "dorohedoro:hell is loaded",

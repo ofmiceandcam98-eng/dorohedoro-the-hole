@@ -61,5 +61,5 @@ See the `dorohedoro.door.*` keys in `en_us.json`:
 
 ## Known limits
 
-- The **first attune into an unvisited area takes about 1 second** on the server thread while the Nether chunks generate (measured 997 ms; 666 ms from the Nether side; 0.4 ms when re-using an exit). See [PORTAL_PERFORMANCE.md](PORTAL_PERFORMANCE.md).
+- The **first attune into an unvisited area takes about 2 to 3 seconds** of wall time while the Nether chunks generate in the background. The player sees a "searching" message. The server keeps ticking: the longest tick gap measured during it was 83 ms (it used to stall about 1 s). Re-using an exit takes 0.5 ms. See [PORTAL_PERFORMANCE.md](PORTAL_PERFORMANCE.md).
 - The safe-spot search is limited to 12 blocks around the target. If nothing is safe it builds a platform, so attuning succeeds unless the event is cancelled or the destination is missing.

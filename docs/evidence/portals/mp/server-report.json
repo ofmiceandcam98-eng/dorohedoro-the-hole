@@ -1,0 +1,47 @@
+{
+  "players": "MpqaOne, MpqaTwo",
+  "failures": 0,
+  "checks_total": 8,
+  "checks": [
+    {
+      "name": "the attuned Nether Door is there",
+      "passed": true,
+      "detail": "BlockPos{x\u003d24, y\u003d69, z\u003d24}"
+    },
+    {
+      "name": "with players near, the shut door already has its portal (no blank first frame)",
+      "passed": true,
+      "detail": "33bd02f5-1ebd-4e95-afb2-009ee4741260"
+    },
+    {
+      "name": "player 1 opens the pair for both",
+      "passed": true,
+      "detail": "OPEN / OPEN"
+    },
+    {
+      "name": "player 1 walks through to the Nether",
+      "passed": true,
+      "detail": "minecraft:the_nether"
+    },
+    {
+      "name": "player 2 stays in the Hole meanwhile",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "player 2 walks through too",
+      "passed": true,
+      "detail": "minecraft:the_nether"
+    },
+    {
+      "name": "player 2 closes the pair from the Nether side",
+      "passed": true,
+      "detail": "CLOSED / CLOSED"
+    },
+    {
+      "name": "after closing, the side with players keeps its portal warm and the empty side drops it",
+      "passed": true,
+      "detail": "nether warm true, hole dropped true"
+    }
+  ]
+}

@@ -249,3 +249,14 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// Writes the mod's runtime classpath for tools/mp-qa.sh, which launches a server and two clients without Gradle.
+tasks.register('writeQaClasspath') {
+    def cp = sourceSets.main.runtimeClasspath
+    def out = layout.buildDirectory.file('moddev/qaRuntimeClasspath.txt')
+    inputs.files(cp)
+    outputs.file(out)
+    doLast {
+        out.get().asFile.text = cp.files.collect { it.absolutePath }.join('\n')
+    }
+}

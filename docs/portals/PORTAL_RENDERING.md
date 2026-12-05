@@ -37,15 +37,13 @@ Graphical client test, 1280×720, Mesa llvmpipe (software GL 4.5), render distan
 | `10_returned_to_hole` | Walked back; in the overworld again. |
 | `11a/b_closing`, `12_closed_again` | Closing swing and closed door. |
 
-## Known visual issue: blank fill on first open
+## Fixed: blank fill on first open
 
-**What happens:** on the first open of a pair, during the first ~10 ticks of the swing, the uncovered part of the doorway shows a flat pale fill instead of the Nether (shot `02b_opening_t8`). By full open (`03`) the Nether is drawn.
+**What happened (up to 2026-12-04):** on the first open of a pair, for about 10 ticks of the swing, the uncovered part of the doorway showed a flat pale fill instead of the far side. The portal entity was only created when the door started opening, and the client didn't have the destination chunks yet, so IP drew a placeholder until they arrived.
 
-**Cause:** the portal entity is created when the door starts opening, and the client doesn't have the destination chunks yet. IP renders a placeholder until they arrive.
+**Fix (2026-12-05): warm portals.** `DoorService` now creates a linked door's portal when a player comes within 20 blocks, while the door is still shut. The shut leaves hide it, and the door's phase blocks crossing, so nothing changes for the player except that the far side is already loaded when it opens. The portal is removed once the door is shut and nobody is within 36 blocks.
 
-**Possible fixes (not done):**
-- Spawn the portal entity a few ticks before the panel starts moving, or when a player first approaches a linked door. Either needs a short "pre-open" phase in `DoorService`.
-- Hold the door shut until the client reports the far chunks are ready. That needs a client-to-server packet.
+**Evidence:** the client test recorded the Artificial Door's portal present while the gate was shut, and shot `14b_gate_opening_t8` shows the Sorcerers' World through the half-open leaves 8 ticks after use. The Nether Door's opening shots are taken from an angle where the swinging leaf covers the doorway, so they don't show it either way. Cost: see [PORTAL_PERFORMANCE.md](PORTAL_PERFORMANCE.md).
 
 ## Partial-body rendering
 
@@ -57,4 +55,4 @@ We have **not** taken a dedicated close-up proving the clip line on the body, fo
 
 - Shader packs (Iris/Oculus) and Distant Horizons. See [PORTAL_COMPATIBILITY.md](PORTAL_COMPATIBILITY.md).
 - Real GPUs. All graphical evidence so far is software rendering in a headless container.
-- Other players seeing the crossing in multiplayer (no multi-client test yet).
+- Other players seeing someone mid-crossing. The two-player test shows each player arriving and seeing the other in the Nether afterwards (`docs/evidence/portals/mp/`), not the clipped body during the crossing.

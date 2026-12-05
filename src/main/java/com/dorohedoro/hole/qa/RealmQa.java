@@ -73,6 +73,7 @@ public final class RealmQa {
                 report.add(key.location().getPath(), realm);
                 if (key == RealmBiomes.SORCERERS_WORLD) {
                     sorcerersChecks(checks, failures, near, far);
+                    gatehouseChecks(checks, failures, level, r, realm);
                 } else {
                     hellChecks(checks, failures, near, far);
                 }
@@ -106,6 +107,52 @@ public final class RealmQa {
                 String.format("%.2f land, biomes %s", near.landShare(), near.surfaceBiomes.keySet()));
         check(checks, failures, "Sorcerers' World: surface is mostly land between y=50 and y=160",
                 both.landShare() > 0.6, String.format("%.2f land, heights %d..%d", both.landShare(), both.minY, both.maxY));
+    }
+
+    /** The guaranteed En Family gatehouse near the origin, and how many generated within the surveyed radius. */
+    private static void gatehouseChecks(JsonArray checks, int[] failures, ServerLevel level, int r, JsonObject realm) {
+        int gx = com.dorohedoro.hole.worldgen.EnGatehouseFeature.GUARANTEED_CHUNK_X;
+        int gz = com.dorohedoro.hole.worldgen.EnGatehouseFeature.GUARANTEED_CHUNK_Z;
+        java.util.List<String> doors = new java.util.ArrayList<>();
+        boolean guaranteed = false;
+        boolean ownerless = true;
+        for (int cx = -r; cx <= r; cx++) {
+            for (int cz = -r; cz <= r; cz++) {
+                // Worldgen block entities stay pending until the chunk ticks or the position is asked for, so find the
+                // doors by block and ask for each one.
+                var chunk = level.getChunk(cx, cz);
+                java.util.List<net.minecraft.core.BlockPos> found = new java.util.ArrayList<>();
+                for (var p : net.minecraft.core.BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), level.getSeaLevel() - 20, chunk.getPos().getMinBlockZ(),
+                        chunk.getPos().getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getPos().getMaxBlockZ())) {
+                    var st = chunk.getBlockState(p);
+                    if (st.is(com.dorohedoro.hole.registry.ModDoors.EN_FAMILY_DOOR.get())
+                            && st.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+                        found.add(p.immutable());
+                    }
+                }
+                for (var pos : found) {
+                    if (level.getBlockEntity(pos) instanceof com.dorohedoro.hole.door.DoorAnchorBlockEntity door) {
+                        var be = door;
+                        doors.add(be.getBlockPos().toShortString());
+                        guaranteed |= cx == gx && cz == gz;
+                        ownerless &= door.owner() == null && door.linkId() == null;
+                    }
+                }
+            }
+        }
+        realm.addProperty("en_gatehouses_within_radius", doors.size());
+        int stems = 0, caps = 0, doorBlocks = 0;
+        var chunk = level.getChunk(gx, gz);
+        for (var p : net.minecraft.core.BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), level.getMinBuildHeight(), chunk.getPos().getMinBlockZ(),
+                chunk.getPos().getMaxBlockX(), level.getMaxBuildHeight() - 1, chunk.getPos().getMaxBlockZ())) {
+            var st = level.getBlockState(p);
+            stems += st.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM) ? 1 : 0;
+            caps += st.is(net.minecraft.world.level.block.Blocks.RED_MUSHROOM_BLOCK) ? 1 : 0;
+            doorBlocks += st.is(com.dorohedoro.hole.registry.ModDoors.EN_FAMILY_DOOR.get()) ? 1 : 0;
+        }
+        realm.addProperty("guaranteed_chunk_stems_caps_doors", stems + "/" + caps + "/" + doorBlocks);
+        check(checks, failures, "Sorcerers' World: the guaranteed En Family gatehouse stands in chunk " + gx + ", " + gz, guaranteed, doors.toString());
+        check(checks, failures, "Sorcerers' World: generated En Family Doors are ownerless and unlinked", !doors.isEmpty() && ownerless, "");
     }
 
     private static void hellChecks(JsonArray checks, int[] failures, Survey near, Survey far) {

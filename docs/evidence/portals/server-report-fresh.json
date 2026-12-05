@@ -1,13 +1,21 @@
 {
   "phase": "fresh",
   "immersive_portals_loaded": true,
-  "attune_ms_first": 997.525507,
-  "attune_ms_reuse": 0.405021,
-  "attune_ms_from_nether": 666.082352,
+  "attune_first_result": "PENDING",
+  "attune_ms_first_wall": 2991.393528,
+  "attune_ticks_first": 47,
+  "attune_worst_tick_ms": 83.457201,
+  "attune_ms_reuse": 0.529806,
+  "attune_ms_from_nether_wall": 2148.415203,
   "open_pair_a": "24, 69, 24",
   "open_pair_b": "1, 65, 4",
+  "gate_sites_load_ticks": 76,
+  "artificial_attune_ms_wall": 2173.80238,
+  "artificial_attune_worst_tick_ms": 55.419351,
+  "artificial_core": "64, 65, 24",
+  "devil_attune_worst_tick_ms": 71.270053,
   "failures": 0,
-  "checks_total": 58,
+  "checks_total": 149,
   "checks": [
     {
       "name": "door placed in the Hole",
@@ -25,14 +33,24 @@
       "detail": ""
     },
     {
-      "name": "flint-and-steel attune pairs the door",
+      "name": "flint-and-steel attune is accepted",
       "passed": true,
-      "detail": "997.525507 ms"
+      "detail": "PENDING"
+    },
+    {
+      "name": "first attune links the door",
+      "passed": true,
+      "detail": "2991.393528 ms wall, 47 ticks"
+    },
+    {
+      "name": "first attune does not stall the server (longest tick gap under 250 ms)",
+      "passed": true,
+      "detail": "83.457201 ms"
     },
     {
       "name": "link saved with both anchors",
       "passed": true,
-      "detail": "Link[id\u003d17bc53f3-f9a0-4f97-991a-6e4f4774cda5, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d69, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d0]"
+      "detail": "Link[id\u003d3ad2d518-b670-4b5d-bbc2-e81db891f767, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d69, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d46]"
     },
     {
       "name": "exit is in the Nether",
@@ -187,12 +205,12 @@
     {
       "name": "an entity moving through arrives in the Nether",
       "passed": true,
-      "detail": "arrived at (1.328706074181678, 65.0, 4.263455819309987)"
+      "detail": "arrived at (1.4502495313997592, 65.0, 4.263455819309987)"
     },
     {
       "name": "it arrives on the far side of the exit door",
       "passed": true,
-      "detail": "(1.328706074181678, 65.0, 4.263455819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+      "detail": "(1.4502495313997592, 65.0, 4.263455819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
     },
     {
       "name": "exactly one copy exists after crossing",
@@ -217,7 +235,7 @@
     {
       "name": "re-attuning reuses the orphaned exit",
       "passed": true,
-      "detail": "Link[id\u003d203d4fe2-5890-489b-a4b2-ca02c99852f5, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d69, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d127]"
+      "detail": "Link[id\u003d4a24fb17-1d4a-49eb-82c7-1ba00eca13e0, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d69, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d174]"
     },
     {
       "name": "no extra exit doors created",
@@ -298,6 +316,451 @@
       "name": "pair open before shutdown: aperture is 13/16 by 2 blocks",
       "passed": true,
       "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "gate test sites load with their entities",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Sorcerers\u0027 World is loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: core placed with its frame",
+      "passed": true,
+      "detail": "BlockPos{x\u003d64, y\u003d65, z\u003d24}"
+    },
+    {
+      "name": "artificial: a frame with a gap does not form",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: the Ritual Dagger is not its tool",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: activation forms leaves in the opening",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: linking does not stall the server (longest tick gap under 250 ms)",
+      "passed": true,
+      "detail": "55.419351 ms"
+    },
+    {
+      "name": "artificial: links to the Sorcerers\u0027 World",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: exit is in sorcerers_world",
+      "passed": true,
+      "detail": "dorohedoro:sorcerers_world"
+    },
+    {
+      "name": "artificial: exit is one-to-one with the source",
+      "passed": true,
+      "detail": "64, 65, 24 -\u003e 64, 72, 24"
+    },
+    {
+      "name": "artificial: exit gate is formed, with frame and leaves",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: exit faces back toward the traveller",
+      "passed": true,
+      "detail": "north"
+    },
+    {
+      "name": "artificial: exit core and frame are marked generated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: landing is solid block.minecraft.stone_bricks",
+      "passed": true,
+      "detail": "Block{minecraft:stone_bricks}"
+    },
+    {
+      "name": "artificial: nothing that looks like a Nether portal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: opens",
+      "passed": true,
+      "detail": "OPENING"
+    },
+    {
+      "name": "artificial: leaves stop colliding once open",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1 ids 78042509-d83f-4566-bff6-278f4b5ec3db / b89075b9-9bdd-42e3-bef6-b0afbe535870 found (64.0, 67.5, 25.0) AABB[63.0, 66.0, 24.8] -\u003e [65.0, 69.0, 25.2] / (65.0, 74.5, 24.0) near a [(64.0, 67.5, 25.0) AABB[63.0, 66.0, 24.8] -\u003e [65.0, 69.0, 25.2]] threshold AABB[63.0, 66.0, 24.0] -\u003e [65.0, 69.0, 25.0] entityTicking true blockTicking true entitiesLoaded true forced true"
+    },
+    {
+      "name": "artificial: portal sits in the opening\u0027s far face",
+      "passed": true,
+      "detail": "(64.0, 67.5, 25.0) vs (64.0, 67.5, 25.0)"
+    },
+    {
+      "name": "artificial: portal size matches the opening",
+      "passed": true,
+      "detail": "2.0 x 3.0"
+    },
+    {
+      "name": "artificial: portals map opening to opening and back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "artificial: no block interaction through the portal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: open door lets entities through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: far side loads for the crossing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: an entity walking in arrives at the far gate",
+      "passed": true,
+      "detail": "1 arrived / 0 left start (64.5, 66.0, 23.0) aperture (64.0, 67.5, 25.0) phase OPEN portals 1 open [true, true, true, true, true, true] far OPEN [Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue]] farFront Block{minecraft:air}"
+    },
+    {
+      "name": "artificial: it arrives on the far gate\u0027s landing side",
+      "passed": true,
+      "detail": "(0.4783579617212297, -1.5, 0.2634558193099892)"
+    },
+    {
+      "name": "artificial: both ends shut",
+      "passed": true,
+      "detail": "CLOSED / CLOSED"
+    },
+    {
+      "name": "artificial: leaves collide again",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: no players near, so no portals left",
+      "passed": true,
+      "detail": "0 / 0"
+    },
+    {
+      "name": "artificial: breaking the frame collapses the gate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: the far gate is shut and unlinked",
+      "passed": true,
+      "detail": "null CLOSED"
+    },
+    {
+      "name": "artificial: re-activating reuses the orphaned exit gate",
+      "passed": true,
+      "detail": "BlockPos{x\u003d64, y\u003d72, z\u003d24} vs BlockPos{x\u003d64, y\u003d72, z\u003d24}"
+    },
+    {
+      "name": "artificial: generated exit frame drops nothing",
+      "passed": true,
+      "detail": "Block{dorohedoro:reinforced_door_frame}[generated\u003dtrue] []"
+    },
+    {
+      "name": "artificial: a frame the player built drops itself",
+      "passed": true,
+      "detail": "[1 dorohedoro:reinforced_door_frame]"
+    },
+    {
+      "name": "Hell is loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: no gate forms without a Devil Sigil",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: with a sigil the 3 by 3 opening fills with leaves",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: linking does not stall the server (longest tick gap under 250 ms)",
+      "passed": true,
+      "detail": "71.270053 ms"
+    },
+    {
+      "name": "devil: links to Hell",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: exit is in hell",
+      "passed": true,
+      "detail": "dorohedoro:hell"
+    },
+    {
+      "name": "devil: exit is one-to-one with the source",
+      "passed": true,
+      "detail": "-60, 65, 40 -\u003e -67, 106, 43"
+    },
+    {
+      "name": "devil: exit gate is formed, with frame and leaves",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: exit faces back toward the traveller",
+      "passed": true,
+      "detail": "west"
+    },
+    {
+      "name": "devil: exit core and frame are marked generated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: landing is solid block.minecraft.polished_deepslate",
+      "passed": true,
+      "detail": "Block{minecraft:polished_deepslate}"
+    },
+    {
+      "name": "devil: nothing that looks like a Nether portal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: the sigil stays in the core after use",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: opens",
+      "passed": true,
+      "detail": "OPENING"
+    },
+    {
+      "name": "devil: leaves stop colliding once open",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1 ids b05c3492-b22a-4cdf-99f8-c06d346729b6 / 40729cbd-c1bc-4f67-9ae5-007dab99e5e4 found (-59.0, 67.5, 40.5) AABB[-59.19999998807907, 66.00000008940697, 39.00000008940697] -\u003e [-58.80000001192093, 68.99999991059303, 41.99999991059303] / (-67.0, 108.5, 43.5) near a [(-59.0, 67.5, 40.5) AABB[-59.19999998807907, 66.00000008940697, 39.00000008940697] -\u003e [-58.80000001192093, 68.99999991059303, 41.99999991059303]] threshold AABB[-60.0, 66.0, 39.0] -\u003e [-59.0, 69.0, 42.0] entityTicking true blockTicking true entitiesLoaded true forced true"
+    },
+    {
+      "name": "devil: portal sits in the opening\u0027s far face",
+      "passed": true,
+      "detail": "(-59.0, 67.5, 40.5) vs (-59.0, 67.5, 40.5)"
+    },
+    {
+      "name": "devil: portal size matches the opening",
+      "passed": true,
+      "detail": "3.0 x 3.0"
+    },
+    {
+      "name": "devil: portals map opening to opening and back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(1.0, 0.0, 0.0)"
+    },
+    {
+      "name": "devil: no block interaction through the portal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: open door lets entities through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: far side loads for the crossing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: an entity walking in arrives at the far gate",
+      "passed": true,
+      "detail": "1 arrived / 0 left start (-61.0, 66.0, 39.5) aperture (-59.0, 67.5, 40.5) phase OPEN portals 1 open [true, true, true, true, true, true, true, true, true] far OPEN [Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue], Block{gate_leaf}[open\u003dtrue]] farFront Block{minecraft:air}"
+    },
+    {
+      "name": "devil: it arrives on the far gate\u0027s landing side",
+      "passed": true,
+      "detail": "(0.2634558193099963, -1.5, -0.9899393683885549)"
+    },
+    {
+      "name": "devil: both ends shut",
+      "passed": true,
+      "detail": "CLOSED / CLOSED"
+    },
+    {
+      "name": "devil: leaves collide again",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "devil: no players near, so no portals left",
+      "passed": true,
+      "detail": "0 / 0"
+    },
+    {
+      "name": "devil: breaking the core gives the sigil back",
+      "passed": true,
+      "detail": "1"
+    },
+    {
+      "name": "devil: breaking the core removes its leaves and link",
+      "passed": true,
+      "detail": "null"
+    },
+    {
+      "name": "smoke: the door has a lifetime once formed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "smoke: links and opens by itself",
+      "passed": true,
+      "detail": "OPENING"
+    },
+    {
+      "name": "smoke: exit is in the Sorcerers\u0027 World",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "smoke: exit is one-to-one with the source",
+      "passed": true,
+      "detail": "20, 66, -60 -\u003e 18, 63, -57"
+    },
+    {
+      "name": "smoke: exit has the same look",
+      "passed": true,
+      "detail": "Block{dorohedoro:smoke_door}[exit\u003dtrue,facing\u003deast,half\u003dlower,hinge\u003dright,open\u003dtrue,powered\u003dfalse,style\u003dnoi]"
+    },
+    {
+      "name": "smoke: both ends share the expiry",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "smoke: the door drops nothing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "smoke: both ends dissolve when time is up",
+      "passed": true,
+      "detail": "Block{minecraft:air} / Block{minecraft:air}"
+    },
+    {
+      "name": "smoke: nothing is dropped",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "smoke: no portals remain",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "en: a generated En Family Door has no owner",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "en: nobody can lock an ownerless door",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "en: first use links to the Hole and opens",
+      "passed": true,
+      "detail": "OPENING"
+    },
+    {
+      "name": "en: the exit is in the Hole, one-to-one",
+      "passed": true,
+      "detail": "200, 72, 118"
+    },
+    {
+      "name": "en: one portal on each side",
+      "passed": true,
+      "detail": "1 / 1 ids 7709261b-baea-40da-add4-eec2c89a6848 / 245c34a1-2822-4754-b920-22d27e189e96 found (200.40625, 73.0, 120.0) AABB[200.0, 72.0, 119.8] -\u003e [200.8125, 74.0, 120.2] / (200.40625, 73.0, 119.0) near a [(200.40625, 73.0, 120.0) AABB[200.0, 72.0, 119.8] -\u003e [200.8125, 74.0, 120.2]] threshold AABB[200.0, 72.0, 120.0] -\u003e [201.0, 74.0, 121.0] entityTicking true blockTicking true entitiesLoaded true forced true"
+    },
+    {
+      "name": "en: portal sits in the opening\u0027s far face",
+      "passed": true,
+      "detail": "(200.40625, 73.0, 120.0) vs (200.40625, 73.0, 120.0)"
+    },
+    {
+      "name": "en: portal size matches the opening",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "en: portals map opening to opening and back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "en: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "en: no block interaction through the portal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "en: open door lets entities through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "en: a generated door drops nothing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "en: closes",
+      "passed": true,
+      "detail": "CLOSED same object true now CLOSED link 1c769297-4278-4162-ae4a-d9e77f7067a4 Block{dorohedoro:en_family_door}[exit\u003dtrue,facing\u003dnorth,half\u003dlower,hinge\u003dright,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "en: stays linked for repeat trips",
+      "passed": true,
+      "detail": ""
     }
   ]
 }

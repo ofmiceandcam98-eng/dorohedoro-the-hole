@@ -1,9 +1,9 @@
 {
   "phase": "restart",
   "immersive_portals_loaded": true,
-  "links_after_restart": 2,
+  "links_after_restart": 4,
   "failures": 0,
-  "checks_total": 14,
+  "checks_total": 18,
   "checks": [
     {
       "name": "door still present after restart",
@@ -72,6 +72,26 @@
     },
     {
       "name": "restored pair closes cleanly",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: core still present after restart",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: still formed and linked after restart",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "artificial: shut after restart",
+      "passed": true,
+      "detail": "CLOSED"
+    },
+    {
+      "name": "en: still linked after restart",
       "passed": true,
       "detail": ""
     }

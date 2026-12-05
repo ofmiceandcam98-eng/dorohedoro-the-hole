@@ -2,49 +2,63 @@
 
 ## One backend, five doors
 
-All dimensional doors share one block class, one block entity, one service and one portal entity. A door type is a row in an enum: its two dimensions and its name. Nothing else is per-door code.
+All dimensional doors share one service, one link registry and one portal entity. A door type is a row in an enum: its two dimensions, its shape (`DOOR` or `GATE`), whether it is generated and whether it is temporary.
 
 ```
-DoorType (enum)              SMOKE_DOOR, ARTIFICIAL_DOOR, EN_FAMILY_DOOR, DEVIL_GATE, NETHER_DOOR
-  └─ sideA / sideB dims      e.g. NETHER_DOOR = overworld ↔ minecraft:the_nether
-DimensionalDoorBlock         extends vanilla DoorBlock (+ EXIT property), one instance per type
-DimensionalDoorBlockEntity   phase (CLOSED/OPENING/OPEN/CLOSING), link id, owner, lock, portal id
-DoorService                  attune · open · close · tick · break — all server logic
-DoorPlacement                8:1 scaling, safe-spot search, platform, exit door placement
+DoorType (enum)              NETHER_DOOR, SMOKE_DOOR, EN_FAMILY_DOOR  (Kind.DOOR, two blocks)
+                             ARTIFICIAL_DOOR, DEVIL_GATE              (Kind.GATE, frame + core)
+DoorAnchorBlockEntity        shared state: phase, link, owner, lock, portal id, close request, expiry
+  ├─ DimensionalDoorBlockEntity   two-block doors (DimensionalDoorBlock, SmokeDoorBlock)
+  └─ GateCoreBlockEntity          frame gates (GateCoreBlock, GateFrameBlock, GateLeafBlock)
+GateLayout / GateFrames      frame, opening and portal of a gate, measured from its core
+DoorService                  attune · open · close · warm portals · expiry · break — all server logic
+DoorEvents                   server tick and shutdown hooks (no Immersive Portals types, so datagen loads it)
+DoorPlacement, GatePlacement destination search, landing, exit door or exit gate
 DoorLinks (SavedData)        pairs of GlobalPos, persisted in the overworld's data folder
 DoorGeometry                 aperture rectangle, axes and rotation from facing + hinge
 DoorPortal extends Portal    Immersive Portals entity; server veto in canTeleportEntity
 DimensionalDoorEvent         cancellable hook (ATTUNE / BUILD_EXIT / OPEN) for claims & permissions
-DimensionalDoorRenderer      client: draws the swinging panel
-DoorClient                   client: renderer registration
+DoorItems, DoorTrades        tools, smoke bottle, sigil; villager and wandering-trader trades
+EnGatehouseFeature           worldgen: the En Family gatehouse in the Sorcerers' World
+DimensionalDoorRenderer, GateRenderer   client: swinging panel / two outward-swinging leaves
 ```
 
-| Door | Status |
-| --- | --- |
-| Nether Door | **Implemented and tested** (server, restart, and a graphical client test) |
-| Smoke Door, Artificial Door, En Family Door, Devil Gate | **Enum rows exist, no block yet.** The Sorcerers' World and Hell dimensions are Phase 3 and don't exist yet. `DoorType.isAvailable(server)` returns false until both dimensions are registered. Adding each door is: one `DeferredBlock` like `NETHER_DOOR`, a texture pair, a loot table and a recipe. No new logic. |
+| Door | Joins | Status |
+| --- | --- | --- |
+| Nether Door | Hole ↔ Nether, 8:1 | Server and client tested |
+| Artificial Door | Hole ↔ Sorcerers' World, 1:1 | Server and client tested |
+| Devil Gate | Hole ↔ Hell, 1:1 | Server tested |
+| Smoke Door | Hole ↔ Sorcerers' World, 1:1, about 90 s | Server tested |
+| En Family Door | Sorcerers' World ↔ Hole, 1:1 | Server tested |
+
+Per-door detail and evidence: [DOOR_TYPES_PLAN.md](DOOR_TYPES_PLAN.md).
 
 ## Life of a door pair
 
 ```
 place ──► CLOSED, unlinked
-          │ flint & steel (server: DoorService.attune)
+          │ attune: flint & steel (Nether) · Door Activation Tool (Artificial) · Ritual Dagger + Devil Sigil (Devil)
+          │         itself when placed (Smoke) · itself on first use (En Family)
           ▼
-  find target (8:1 for Nether) ─► reuse orphan │ safe spot │ build platform
-  ATTUNE event (cancellable) ─► place exit door (EXIT=true) ─► DoorLinks.create
+  ATTUNE event (cancellable) ─► chunk ticket around the target ─► "searching" message
+          │  each tick: are all needed chunks generated (getChunkNow)? no → wait (gives up after 10 s)
+          ▼
+  find target ─► reuse orphan │ safe spot │ build landing ─► place exit door or gate ─► DoorLinks.create
           │
           ▼
-CLOSED, linked ── right-click (OPEN event) ──► OPENING (14 ticks, both doors)
-          │  two DoorPortal entities spawned at once, A→B and B→A
+CLOSED, linked ── player within 20 blocks ──► warm portal pair exists, hidden by the shut door
+          │  right-click (OPEN event)
           ▼
-        OPEN  ── right-click ──► close requested
+OPENING (both ends) ──► OPEN  ── right-click ──► close requested
           │  every 4 ticks: is anything in either doorway? yes → wait
           ▼
-       CLOSING (14 ticks) ─► portals removed ─► CLOSED
+       CLOSING ─► CLOSED ─► portals removed once nobody is within 36 blocks
 ```
 
-- **Break either door:** its portal is removed and the link is deleted. The partner's chunk is loaded, its portal removed, and it is set to CLOSED and unlinked.
-- **Each `DoorPortal` checks itself every 10 ticks** and discards itself if its anchor door is gone, closed, or points at a different portal. That guards against stray portals after crashes, `/fill`, or explosions.
+- **Crossing is blocked unless both ends are passable**, so a warm portal behind a shut door lets nothing through.
+- **Temporary doors (Smoke):** both ends share an expiry. When it passes, the pair closes once the doorway is clear, then both ends dissolve and drop nothing.
+- **Break either end:** its portal is removed and the link is deleted. The partner's chunk is loaded, its portal removed, and it is set to CLOSED and unlinked. Breaking any frame block collapses a gate. A Devil Gate's core gives its sigil back.
+- **Each `DoorPortal` checks itself every 10 ticks** and discards itself if its anchor is gone or points at a different portal. That guards against stray portals after crashes, `/fill`, or explosions.
 
 ## Geometry
 
@@ -79,10 +93,15 @@ The client never decides anything about doors:
 
 ```
 src/main/java/com/dorohedoro/hole/
-  door/DoorType.java  DoorGeometry.java  DoorLinks.java  DoorService.java  DoorPlacement.java
-  door/DimensionalDoorBlock.java  DimensionalDoorBlockEntity.java  DimensionalDoorEvent.java  DoorPortal.java
-  door/DoorQa.java (server test)  DoorClientQa.java (client test)
+  door/DoorType.java  DoorAnchorBlockEntity.java  DoorGeometry.java  DoorLinks.java  DoorService.java  DoorEvents.java
+  door/DoorPlacement.java  GatePlacement.java  GateLayout.java  GateFrames.java
+  door/DimensionalDoorBlock.java  DimensionalDoorBlockEntity.java  SmokeDoorBlock.java  SmokeStyle.java
+  door/GateCoreBlock.java  GateCoreBlockEntity.java  GateFrameBlock.java  GateLeafBlock.java
+  door/DimensionalDoorEvent.java  DoorPortal.java  DoorItems.java  DoorTrades.java
+  door/DoorQa.java  GateQa.java (server test)  DoorClientQa.java (client test)
+  door/MultiplayerQa.java  MultiplayerClientQa.java (two-player test)
+  worldgen/EnGatehouseFeature.java
   registry/ModDoors.java
-  client/DimensionalDoorRenderer.java  client/DoorClient.java
-tools/door-qa.sh  tools/door-qa-client.sh  tools/datagen-fml.toml
+  client/DimensionalDoorRenderer.java  GateRenderer.java  DoorClient.java
+tools/door-qa.sh  tools/door-qa-client.sh  tools/mp-qa.sh  tools/datagen-fml.toml
 ```

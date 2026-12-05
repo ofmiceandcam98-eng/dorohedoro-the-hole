@@ -3,17 +3,21 @@
   "door_b": "1, 65, 4",
   "door_a_facing": "south (0,1)",
   "frames_door_closed": {
-    "frames": 116,
-    "avg_frame_ms": 85.512,
-    "avg_fps": 11.694,
-    "one_percent_low_fps": 6.855
+    "frames": 78,
+    "avg_frame_ms": 127.343,
+    "avg_fps": 7.853,
+    "one_percent_low_fps": 5.217
   },
   "frames_door_open_view": {
-    "frames": 163,
-    "avg_frame_ms": 61.262,
-    "avg_fps": 16.323,
-    "one_percent_low_fps": 7.235
+    "frames": 118,
+    "avg_frame_ms": 84.132,
+    "avg_fps": 11.886,
+    "one_percent_low_fps": 5.93
   },
+  "gate_core": "64, 65, 24",
+  "gate_linked": true,
+  "gate_warm_portal_while_shut": true,
+  "gate_dimension_after_walk": "dorohedoro:sorcerers_world",
   "crossings_observed": 2,
   "max_eye_step_per_tick": 0.363,
   "eye_step_at_crossing": 0.065,
@@ -41,7 +45,7 @@
     {
       "tick": 353,
       "kind": "screenshot",
-      "detail": "02c_opening_t12 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.891"
+      "detail": "02c_opening_t12 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
     },
     {
       "tick": 373,
@@ -96,17 +100,57 @@
     {
       "tick": 882,
       "kind": "screenshot",
-      "detail": "11a_closing_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+      "detail": "11a_closing_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.95"
     },
     {
       "tick": 886,
       "kind": "screenshot",
-      "detail": "11b_closing_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.812"
+      "detail": "11b_closing_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.611"
     },
     {
       "tick": 910,
       "kind": "screenshot",
       "detail": "12_closed_again dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    },
+    {
+      "tick": 975,
+      "kind": "gate_warm",
+      "detail": "phase\u003dCLOSED portal\u003d5e297ad9-d157-4cb9-a8a1-3365444549fd warm\u003dtrue"
+    },
+    {
+      "tick": 980,
+      "kind": "screenshot",
+      "detail": "13_gate_shut dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    },
+    {
+      "tick": 987,
+      "kind": "screenshot",
+      "detail": "14a_gate_opening_t2 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    },
+    {
+      "tick": 993,
+      "kind": "screenshot",
+      "detail": "14b_gate_opening_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    },
+    {
+      "tick": 1007,
+      "kind": "screenshot",
+      "detail": "14c_gate_open dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSED openness\u003d0.0"
+    },
+    {
+      "tick": 1062,
+      "kind": "gate_dimension_after_walk",
+      "detail": "dorohedoro:sorcerers_world"
+    },
+    {
+      "tick": 1062,
+      "kind": "screenshot",
+      "detail": "15_gate_arrived dim\u003ddorohedoro:sorcerers_world cam\u003dFIRST_PERSON"
+    },
+    {
+      "tick": 1084,
+      "kind": "screenshot",
+      "detail": "16_gate_look_back dim\u003ddorohedoro:sorcerers_world cam\u003dFIRST_PERSON"
     }
   ],
   "eye_track": [

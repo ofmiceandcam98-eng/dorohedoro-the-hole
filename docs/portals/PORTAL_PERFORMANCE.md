@@ -2,19 +2,19 @@
 
 ## Measured
 
-### Server (dedicated-server test, this container's CPU)
+### Server (dedicated-server test, this container's CPU, 2026-12-05)
 
-| Operation | Time on server thread |
-| --- | --- |
-| First attune into an unvisited Nether area (chunk generation + safe-spot search + exit placement) | **997 ms** |
-| Attune from the Nether into the Hole (unvisited area) | 666 ms |
-| Re-attune that reuses an orphaned exit | 0.4 ms |
-| Open / close / tick of a pair | not separately measured; no tick-time spike was logged |
+Linking no longer generates the destination on the server thread. The attune adds a chunk ticket around the target and finishes on a later tick, once `ServerChunkCache.getChunkNow` returns every chunk it needs. The measure that matters is the **longest gap between the starts of two server ticks** while a link is pending (50 ms is a normal tick).
 
-**The first attune is a known problem: it stalls the server for about a second.** On a busy server that's a visible lag spike for everyone. The cost is generating destination chunks (`DoorPlacement.loadArea`). Options, in order of preference:
-1. Load the destination chunks asynchronously with a chunk ticket, and finish the attune a few ticks later ("the door hums while it finds its other side"). This needs a pending-attune state in `DoorService`.
-2. Lower the search radius from 12 blocks, which shrinks the area to generate.
-3. Leave as is for single-player and small servers, since it happens once per door pair.
+| Link | Longest tick gap | Wall time until linked | Final step on the server thread |
+| --- | --- | --- | --- |
+| Nether Door, first attune into an unvisited area | **83 ms** | 2.99 s over 47 ticks | 1.6 to 10 ms |
+| Nether Door, from the Nether into the Hole | not separately gapped | 2.15 s | |
+| Artificial Door into the Sorcerers' World | **55 ms** | 2.17 s | |
+| Devil Gate into Hell | **71 ms** | | |
+| Re-attune reusing an orphaned exit | | 0.5 ms | |
+
+**Correction.** Earlier runs reported a "stall check" that read `MinecraftServer.tickTimesNanos`. That value is recorded before `ServerTickEvent.Post`, where the door work runs, so it could not see the stall. Measuring tick-start gaps exposed it: the first async version still stalled 0.5 to 1.6 s, because `ServerChunkCache.hasChunk` only checks the ticket level and said "ready" before the chunk had generated, so the final step generated it synchronously. Using `getChunkNow` fixed that. The original synchronous attune measured 997 ms (666 ms from the Nether).
 
 ### Client (graphical test, Mesa llvmpipe software rendering, 1280×720, render distance 6)
 
@@ -37,8 +37,8 @@ A proper benchmark has to:
 ## Built-in limits
 
 **Ours:**
-- **Closed doors cost nothing.** A portal entity exists only while a pair is open, and IP loads and renders nothing for a closed door.
-- **One portal per side**, 13/16 × 2 blocks.
+- **Warm portals.** A linked door gets its portal when a player comes within 20 blocks, open or shut, so the far side is already loaded and drawn the moment it opens (no blank flash). The portal is removed once the door is shut and nobody is within 36 blocks. So **a shut, linked door costs the same as an open one while a player is near it**: IP keeps the far side's chunks loaded for that player and the shut leaves hide the view. A linked door nobody is near costs nothing. A door that has never been linked never has a portal.
+- **One portal per side**: 13/16 × 2 blocks for the two-block doors, 2 × 3 for the Artificial Door, 3 × 3 for the Devil Gate.
 - **Doorway check:** a pair's close-pending check runs every 4 ticks and is a single AABB query per door.
 - **Self-check:** each `DoorPortal` checks its door every 10 ticks.
 
@@ -56,4 +56,4 @@ A proper benchmark has to:
 
 - Keep IP's defaults until real-GPU numbers exist.
 - If FPS drops near doors on low-end machines, turn on `reducedPortalRendering` or lower `maxPortalLayer` to 2. Two facing open doors are the case that recurses.
-- Teach players that doors are meant to be closed. An open door is a live window that keeps the far side loaded for anyone nearby.
+- A linked door is a live window that keeps the far side loaded for anyone within 20 to 36 blocks, open or shut. Many linked doors clustered in one base multiply that. If this proves costly, the warm radius in `DoorService` (`WARM_IN`, `WARM_OUT`) is the knob.

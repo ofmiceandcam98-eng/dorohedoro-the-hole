@@ -54,6 +54,19 @@ public final class DoorClientQa {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
+        // A world with data-driven dimensions opens behind vanilla's one-time "experimental settings" backup prompt.
+        // A player answers it once per world; the test answers "I know what I'm doing!" and says so in the log.
+        if (mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen screen) {
+            for (var child : screen.children()) {
+                if (child instanceof net.minecraft.client.gui.components.Button button
+                        && button.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                        && t.getKey().equals("selectWorld.backupJoinSkipButton")) {
+                    Dorohedoro.LOGGER.info("DOORQA-CLIENT note answered the experimental-settings prompt with \"I know what I'm doing!\"");
+                    button.onPress();
+                    return;
+                }
+            }
+        }
         if (driver == null && mc.player != null && mc.level != null && mc.getSingleplayerServer() != null) {
             String[] p = spec.split(",");
             driver = new Driver(new BlockPos(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()), Integer.parseInt(p[2].trim())));
@@ -212,6 +225,66 @@ public final class DoorClientQa {
             after("11a closing", 4, () -> shot("11a_closing_t4"));
             after("11b closing", 4, () -> shot("11b_closing_t8"));
             after("12 closed", 24, () -> shot("12_closed_again"));
+            after("gate", 5, this::gatePlan);
+        }
+
+        private BlockPos gateCore;
+
+        /**
+         * The Artificial Door the server test leaves linked near (64, 24): walk up to it shut, check its portal is already
+         * there (so opening shows the far side at once), open it, film the leaves, walk through and look back.
+         */
+        private void gatePlan() {
+            server(level -> {
+                level.getChunk(64 >> 4, 24 >> 4);
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 64, 24);
+                for (int y = top - 12; y <= top + 2 && gateCore == null; y++) {
+                    if (level.getBlockEntity(new BlockPos(64, y, 24)) instanceof GateCoreBlockEntity) {
+                        gateCore = new BlockPos(64, y, 24);
+                    }
+                }
+                if (gateCore == null) {
+                    note("gate", "no Artificial Door core near 64, 24");
+                    return;
+                }
+                GateCoreBlockEntity core = (GateCoreBlockEntity) level.getBlockEntity(gateCore);
+                report.addProperty("gate_core", gateCore.toShortString());
+                report.addProperty("gate_linked", core.linkId() != null);
+                Vec3 ap = core.apertureCenter();
+                net.minecraft.core.Direction back = core.facing().getOpposite();
+                double x = ap.x + back.getStepX() * 4.0, z = ap.z + back.getStepZ() * 4.0, y = gateCore.getY() + 1;
+                double ex = ap.x - x, ez = ap.z - z, ey = ap.y - (y + 1.62);
+                float yaw = (float) Math.toDegrees(Math.atan2(-ex, ez));
+                float pitch = (float) -Math.toDegrees(Math.atan2(ey, Math.sqrt(ex * ex + ez * ez)));
+                serverPlayer().teleportTo(level, x, y, z, yaw, pitch);
+            });
+            after("gate warm check", 60, () -> server(level -> {
+                if (gateCore == null || !(level.getBlockEntity(gateCore) instanceof GateCoreBlockEntity core)) {
+                    return;
+                }
+                boolean warm = core.phase() == DoorAnchorBlockEntity.Phase.CLOSED && core.portalId() != null
+                        && level.getEntity(core.portalId()) instanceof DoorPortal;
+                report.addProperty("gate_warm_portal_while_shut", warm);
+                note("gate_warm", "phase=" + core.phase() + " portal=" + core.portalId() + " warm=" + warm);
+            }));
+            after("13 gate shut", 5, () -> shot("13_gate_shut"));
+            after("gate open", 5, () -> server(level -> {
+                if (gateCore != null) {
+                    DoorService.use(level, gateCore, serverPlayer(), false);
+                }
+            }));
+            after("14a gate opening", 2, () -> shot("14a_gate_opening_t2"));
+            after("14b gate opening", 6, () -> shot("14b_gate_opening_t8"));
+            after("14c gate open", 14, () -> shot("14c_gate_open"));
+            after("gate walk", 5, () -> walking = true);
+            after("gate arrive", 50, () -> {
+                walking = false;
+                report.addProperty("gate_dimension_after_walk", dimension().toString());
+                note("gate_dimension_after_walk", dimension().toString());
+                shot("15_gate_arrived");
+            });
+            after("gate look back", 2, () -> turn(180));
+            after("16 gate look back", 20, () -> shot("16_gate_look_back"));
             after("finish", 5, this::finish);
         }
 
@@ -243,7 +316,7 @@ public final class DoorClientQa {
                     return;
                 }
             }
-            if (ticks > 20 * 120) {
+            if (ticks > 20 * 180) {
                 note("timeout", "driver ran too long");
                 finish();
                 return;
@@ -414,7 +487,7 @@ public final class DoorClientQa {
     }
 
     /** Movement input the driver controls: forward walking, optionally at sneaking speed. */
-    private static final class ScriptedInput extends Input {
+    static final class ScriptedInput extends Input {
         boolean walk;
         boolean slow;
 
