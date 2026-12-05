@@ -97,11 +97,12 @@ public class DimensionalDoorBlock extends DoorBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(Items.FLINT_AND_STEEL)) {
+        // Only the Nether Door is attuned by hand. Smoke and En Family doors find their own exits.
+        if (!stack.is(Items.FLINT_AND_STEEL) || doorType.autoAttune() || doorType.temporary()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {
-            if (DoorService.attune(server, lower(pos, state), serverPlayer)) {
+            if (DoorService.attune(server, lower(pos, state), serverPlayer, false) != DoorService.AttuneResult.REFUSED) {
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
         }
@@ -120,7 +121,7 @@ public class DimensionalDoorBlock extends DoorBlock implements EntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && state.getValue(HALF) == DoubleBlockHalf.LOWER && level instanceof ServerLevel server
                 && level.getBlockEntity(pos) instanceof DimensionalDoorBlockEntity door) {
-            DoorService.onDoorRemoved(server, pos, door);
+            DoorService.onAnchorRemoved(server, pos, door);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -140,6 +141,6 @@ public class DimensionalDoorBlock extends DoorBlock implements EntityBlock {
         if (level.isClientSide() || state.getValue(HALF) != DoubleBlockHalf.LOWER || type != ModDoors.DOOR_BLOCK_ENTITY.get()) {
             return null;
         }
-        return (BlockEntityTicker<T>) (BlockEntityTicker<DimensionalDoorBlockEntity>) DimensionalDoorBlockEntity::serverTick;
+        return (BlockEntityTicker<T>) (BlockEntityTicker<DimensionalDoorBlockEntity>) DoorAnchorBlockEntity::serverTick;
     }
 }

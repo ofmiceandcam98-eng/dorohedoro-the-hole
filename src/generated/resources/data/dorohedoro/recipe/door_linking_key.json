@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "S": {
+      "item": "dorohedoro:smoke_residue"
+    }
+  },
+  "pattern": [
+    "GN",
+    " N",
+    " S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:door_linking_key"
+  }
+}

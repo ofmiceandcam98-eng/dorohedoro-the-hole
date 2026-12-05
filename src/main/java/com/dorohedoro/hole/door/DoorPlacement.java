@@ -34,7 +34,7 @@ final class DoorPlacement {
 
     private DoorPlacement() {}
 
-    static @Nullable Exit findUnlinkedDoor(ServerLevel level, BlockPos target, DoorType type, DoorLinks links) {
+    static @Nullable Exit findUnlinkedDoor(ServerLevel level, BlockPos target, DoorType type, DoorLinks links, java.util.Set<GlobalPos> busy) {
         Exit best = null;
         double bestDistance = Double.MAX_VALUE;
         int minChunkX = (target.getX() - SEARCH_RADIUS) >> 4, maxChunkX = (target.getX() + SEARCH_RADIUS) >> 4;
@@ -43,7 +43,8 @@ final class DoorPlacement {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
                 LevelChunk chunk = level.getChunk(cx, cz);
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
-                    if (!(be instanceof DimensionalDoorBlockEntity door) || door.doorType() != type || links.get(door.linkId()) != null) {
+                    if (!(be instanceof DimensionalDoorBlockEntity door) || door.doorType() != type || links.get(door.linkId()) != null
+                            || busy.contains(GlobalPos.of(level.dimension(), door.getBlockPos()))) {
                         continue;
                     }
                     BlockPos pos = door.getBlockPos();
@@ -163,7 +164,7 @@ final class DoorPlacement {
     }
 
     /** Highest lower-half y that still leaves room for the door below the build limit or the dimension's ceiling. */
-    private static int topY(ServerLevel level) {
+    static int topY(ServerLevel level) {
         int limit = level.dimensionType().hasCeiling()
                 ? level.getMinBuildHeight() + level.dimensionType().logicalHeight()
                 : level.getMaxBuildHeight();
@@ -171,7 +172,7 @@ final class DoorPlacement {
     }
 
     /** Generates the chunks the search reads, once, before scanning, instead of one chunk at a time mid-scan. */
-    private static void loadArea(ServerLevel level, BlockPos target) {
+    static void loadArea(ServerLevel level, BlockPos target) {
         for (int cx = (target.getX() - SEARCH_RADIUS - 1) >> 4; cx <= (target.getX() + SEARCH_RADIUS + 1) >> 4; cx++) {
             for (int cz = (target.getZ() - SEARCH_RADIUS - 1) >> 4; cz <= (target.getZ() + SEARCH_RADIUS + 1) >> 4; cz++) {
                 level.getChunk(cx, cz);
@@ -179,13 +180,16 @@ final class DoorPlacement {
         }
     }
 
-    /** Places both halves of an exit door. Exit doors drop nothing when broken. */
-    static void placeExitDoor(ServerLevel level, Exit exit, DimensionalDoorBlock block, DoorHingeSide hinge) {
-        BlockState lower = block.defaultBlockState()
+    /** Places both halves of an exit door, a copy of {@code source} (same block and look). Exit doors drop nothing. */
+    static void placeExitDoor(ServerLevel level, Exit exit, BlockState source, DoorHingeSide hinge) {
+        BlockState lower = source.getBlock().defaultBlockState()
                 .setValue(DoorBlock.FACING, exit.facing())
                 .setValue(DoorBlock.HINGE, hinge)
                 .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER)
                 .setValue(DimensionalDoorBlock.EXIT, true);
+        if (source.hasProperty(SmokeDoorBlock.STYLE)) {
+            lower = lower.setValue(SmokeDoorBlock.STYLE, source.getValue(SmokeDoorBlock.STYLE));
+        }
         level.setBlock(exit.lower(), lower, 3);
         level.setBlock(exit.lower().above(), lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
     }

@@ -46,6 +46,9 @@ public final class DimensionalDoorRenderer implements BlockEntityRenderer<Dimens
         Direction hinge = DoorGeometry.hingeDirection(facing, state.getValue(DoorBlock.HINGE));
         double angle = door.openness(partialTick) * Mth.HALF_PI;
         String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (state.hasProperty(com.dorohedoro.hole.door.SmokeDoorBlock.STYLE)) {
+            name = name + "_" + state.getValue(com.dorohedoro.hole.door.SmokeDoorBlock.STYLE).getSerializedName();
+        }
         TextureAtlasSprite bottom = sprite(name + "_bottom");
         TextureAtlasSprite top = sprite(name + "_top");
         int upperLight = LevelRenderer.getLightColor(door.getLevel(), door.getBlockPos().above());

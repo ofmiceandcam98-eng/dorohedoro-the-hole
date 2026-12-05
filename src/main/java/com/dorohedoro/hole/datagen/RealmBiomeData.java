@@ -50,6 +50,8 @@ final class RealmBiomeData {
     private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_REDSTONE_C = configured("hell_ore_redstone");
     private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_DIAMOND_C = configured("hell_ore_diamond");
 
+    private static final ResourceKey<ConfiguredFeature<?, ?>> EN_GATEHOUSE_C = configured("en_gatehouse");
+    private static final ResourceKey<PlacedFeature> EN_GATEHOUSE = placed("en_gatehouse");
     private static final ResourceKey<PlacedFeature> HELL_COAL = placed("hell_ore_coal");
     private static final ResourceKey<PlacedFeature> HELL_IRON = placed("hell_ore_iron");
     private static final ResourceKey<PlacedFeature> HELL_COPPER = placed("hell_ore_copper");
@@ -75,6 +77,8 @@ final class RealmBiomeData {
         ore(context, HELL_GOLD_C, Blocks.DEEPSLATE_GOLD_ORE, 9);
         ore(context, HELL_REDSTONE_C, Blocks.DEEPSLATE_REDSTONE_ORE, 8);
         ore(context, HELL_DIAMOND_C, Blocks.DEEPSLATE_DIAMOND_ORE, 7);
+        FeatureUtils.register(context, EN_GATEHOUSE_C, com.dorohedoro.hole.registry.ModWorldgen.EN_GATEHOUSE.get(),
+                net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE);
     }
 
     private static void ore(BootstrapContext<ConfiguredFeature<?, ?>> context, ResourceKey<ConfiguredFeature<?, ?>> key, Block ore, int size) {
@@ -90,6 +94,8 @@ final class RealmBiomeData {
         vein(context, features, HELL_GOLD, HELL_GOLD_C, 8, -60, 70);
         vein(context, features, HELL_REDSTONE, HELL_REDSTONE_C, 8, -60, 40);
         vein(context, features, HELL_DIAMOND, HELL_DIAMOND_C, 5, -60, 24);
+        // The feature picks its own spot and rarity, and always builds one near the origin.
+        PlacementUtils.register(context, EN_GATEHOUSE, features.getOrThrow(EN_GATEHOUSE_C), List.of(BiomeFilter.biome()));
     }
 
     private static void vein(BootstrapContext<PlacedFeature> context, HolderGetter<ConfiguredFeature<?, ?>> features,
@@ -169,6 +175,7 @@ final class RealmBiomeData {
         BiomeDefaultFeatures.addDefaultUndergroundVariety(generation);
         BiomeDefaultFeatures.addDefaultSprings(generation);
         BiomeDefaultFeatures.addSurfaceFreezing(generation);
+        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, EN_GATEHOUSE);
         return generation;
     }
 

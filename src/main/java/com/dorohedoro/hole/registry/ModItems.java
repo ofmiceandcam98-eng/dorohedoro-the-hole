@@ -21,7 +21,15 @@ public final class ModItems {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("hole", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.dorohedoro.hole"))
             .icon(() -> new ItemStack(SCRAP_METAL.get()))
-            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> {
+                ITEMS.getEntries().forEach(item -> output.accept(item.get()));
+                // One bottle per Smoke Door look; the plain entry above is the custom look.
+                for (com.dorohedoro.hole.door.SmokeStyle style : com.dorohedoro.hole.door.SmokeStyle.values()) {
+                    if (style != com.dorohedoro.hole.door.SmokeStyle.CUSTOM) {
+                        output.accept(com.dorohedoro.hole.door.DoorItems.DoorSmoke.styled(style));
+                    }
+                }
+            })
             .build());
 
     private ModItems() {}

@@ -39,7 +39,13 @@ public final class ModWorldgen {
 
     private ModWorldgen() {}
 
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+            DeferredRegister.create(Registries.FEATURE, Dorohedoro.MOD_ID);
+    public static final Supplier<com.dorohedoro.hole.worldgen.EnGatehouseFeature> EN_GATEHOUSE =
+            FEATURES.register("en_gatehouse", com.dorohedoro.hole.worldgen.EnGatehouseFeature::new);
+
     public static void register(IEventBus modBus) {
+        FEATURES.register(modBus);
         CHUNK_GENERATORS.register(modBus);
         BIOME_SOURCES.register(modBus);
         DENSITY_FUNCTIONS.register(modBus);

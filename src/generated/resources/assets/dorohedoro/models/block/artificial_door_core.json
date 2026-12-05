@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "dorohedoro:block/artificial_door_core",
+    "side": "dorohedoro:block/reinforced_door_frame",
+    "top": "dorohedoro:block/reinforced_door_frame"
+  }
+}

@@ -19,6 +19,7 @@ public final class DoorClient {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModDoors.DOOR_BLOCK_ENTITY.get(), DimensionalDoorRenderer::new);
+        event.registerBlockEntityRenderer(ModDoors.GATE_CORE_BLOCK_ENTITY.get(), GateRenderer::new);
         if (!ModDoors.backendPresent()) {
             return;
         }

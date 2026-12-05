@@ -3,6 +3,11 @@
     "dorohedoro:industrial_debris",
     "dorohedoro:rusted_plating",
     "dorohedoro:hell_rock",
-    "dorohedoro:nether_door"
+    "dorohedoro:nether_door",
+    "dorohedoro:en_family_door",
+    "dorohedoro:reinforced_door_frame",
+    "dorohedoro:etched_gate_stone",
+    "dorohedoro:artificial_door_core",
+    "dorohedoro:infernal_door_core"
   ]
 }

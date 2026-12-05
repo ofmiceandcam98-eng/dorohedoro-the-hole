@@ -56,7 +56,7 @@ Recipes from the spec are used as given. The rest are proposals:
 | Artificial Door Core | Spec recipe `B C B / I M I / B R B` |
 | Door Activation Tool, Door Linking Key | Proposed simple shaped recipes |
 | Etched Gate Stone | Proposed: polished deepslate, bone, redstone, makes 8 |
-| Infernal Door Core | Proposed `E G E / G O G / E R E` |
+| Infernal Door Core | Proposed `E G E / G D G / E R E` (etched gate stone, gold, diamond, redstone block) |
 | Ritual Dagger | Proposed: iron, gold, bone |
 | Devil Sigil | Not craftable. Crypt, lab and department chests, cleric master trade, wandering-trader rare trade. Never from killing a named Devil. Held in the gate's core, not used up |
 | Bottled Door Smoke | Not craftable. Chests and trades. **Interim stand-in** for the sorcerer ability until the magic system (`MAGIC_SYSTEM_DIRECTIVE.md`) exists |

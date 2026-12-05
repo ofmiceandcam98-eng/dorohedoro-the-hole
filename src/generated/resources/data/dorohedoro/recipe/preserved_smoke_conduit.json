@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "dorohedoro:smoke_conduit"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    },
+    {
+      "item": "dorohedoro:smoke_residue"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:preserved_smoke_conduit"
+  }
+}

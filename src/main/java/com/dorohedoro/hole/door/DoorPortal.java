@@ -10,11 +10,11 @@ import org.jetbrains.annotations.Nullable;
 import qouteall.imm_ptl.core.portal.Portal;
 
 /**
- * The Immersive Portals surface inside an open dimensional door. One exists on each side of an open link and only
- * while the door is open, so a closed door costs no remote rendering or chunk loading.
+ * The Immersive Portals surface inside a linked dimensional door or gate. It exists while the door is open, and also
+ * while it is shut but a player is near ("warm"), so opening shows the far side at once. A shut door hides it.
  *
- * <p>The door's block entity is the authority. On the server this portal lets an entity through only while its door
- * reports itself passable, and it removes itself if the door is gone, closed, or points at a different portal.
+ * <p>The anchor's block entity is the authority. On the server this portal lets an entity through only while its anchor
+ * reports itself passable, and it removes itself if the anchor is gone, unlinked, or points at a different portal.
  * Cross-portal block interaction is off, so an open door never lets anyone mine or build on the far side.
  */
 public class DoorPortal extends Portal {
@@ -34,11 +34,11 @@ public class DoorPortal extends Portal {
         return anchor;
     }
 
-    private @Nullable DimensionalDoorBlockEntity door() {
+    private @Nullable DoorAnchorBlockEntity door() {
         if (anchor == null || !level().isLoaded(anchor)) {
             return null;
         }
-        return level().getBlockEntity(anchor) instanceof DimensionalDoorBlockEntity door ? door : null;
+        return level().getBlockEntity(anchor) instanceof DoorAnchorBlockEntity door ? door : null;
     }
 
     @Override
@@ -49,7 +49,7 @@ public class DoorPortal extends Portal {
         if (level().isClientSide()) {
             return true; // The server re-checks every crossing the client reports.
         }
-        DimensionalDoorBlockEntity door = door();
+        DoorAnchorBlockEntity door = door();
         return door != null && door.isPassable() && getUUID().equals(door.portalId());
     }
 
@@ -62,8 +62,8 @@ public class DoorPortal extends Portal {
     public void tick() {
         super.tick();
         if (!level().isClientSide() && !isRemoved() && tickCount % VALIDATE_INTERVAL == 0) {
-            DimensionalDoorBlockEntity door = door();
-            boolean ours = door != null && getUUID().equals(door.portalId()) && door.phase() != DimensionalDoorBlockEntity.Phase.CLOSED;
+            DoorAnchorBlockEntity door = door();
+            boolean ours = door != null && getUUID().equals(door.portalId()) && door.linkId() != null;
             if (!ours && (anchor == null || level().isLoaded(anchor))) {
                 discard();
             }

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "dorohedoro:infernal_door_core",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "exit": "false"
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dorohedoro:infernal_door_core"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "dorohedoro:blocks/infernal_door_core"
+}

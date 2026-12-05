@@ -13,6 +13,8 @@ import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import com.dorohedoro.hole.worldgen.RealmBiomes;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -45,7 +47,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *
  * <p>{@code fresh} builds a Nether Door in the Hole, attunes it, and walks through every server-side rule: locking,
  * opening both ends, portal geometry, safe closing with someone in the doorway, real entity crossing, removal,
- * re-pairing without duplicates, loot, and a door started from the Nether side. It leaves one pair open and saves.
+ * re-pairing without duplicates, loot, and a door started from the Nether side. Linking is asynchronous, so each link is
+ * awaited and the server's worst tick time while it ran is recorded. Then it builds and tests an Artificial Door (Hole to
+ * Sorcerers' World), a Devil Gate (Hole to Hell), a Smoke Door and an En Family Door. It leaves one Nether pair open
+ * and one Artificial Door linked, and saves.
  * {@code restart} then reloads that world and checks the open pair survived. Results go to {@code doorqa/report-<phase>.json}.
  *
  * <p>This does not exercise rendering or a real client's movement; those need the graphical client test.
@@ -84,20 +89,20 @@ public final class DoorQa {
         }
     }
 
-    private static final class Script {
-        private final MinecraftServer server;
+    static final class Script {
+        final MinecraftServer server;
         private final String phase;
         private final ServerLevel overworld;
         private final ServerLevel nether;
-        private final JsonObject report = new JsonObject();
+        final JsonObject report = new JsonObject();
         private final JsonArray checks = new JsonArray();
         private final Deque<Step> steps = new ArrayDeque<>();
         private int failures;
         private int wait;
         private boolean finished;
 
-        private final ServerPlayer owner;
-        private final ServerPlayer stranger;
+        final ServerPlayer owner;
+        final ServerPlayer stranger;
         private BlockPos doorA;
         private BlockPos doorB;
         private Entity blocker;
@@ -129,14 +134,27 @@ public final class DoorQa {
             ServerLevel end = server.getLevel(Level.END);
             if (end != null) {
                 BlockPos wrong = buildTestDoor(end, new BlockPos(100, 0, 0), Direction.NORTH, DoorHingeSide.LEFT);
-                check("attuning in the End is refused", !DoorService.attune(end, wrong, owner), "");
+                check("attuning in the End is refused", DoorService.attune(end, wrong, owner, false) == DoorService.AttuneResult.REFUSED, "");
             }
 
             long t0 = System.nanoTime();
-            boolean attuned = DoorService.attune(overworld, doorA, owner);
-            double attuneMs = (System.nanoTime() - t0) / 1.0e6;
-            report.addProperty("attune_ms_first", attuneMs);
-            check("flint-and-steel attune pairs the door", attuned, attuneMs + " ms");
+            long tick0 = server.getTickCount();
+            DoorService.AttuneResult result = DoorService.attune(overworld, doorA, owner, false);
+            report.addProperty("attune_first_result", result.name());
+            check("flint-and-steel attune is accepted", result != DoorService.AttuneResult.REFUSED, result.name());
+            waitFor("first attune completes", 300, () -> DoorLinks.get(server).get(be(overworld, doorA).linkId()) != null, ok -> {
+                double ms = (System.nanoTime() - t0) / 1.0e6;
+                report.addProperty("attune_ms_first_wall", ms);
+                report.addProperty("attune_ticks_first", server.getTickCount() - tick0);
+                double worst = worstTickMs();
+                report.addProperty("attune_worst_tick_ms", worst);
+                check("first attune links the door", ok, ms + " ms wall, " + (server.getTickCount() - tick0) + " ticks");
+                check("first attune does not stall the server (worst tick under 250 ms)", worst < 250, worst + " ms");
+                netherAfterAttune();
+            });
+        }
+
+        private void netherAfterAttune() {
             DoorLinks.Link link = DoorLinks.get(server).get(be(overworld, doorA).linkId());
             check("link saved with both anchors", link != null, String.valueOf(link));
             if (link == null) {
@@ -157,7 +175,7 @@ public final class DoorQa {
                     nether.getBlockState(doorB.below()).isFaceSturdy(nether, doorB.below(), Direction.UP)
                             && nether.getFluidState(doorB).isEmpty() && nether.getFluidState(doorB.above()).isEmpty(), "");
             nether.setChunkForced(doorB.getX() >> 4, doorB.getZ() >> 4, true);
-            check("second attune is refused", !DoorService.attune(overworld, doorA, owner), "");
+            check("second attune is refused", DoorService.attune(overworld, doorA, owner, false) == DoorService.AttuneResult.REFUSED, "");
 
             DoorService.use(overworld, doorA, owner, true);
             check("owner sneak-use locks", be(overworld, doorA).locked(), "");
@@ -239,7 +257,7 @@ public final class DoorQa {
                 int doorsBefore = countDoors(nether, doorB);
                 BlockPos again = buildTestDoor(overworld, doorA, Direction.SOUTH, DoorHingeSide.LEFT);
                 long t1 = System.nanoTime();
-                boolean reattuned = DoorService.attune(overworld, again, owner);
+                boolean reattuned = DoorService.attune(overworld, again, owner, false) == DoorService.AttuneResult.DONE;
                 report.addProperty("attune_ms_reuse", (System.nanoTime() - t1) / 1.0e6);
                 DoorLinks.Link relink = DoorLinks.get(server).get(be(overworld, again).linkId());
                 check("re-attuning reuses the orphaned exit", reattuned && relink != null
@@ -256,25 +274,30 @@ public final class DoorQa {
             after("nether-side door", 1, () -> {
                 BlockPos fromNether = buildTestDoor(nether, new BlockPos(doorB.getX() + 40, doorB.getY(), doorB.getZ() + 40), Direction.EAST, DoorHingeSide.LEFT);
                 long t2 = System.nanoTime();
-                boolean ok = DoorService.attune(nether, fromNether, owner);
-                report.addProperty("attune_ms_from_nether", (System.nanoTime() - t2) / 1.0e6);
-                DoorLinks.Link l = DoorLinks.get(server).get(be(nether, fromNether).linkId());
-                GlobalPos o = l == null ? null : l.other(GlobalPos.of(Level.NETHER, fromNether));
-                check("a door built in the Nether pairs with the Hole", ok && o != null && o.dimension().equals(Level.OVERWORLD), String.valueOf(o));
-                if (o != null) {
-                    double ex = o.pos().getX() - fromNether.getX() * 8.0, ez = o.pos().getZ() - fromNether.getZ() * 8.0;
-                    check("Hole exit near the 8:1 target", ex * ex + ez * ez <= 13 * 13, "target " + fromNether.getX() * 8 + "," + fromNether.getZ() * 8 + " exit " + o.pos());
-                }
+                DoorService.attune(nether, fromNether, owner, false);
+                waitFor("nether-side attune", 300, () -> be(nether, fromNether).linkId() != null, ok -> {
+                    report.addProperty("attune_ms_from_nether_wall", (System.nanoTime() - t2) / 1.0e6);
+                    DoorLinks.Link l = DoorLinks.get(server).get(be(nether, fromNether).linkId());
+                    GlobalPos o = l == null ? null : l.other(GlobalPos.of(Level.NETHER, fromNether));
+                    check("a door built in the Nether pairs with the Hole", ok && o != null && o.dimension().equals(Level.OVERWORLD), String.valueOf(o));
+                    if (o != null) {
+                        double ex = o.pos().getX() - fromNether.getX() * 8.0, ez = o.pos().getZ() - fromNether.getZ() * 8.0;
+                        check("Hole exit near the 8:1 target", ex * ex + ez * ez <= 13 * 13, "target " + fromNether.getX() * 8 + "," + fromNether.getZ() * 8 + " exit " + o.pos());
+                    }
+                    netherFinish();
+                });
             });
+        }
+
+        private void netherFinish() {
             after("leave a pair open for the restart check", 1, () -> {
                 DoorService.use(overworld, doorA, owner, false);
                 report.addProperty("open_pair_a", doorA.toShortString());
                 report.addProperty("open_pair_b", doorB.toShortString());
             });
-            after("save", DimensionalDoorBlockEntity.SWING_TICKS + 2, () -> {
+            after("pair open before the other doors", DimensionalDoorBlockEntity.SWING_TICKS + 2, () -> {
                 checkOpenPair("pair open before shutdown");
-                server.saveEverything(true, true, true);
-                finish();
+                GateQa.artificial(this);
             });
         }
 
@@ -408,8 +431,33 @@ public final class DoorQa {
             return n;
         }
 
-        private void after(String name, int delay, Runnable action) {
+        void after(String name, int delay, Runnable action) {
             steps.add(new Step(name, delay, action));
+        }
+
+        /** Polls {@code condition} every tick, up to {@code maxTicks}, then runs {@code then} with whether it came true. */
+        void waitFor(String name, int maxTicks, BooleanSupplier condition, java.util.function.Consumer<Boolean> then) {
+            long start = server.getTickCount();
+            steps.add(new Step(name, 1, new Runnable() {
+                @Override
+                public void run() {
+                    boolean ok = condition.getAsBoolean();
+                    if (ok || server.getTickCount() - start >= maxTicks) {
+                        then.accept(ok);
+                    } else {
+                        steps.addFirst(new Step(name, 1, this));
+                    }
+                }
+            }));
+        }
+
+        /** Worst server tick in the last 100 ticks, in milliseconds. */
+        double worstTickMs() {
+            long worst = 0;
+            for (long nanos : server.getTickTimesNanos()) {
+                worst = Math.max(worst, nanos);
+            }
+            return worst / 1.0e6;
         }
 
         void tick() {

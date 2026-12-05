@@ -2,6 +2,8 @@ package com.dorohedoro.hole.datagen;
 
 import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.door.DimensionalDoorBlock;
+import com.dorohedoro.hole.door.GateCoreBlock;
+import com.dorohedoro.hole.door.GateFrameBlock;
 import com.dorohedoro.hole.registry.ModBlocks;
 import com.dorohedoro.hole.registry.ModDoors;
 import com.dorohedoro.hole.registry.ModItems;
@@ -72,9 +74,30 @@ final class ModLoot {
                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                     .hasProperty(DoorBlock.HALF, DoubleBlockHalf.LOWER)
                                     .hasProperty(DimensionalDoorBlock.EXIT, false)))));
+            // The En Family's own doors are generated as exits and drop nothing; a placed one drops itself.
+            add(ModDoors.EN_FAMILY_DOOR.get(), LootTable.lootTable().withPool(LootPool.lootPool()
+                    .add(LootItem.lootTableItem(ModDoors.EN_FAMILY_DOOR_ITEM.get()))
+                    .when(ExplosionCondition.survivesExplosion())
+                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(ModDoors.EN_FAMILY_DOOR.get())
+                            .setProperties(StatePropertiesPredicate.Builder.properties()
+                                    .hasProperty(DoorBlock.HALF, DoubleBlockHalf.LOWER)
+                                    .hasProperty(DimensionalDoorBlock.EXIT, false)))));
+            // Frames and cores a link built at the destination drop nothing, so linking never makes materials.
+            add(ModDoors.REINFORCED_DOOR_FRAME.get(), dropUnless(ModDoors.REINFORCED_DOOR_FRAME.get(), GateFrameBlock.GENERATED));
+            add(ModDoors.ETCHED_GATE_STONE.get(), dropUnless(ModDoors.ETCHED_GATE_STONE.get(), GateFrameBlock.GENERATED));
+            add(ModDoors.ARTIFICIAL_DOOR_CORE.get(), dropUnless(ModDoors.ARTIFICIAL_DOOR_CORE.get(), GateCoreBlock.EXIT));
+            add(ModDoors.INFERNAL_DOOR_CORE.get(), dropUnless(ModDoors.INFERNAL_DOOR_CORE.get(), GateCoreBlock.EXIT));
             add(ModBlocks.INDUSTRIAL_DEBRIS.get(), LootTable.lootTable()
                     .withPool(LootPool.lootPool().add(item(ModItems.SCRAP_METAL.get(), 1, 3)))
                     .withPool(LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.25F)).add(item(Items.IRON_NUGGET, 1, 2))));
+        }
+
+        /** Drops itself unless {@code flag} is set (a block a door link built). */
+        private LootTable.Builder dropUnless(Block block, net.minecraft.world.level.block.state.properties.BooleanProperty flag) {
+            return LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
+                    .add(LootItem.lootTableItem(block))
+                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(flag, false)))));
         }
 
         @Override
@@ -107,7 +130,7 @@ final class ModLoot {
                     entry(Items.PUMPKIN_SEEDS, 3, 1, 2), entry(Items.MELON_SEEDS, 3, 1, 2), entry(Items.BROWN_MUSHROOM, 4, 1, 2), entry(Items.RED_MUSHROOM, 4, 1, 2),
                     entry(Items.SWEET_BERRIES, 3, 1, 3), entry(Items.COCOA_BEANS, 2, 1, 2), entry(Items.BAMBOO, 2, 1, 2), entry(Items.CACTUS, 2, 1, 1));
             table(out, "clinic", 2, 4,
-                    entry(Items.GLASS_BOTTLE, 8, 1, 3), entry(Items.PAPER, 6, 1, 3), entry(Items.SUGAR, 5, 1, 3), entry(Items.GLISTERING_MELON_SLICE, 2, 1, 1),
+                    entry(ModDoors.SMOKE_RESIDUE.get(), 4, 1, 2), entry(Items.GLASS_BOTTLE, 8, 1, 3), entry(Items.PAPER, 6, 1, 3), entry(Items.SUGAR, 5, 1, 3), entry(Items.GLISTERING_MELON_SLICE, 2, 1, 1),
                     entry(Items.GOLDEN_APPLE, 1, 1, 1), entry(Items.SPIDER_EYE, 4, 1, 2), entry(Items.WHITE_WOOL, 5, 1, 2), entry(Items.HONEY_BOTTLE, 3, 1, 1));
             table(out, "guard", 2, 4,
                     entry(Items.ARROW, 8, 3, 8), entry(Items.IRON_SWORD, 2, 1, 1), entry(Items.SHIELD, 3, 1, 1), entry(Items.BOW, 3, 1, 1),
@@ -130,16 +153,17 @@ final class ModLoot {
                     entry(Items.BREAD, 10, 2, 4), entry(Items.COOKED_PORKCHOP, 8, 1, 3), entry(Items.COOKED_CHICKEN, 8, 1, 3), entry(Items.COOKED_BEEF, 6, 1, 3),
                     entry(Items.BAKED_POTATO, 8, 2, 4), entry(Items.WHEAT, 8, 2, 5), entry(Items.CARROT, 6, 2, 4), entry(Items.EGG, 4, 1, 3));
             table(out, "crypt", 2, 4,
-                    entry(Items.BONE, 10, 2, 5), entry(Items.ROTTEN_FLESH, 8, 2, 4), entry(Items.GOLD_NUGGET, 6, 1, 5), entry(Items.CANDLE, 5, 1, 2),
+                    entry(ModDoors.DEVIL_SIGIL.get(), 1, 1, 1), entry(Items.BONE, 10, 2, 5), entry(Items.ROTTEN_FLESH, 8, 2, 4), entry(Items.GOLD_NUGGET, 6, 1, 5), entry(Items.CANDLE, 5, 1, 2),
                     entry(Items.GOLD_INGOT, 2, 1, 1), entry(Items.MUSIC_DISC_13, 1, 1, 1), entry(Items.EMERALD, 2, 1, 1));
             table(out, "hospital", 3, 6,
-                    entry(Items.GLASS_BOTTLE, 8, 2, 4), entry(Items.GOLDEN_APPLE, 3, 1, 1), entry(Items.GLISTERING_MELON_SLICE, 4, 1, 2), entry(Items.GOLDEN_CARROT, 4, 1, 2),
+                    entry(ModDoors.SMOKE_RESIDUE.get(), 5, 1, 3), entry(ModDoors.DOOR_SMOKE.get(), 1, 1, 1), entry(Items.GLASS_BOTTLE, 8, 2, 4), entry(Items.GOLDEN_APPLE, 3, 1, 1), entry(Items.GLISTERING_MELON_SLICE, 4, 1, 2), entry(Items.GOLDEN_CARROT, 4, 1, 2),
                     entry(Items.PAPER, 6, 2, 5), entry(Items.BREWING_STAND, 2, 1, 1), entry(Items.TOTEM_OF_UNDYING, 1, 1, 1));
             table(out, "department", 3, 6,
-                    entry(Items.LEATHER_CHESTPLATE, 5, 1, 1), entry(Items.IRON_HELMET, 2, 1, 1), entry(Items.CLOCK, 3, 1, 1), entry(Items.COMPASS, 3, 1, 1),
+                    entry(ModDoors.DEVIL_SIGIL.get(), 1, 1, 1), entry(Items.LEATHER_CHESTPLATE, 5, 1, 1), entry(Items.IRON_HELMET, 2, 1, 1), entry(Items.CLOCK, 3, 1, 1), entry(Items.COMPASS, 3, 1, 1),
                     entry(Items.MAP, 3, 1, 1), entry(Items.SPYGLASS, 2, 1, 1), entry(Items.DIAMOND, 1, 1, 1), entry(Items.EMERALD, 4, 1, 3),
                     entry(Items.BOOK, 5, 1, 3), entry(Items.WHITE_BANNER, 3, 1, 1), entry(Items.TOTEM_OF_UNDYING, 1, 1, 1), entry(Items.MUSIC_DISC_CAT, 1, 1, 1));
             table(out, "lab", 3, 5,
+                    entry(ModDoors.SMOKE_RESIDUE.get(), 10, 1, 4), entry(ModDoors.DOOR_SMOKE.get(), 2, 1, 1), entry(ModDoors.DEVIL_SIGIL.get(), 1, 1, 1),
                     entry(Items.GLASS_BOTTLE, 8, 1, 3), entry(Items.BLAZE_POWDER, 2, 1, 1), entry(Items.NETHER_WART, 3, 1, 2), entry(Items.SPIDER_EYE, 5, 1, 2),
                     entry(Items.FERMENTED_SPIDER_EYE, 3, 1, 1), entry(Items.ENDER_PEARL, 1, 1, 1), entry(Items.GHAST_TEAR, 1, 1, 1), entry(Items.BOOK, 5, 1, 3));
         }

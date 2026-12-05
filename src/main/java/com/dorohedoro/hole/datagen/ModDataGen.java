@@ -57,7 +57,14 @@ public final class ModDataGen {
 
         @Override
         protected void addTags(HolderLookup.Provider provider) {
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get(), ModBlocks.HELL_ROCK.get(), ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.INDUSTRIAL_DEBRIS.get(), ModBlocks.RUSTED_PLATING.get(), ModBlocks.HELL_ROCK.get(), ModDoors.NETHER_DOOR.get(),
+                    ModDoors.EN_FAMILY_DOOR.get(), ModDoors.REINFORCED_DOOR_FRAME.get(), ModDoors.ETCHED_GATE_STONE.get(),
+                    ModDoors.ARTIFICIAL_DOOR_CORE.get(), ModDoors.INFERNAL_DOOR_CORE.get());
+            tag(BlockTags.NEEDS_IRON_TOOL).add(ModDoors.REINFORCED_DOOR_FRAME.get(), ModDoors.ETCHED_GATE_STONE.get(),
+                    ModDoors.ARTIFICIAL_DOOR_CORE.get(), ModDoors.INFERNAL_DOOR_CORE.get());
+            // Gate leaves are part of the gate: nothing but the gate's own rules may remove them.
+            tag(BlockTags.WITHER_IMMUNE).add(ModDoors.GATE_LEAF.get());
+            tag(BlockTags.DRAGON_IMMUNE).add(ModDoors.GATE_LEAF.get());
             tag(BlockTags.MINEABLE_WITH_SHOVEL).add(ModBlocks.ASH_SOIL.get());
             tag(BlockTags.NEEDS_DIAMOND_TOOL).add(ModDoors.NETHER_DOOR.get());
             // Endermen, withers and dragons treat it like obsidian.
