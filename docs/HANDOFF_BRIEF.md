@@ -2,7 +2,7 @@
 
 Handoff written 2026-10-31 by Claude Code, last updated 2026-12-05, for the next developer or AI assistant.
 
-> **Work in progress right now (2026-12-05):** the four remaining doors (Smoke Door, Artificial Door, En Family Door, Devil Gate) and fixes for the two known door defects. Read `docs/portals/DOOR_TYPES_PLAN.md` first: it says what is being built, how, what is done and what is still open. Code for it is not pushed until it compiles and its tests run.
+> **Work in progress right now (2026-12-05):** the four remaining doors (Smoke Door, Artificial Door, En Family Door, Devil Gate) and fixes for the two known door defects. Read `docs/portals/DOOR_TYPES_PLAN.md` first: it says what is being built, how, what is done and what is still open. Work-in-progress code is pushed as it is written, so **the branch head may not compile**; the plan names the last commit that builds.
 
  Read this section fully, then use the rest of the file as reference. Everything after the brief is the complete source of the project at the time of writing.
 

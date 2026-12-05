@@ -2,7 +2,7 @@
 
 Handoff written 2026-10-31 by Claude Code, last updated 2026-12-05, for the next developer or AI assistant.
 
-> **Work in progress right now (2026-12-05):** the four remaining doors (Smoke Door, Artificial Door, En Family Door, Devil Gate) and fixes for the two known door defects. Read `docs/portals/DOOR_TYPES_PLAN.md` first: it says what is being built, how, what is done and what is still open. Code for it is not pushed until it compiles and its tests run.
+> **Work in progress right now (2026-12-05):** the four remaining doors (Smoke Door, Artificial Door, En Family Door, Devil Gate) and fixes for the two known door defects. Read `docs/portals/DOOR_TYPES_PLAN.md` first: it says what is being built, how, what is done and what is still open. Work-in-progress code is pushed as it is written, so **the branch head may not compile**; the plan names the last commit that builds.
 
  Read this section fully, then use the rest of the file as reference. Everything after the brief is the complete source of the project at the time of writing.
 
@@ -178,7 +178,7 @@ Do not claim something works without evidence. Separate verified, implemented an
 
 ## Contents of the rest of this file
 
-208 files follow. Generated JSON is last and can be rebuilt with `runData`. Binary files are not included: PNG textures rebuilt by `tools/make-textures.mjs`, screenshots in `docs/evidence/`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.
+211 files follow. Generated JSON is last and can be rebuilt with `runData`. Binary files are not included: PNG textures rebuilt by `tools/make-textures.mjs`, screenshots in `docs/evidence/`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.
 
 - `docs/IMPLEMENTATION_STATUS.md`
 - `docs/ROADMAP.md`
@@ -201,6 +201,7 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/main/java/com/dorohedoro/hole/door/DimensionalDoorBlock.java`
 - `src/main/java/com/dorohedoro/hole/door/DimensionalDoorBlockEntity.java`
 - `src/main/java/com/dorohedoro/hole/door/DimensionalDoorEvent.java`
+- `src/main/java/com/dorohedoro/hole/door/DoorAnchorBlockEntity.java`
 - `src/main/java/com/dorohedoro/hole/door/DoorClientQa.java`
 - `src/main/java/com/dorohedoro/hole/door/DoorGeometry.java`
 - `src/main/java/com/dorohedoro/hole/door/DoorLinks.java`
@@ -209,6 +210,8 @@ Do not claim something works without evidence. Separate verified, implemented an
 - `src/main/java/com/dorohedoro/hole/door/DoorQa.java`
 - `src/main/java/com/dorohedoro/hole/door/DoorService.java`
 - `src/main/java/com/dorohedoro/hole/door/DoorType.java`
+- `src/main/java/com/dorohedoro/hole/door/GateCoreBlockEntity.java`
+- `src/main/java/com/dorohedoro/hole/door/GateLayout.java`
 - `src/main/java/com/dorohedoro/hole/Dorohedoro.java`
 - `src/main/java/com/dorohedoro/hole/qa/HoleQa.java`
 - `src/main/java/com/dorohedoro/hole/qa/RealmQa.java`
@@ -2372,202 +2375,67 @@ public class DimensionalDoorBlock extends DoorBlock implements EntityBlock {
 package com.dorohedoro.hole.door;
 
 import com.dorohedoro.hole.registry.ModDoors;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * State of one physical dimensional door. Lives on the lower half only.
- *
- * <p>The server owns every field. Clients receive the phase and its start time so the panel animation is derived
- * from game time and stays in step for every viewer, on both sides of the link.
+ * A two-block dimensional door (Nether Door, Smoke Door, En Family Door). Lives on the lower half only. The panel is
+ * drawn by {@code DimensionalDoorRenderer}; {@link DoorGeometry} says where the portal sits.
  */
-public final class DimensionalDoorBlockEntity extends BlockEntity {
-    /** Panel swing time in ticks. */
-    public static final int SWING_TICKS = 14;
-
-    public enum Phase {
-        CLOSED, OPENING, OPEN, CLOSING;
-
-        static Phase byName(String name) {
-            for (Phase phase : values()) {
-                if (phase.name().equals(name)) {
-                    return phase;
-                }
-            }
-            return CLOSED;
-        }
-    }
-
-    private Phase phase = Phase.CLOSED;
-    private long phaseStart;
-    private @Nullable UUID linkId;
-    private @Nullable UUID owner;
-    private boolean locked;
-    private @Nullable UUID portalId;
-    private long closeRequestedAt = -1;
-
+public final class DimensionalDoorBlockEntity extends DoorAnchorBlockEntity {
     public DimensionalDoorBlockEntity(BlockPos pos, BlockState state) {
         super(ModDoors.DOOR_BLOCK_ENTITY.get(), pos, state);
     }
 
+    @Override
     public DoorType doorType() {
         return getBlockState().getBlock() instanceof DimensionalDoorBlock door ? door.doorType() : DoorType.NETHER_DOOR;
     }
 
-    public Phase phase() {
-        return phase;
+    @Override
+    public Direction facing() {
+        BlockState state = getBlockState();
+        return state.hasProperty(DoorBlock.FACING) ? state.getValue(DoorBlock.FACING) : Direction.NORTH;
     }
 
-    public long phaseStart() {
-        return phaseStart;
-    }
-
-    public @Nullable UUID linkId() {
-        return linkId;
-    }
-
-    public @Nullable UUID owner() {
-        return owner;
-    }
-
-    public boolean locked() {
-        return locked;
-    }
-
-    public @Nullable UUID portalId() {
-        return portalId;
-    }
-
-    /** True while the doorway can be crossed. */
-    public boolean isPassable() {
-        return phase == Phase.OPENING || phase == Phase.OPEN;
-    }
-
-    public boolean closeRequested() {
-        return closeRequestedAt >= 0;
-    }
-
-    /** Panel opening in [0, 1] at a moment between ticks. 0 is shut, 1 is fully open. */
-    public float openness(float partialTick) {
-        if (level == null) {
-            return 0;
-        }
-        float t = Mth.clamp((level.getGameTime() - phaseStart + partialTick) / SWING_TICKS, 0, 1);
-        float eased = (1 - Mth.cos(t * Mth.PI)) / 2; // Ease in and out, like a weighted panel.
-        return switch (phase) {
-            case CLOSED -> 0;
-            case OPEN -> 1;
-            case OPENING -> eased;
-            case CLOSING -> 1 - eased;
-        };
-    }
-
-    void setLink(@Nullable UUID linkId, @Nullable UUID owner) {
-        this.linkId = linkId;
-        if (owner != null) {
-            this.owner = owner;
-        }
-        changed();
-    }
-
-    void setOwner(@Nullable UUID owner) {
-        this.owner = owner;
-        changed();
-    }
-
-    void setLocked(boolean locked) {
-        this.locked = locked;
-        changed();
-    }
-
-    void setPhase(Phase phase, @Nullable UUID portalId) {
-        this.phase = phase;
-        this.phaseStart = level == null ? 0 : level.getGameTime();
-        this.portalId = portalId;
-        if (phase != Phase.OPEN && phase != Phase.OPENING) {
-            this.closeRequestedAt = -1;
-        }
-        changed();
-    }
-
-    void requestClose(boolean request) {
-        closeRequestedAt = request ? (level == null ? 0 : level.getGameTime()) : -1;
-        setChanged();
-    }
-
-    private void changed() {
-        setChanged();
-        if (level != null && !level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
-    }
-
-    public static void serverTick(Level level, BlockPos pos, BlockState state, DimensionalDoorBlockEntity door) {
-        if (level instanceof ServerLevel server) {
-            DoorService.tick(server, pos, door);
-        }
+    public DoorHingeSide hinge() {
+        BlockState state = getBlockState();
+        return state.hasProperty(DoorBlock.HINGE) ? state.getValue(DoorBlock.HINGE) : DoorHingeSide.LEFT;
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        writeSynced(tag);
-        if (linkId != null) {
-            tag.putUUID("link", linkId);
-        }
-        if (owner != null) {
-            tag.putUUID("owner", owner);
-        }
-        tag.putBoolean("locked", locked);
-        if (portalId != null) {
-            tag.putUUID("portal", portalId);
-        }
-        tag.putLong("closeRequestedAt", closeRequestedAt);
+    public Vec3 apertureCenter() {
+        return DoorGeometry.apertureCenter(getBlockPos(), facing(), hinge());
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        phase = Phase.byName(tag.getString("phase"));
-        phaseStart = tag.getLong("phaseStart");
-        linkId = tag.hasUUID("link") ? tag.getUUID("link") : null;
-        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
-        locked = tag.getBoolean("locked");
-        portalId = tag.hasUUID("portal") ? tag.getUUID("portal") : null;
-        closeRequestedAt = tag.contains("closeRequestedAt") ? tag.getLong("closeRequestedAt") : -1;
+    public double apertureWidth() {
+        return DoorGeometry.WIDTH;
     }
 
-    private void writeSynced(CompoundTag tag) {
-        tag.putString("phase", phase.name());
-        tag.putLong("phaseStart", phaseStart);
-        tag.putBoolean("locked", locked);
-        if (linkId != null) {
-            tag.putUUID("link", linkId);
+    @Override
+    public double apertureHeight() {
+        return DoorGeometry.HEIGHT;
+    }
+
+    @Override
+    public AABB threshold() {
+        return DoorGeometry.threshold(getBlockPos());
+    }
+
+    @Override
+    void applyOpen(ServerLevel level, boolean open) {
+        BlockState state = level.getBlockState(getBlockPos());
+        if (state.getBlock() instanceof DimensionalDoorBlock && state.getValue(DoorBlock.OPEN) != open) {
+            level.setBlock(getBlockPos(), state.setValue(DoorBlock.OPEN, open), Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
         }
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        writeSynced(tag);
-        return tag;
-    }
-
-    @Override
-    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
     }
 }
 ```
@@ -2638,6 +2506,269 @@ public class DimensionalDoorEvent extends Event implements ICancellableEvent {
 
     public @Nullable GlobalPos target() {
         return target;
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/DoorAnchorBlockEntity.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * The one piece of state every dimensional door shares, whatever it looks like: a two-block door (Nether, Smoke, En
+ * Family) or a frame gate (Artificial Door, Devil Gate). {@link DoorService} only talks to this class, so all five door
+ * types run on the same link, open, close, portal and cleanup code.
+ *
+ * <p>The server owns every field. Clients receive the phase and its start time, so the animation is derived from game
+ * time and stays in step for every viewer on both sides of the link.
+ *
+ * <p>Subclasses say where the opening is. The convention is the door's: {@link #facing()} is the direction a traveller
+ * walks to go through, the portal sits on the far face of the opening and faces back toward them, and whatever swings
+ * or slides stays on the near side of that plane.
+ */
+public abstract class DoorAnchorBlockEntity extends BlockEntity {
+    /** Swing time in ticks. */
+    public static final int SWING_TICKS = 14;
+
+    public enum Phase {
+        CLOSED, OPENING, OPEN, CLOSING;
+
+        static Phase byName(String name) {
+            for (Phase phase : values()) {
+                if (phase.name().equals(name)) {
+                    return phase;
+                }
+            }
+            return CLOSED;
+        }
+    }
+
+    private Phase phase = Phase.CLOSED;
+    private long phaseStart;
+    private @Nullable UUID linkId;
+    private @Nullable UUID owner;
+    private boolean locked;
+    private @Nullable UUID portalId;
+    private long closeRequestedAt = -1;
+    /** Game time a temporary door dissolves at, or -1 for a door that stands until broken. */
+    private long expiresAt = -1;
+
+    protected DoorAnchorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    // ---------------------------------------------------------------- geometry, per shape
+
+    public abstract DoorType doorType();
+
+    /** Direction a traveller walks to pass through. The portal's normal is the opposite. */
+    public abstract Direction facing();
+
+    /** Centre of the portal plane, on the far face of the opening. */
+    public abstract Vec3 apertureCenter();
+
+    public abstract double apertureWidth();
+
+    public abstract double apertureHeight();
+
+    /** The cells of the opening. Anything inside is standing in the doorway. */
+    public abstract AABB threshold();
+
+    /** Sets collision to match an open or shut door. Visuals follow the phase on the client. */
+    abstract void applyOpen(ServerLevel level, boolean open);
+
+    /** True when the anchor's physical structure is complete enough to open. Frames can be broken from under a gate. */
+    boolean isIntact(ServerLevel level) {
+        return true;
+    }
+
+    // ---------------------------------------------------------------- state
+
+    public Phase phase() {
+        return phase;
+    }
+
+    public long phaseStart() {
+        return phaseStart;
+    }
+
+    public @Nullable UUID linkId() {
+        return linkId;
+    }
+
+    public @Nullable UUID owner() {
+        return owner;
+    }
+
+    public boolean locked() {
+        return locked;
+    }
+
+    public @Nullable UUID portalId() {
+        return portalId;
+    }
+
+    public long expiresAt() {
+        return expiresAt;
+    }
+
+    /** True while the doorway can be crossed. */
+    public boolean isPassable() {
+        return phase == Phase.OPENING || phase == Phase.OPEN;
+    }
+
+    public boolean closeRequested() {
+        return closeRequestedAt >= 0;
+    }
+
+    /** Opening in [0, 1] at a moment between ticks. 0 is shut, 1 is fully open. */
+    public float openness(float partialTick) {
+        if (level == null) {
+            return 0;
+        }
+        float t = Mth.clamp((level.getGameTime() - phaseStart + partialTick) / SWING_TICKS, 0, 1);
+        float eased = (1 - Mth.cos(t * Mth.PI)) / 2; // Ease in and out, like a weighted panel.
+        return switch (phase) {
+            case CLOSED -> 0;
+            case OPEN -> 1;
+            case OPENING -> eased;
+            case CLOSING -> 1 - eased;
+        };
+    }
+
+    void setLink(@Nullable UUID linkId, @Nullable UUID owner) {
+        this.linkId = linkId;
+        if (owner != null) {
+            this.owner = owner;
+        }
+        changed();
+    }
+
+    void setOwner(@Nullable UUID owner) {
+        this.owner = owner;
+        changed();
+    }
+
+    void setLocked(boolean locked) {
+        this.locked = locked;
+        changed();
+    }
+
+    void setExpiresAt(long expiresAt) {
+        this.expiresAt = expiresAt;
+        changed();
+    }
+
+    void setPhase(Phase phase) {
+        this.phase = phase;
+        this.phaseStart = level == null ? 0 : level.getGameTime();
+        if (phase != Phase.OPEN && phase != Phase.OPENING) {
+            this.closeRequestedAt = -1;
+        }
+        changed();
+    }
+
+    void setPortalId(@Nullable UUID portalId) {
+        this.portalId = portalId;
+        setChanged();
+    }
+
+    void requestClose(boolean request) {
+        closeRequestedAt = request ? (level == null ? 0 : level.getGameTime()) : -1;
+        setChanged();
+    }
+
+    protected void changed() {
+        setChanged();
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, DoorAnchorBlockEntity anchor) {
+        if (level instanceof ServerLevel server) {
+            DoorService.tick(server, pos, anchor);
+        }
+    }
+
+    // ---------------------------------------------------------------- persistence and sync
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        writeSynced(tag);
+        if (owner != null) {
+            tag.putUUID("owner", owner);
+        }
+        if (portalId != null) {
+            tag.putUUID("portal", portalId);
+        }
+        tag.putLong("closeRequestedAt", closeRequestedAt);
+        tag.putLong("expiresAt", expiresAt);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        phase = Phase.byName(tag.getString("phase"));
+        phaseStart = tag.getLong("phaseStart");
+        linkId = tag.hasUUID("link") ? tag.getUUID("link") : null;
+        locked = tag.getBoolean("locked");
+        // The update tag carries no owner, portal or timers; keep what the client already has.
+        if (tag.contains("closeRequestedAt")) {
+            owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
+            portalId = tag.hasUUID("portal") ? tag.getUUID("portal") : null;
+            closeRequestedAt = tag.getLong("closeRequestedAt");
+            expiresAt = tag.contains("expiresAt") ? tag.getLong("expiresAt") : -1;
+        }
+        loadShape(tag);
+    }
+
+    /** Subclass state that clients also need, such as a gate's validated frame. */
+    protected void writeShape(CompoundTag tag) {}
+
+    protected void loadShape(CompoundTag tag) {}
+
+    private void writeSynced(CompoundTag tag) {
+        tag.putString("phase", phase.name());
+        tag.putLong("phaseStart", phaseStart);
+        tag.putBoolean("locked", locked);
+        if (linkId != null) {
+            tag.putUUID("link", linkId);
+        }
+        writeShape(tag);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        writeSynced(tag);
+        return tag;
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 }
 ```
@@ -4465,42 +4596,48 @@ public final class DoorService {
 ```java
 package com.dorohedoro.hole.door;
 
-import com.dorohedoro.hole.Dorohedoro;
-import net.minecraft.core.registries.Registries;
+import com.dorohedoro.hole.worldgen.RealmBiomes;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Every dimensional door the mod knows about. All of them share one backend: {@link DoorService} for links and state,
- * {@link DoorPortal} for the live view and crossing. A door type only says which two dimensions it joins and how it
- * is activated.
+ * {@link DoorPortal} for the live view and crossing. A type only says which two dimensions it joins, what shape it is
+ * and how it comes to be linked.
  *
- * <p>Only the Nether Door has a block today. The Sorcerers' World and Hell dimensions do not exist yet (Phase 3), so
- * the other four types are definitions that {@link #isAvailable} reports as unavailable until their dimensions load.
+ * <p>Coordinates map through vanilla's {@code DimensionType.getTeleportationScale}. The Nether Door therefore keeps the
+ * vanilla 8:1 relation, and the Sorcerers' World and Hell, whose dimension types use scale 1, are one-to-one as the
+ * sandbox spec requires.
  */
 public enum DoorType {
-    /** Sorcerer ability. Temporary, costs smoke. Needs sorcerer biology, so it ships with the magic system. */
-    SMOKE_DOOR("smoke_door", Level.OVERWORLD, DoorDimensions.SORCERERS_WORLD, true),
-    /** Human-built door. Frame multiblock, core, activation tool. */
-    ARTIFICIAL_DOOR("artificial_door", Level.OVERWORLD, DoorDimensions.SORCERERS_WORLD, false),
-    /** Generated En Family structure in the Sorcerers' World. */
-    EN_FAMILY_DOOR("en_family_door", DoorDimensions.SORCERERS_WORLD, Level.OVERWORLD, false),
-    /** Ritual gate to Hell. */
-    DEVIL_GATE("devil_gate", Level.OVERWORLD, DoorDimensions.HELL, false),
+    /** Sorcerer's door of smoke. Temporary: it dissolves after its lifetime. Interim trigger: Bottled Door Smoke. */
+    SMOKE_DOOR("smoke_door", Level.OVERWORLD, RealmBiomes.SORCERERS_WORLD, Kind.DOOR, false, true),
+    /** Human-built door: a 4 by 5 frame of Reinforced Door Frame with an Artificial Door Core, activated with a tool. */
+    ARTIFICIAL_DOOR("artificial_door", Level.OVERWORLD, RealmBiomes.SORCERERS_WORLD, Kind.GATE, false, false),
+    /** Generated in En Family gatehouses in the Sorcerers' World. Opens onto the Hole the first time it is used. */
+    EN_FAMILY_DOOR("en_family_door", RealmBiomes.SORCERERS_WORLD, Level.OVERWORLD, Kind.DOOR, true, false),
+    /** Ritual gate to Hell: a 5 by 5 frame of Etched Gate Stone with an Infernal Door Core holding a Devil Sigil. */
+    DEVIL_GATE("devil_gate", Level.OVERWORLD, RealmBiomes.HELL, Kind.GATE, false, false),
     /** Physical door between the Hole (Overworld) and the vanilla Nether. Uses the vanilla 8:1 coordinate relation. */
-    NETHER_DOOR("nether_door", Level.OVERWORLD, Level.NETHER, false);
+    NETHER_DOOR("nether_door", Level.OVERWORLD, Level.NETHER, Kind.DOOR, false, false);
+
+    /** A two-block door, or a frame multiblock whose leaves form inside the opening. */
+    public enum Kind { DOOR, GATE }
 
     private final String id;
     private final ResourceKey<Level> sideA;
     private final ResourceKey<Level> sideB;
+    private final Kind kind;
+    private final boolean autoAttune;
     private final boolean temporary;
 
-    DoorType(String id, ResourceKey<Level> sideA, ResourceKey<Level> sideB, boolean temporary) {
+    DoorType(String id, ResourceKey<Level> sideA, ResourceKey<Level> sideB, Kind kind, boolean autoAttune, boolean temporary) {
         this.id = id;
         this.sideA = sideA;
         this.sideB = sideB;
+        this.kind = kind;
+        this.autoAttune = autoAttune;
         this.temporary = temporary;
     }
 
@@ -4508,8 +4645,27 @@ public enum DoorType {
         return id;
     }
 
+    public Kind kind() {
+        return kind;
+    }
+
+    /** Linked on first use with no item, like the En Family's own doors. */
+    public boolean autoAttune() {
+        return autoAttune;
+    }
+
+    /** Dissolves after a lifetime instead of standing until broken. */
     public boolean temporary() {
         return temporary;
+    }
+
+    /** Gate opening size in blocks (width, height). Doors use {@link DoorGeometry}. */
+    public int gateWidth() {
+        return this == DEVIL_GATE ? 3 : 2;
+    }
+
+    public int gateHeight() {
+        return 3;
     }
 
     /** @return the dimension on the other side of a door standing in {@code here}, or null if the type cannot stand there. */
@@ -4536,15 +4692,255 @@ public enum DoorType {
         }
         return null;
     }
+}
+```
 
-    /** Dimension keys that later phases will register. Declared here so door types can name them now. */
-    public static final class DoorDimensions {
-        public static final ResourceKey<Level> SORCERERS_WORLD =
-                ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "sorcerers_world"));
-        public static final ResourceKey<Level> HELL =
-                ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "hell"));
+## FILE: src/main/java/com/dorohedoro/hole/door/GateCoreBlockEntity.java
 
-        private DoorDimensions() {}
+```java
+package com.dorohedoro.hole.door;
+
+import com.dorohedoro.hole.registry.ModDoors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * The anchor of a frame gate (Artificial Door, Devil Gate). It lives in the core block in the bottom edge of the frame.
+ *
+ * <p>A gate is "formed" once its frame was validated and the leaves were put in the opening; only then can it link and
+ * open. The validated layout ({@link GateLayout}, including which opening column the core sits under) is saved and
+ * synced, so the renderer draws the leaves without re-reading the frame. A Devil Gate's core also holds its Devil Sigil.
+ */
+public final class GateCoreBlockEntity extends DoorAnchorBlockEntity {
+    private boolean formed;
+    private int minK;
+    private boolean sigil;
+
+    public GateCoreBlockEntity(BlockPos pos, BlockState state) {
+        super(ModDoors.GATE_CORE_BLOCK_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    public DoorType doorType() {
+        return getBlockState().getBlock() instanceof GateCoreBlock core ? core.doorType() : DoorType.ARTIFICIAL_DOOR;
+    }
+
+    @Override
+    public Direction facing() {
+        BlockState state = getBlockState();
+        return state.hasProperty(HorizontalDirectionalBlock.FACING) ? state.getValue(HorizontalDirectionalBlock.FACING) : Direction.NORTH;
+    }
+
+    public GateLayout layout() {
+        return GateLayout.of(getBlockPos(), facing(), doorType(), minK);
+    }
+
+    public boolean formed() {
+        return formed;
+    }
+
+    public boolean hasSigil() {
+        return sigil;
+    }
+
+    void setSigil(boolean sigil) {
+        this.sigil = sigil;
+        changed();
+    }
+
+    void setFormed(boolean formed, int minK) {
+        this.formed = formed;
+        this.minK = minK;
+        changed();
+    }
+
+    @Override
+    public Vec3 apertureCenter() {
+        return layout().apertureCenter();
+    }
+
+    @Override
+    public double apertureWidth() {
+        return doorType().gateWidth();
+    }
+
+    @Override
+    public double apertureHeight() {
+        return doorType().gateHeight();
+    }
+
+    @Override
+    public AABB threshold() {
+        return layout().threshold();
+    }
+
+    @Override
+    void applyOpen(ServerLevel level, boolean open) {
+        for (BlockPos cell : layout().opening()) {
+            BlockState state = level.getBlockState(cell);
+            if (state.getBlock() instanceof GateLeafBlock && state.getValue(GateLeafBlock.OPEN) != open) {
+                level.setBlock(cell, state.setValue(GateLeafBlock.OPEN, open), Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
+            }
+        }
+    }
+
+    @Override
+    boolean isIntact(ServerLevel level) {
+        return formed && GateFrames.frameValid(level, layout()) && GateFrames.leavesPresent(level, layout());
+    }
+
+    @Override
+    protected void writeShape(CompoundTag tag) {
+        tag.putBoolean("formed", formed);
+        tag.putInt("minK", minK);
+        tag.putBoolean("sigil", sigil);
+    }
+
+    @Override
+    protected void loadShape(CompoundTag tag) {
+        formed = tag.getBoolean("formed");
+        minK = tag.getInt("minK");
+        sigil = tag.getBoolean("sigil");
+    }
+
+    /**
+     * The gate core whose frame or opening includes {@code pos}, if any. Frames are at most 5 wide and 5 tall, so the
+     * core is within 4 blocks along the frame and 0 to 4 blocks below.
+     */
+    public static @Nullable GateCoreBlockEntity findFor(Level level, BlockPos pos) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dy = 0; dy >= -4; dy--) {
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    if (dx != 0 && dz != 0) {
+                        continue; // A frame lies in one vertical plane through its core.
+                    }
+                    cursor.setWithOffset(pos, dx, dy, dz);
+                    if (level.getBlockEntity(cursor) instanceof GateCoreBlockEntity core && core.layout().contains(pos)) {
+                        return core;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+}
+```
+
+## FILE: src/main/java/com/dorohedoro/hole/door/GateLayout.java
+
+```java
+package com.dorohedoro.hole.door;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Where everything in a frame gate is, measured from its core.
+ *
+ * <p>The core sits in the bottom edge of the frame. {@code facing} is the way a traveller walks through (the direction
+ * the builder looked when placing the core). {@code k} counts cells along the frame, toward {@code facing.getClockWise()},
+ * with the core at k = 0; {@code r} counts rows up, with the core's row at r = 0. The opening spans
+ * {@code k = minK .. minK + width - 1} and {@code r = 1 .. height}; the frame is the ring one cell around it.
+ *
+ * <pre>
+ *   Artificial Door (width 2, minK 0)     Devil Gate (width 3, minK -1)
+ *      k: -1 0 1 2                           k: -2 -1 0 1 2
+ *         F  F F F                               F  F F F F
+ *         F  . . F                               F  . . . F
+ *         F  . . F                               F  . . . F
+ *         F  . . F                               F  . . . F
+ *         F  C F F                               F  F C F F
+ * </pre>
+ *
+ * A builder may put the Artificial Door's core under either opening column, so its layout is also tried with
+ * minK = -1. The portal is the far face of the opening and faces back toward the traveller, as in a door.
+ */
+public record GateLayout(BlockPos core, Direction facing, int minK, int width, int height) {
+    public static GateLayout of(BlockPos core, Direction facing, DoorType type, int minK) {
+        return new GateLayout(core.immutable(), facing, minK, type.gateWidth(), type.gateHeight());
+    }
+
+    /** Opening offsets this type's core may sit under, in the order validation tries them. */
+    public static int[] candidateMinK(DoorType type) {
+        return type.gateWidth() == 3 ? new int[]{-1} : new int[]{0, -1};
+    }
+
+    public Direction along() {
+        return facing.getClockWise();
+    }
+
+    public BlockPos cell(int k, int r) {
+        return core.relative(along(), k).above(r);
+    }
+
+    public List<BlockPos> opening() {
+        List<BlockPos> cells = new ArrayList<>(width * height);
+        for (int r = 1; r <= height; r++) {
+            for (int k = minK; k < minK + width; k++) {
+                cells.add(cell(k, r));
+            }
+        }
+        return cells;
+    }
+
+    public List<BlockPos> frame() {
+        List<BlockPos> cells = new ArrayList<>();
+        for (int r = 0; r <= height + 1; r++) {
+            for (int k = minK - 1; k <= minK + width; k++) {
+                boolean inside = r >= 1 && r <= height && k >= minK && k < minK + width;
+                if (!inside && !(k == 0 && r == 0)) {
+                    cells.add(cell(k, r));
+                }
+            }
+        }
+        return cells;
+    }
+
+    /** True if {@code pos} is part of this gate: frame, opening or core. */
+    public boolean contains(BlockPos pos) {
+        Direction a = along();
+        int dx = pos.getX() - core.getX(), dz = pos.getZ() - core.getZ();
+        int k = dx * a.getStepX() + dz * a.getStepZ();
+        int depth = dx * facing.getStepX() + dz * facing.getStepZ();
+        int r = pos.getY() - core.getY();
+        return depth == 0 && r >= 0 && r <= height + 1 && k >= minK - 1 && k <= minK + width;
+    }
+
+    /** Centre of the portal: middle of the opening, on its far face. */
+    public Vec3 apertureCenter() {
+        Vec3 alongStep = Vec3.atLowerCornerOf(along().getNormal());
+        Vec3 forward = Vec3.atLowerCornerOf(facing.getNormal());
+        return new Vec3(core.getX() + 0.5, core.getY() + 1 + height / 2.0, core.getZ() + 0.5)
+                .add(alongStep.scale(minK + (width - 1) / 2.0))
+                .add(forward.scale(0.5));
+    }
+
+    /** The opening cells as one box. */
+    public AABB threshold() {
+        BlockPos a = cell(minK, 1), b = cell(minK + width - 1, height);
+        return new AABB(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ()),
+                Math.max(a.getX(), b.getX()) + 1, b.getY() + 1, Math.max(a.getZ(), b.getZ()) + 1);
+    }
+
+    /** Everything the gate occupies, for render bounds. */
+    public AABB bounds() {
+        BlockPos a = cell(minK - 1, 0), b = cell(minK + width, height + 1);
+        return new AABB(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ()),
+                Math.max(a.getX(), b.getX()) + 1, b.getY() + 1, Math.max(a.getZ(), b.getZ()) + 1);
     }
 }
 ```
@@ -14653,7 +15049,7 @@ Owner's request (2026-12-04): "Make those doors and whatever else we need to get
 | Step | State | Notes |
 | --- | --- | --- |
 | Sorcerers' World and Hell dimensions | Done, `server_verified` | Commit `2e7b829`. Realm survey 16/16 on seed 12345, `docs/evidence/realms/report-12345.json` |
-| Shared backend generalised for frame gates | **In progress, not committed** | Code is being written locally. It does not compile yet, so it is not pushed |
+| Shared backend generalised for frame gates | **In progress, partly committed** | First pieces (`DoorAnchorBlockEntity`, `GateLayout`, `GateCoreBlockEntity`, new `DoorType`) are pushed as a work-in-progress commit. **The branch does not compile until the rest lands.** Last commit that builds: `8d0940d` |
 | First-attune stall fix (async chunk loading) | Planned, next | Part of the backend change |
 | First-open blank flash fix (warm portals) | Planned, next | Part of the backend change |
 | Artificial Door, Devil Gate | Planned | Blocks, items, recipes, loot, textures |
@@ -14661,7 +15057,7 @@ Owner's request (2026-12-04): "Make those doors and whatever else we need to get
 | Tests for every door, multiplayer attempt | Planned | Extend `DoorQa`, `DoorClientQa` |
 | Docs, handoff, commit and push | Planned | After the tests |
 
-The branch is `claude/seamless-dimensional-doors-wg81cx` on GitHub. Work is pushed only once it compiles and its tests have run.
+The branch is `claude/seamless-dimensional-doors-wg81cx` on GitHub. Work in progress is pushed as it is written, so the branch may not build between commits. Commits that don't build say so in their message. To build or test, use the last commit marked as building above.
 
 ## How the doors will fit together
 

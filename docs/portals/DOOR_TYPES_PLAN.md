@@ -9,7 +9,7 @@ Owner's request (2026-12-04): "Make those doors and whatever else we need to get
 | Step | State | Notes |
 | --- | --- | --- |
 | Sorcerers' World and Hell dimensions | Done, `server_verified` | Commit `2e7b829`. Realm survey 16/16 on seed 12345, `docs/evidence/realms/report-12345.json` |
-| Shared backend generalised for frame gates | **In progress, not committed** | Code is being written locally. It does not compile yet, so it is not pushed |
+| Shared backend generalised for frame gates | **In progress, partly committed** | First pieces (`DoorAnchorBlockEntity`, `GateLayout`, `GateCoreBlockEntity`, new `DoorType`) are pushed as a work-in-progress commit. **The branch does not compile until the rest lands.** Last commit that builds: `8d0940d` |
 | First-attune stall fix (async chunk loading) | Planned, next | Part of the backend change |
 | First-open blank flash fix (warm portals) | Planned, next | Part of the backend change |
 | Artificial Door, Devil Gate | Planned | Blocks, items, recipes, loot, textures |
@@ -17,7 +17,7 @@ Owner's request (2026-12-04): "Make those doors and whatever else we need to get
 | Tests for every door, multiplayer attempt | Planned | Extend `DoorQa`, `DoorClientQa` |
 | Docs, handoff, commit and push | Planned | After the tests |
 
-The branch is `claude/seamless-dimensional-doors-wg81cx` on GitHub. Work is pushed only once it compiles and its tests have run.
+The branch is `claude/seamless-dimensional-doors-wg81cx` on GitHub. Work in progress is pushed as it is written, so the branch may not build between commits. Commits that don't build say so in their message. To build or test, use the last commit marked as building above.
 
 ## How the doors will fit together
 

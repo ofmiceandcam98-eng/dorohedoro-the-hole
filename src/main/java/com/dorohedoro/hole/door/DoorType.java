@@ -1,41 +1,47 @@
 package com.dorohedoro.hole.door;
 
-import com.dorohedoro.hole.Dorohedoro;
-import net.minecraft.core.registries.Registries;
+import com.dorohedoro.hole.worldgen.RealmBiomes;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Every dimensional door the mod knows about. All of them share one backend: {@link DoorService} for links and state,
- * {@link DoorPortal} for the live view and crossing. A door type only says which two dimensions it joins and how it
- * is activated.
+ * {@link DoorPortal} for the live view and crossing. A type only says which two dimensions it joins, what shape it is
+ * and how it comes to be linked.
  *
- * <p>Only the Nether Door has a block today. The Sorcerers' World and Hell dimensions do not exist yet (Phase 3), so
- * the other four types are definitions that {@link #isAvailable} reports as unavailable until their dimensions load.
+ * <p>Coordinates map through vanilla's {@code DimensionType.getTeleportationScale}. The Nether Door therefore keeps the
+ * vanilla 8:1 relation, and the Sorcerers' World and Hell, whose dimension types use scale 1, are one-to-one as the
+ * sandbox spec requires.
  */
 public enum DoorType {
-    /** Sorcerer ability. Temporary, costs smoke. Needs sorcerer biology, so it ships with the magic system. */
-    SMOKE_DOOR("smoke_door", Level.OVERWORLD, DoorDimensions.SORCERERS_WORLD, true),
-    /** Human-built door. Frame multiblock, core, activation tool. */
-    ARTIFICIAL_DOOR("artificial_door", Level.OVERWORLD, DoorDimensions.SORCERERS_WORLD, false),
-    /** Generated En Family structure in the Sorcerers' World. */
-    EN_FAMILY_DOOR("en_family_door", DoorDimensions.SORCERERS_WORLD, Level.OVERWORLD, false),
-    /** Ritual gate to Hell. */
-    DEVIL_GATE("devil_gate", Level.OVERWORLD, DoorDimensions.HELL, false),
+    /** Sorcerer's door of smoke. Temporary: it dissolves after its lifetime. Interim trigger: Bottled Door Smoke. */
+    SMOKE_DOOR("smoke_door", Level.OVERWORLD, RealmBiomes.SORCERERS_WORLD, Kind.DOOR, false, true),
+    /** Human-built door: a 4 by 5 frame of Reinforced Door Frame with an Artificial Door Core, activated with a tool. */
+    ARTIFICIAL_DOOR("artificial_door", Level.OVERWORLD, RealmBiomes.SORCERERS_WORLD, Kind.GATE, false, false),
+    /** Generated in En Family gatehouses in the Sorcerers' World. Opens onto the Hole the first time it is used. */
+    EN_FAMILY_DOOR("en_family_door", RealmBiomes.SORCERERS_WORLD, Level.OVERWORLD, Kind.DOOR, true, false),
+    /** Ritual gate to Hell: a 5 by 5 frame of Etched Gate Stone with an Infernal Door Core holding a Devil Sigil. */
+    DEVIL_GATE("devil_gate", Level.OVERWORLD, RealmBiomes.HELL, Kind.GATE, false, false),
     /** Physical door between the Hole (Overworld) and the vanilla Nether. Uses the vanilla 8:1 coordinate relation. */
-    NETHER_DOOR("nether_door", Level.OVERWORLD, Level.NETHER, false);
+    NETHER_DOOR("nether_door", Level.OVERWORLD, Level.NETHER, Kind.DOOR, false, false);
+
+    /** A two-block door, or a frame multiblock whose leaves form inside the opening. */
+    public enum Kind { DOOR, GATE }
 
     private final String id;
     private final ResourceKey<Level> sideA;
     private final ResourceKey<Level> sideB;
+    private final Kind kind;
+    private final boolean autoAttune;
     private final boolean temporary;
 
-    DoorType(String id, ResourceKey<Level> sideA, ResourceKey<Level> sideB, boolean temporary) {
+    DoorType(String id, ResourceKey<Level> sideA, ResourceKey<Level> sideB, Kind kind, boolean autoAttune, boolean temporary) {
         this.id = id;
         this.sideA = sideA;
         this.sideB = sideB;
+        this.kind = kind;
+        this.autoAttune = autoAttune;
         this.temporary = temporary;
     }
 
@@ -43,8 +49,27 @@ public enum DoorType {
         return id;
     }
 
+    public Kind kind() {
+        return kind;
+    }
+
+    /** Linked on first use with no item, like the En Family's own doors. */
+    public boolean autoAttune() {
+        return autoAttune;
+    }
+
+    /** Dissolves after a lifetime instead of standing until broken. */
     public boolean temporary() {
         return temporary;
+    }
+
+    /** Gate opening size in blocks (width, height). Doors use {@link DoorGeometry}. */
+    public int gateWidth() {
+        return this == DEVIL_GATE ? 3 : 2;
+    }
+
+    public int gateHeight() {
+        return 3;
     }
 
     /** @return the dimension on the other side of a door standing in {@code here}, or null if the type cannot stand there. */
@@ -70,15 +95,5 @@ public enum DoorType {
             }
         }
         return null;
-    }
-
-    /** Dimension keys that later phases will register. Declared here so door types can name them now. */
-    public static final class DoorDimensions {
-        public static final ResourceKey<Level> SORCERERS_WORLD =
-                ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "sorcerers_world"));
-        public static final ResourceKey<Level> HELL =
-                ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "hell"));
-
-        private DoorDimensions() {}
     }
 }
