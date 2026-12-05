@@ -183,7 +183,9 @@ public final class DoorService {
         int cx = target.getX() >> 4, cz = target.getZ() >> 4;
         for (int dx = -ATTUNE_CHUNK_RADIUS; dx <= ATTUNE_CHUNK_RADIUS; dx++) {
             for (int dz = -ATTUNE_CHUNK_RADIUS; dz <= ATTUNE_CHUNK_RADIUS; dz++) {
-                if (!level.getChunkSource().hasChunk(cx + dx, cz + dz)) {
+                // getChunkNow, not hasChunk: hasChunk is true as soon as a ticket covers the chunk, before it has
+                // generated, and finishing then would generate it on the server thread (the stall this avoids).
+                if (level.getChunkSource().getChunkNow(cx + dx, cz + dz) == null) {
                     return false;
                 }
             }
@@ -541,7 +543,10 @@ public final class DoorService {
         portal.setRotation(identity ? null : rotation);
         portal.setInteractable(false);
         portal.setAnchor(self.pos());
-        self.level().addFreshEntity(portal);
+        if (!self.level().addFreshEntity(portal)) {
+            Dorohedoro.LOGGER.warn("Door portal at {} in {} was refused by the level", self.pos(), self.level().dimension().location());
+            return;
+        }
         self.anchor().setPortalId(portal.getUUID());
     }
 

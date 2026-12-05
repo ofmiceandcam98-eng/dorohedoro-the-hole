@@ -117,5 +117,7 @@ public class EnGatehouseFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos lower = base.offset(0, 0, -3);
         level.setBlock(lower, door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), 2);
         level.setBlock(lower.above(), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
+        // Only the lower half has a block entity. Worldgen marks every half of an entity block for one, so unmark it.
+        level.getChunk(lower.above()).removeBlockEntity(lower.above());
     }
 }

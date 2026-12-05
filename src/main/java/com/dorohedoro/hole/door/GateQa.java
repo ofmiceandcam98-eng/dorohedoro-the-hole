@@ -33,7 +33,35 @@ final class GateQa {
 
     // ------------------------------------------------------------ Artificial Door
 
+    /**
+     * Force-loads every test site first and waits until each chunk is fully loaded, entities included. A chunk that is
+     * only force-loaded this tick neither ticks its block entities nor shows entities added to it until then.
+     */
     static void artificial(DoorQa.Script s) {
+        ServerLevel hole = s.server.overworld();
+        ServerLevel sw = s.server.getLevel(RealmBiomes.SORCERERS_WORLD);
+        List<GlobalPos> sites = new java.util.ArrayList<>(List.of(GlobalPos.of(Level.OVERWORLD, new BlockPos(64, 0, 24)),
+                GlobalPos.of(Level.OVERWORLD, new BlockPos(-60, 0, 40)), GlobalPos.of(Level.OVERWORLD, new BlockPos(20, 0, -60))));
+        if (sw != null) {
+            sites.add(GlobalPos.of(RealmBiomes.SORCERERS_WORLD, new BlockPos(200, 0, 120)));
+        }
+        for (GlobalPos site : sites) {
+            ServerLevel level = s.server.getLevel(site.dimension());
+            level.setChunkForced(site.pos().getX() >> 4, site.pos().getZ() >> 4, true);
+        }
+        long start = hole.getGameTime();
+        java.util.function.Predicate<GlobalPos> ready = site -> {
+            ServerLevel level = s.server.getLevel(site.dimension());
+            return level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(site.pos())) && level.isPositionEntityTicking(site.pos());
+        };
+        s.waitFor("test sites load", 1200, () -> sites.stream().allMatch(ready), ok -> {
+            s.report.addProperty("gate_sites_load_ticks", hole.getGameTime() - start);
+            s.check("gate test sites load with their entities", ok, sites.stream().filter(ready.negate()).toList().toString());
+            artificialBody(s);
+        });
+    }
+
+    private static void artificialBody(DoorQa.Script s) {
         ServerLevel hole = s.server.overworld();
         ServerLevel sw = s.server.getLevel(RealmBiomes.SORCERERS_WORLD);
         s.check("Sorcerers' World is loaded", sw != null, "");
@@ -59,12 +87,14 @@ final class GateQa {
         s.check("artificial: the Ritual Dagger is not its tool",
                 ModDoors.RITUAL_DAGGER.get() instanceof DoorItems.GateTool && core(hole, core).doorType() != DoorType.DEVIL_GATE, "");
 
+        s.markTicks();
         long t0 = System.nanoTime();
         DoorService.activateGate(hole, gate, s.owner);
         s.check("artificial: activation forms leaves in the opening", gate.formed() && GateFrames.leavesPresent(hole, gate.layout()), "");
         s.waitFor("artificial link", 300, () -> gate.linkId() != null, ok -> {
             s.report.addProperty("artificial_attune_ms_wall", (System.nanoTime() - t0) / 1.0e6);
             s.report.addProperty("artificial_attune_worst_tick_ms", s.worstTickMs());
+            s.check("artificial: linking does not stall the server (longest tick gap under 250 ms)", s.worstTickMs() < 250, s.worstTickMs() + " ms");
             s.check("artificial: links to the Sorcerers' World", ok, "");
             DoorService.End a = DoorService.end(hole, core);
             DoorService.End b = a == null ? null : DoorService.partner(a);
@@ -76,12 +106,13 @@ final class GateQa {
             checkExitGate(s, "artificial", a, b, RealmBiomes.SORCERERS_WORLD, Blocks.STONE_BRICKS);
             gateCycle(s, "artificial", a, b, () -> {
                 // Breaking a frame block collapses the gate; the far gate stays, shut and unlinked, ready to be reused.
-                GateCoreBlockEntity far = (GateCoreBlockEntity) b.anchor();
                 BlockPos frame = gate.layout().cell(-1, 2);
                 hole.destroyBlock(frame, false);
                 s.check("artificial: breaking the frame collapses the gate", !gate.formed() && gate.linkId() == null
                         && !GateFrames.leavesPresent(hole, gate.layout()), "");
-                s.check("artificial: the far gate is shut and unlinked", far.linkId() == null && far.formed(), "");
+                GateCoreBlockEntity far = (GateCoreBlockEntity) fresh(b).anchor();
+                s.check("artificial: the far gate is shut and unlinked", far.linkId() == null && far.formed()
+                        && far.phase() == DoorAnchorBlockEntity.Phase.CLOSED, far.linkId() + " " + far.phase());
                 hole.setBlock(frame, ModDoors.REINFORCED_DOOR_FRAME.get().defaultBlockState(), 3);
                 DoorService.activateGate(hole, gate, s.owner);
                 s.waitFor("artificial relink", 200, () -> gate.linkId() != null, relinked -> {
@@ -119,11 +150,13 @@ final class GateQa {
         DoorService.activateGate(hole, gate, s.owner);
         s.check("devil: no gate forms without a Devil Sigil", !gate.formed() && gate.linkId() == null, "");
         gate.setSigil(true);
+        s.markTicks();
         DoorService.activateGate(hole, gate, s.owner);
         s.check("devil: with a sigil the 3 by 3 opening fills with leaves", gate.formed() && gate.layout().opening().size() == 9
                 && GateFrames.leavesPresent(hole, gate.layout()), "");
         s.waitFor("devil link", 300, () -> gate.linkId() != null, ok -> {
             s.report.addProperty("devil_attune_worst_tick_ms", s.worstTickMs());
+            s.check("devil: linking does not stall the server (longest tick gap under 250 ms)", s.worstTickMs() < 250, s.worstTickMs() + " ms");
             s.check("devil: links to Hell", ok, "");
             DoorService.End a = DoorService.end(hole, core);
             DoorService.End b = a == null ? null : DoorService.partner(a);
@@ -139,8 +172,9 @@ final class GateQa {
                 List<ItemEntity> sigils = hole.getEntitiesOfClass(ItemEntity.class, new AABB(core).inflate(2), e -> e.getItem().is(ModDoors.DEVIL_SIGIL.get()));
                 s.check("devil: breaking the core gives the sigil back", sigils.size() == 1, String.valueOf(sigils.size()));
                 sigils.forEach(ItemEntity::discard);
+                DoorService.End farDevil = fresh(b);
                 s.check("devil: breaking the core removes its leaves and link", !GateFrames.leavesPresent(hole, GateLayout.of(core, Direction.EAST, DoorType.DEVIL_GATE, -1))
-                        && b.anchor().linkId() == null, "");
+                        && farDevil != null && farDevil.anchor().linkId() == null, farDevil == null ? "far gate missing" : String.valueOf(farDevil.anchor().linkId()));
                 smoke(s);
             });
         });
@@ -233,11 +267,49 @@ final class GateQa {
                     new ItemStack(Items.NETHERITE_PICKAXE)).isEmpty(), "");
             DoorService.use(sw, lower, s.stranger, false);
             s.after("en closes", DoorAnchorBlockEntity.SWING_TICKS * 2 + 6, () -> {
-                s.check("en: closes", door.phase() == DoorAnchorBlockEntity.Phase.CLOSED, String.valueOf(door.phase()));
+                Object now = sw.getBlockEntity(lower);
+                s.check("en: closes", door.phase() == DoorAnchorBlockEntity.Phase.CLOSED, door.phase() + " same object " + (now == door)
+                        + " now " + (now instanceof DoorAnchorBlockEntity d ? d.phase() + " link " + d.linkId() : String.valueOf(now)) + " " + sw.getBlockState(lower));
                 s.check("en: stays linked for repeat trips", door.linkId() != null, "");
                 save(s);
             });
         });
+    }
+
+    // ------------------------------------------------------------ restart
+
+    /** After a restart: the Artificial Door and the En Family Door that the fresh run left linked are still linked. */
+    static void restart(DoorQa.Script s) {
+        ServerLevel hole = s.server.overworld();
+        GateCoreBlockEntity gate = null;
+        hole.getChunk(64 >> 4, 24 >> 4);
+        int top = hole.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 64, 24);
+        for (int y = top - 12; y <= top + 2 && gate == null; y++) {
+            gate = core(hole, new BlockPos(64, y, 24));
+        }
+        s.check("artificial: core still present after restart", gate != null, "");
+        if (gate != null) {
+            DoorService.End a = DoorService.end(hole, gate.getBlockPos());
+            DoorService.End b = a == null ? null : DoorService.partner(a);
+            s.check("artificial: still formed and linked after restart", gate.formed() && gate.isIntact(hole) && b != null
+                    && b.level().dimension().equals(RealmBiomes.SORCERERS_WORLD) && ((GateCoreBlockEntity) b.anchor()).formed(), "");
+            s.check("artificial: shut after restart", gate.phase() == DoorAnchorBlockEntity.Phase.CLOSED
+                    && GateFrames.leavesPresent(hole, gate.layout()), String.valueOf(gate.phase()));
+        }
+        ServerLevel sw = s.server.getLevel(RealmBiomes.SORCERERS_WORLD);
+        DimensionalDoorBlockEntity en = null;
+        if (sw != null) {
+            sw.getChunk(200 >> 4, 120 >> 4);
+            int swTop = sw.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 200, 120);
+            for (int y = swTop - 12; y <= swTop + 2 && en == null; y++) {
+                if (sw.getBlockEntity(new BlockPos(200, y, 120)) instanceof DimensionalDoorBlockEntity d && d.doorType() == DoorType.EN_FAMILY_DOOR) {
+                    en = d;
+                }
+            }
+        }
+        DoorService.End enEnd = en == null ? null : DoorService.end(sw, en.getBlockPos());
+        s.check("en: still linked after restart", enEnd != null && en.linkId() != null && DoorService.partner(enEnd) != null, "");
+        s.finish();
     }
 
     private static void save(DoorQa.Script s) {
@@ -256,7 +328,11 @@ final class GateQa {
         s.check(label + ": leaves stop colliding once open", gate.layout().opening().stream()
                 .allMatch(p -> from.getBlockState(p).getValue(GateLeafBlock.OPEN)), "");
         portalPair(s, label, a, b);
-        s.after(label + ": item walks through", DoorAnchorBlockEntity.SWING_TICKS + 2, () -> {
+        // Stand in for a player at the gate. Immersive Portals holds an entity at the portal until the far side's chunk is
+        // loaded, and a player looking through loads it. The Nether door test force-loads its far door the same way.
+        b.level().setChunkForced(b.pos().getX() >> 4, b.pos().getZ() >> 4, true);
+        s.waitFor(label + ": far side loads", 200, () -> b.level().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(b.pos())), farLoaded -> {
+            s.check(label + ": far side loads for the crossing", farLoaded, "");
             Direction f = gate.facing();
             Vec3 start = Vec3.atBottomCenterOf(gate.layout().cell(gate.layout().minK(), 1)).add(Vec3.atLowerCornerOf(f.getOpposite().getNormal()).scale(1.5));
             ItemEntity item = new ItemEntity(from, start.x, start.y + 0.1, start.z, new ItemStack(Items.SLIME_BALL));
@@ -274,7 +350,13 @@ final class GateQa {
                 List<ItemEntity> arrived = b.level().getEntitiesOfClass(ItemEntity.class, new AABB(b.pos()).inflate(6), e -> e.getItem().is(Items.SLIME_BALL));
                 List<ItemEntity> left = from.getEntitiesOfClass(ItemEntity.class, new AABB(a.pos()).inflate(6), e -> e.getItem().is(Items.SLIME_BALL));
                 s.check(label + ": an entity walking in arrives at the far gate", arrived.size() == 1 && left.isEmpty(),
-                        arrived.size() + " arrived / " + left.size() + " left");
+                        arrived.size() + " arrived / " + left.size() + " left" + (left.isEmpty() ? "" : " at " + left.get(0).position()
+                                + " motion " + left.get(0).getDeltaMovement()) + " start " + start + " aperture " + a.aperture()
+                                + " phase " + gate.phase() + " portals " + count(a) + " open " + gate.layout().opening().stream()
+                                .map(p -> from.getBlockState(p).getValue(GateLeafBlock.OPEN)).toList()
+                                + " far " + fresh(b).anchor().phase() + " " + ((GateCoreBlockEntity) fresh(b).anchor()).layout().opening().stream()
+                                .map(p -> b.level().getBlockState(p).toString().replace("dorohedoro:", "")).toList()
+                                + " farFront " + b.level().getBlockState(b.pos().relative(b.facing().getOpposite()).above()));
                 if (!arrived.isEmpty()) {
                     Vec3 arrive = Vec3.atLowerCornerOf(b.facing().getOpposite().getNormal());
                     Vec3 rel = arrived.get(0).position().subtract(b.aperture());
@@ -283,15 +365,21 @@ final class GateQa {
                 }
                 left.forEach(ItemEntity::discard);
                 DoorService.use(from, a.pos(), s.stranger, false);
-            });
-            s.after(label + ": closes", DoorAnchorBlockEntity.SWING_TICKS * 2 + 6, () -> {
-                s.check(label + ": both ends shut", gate.phase() == DoorAnchorBlockEntity.Phase.CLOSED
-                        && b.anchor().phase() == DoorAnchorBlockEntity.Phase.CLOSED, gate.phase() + " / " + b.anchor().phase());
-                s.check(label + ": leaves collide again", gate.layout().opening().stream().noneMatch(p -> from.getBlockState(p).getValue(GateLeafBlock.OPEN)), "");
-                s.check(label + ": no players near, so no portals left", count(a) == 0 && count(b) == 0, count(a) + " / " + count(b));
-                then.run();
+                // Queued here, not with the item step: steps run in the order they are added.
+                s.after(label + ": closes", DoorAnchorBlockEntity.SWING_TICKS * 2 + 6, () -> closed(s, label, a, b, then));
             });
         });
+    }
+
+    private static void closed(DoorQa.Script s, String label, DoorService.End a, DoorService.End b, Runnable then) {
+        ServerLevel from = a.level();
+        GateCoreBlockEntity gate = (GateCoreBlockEntity) a.anchor();
+        DoorAnchorBlockEntity farNow = fresh(b).anchor();
+        s.check(label + ": both ends shut", gate.phase() == DoorAnchorBlockEntity.Phase.CLOSED
+                && farNow.phase() == DoorAnchorBlockEntity.Phase.CLOSED, gate.phase() + " / " + farNow.phase());
+        s.check(label + ": leaves collide again", gate.layout().opening().stream().noneMatch(p -> from.getBlockState(p).getValue(GateLeafBlock.OPEN)), "");
+        s.check(label + ": no players near, so no portals left", count(a) == 0 && count(b) == 0, count(a) + " / " + count(b));
+        then.run();
     }
 
     private static void checkExitGate(DoorQa.Script s, String label, DoorService.End a, DoorService.End b, ResourceKey<Level> dim, Block landing) {
@@ -317,7 +405,13 @@ final class GateQa {
     private static void portalPair(DoorQa.Script s, String label, DoorService.End a, DoorService.End b) {
         DoorPortal pa = a.anchor().portalId() == null ? null : a.level().getEntity(a.anchor().portalId()) instanceof DoorPortal p ? p : null;
         DoorPortal pb = b.anchor().portalId() == null ? null : b.level().getEntity(b.anchor().portalId()) instanceof DoorPortal p ? p : null;
-        s.check(label + ": one portal on each side", pa != null && pb != null && count(a) == 1 && count(b) == 1, count(a) + " / " + count(b));
+        s.check(label + ": one portal on each side", pa != null && pb != null && count(a) == 1 && count(b) == 1, count(a) + " / " + count(b)
+                + " ids " + a.anchor().portalId() + " / " + b.anchor().portalId() + " found " + (pa == null ? "-" : pa.position() + " " + pa.getBoundingBox())
+                + " / " + (pb == null ? "-" : pb.position()) + " near a " + a.level().getEntitiesOfClass(DoorPortal.class, new AABB(a.pos()).inflate(16)).stream()
+                .map(p -> p.position() + " " + p.getBoundingBox()).toList() + " threshold " + a.anchor().threshold()
+                + " entityTicking " + a.level().isPositionEntityTicking(a.pos()) + " blockTicking " + a.level().shouldTickBlocksAt(a.pos())
+                + " entitiesLoaded " + a.level().areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(a.pos()))
+                + " forced " + a.level().getForcedChunks().contains(net.minecraft.world.level.ChunkPos.asLong(a.pos())));
         if (pa == null || pb == null) {
             return;
         }
@@ -342,6 +436,16 @@ final class GateQa {
         s.check(label + ": a frame the player built drops itself", srcDrops.size() == 1 && srcDrops.get(0).is(frameItem), srcDrops.toString());
     }
 
+    /**
+     * The same end, looked up again. A far end's chunk can unload and reload between steps, which replaces its block
+     * entity, so a test must not keep the old object.
+     */
+    private static DoorService.End fresh(DoorService.End end) {
+        end.level().getChunk(end.pos());
+        DoorService.End again = DoorService.end(end.level(), end.pos());
+        return again == null ? end : again;
+    }
+
     private static int count(DoorService.End end) {
         return end.level().getEntitiesOfClass(DoorPortal.class, end.anchor().threshold().inflate(3)).size();
     }
@@ -357,6 +461,7 @@ final class GateQa {
 
     /** A cleared stone pad at the surface near (x, z), force-loaded. Returns the cell above its centre. */
     private static BlockPos pad(ServerLevel level, int x, int z) {
+        level.getChunk(x >> 4, z >> 4); // The heightmap of an unloaded chunk reads as the bottom of the world.
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos centre = new BlockPos(x, y, z);
         level.setChunkForced(x >> 4, z >> 4, true);
@@ -376,6 +481,12 @@ final class GateQa {
         }
         Block coreBlock = type == DoorType.DEVIL_GATE ? ModDoors.INFERNAL_DOOR_CORE.get() : ModDoors.ARTIFICIAL_DOOR_CORE.get();
         level.setBlock(core, coreBlock.defaultBlockState().setValue(GateCoreBlock.FACING, facing), 3);
+        // The frame's bottom row is a one-block sill. Raise the approach to it, as a builder would.
+        for (int k = minK - 1; k <= minK + layout.width(); k++) {
+            for (int d = 1; d <= 3; d++) {
+                level.setBlock(layout.cell(k, 0).relative(facing.getOpposite(), d), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+            }
+        }
         return core;
     }
 }

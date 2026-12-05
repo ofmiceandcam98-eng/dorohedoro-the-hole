@@ -83,6 +83,13 @@ public final class DoorQa {
     }
 
     @SubscribeEvent
+    public static void onTickStart(ServerTickEvent.Pre event) {
+        if (script != null) {
+            script.tickStarted();
+        }
+    }
+
+    @SubscribeEvent
     public static void onTick(ServerTickEvent.Post event) {
         if (script != null) {
             script.tick();
@@ -137,6 +144,7 @@ public final class DoorQa {
                 check("attuning in the End is refused", DoorService.attune(end, wrong, owner, false) == DoorService.AttuneResult.REFUSED, "");
             }
 
+            markTicks();
             long t0 = System.nanoTime();
             long tick0 = server.getTickCount();
             DoorService.AttuneResult result = DoorService.attune(overworld, doorA, owner, false);
@@ -149,7 +157,7 @@ public final class DoorQa {
                 double worst = worstTickMs();
                 report.addProperty("attune_worst_tick_ms", worst);
                 check("first attune links the door", ok, ms + " ms wall, " + (server.getTickCount() - tick0) + " ticks");
-                check("first attune does not stall the server (worst tick under 250 ms)", worst < 250, worst + " ms");
+                check("first attune does not stall the server (longest tick gap under 250 ms)", worst < 250, worst + " ms");
                 netherAfterAttune();
             });
         }
@@ -334,7 +342,7 @@ public final class DoorQa {
             after("close after restart", 4 + DimensionalDoorBlockEntity.SWING_TICKS * 2 + 4, () -> {
                 check("restored pair closes cleanly", phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.CLOSED
                         && countPortals(overworld, doorA) == 0 && countPortals(nether, doorB) == 0, "");
-                finish();
+                GateQa.restart(this);
             });
         }
 
@@ -451,13 +459,30 @@ public final class DoorQa {
             }));
         }
 
-        /** Worst server tick in the last 100 ticks, in milliseconds. */
-        double worstTickMs() {
-            long worst = 0;
-            for (long nanos : server.getTickTimesNanos()) {
-                worst = Math.max(worst, nanos);
+        private long lastTickStart;
+        private long worstGap;
+
+        /**
+         * Times the gap between the starts of consecutive ticks. The server's own tick times are recorded before the
+         * end-of-tick event, where door links complete, so they would miss a stall there. A gap is at least 50 ms
+         * because the server sleeps between ticks; anything well above that is work that held the server thread.
+         */
+        void tickStarted() {
+            long now = System.nanoTime();
+            if (lastTickStart != 0) {
+                worstGap = Math.max(worstGap, now - lastTickStart);
             }
-            return worst / 1.0e6;
+            lastTickStart = now;
+        }
+
+        /** Starts a new measurement window for {@link #worstTickMs()}. */
+        void markTicks() {
+            worstGap = 0;
+        }
+
+        /** Longest gap between tick starts since {@link #markTicks()}, in milliseconds. */
+        double worstTickMs() {
+            return worstGap / 1.0e6;
         }
 
         void tick() {
