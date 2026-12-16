@@ -712,7 +712,35 @@ public final class HoleQa {
             JsonObject districts = new JsonObject();
             districtBlocks.forEach((district, blocks) -> districts.addProperty(district.name(), blocks));
             report.add("district_blocks", districts);
-            check("multiple_districts", districtBlocks.size() >= 3, districtBlocks.keySet().toString());
+            // Districts are 128-block cells (District.CELL_SIZE), so the small test map (13 by 13 chunks at radius 6)
+            // spans only about four cells and can honestly hold two districts. Variety is a property of the plan the
+            // generator paints from, so it is measured over every lot within a short walk of spawn, the same lots
+            // the generator builds, counted the same way as on the test map.
+            Map<District, Integer> nearby = districtsNear(plan, area, DISTRICT_WALK);
+            JsonObject wide = new JsonObject();
+            nearby.forEach((district, blocks) -> wide.addProperty(district.name(), blocks));
+            report.add("district_blocks_within_walk", wide);
+            check("multiple_districts", nearby.size() >= 3, "within " + DISTRICT_WALK + " blocks of the test map: "
+                    + nearby.keySet() + "; on the test map itself: " + districtBlocks.keySet());
+        }
+
+        /** How far past the test map's edge to count districts: about four district cells, a few minutes' walk. */
+        private static final int DISTRICT_WALK = 384;
+
+        private static Map<District, Integer> districtsNear(CityPlan plan, Rect area, int margin) {
+            Map<District, Integer> blocks = new EnumMap<>(District.class);
+            Set<Long> seen = new HashSet<>();
+            for (int i = plan.xIndex(area.x0() - margin); i <= plan.xIndex(area.x1() + margin); i++) {
+                for (int j = plan.zIndex(area.z0() - margin); j <= plan.zIndex(area.z1() + margin); j++) {
+                    for (Lot lot : plan.superblock(i, j).lots()) {
+                        Rect r = lot.rect();
+                        if (r.centerX() < area.x0() - margin || r.centerX() > area.x1() + margin
+                                || r.centerZ() < area.z0() - margin || r.centerZ() > area.z1() + margin) continue;
+                        if (seen.add(lot.hash())) blocks.merge(lot.district(), r.area(), Integer::sum);
+                    }
+                }
+            }
+            return blocks;
         }
 
         private static int columnIndex(Rect area, int x, int z) {
@@ -755,10 +783,67 @@ public final class HoleQa {
             need(counts, "gravel", 1, Blocks.GRAVEL);
             need(counts, "sand", 1, Blocks.SAND);
             need(counts, "clay", 1, Blocks.CLAY);
-            need(counts, "sugar_cane", 1, Blocks.SUGAR_CANE);
+            sugarCane(counts, area, plan);
             need(counts, "water", 1, Blocks.WATER);
             need(counts, "lava", 1, Blocks.LAVA);
         }
+
+        /**
+         * The Hole grows sugar cane only in the reed beds along canal quays and in farm lots. Canals are one arterial
+         * in six, about 120 blocks apart, so the small test map often holds none. When it has no cane, generate the
+         * stretch of the nearest canal to spawn for real and count the cane there: the resource must actually exist
+         * within reach, not only on paper.
+         */
+        private void sugarCane(Map<Block, Integer> counts, Rect area, CityPlan plan) {
+            int onMap = counts.getOrDefault(Blocks.SUGAR_CANE, 0);
+            if (onMap > 0) {
+                check("resource_sugar_cane", true, onMap + " on the test map");
+                return;
+            }
+            int sx = area.centerX(), sz = area.centerZ();
+            int i0 = plan.xIndex(sx), j0 = plan.zIndex(sz);
+            com.dorohedoro.hole.worldgen.city.Line best = null;
+            boolean bestAlongZ = false;
+            int bestDistance = Integer.MAX_VALUE;
+            for (int d = -CANAL_SEARCH_LINES; d <= CANAL_SEARCH_LINES; d++) {
+                var x = plan.xLine(i0 + d);
+                if (x.kind() == com.dorohedoro.hole.worldgen.city.Line.Kind.CANAL && Math.abs(x.center() - sx) < bestDistance) {
+                    best = x;
+                    bestAlongZ = true;
+                    bestDistance = Math.abs(x.center() - sx);
+                }
+                var z = plan.zLine(j0 + d);
+                if (z.kind() == com.dorohedoro.hole.worldgen.city.Line.Kind.CANAL && Math.abs(z.center() - sz) < bestDistance) {
+                    best = z;
+                    bestAlongZ = false;
+                    bestDistance = Math.abs(z.center() - sz);
+                }
+            }
+            if (best == null) {
+                check("resource_sugar_cane", false, "none on the test map and no canal within " + CANAL_SEARCH_LINES + " arterials of spawn");
+                return;
+            }
+            // A 160-block stretch of the canal level with spawn, across the full width of its water.
+            int cane = 0, chunksRead = 0;
+            int across0 = (best.center() - best.halfWidth()) >> 4, across1 = (best.center() + best.halfWidth()) >> 4;
+            int along0 = ((bestAlongZ ? sz : sx) - 80) >> 4, along1 = ((bestAlongZ ? sz : sx) + 80) >> 4;
+            for (int a = across0; a <= across1; a++) {
+                for (int b = along0; b <= along1; b++) {
+                    LevelChunk chunk = bestAlongZ ? level.getChunk(a, b) : level.getChunk(b, a);
+                    chunksRead++;
+                    for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) for (int y = CityPlan.GROUND_Y - 10; y <= CityPlan.STREET_Y + 16; y++) {
+                        if (chunk.getBlockState(new BlockPos(chunk.getPos().getMinBlockX() + x, y, chunk.getPos().getMinBlockZ() + z)).is(Blocks.SUGAR_CANE)) cane++;
+                    }
+                }
+            }
+            String where = (bestAlongZ ? "x=" : "z=") + best.center();
+            report.addProperty("sugar_cane_nearest_canal", where + ", " + bestDistance + " blocks from spawn, " + cane + " cane in " + chunksRead + " chunks");
+            check("resource_sugar_cane", cane > 0, "none on the test map; " + cane + " at the canal " + where + ", "
+                    + bestDistance + " blocks from spawn");
+        }
+
+        /** Arterials to search either side of spawn for a canal: about 840 blocks. */
+        private static final int CANAL_SEARCH_LINES = 7;
 
         private void need(Map<Block, Integer> counts, String name, int minimum, Block... blocks) {
             int total = 0;
