@@ -429,7 +429,7 @@ final class MilitiaClientQa {
     private static void thrust(Minecraft mc) {
         if (mc.level == null) return;
         for (var m : mc.level.getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box())) {
-            if (m.getX() > bx + 1.5) m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (m.getX() > bx + 1.5) m.fight().start(com.dorohedoro.hole.entity.fight.Move.THRUST, null);
         }
     }
 
@@ -442,7 +442,8 @@ final class MilitiaClientQa {
     }
 
     // ---- -Pqa_mode=swing: mobs that are not monsters must still draw their blows (an En goon, three of the Cast, a
-    // Militia member): each is made to swing on this client, and a few ticks on its arm must be part-way through.
+    // Militia member): each is made to begin the first blow of its combination on this client (entity.fight), and a few
+    // ticks on it must be part-way through.
 
     private static final String[] SWINGERS = {"en_goon", "noi", "ebisu", "jonson", "militia_member"};
 
@@ -471,13 +472,15 @@ final class MilitiaClientQa {
             shot(mc, "swing-rest");
         } else if (t == 130 && mc.level != null) {
             for (var e : mc.level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class, box())) {
-                e.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                if (e instanceof com.dorohedoro.hole.entity.fight.Fighter f && f.fightStyle().combo.length > 0)
+                    f.fight().start(f.fightStyle().combo[0], null);
             }
         } else if (t == 133 && mc.level != null) {
             shot(mc, "swing-mid");
             var seen = new java.util.TreeMap<String, Float>();
             for (var e : mc.level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class, box())) {
-                seen.put(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), e.getAttackAnim(0.0F));
+                if (e instanceof com.dorohedoro.hole.entity.fight.Fighter f)
+                    seen.put(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(), f.fight().progress(0.0F));
             }
             for (String id : SWINGERS) {
                 Float anim = seen.get(id);
@@ -550,12 +553,13 @@ final class MilitiaClientQa {
             boolean stabbing = false, guarding = false;
             for (var m : mc.level.getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box())) {
                 if (!m.isAggressive()) continue;
-                float anim = m.getAttackAnim(0.0F);
-                if (anim > 0.25F && anim < 0.75F) stabbing = true;
-                else if (anim == 0.0F) guarding = true;
+                var move = m.fight().move();
+                float anim = m.fight().progress(0.0F);
+                if (move.kind == com.dorohedoro.hole.entity.fight.Move.Kind.STRIKE && anim > 0.25F && anim < 0.75F) stabbing = true;
+                else if (move == com.dorohedoro.hole.entity.fight.Move.NONE) guarding = true;
             }
             for (var m : mc.level.getEntitiesOfClass(com.dorohedoro.hole.entity.MilitiaMemberEntity.class, box())) {
-                if (!m.isAggressive() || m.getAttackAnim(0.0F) <= 0.0F) continue;
+                if (!m.isAggressive() || !m.fight().busy()) continue;
                 for (var h : mc.level.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, box())) {
                     closest = Math.min(closest, Math.sqrt(m.distanceToSqr(h.getX(), m.getY(), h.getZ())));
                 }

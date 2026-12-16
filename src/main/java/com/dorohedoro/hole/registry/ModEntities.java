@@ -80,6 +80,11 @@ public final class ModEntities {
             "en_goon", () -> EntityType.Builder.of(com.dorohedoro.hole.entity.EnGoonEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10).build("dorohedoro:en_goon"));
 
+    /** Turkey's living dolls [CANON]: only Turkey makes them (entity.CastMagic). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.dorohedoro.hole.entity.TurkeyDollEntity>> TURKEY_DOLL = ENTITIES.register(
+            "turkey_doll", () -> EntityType.Builder.of(com.dorohedoro.hole.entity.TurkeyDollEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 1.8F).clientTrackingRange(10).build("dorohedoro:turkey_doll"));
+
     private ModEntities() {}
 
     /** The cast, one entity type per character ({@code dorohedoro:shin}, {@code dorohedoro:chidaruma}...). */
@@ -118,6 +123,7 @@ public final class ModEntities {
         event.put(CROSS_EYES.get(), com.dorohedoro.hole.entity.CrossEyesEntity.attributes().build());
         event.put(MILITIA.get(), com.dorohedoro.hole.entity.MilitiaMemberEntity.attributes().build());
         event.put(EN_GOON.get(), com.dorohedoro.hole.entity.EnGoonEntity.attributes().build());
+        event.put(TURKEY_DOLL.get(), com.dorohedoro.hole.entity.TurkeyDollEntity.attributes().build());
         CAST.forEach((who, type) -> event.put(type.get(), com.dorohedoro.hole.entity.CastEntity.attributes(who).build()));
     }
 

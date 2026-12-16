@@ -61,8 +61,17 @@ public final class SmokeVisuals {
                                 long startTick, ServerLevel world) {}
 
     /** Called only after a successful server-side technique execution. */
-    public static void cast(ServerLevel world, ServerPlayer caster, SmokeSkill skill,
+    public static void cast(ServerLevel world, LivingEntity caster, SmokeSkill skill,
                             LivingEntity hostile, LivingEntity ally, boolean focused, int mastery) {
+        cast(world, caster, skill, hostile, ally, focused, mastery, handPosition(caster));
+    }
+
+    /**
+     * The same, the smoke leaving from {@code source}: the cast's NPCs breathe theirs from the mouth or send it from the
+     * fingertips [CANON: where each sorcerer's smoke veins end]. Their casts are ticked from their own server tick.
+     */
+    public static void cast(ServerLevel world, LivingEntity caster, SmokeSkill skill,
+                            LivingEntity hostile, LivingEntity ally, boolean focused, int mastery, Vec3 source) {
         boolean supportive = isTargetedAid(skill);
         boolean againstEnemy = isTargetedHostile(skill);
         LivingEntity recipient = supportive ? (ally == null ? caster : ally)
@@ -75,11 +84,11 @@ public final class SmokeVisuals {
             if (skill == SmokeSkill.DETONATION || skill == SmokeSkill.SHOCKWAVE
                 || skill == SmokeSkill.CONCUSSIVE_WAVE)
                 impact = caster.position().add(0, 1.1, 0).add(caster.getLookAngle().scale(3));
-            else if (skill == SmokeSkill.BREACH_BOLT || skill == SmokeSkill.ANNIHILATION_STREAM)
-                impact = SmokeEngine.aimedImpact(caster, 14);
+            else if ((skill == SmokeSkill.BREACH_BOLT || skill == SmokeSkill.ANNIHILATION_STREAM)
+                    && caster instanceof ServerPlayer player)
+                impact = SmokeEngine.aimedImpact(player, 14);
         }
         SmokeMeshNetwork.broadcast(world, caster, recipient, skill, impact, focused, mastery);
-        Vec3 source = handPosition(caster);
 
         ArrayDeque<CastSequence> queue = ACTIVE.computeIfAbsent(caster.getUUID(), key -> new ArrayDeque<>());
         while (queue.size() >= MAX_QUEUED) queue.removeFirst();
@@ -99,11 +108,40 @@ public final class SmokeVisuals {
             case CURSE -> SoundEvents.ENDERMAN_TELEPORT;
             case TIME -> SoundEvents.AMETHYST_BLOCK_CHIME;
             case DESTRUCTION -> SoundEvents.GENERIC_EXPLODE.value();
-        }, SoundSource.PLAYERS, focused ? .72f : .48f, .75f + .03f * indexInFamily(skill));
+        }, caster instanceof ServerPlayer ? SoundSource.PLAYERS : SoundSource.HOSTILE, focused ? .72f : .48f, .75f + .03f * indexInFamily(skill));
+    }
+
+    /** Smoke gathering at a caster's fingertips or mouth through the wind-up: black, or white for Kikurage [CANON]. */
+    public static void gather(ServerLevel world, Vec3 at, boolean white) {
+        if (white) {
+            cloud(world, ParticleTypes.WHITE_SMOKE, at, 3, .06, .06, .06);
+            cloud(world, ParticleTypes.CLOUD, at, 1, .05, .05, .05);
+        } else {
+            cloud(world, SOOT, at, 2, .06, .07, .06);
+            cloud(world, ParticleTypes.SMOKE, at, 2, .05, .05, .05);
+        }
+    }
+
+    /** A breath of white smoke from {@code from} to {@code to}: Kikurage's, the only white smoke there is [CANON]. */
+    public static void whiteBreath(ServerLevel world, Vec3 from, Vec3 to) {
+        line(world, ParticleTypes.WHITE_SMOKE, from, to, 10);
+        cloud(world, ParticleTypes.CLOUD, to, 6, .25, .35, .25);
+        cloud(world, ParticleTypes.WHITE_SMOKE, to, 10, .3, .4, .3);
+    }
+
+    /** A plume of black smoke with no spell in it: a caster's breath, a puff that stops an arrow. */
+    public static void puff(ServerLevel world, Vec3 at, int volume) {
+        cloud(world, SOOT, at, volume, .2, .2, .2);
+        coil(world, CHARCOAL, at, .18, .4, 7, world.getGameTime() * .19);
+    }
+
+    /** Drops a non-player caster's casts that are still playing (it died or was unloaded). */
+    public static void forget(UUID caster) {
+        ACTIVE.remove(caster);
     }
 
     /** Time-sliced effects; run from the player's ordinary server tick. */
-    public static void tick(ServerPlayer caster) {
+    public static void tick(LivingEntity caster) {
         ArrayDeque<CastSequence> queue = ACTIVE.get(caster.getUUID());
         if (queue == null) return;
         Iterator<CastSequence> it = queue.iterator();
@@ -131,7 +169,7 @@ public final class SmokeVisuals {
     }
 
     /** For multiple healing or protection recipients, paint each affected player. */
-    public static void aidRecipient(ServerLevel world, ServerPlayer caster, LivingEntity recipient,
+    public static void aidRecipient(ServerLevel world, LivingEntity caster, LivingEntity recipient,
                                     SmokeSkill skill) {
         if (recipient == caster) return;
         Vec3 from = handPosition(caster);
@@ -148,12 +186,13 @@ public final class SmokeVisuals {
     private static Vec3 atChest(LivingEntity e) {
         return e.position().add(0, Math.min(e.getBbHeight() * .6, 1.15), 0);
     }
-    private static Vec3 handPosition(ServerPlayer p) {
+    private static Vec3 handPosition(LivingEntity p) {
         Vec3 forward = p.getLookAngle().normalize();
         Vec3 side = forward.cross(new Vec3(0, 1, 0));
         if (side.lengthSqr() < .001) side = new Vec3(1, 0, 0);
-        return p.getEyePosition().add(0, -.36, 0)
-            .add(forward.scale(.45)).add(side.normalize().scale(.24));
+        double scale = p instanceof ServerPlayer ? 1.0 : p.getBbHeight() / 1.8;
+        return p.getEyePosition().add(0, -.36 * scale, 0)
+            .add(forward.scale(.45 * scale)).add(side.normalize().scale(.24 * scale));
     }
 
     /** Charging, travel, contact and dissipate are different animation stages.

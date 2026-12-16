@@ -39,10 +39,20 @@ This file is for whoever picks up the mod next: Claude, ChatGPT, or the owner. R
 - **Real-client checks:** `rm -rf runs/qaclient/saves/* runs/qaclient/screenshots && ./gradlew --no-daemon runQaClient -Pqa_mode=<mode>`.
   - Results are the `CLIENTQA PASS/FAIL` lines in the output; screenshots land in `runs/qaclient/screenshots/`.
   - Modes: `realmdoors`, `doors`, `militia`, `militiapost`, `patrol`, `wearables`, `crosseyes`, `feud`, `realms`,
-    `hazards`, `art`, `ftb`.
+    `hazards`, `art`, `ftb`, `fights` (or `fights:shin,en_goon` for some fighters only).
   - `cleric_has_hole_trades` in `crosseyes` is random and fails about one run in three.
 
-## What was done last (BETA 0.5.1, all committed)
+## Latest (2026-12-05, branch `hell-integration`): how everyone fights, and the cast's magic
+- **What:** every fighter fights like a player: guard up, wind-up, a blow that lands when the arm arrives, combos,
+  circling, and a walk of their own. The cast use their canon magic and smoke. Full reference, with canon tags, is
+  `docs/CAST_COMBAT_AND_MAGIC.md`.
+- **Code:** `entity/fight/` (FightGoal, FightAnim, Move, FightStyle, Gait), `entity/CastMagic.java`,
+  `entity/TurkeyDollEntity.java`, `client/entity/FightPoses.java`, `client/entity/FighterPlayerModel.java`,
+  `client/entity/TurkeyDollRenderer.java`. NPC smoke goes through the same `SmokeVisuals` as the player's.
+- **Test:** `-Pqa_mode=fights` puts each of 18 fighters in a sky arena against a rooted 1000 HP husk and checks
+  each one's blows and magic.
+
+## What was done in BETA 0.5.1
 - **Craftable realm doors:**
   - Code: `portal/RealmDoorBlock.java` and `portal/RealmDoors.java`.
   - Data: `assets/.../blockstates/{sorcerers,hell}_door.json` and models, loot tables, recipes, and points of interest
