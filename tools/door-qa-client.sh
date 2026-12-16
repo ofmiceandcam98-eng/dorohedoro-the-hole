@@ -11,24 +11,7 @@ rm -rf "$dir/saves/doorqa" "$dir/screenshots" "$dir/doorqa-client"
 mkdir -p "$dir/saves"
 cp -r "$src" "$dir/saves/doorqa"
 rm -f "$dir/saves/doorqa/session.lock"
-# Skip Immersive Portals' one-time welcome screen, which would block quick play.
-mkdir -p "$dir/config"
-cfg="$dir/config/immersive_portals.json"
-[ -f "$cfg" ] || echo '{}' > "$cfg"
-node -e 'const f=process.argv[1],fs=require("fs"),c=JSON.parse(fs.readFileSync(f));c.initialScreenShown=true;fs.writeFileSync(f,JSON.stringify(c,null,2))' "$cfg"
-cat > "$dir/options.txt" <<'OPT'
-renderDistance:6
-simulationDistance:6
-pauseOnLostFocus:false
-onboardAccessibility:false
-tutorialStep:none
-skipMultiplayerWarning:true
-joinedFirstServer:true
-narrator:0
-soundCategory_master:0.0
-fov:0.0
-guiScale:2
-OPT
+tools/qa-client-dir.sh "$dir"
 xvfb-run -a -s "-screen 0 1280x720x24" \
   ./gradlew --no-daemon runDoorQaClient -Pqa_client_dir="$dir" 2>&1 | tee "$dir/gradle.log" | grep -E "DOORQA|ERROR|Exception|BUILD" || true
 ls "$dir/screenshots" 2>/dev/null || true

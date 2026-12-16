@@ -3,7 +3,7 @@
 # Needs the world left by `tools/door-qa.sh <seed>` (an attuned Nether Door near 24, 24), and the launch files Gradle
 # writes when the door QA runs have run once (build/moddev/doorQa*RunVmArgs.txt).
 #   tools/mp-qa.sh [seed]
-# Reports: runs/mpqa/server/mpqa/report.json and runs/mpqa/<player>/mpqa-client/report.json, screenshots per player.
+# Reports: runs/mpqa/server/doorqa/report-multiplayer.json and runs/mpqa/<player>/mpqa-client/report.json, screenshots per player.
 set -u
 cd "$(dirname "$0")/.."
 root="$(pwd)"
@@ -46,9 +46,7 @@ grep -q "Done (" "$dir/server/server.log" || { echo "server did not start"; kill
 client_pids=()
 for name in MpqaOne MpqaTwo; do
   cdir="$dir/$name"
-  mkdir -p "$cdir/config"
-  echo '{"initialScreenShown": true}' > "$cdir/config/immersive_portals.json"
-  printf 'renderDistance:6\nsimulationDistance:6\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nnarrator:0\nsoundCategory_master:0.0\nguiScale:2\n' > "$cdir/options.txt"
+  tools/qa-client-dir.sh "$cdir"
   sed '/^-Ddorohedoro\./d' "$moddev/doorQaClientRunVmArgs.txt" > "$cdir/client.vm"
   printf '\n-Ddorohedoro.mpqa.client=%s\n' "$name" >> "$cdir/client.vm"
   # Swap single-player quick play for this server, and give each client its own name.
@@ -71,7 +69,7 @@ sleep 10
 for pid in "${client_pids[@]}"; do kill "$pid" 2>/dev/null; done
 pkill -f "dorohedoro.mpqa.client" 2>/dev/null
 
-report="$dir/server/mpqa/report.json"
+report="$dir/server/doorqa/report-multiplayer.json"
 [ -f "$report" ] || { echo "NO SERVER REPORT. See $dir/server/server.log"; exit 1; }
 node -e "
 const fs=require('fs');
