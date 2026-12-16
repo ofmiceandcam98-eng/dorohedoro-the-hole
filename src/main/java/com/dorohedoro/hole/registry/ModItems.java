@@ -62,6 +62,12 @@ public final class ModItems {
             () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 3, -3.0F))));
     public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = ITEMS.register("industrial_hatchet",
             () -> new AxeItem(Tiers.IRON, new Item.Properties().attributes(AxeItem.createAttributes(Tiers.IRON, 4.0F, -2.8F))));
+    /** The frying pan in vanilla's five tiers: fries four of a food over heat in two seconds; the iron one (the bare
+     *  ID) hits for 5 at 1.1 a second, one more or less a tier as vanilla's swords climb. */
+    public static final TieredItems.Family<com.dorohedoro.hole.item.FryingPanItem> FRYING_PANS = TieredItems.register(ITEMS,
+            "frying_pan", TieredItems.Grade.IRON,
+            (tier, props) -> new com.dorohedoro.hole.item.FryingPanItem(tier, props.attributes(SwordItem.createAttributes(tier, 2, -2.9F))));
+    public static final DeferredItem<com.dorohedoro.hole.item.FryingPanItem> FRYING_PAN = FRYING_PANS.get(TieredItems.Grade.IRON);
     public static final DeferredItem<Item> MEDICAL_BANDAGE = ITEMS.register("medical_bandage",
             () -> new com.dorohedoro.hole.item.MedicalBandageItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> RAW_SULFUR = ITEMS.registerSimpleItem("raw_sulfur");

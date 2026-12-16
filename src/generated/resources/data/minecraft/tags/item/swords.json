@@ -2,6 +2,11 @@
   "values": [
     "dorohedoro:rusted_pipe",
     "dorohedoro:combat_knife",
-    "dorohedoro:pipe_wrench"
+    "dorohedoro:pipe_wrench",
+    "dorohedoro:wooden_frying_pan",
+    "dorohedoro:stone_frying_pan",
+    "dorohedoro:frying_pan",
+    "dorohedoro:diamond_frying_pan",
+    "dorohedoro:netherite_frying_pan"
   ]
 }

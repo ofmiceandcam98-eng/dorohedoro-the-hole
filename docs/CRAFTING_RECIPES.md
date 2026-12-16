@@ -60,3 +60,42 @@ The poisoned air and the rain are the mod's Hole Toxin (`docs/PASS78_DEFERRED_FE
 
 Both wearables take armour enchantments. Each has its own 3D model (`client/entity/HoleGearModels`), painted by
 `tools/art/author_gear.py`.
+
+## Five tiers for weapons and tools (2026-12-16)
+
+The owner's rule: every weapon and tool the mod makes comes in wooden, stone, iron, diamond and netherite, like
+vanilla's. One definition registers all five (`registry/TieredItems`). The factory sets attributes with vanilla's own
+`SwordItem.createAttributes(tier, base, speed)`, so the hit climbs one a tier exactly as vanilla's swords do. Uses are
+the tier's: 59, 131, 250, 1561, 2031. Netherite is fire-resistant. The tier an item was first made in keeps its old ID,
+so older worlds keep their items. The others take vanilla's prefixes (`wooden_`, `stone_`, `diamond_`, `netherite_`).
+
+Recipes (`ModRecipes.tiered`) follow vanilla's progression:
+- wooden: any planks (scrap wood makes planks);
+- stone: the stone tool materials (cobblestone, blackstone, cobbled deepslate);
+- iron: iron ingots;
+- diamond: diamonds;
+- netherite: never crafted. The diamond one is upgraded at a smithing table with a netherite upgrade template and a
+  netherite ingot.
+
+Applied so far: the frying pan. Still to move onto the pattern: the combat knife, pipe wrench, industrial hatchet,
+militia spear, claw hammer and rusted pipe.
+
+## Phase 5: the frying pan (2026-12-16)
+
+Checked in game by `-Pqa_mode=pan` (15 of 15 passed, twice running). The checks:
+- each crafted tier laid out in a real crafting table;
+- the netherite upgrade in a real smithing table;
+- every tier's hit, speed, uses and fire resistance;
+- in survival, the use key held at a lit campfire with six raw gyoza (four fried, two stayed raw, the pan wore one
+  point), then at a burning furnace (the last two fried, and the furnace's screen did not open);
+- the hit and Sharpness;
+- the player walking with the pan in hand, front camera, mid-stride: the arms and legs still swing.
+
+Evidence: `docs/evidence/phase5/pan/`. Art: `tools/art/author_frying_pan.py`.
+
+| Item | ID | Recipe | What it does |
+| --- | --- | --- | --- |
+| Wooden, Stone, Iron, Diamond Frying Pan | `dorohedoro:wooden_frying_pan`, `stone_frying_pan`, `frying_pan` (iron), `diamond_frying_pan` | `II ` / `IIS`: four of the tier's material for the pan, a stick for the handle | Held over heat (a lit campfire, a lit furnace, smoker or blast furnace, fire, or a magma block) with the use key down for two seconds, it fries up to four of one food from the pack: raw gyoza first, then anything a campfire cooks. That is a campfire's batch in two seconds rather than thirty, for one point of the pan's wear and the recipe's experience. It works before the block's own use, so a furnace fries rather than opening. With nothing to fry it says so. Also a blunt weapon that takes sword enchantments: 3, 4, 5, 6 hits at 1.1 a second |
+| Netherite Frying Pan | `dorohedoro:netherite_frying_pan` | The diamond pan, a netherite upgrade template and a netherite ingot, at a smithing table | The same; hits for 7, 2031 uses, does not burn |
+
+[AU]: gyoza at the Hungry Bug are fried in a pan, which is [CANON]; this pan is not a particular character's.

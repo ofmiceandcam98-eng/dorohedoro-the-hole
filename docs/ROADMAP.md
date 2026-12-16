@@ -23,8 +23,10 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 ## Open items, in rough order of size
 
 1. **Phase 5:** scrap wood, gyoza, the four scavenged weapons, and the respirator, rain cloak and bandage are in
-   (2026-12-04). Still open: the rest of the crafting seed (twin knives, the frying pan, the mask bench, the reagent
-   jar, the smoke detector), and the pipe wrench's machinery use.
+   (2026-12-04). The frying pan is in, in all five tiers, on the shared five-tier pattern (2026-12-16; see
+   `docs/CRAFTING_RECIPES.md`). Still open: the rest of the crafting seed (twin knives, the mask bench, the reagent
+   jar, the smoke detector), the pipe wrench's machinery use, and moving the six existing weapons and tools (combat
+   knife, pipe wrench, industrial hatchet, militia spear, claw hammer, rusted pipe) onto the five tiers.
 2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
    in the militia chapter (they are tracked in the world state, so a quest can read them).

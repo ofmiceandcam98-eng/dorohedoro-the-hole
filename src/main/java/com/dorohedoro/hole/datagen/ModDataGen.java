@@ -149,6 +149,7 @@ public final class ModDataGen {
             tag(Tags.Items.INGOTS).addTag(itemTag("ingots/zinc")).addTag(itemTag("ingots/brass"));
             // The scavenged weapons take sword enchantments; the hatchet axe ones (and strips logs).
             tag(ItemTags.SWORDS).add(ModItems.RUSTED_PIPE.get(), ModItems.COMBAT_KNIFE.get(), ModItems.PIPE_WRENCH.get());
+            for (var pan : ModItems.FRYING_PANS.all()) tag(ItemTags.SWORDS).add(pan.get());
             tag(ItemTags.AXES).add(ModItems.INDUSTRIAL_HATCHET.get());
             // The respirator and the rain cloak take armour enchantments.
             tag(ItemTags.HEAD_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());

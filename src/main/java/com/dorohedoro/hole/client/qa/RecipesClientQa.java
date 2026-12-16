@@ -190,6 +190,169 @@ final class RecipesClientQa {
         }
     }
 
+    /**
+     * The frying pan ({@code -Pqa_mode=pan}): its recipe in a real table; then, in survival, the use key held for 2.5
+     * seconds at a lit campfire with six raw gyoza in the pack (four fry, two stay raw, the pan wears one point), and
+     * again at a burning furnace (the last two fry, and the furnace's screen does not open); then its hit.
+     */
+    private static final String[] PAN_TIERS = {"wooden_frying_pan", "stone_frying_pan", "frying_pan", "diamond_frying_pan"};
+
+    static void pan(Minecraft mc, int t) {
+        MinecraftServer server = mc.getSingleplayerServer();
+        int tiersEnd = START + PAN_TIERS.length * STEP;
+        if (t >= START && t < tiersEnd) {
+            // The four crafted tiers, each laid out in a real table.
+            int i = (t - START) / STEP, phase = (t - START) % STEP;
+            if (server == null) return;
+            if (phase == 0) server.execute(() -> open(server, PAN_TIERS[i]));
+            else if (phase == 35) shot(mc, "pan-01-recipe-" + PAN_TIERS[i]);
+            else if (phase == 45) server.execute(() -> server.getPlayerList().getPlayers().get(0).closeContainer());
+            return;
+        }
+        if (t >= tiersEnd && t < tiersEnd + 60) {
+            // Netherite: the diamond pan upgraded at a real smithing table, as vanilla's tools are.
+            if (t == tiersEnd + 5 && server != null) server.execute(() -> smithing(server));
+            else if (t == tiersEnd + 40) shot(mc, "pan-01-smithing-netherite_frying_pan");
+            else if (t == tiersEnd + 50 && server != null) server.execute(() -> {
+                server.getPlayerList().getPlayers().get(0).closeContainer();
+                tierChecks(server);
+            });
+            return;
+        }
+        if (t >= tiersEnd + 60) t = t - (tiersEnd + 60) + 115;
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamemode creative @a");
+            command(mc, "time set 6000");
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "weather clear");
+            mc.options.hideGui = false;
+        } else if (t == 115) {
+            bx = (int) Math.floor(ClientQa.home.x);
+            bz = (int) Math.floor(ClientQa.home.z);
+            by = (int) Math.floor(ClientQa.home.y) + 30;
+            command(mc, String.format(java.util.Locale.ROOT, "fill %d %d %d %d %d %d minecraft:spruce_planks", bx - 4, by, bz - 4, bx + 4, by, bz + 4));
+            command(mc, String.format(java.util.Locale.ROOT, "setblock %d %d %d minecraft:campfire", bx, by + 1, bz + 1));
+            command(mc, "clear @a");
+            command(mc, "give @a dorohedoro:frying_pan");
+            command(mc, "give @a dorohedoro:raw_gyoza 6");
+            command(mc, "gamemode survival @a");
+            command(mc, String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 0 60", bx + 0.5, by + 1, bz + 0.5));
+        } else if (t == 135) {
+            mc.player.getInventory().selected = 0;
+            mc.gui.getChat().clearMessages(false);
+        } else if (t == 140) {
+            shot(mc, "pan-02-at-the-campfire");
+            mc.options.keyUse.setDown(true);
+        } else if (t == 165) shot(mc, "pan-03-frying");
+        else if (t == 190) mc.options.keyUse.setDown(false);
+        else if (t == 195 && server != null) server.execute(() -> panCheck(server, "pan_fries_at_campfire", 4, 2, 1));
+        else if (t == 200) shot(mc, "pan-04-fried");
+        else if (t == 210) {
+            command(mc, String.format(java.util.Locale.ROOT, "setblock %d %d %d minecraft:furnace[facing=north]", bx, by + 1, bz + 1));
+            command(mc, String.format(java.util.Locale.ROOT, "item replace block %d %d %d container.0 with minecraft:cobblestone 64", bx, by + 1, bz + 1));
+            command(mc, String.format(java.util.Locale.ROOT, "item replace block %d %d %d container.1 with minecraft:coal 4", bx, by + 1, bz + 1));
+        } else if (t == 225) {
+            log("INFO pan_furnace_aim: client sees " + (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                    ? mc.level.getBlockState(hit.getBlockPos()) + " at " + hit.getBlockPos() : String.valueOf(mc.hitResult)));
+            if (server != null) server.execute(() -> log("INFO pan_furnace_state: server has "
+                    + server.overworld().getBlockState(new net.minecraft.core.BlockPos(bx, by + 1, bz + 1))));
+            mc.options.keyUse.setDown(true);
+        } else if (t == 245) {
+            log("INFO pan_furnace_using: " + mc.player.isUsingItem() + ", ticks left " + mc.player.getUseItemRemainingTicks());
+            shot(mc, "pan-04b-at-the-furnace");
+        } else if (t == 275) {
+            mc.options.keyUse.setDown(false);
+            boolean noScreen = mc.screen == null;
+            log((noScreen ? "PASS" : "FAIL") + " pan_furnace_screen_stays_shut: " + (noScreen ? "no screen" : mc.screen.getClass().getSimpleName()));
+        } else if (t == 280 && server != null) server.execute(() -> panCheck(server, "pan_fries_at_furnace", 6, 0, 2));
+        else if (t == 285 && server != null) server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            double hit = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            double speed = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED);
+            boolean ok = Math.abs(hit - 5.0) < 0.01 && Math.abs(speed - 1.1) < 0.01;
+            log((ok ? "PASS" : "FAIL") + " pan_hit: " + hit + " at " + speed + " a second, expected 5.0 at 1.1");
+            var sharpness = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+            boolean sharp = sharpness.value().canEnchant(new ItemStack(com.dorohedoro.hole.registry.ModItems.FRYING_PAN.get()));
+            log((sharp ? "PASS" : "FAIL") + " pan_takes_sharpness: " + sharp);
+        });
+        else if (t == 290) {
+            command(mc, String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 180 0", bx + 0.5, by + 1, bz + 0.5));
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        } else if (t == 300) {
+            mc.gui.getChat().clearMessages(false);
+            shot(mc, "pan-05-held");
+            mc.options.keyUp.setDown(true);
+        } else if (t == 311 || t == 314) {
+            // Walking north with the pan in hand, the front camera on: the arms and legs must still swing.
+            shot(mc, "pan-06-walking-" + t);
+        } else if (t == 316) {
+            mc.options.keyUp.setDown(false);
+            log("INFO pan_walk: limb swing " + mc.player.walkAnimation.speed() + " while walking with the pan");
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        } else if (t == 330) {
+            log("pan check complete, quitting");
+            mc.stop();
+        }
+    }
+
+    private static void smithing(MinecraftServer server) {
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+        net.minecraft.core.BlockPos table = player.blockPosition().relative(player.getDirection());
+        player.serverLevel().setBlock(table, net.minecraft.world.level.block.Blocks.SMITHING_TABLE.defaultBlockState(), 3);
+        player.openMenu(new SimpleMenuProvider((windowId, inventory, p) ->
+                new net.minecraft.world.inventory.SmithingMenu(windowId, inventory, ContainerLevelAccess.create(p.level(), table)),
+                Component.translatable("container.upgrade")));
+        if (!(player.containerMenu instanceof net.minecraft.world.inventory.SmithingMenu menu)) {
+            log("FAIL pan_smithing_netherite: no smithing screen");
+            return;
+        }
+        menu.getSlot(0).set(new ItemStack(net.minecraft.world.item.Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+        menu.getSlot(1).set(new ItemStack(com.dorohedoro.hole.registry.ModItems.FRYING_PANS.get(com.dorohedoro.hole.registry.TieredItems.Grade.DIAMOND).get()));
+        menu.getSlot(2).set(new ItemStack(net.minecraft.world.item.Items.NETHERITE_INGOT));
+        menu.broadcastChanges();
+        ItemStack result = menu.getSlot(3).getItem();
+        boolean ok = result.is(com.dorohedoro.hole.registry.ModItems.FRYING_PANS.get(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE).get());
+        log((ok ? "PASS" : "FAIL") + " pan_smithing_netherite: makes " + result);
+    }
+
+    /** Every tier's hit, speed, uses and (for netherite) fire resistance, against vanilla's swords' climb. */
+    private static void tierChecks(MinecraftServer server) {
+        float[] hits = {3F, 4F, 5F, 6F, 7F};
+        int[] uses = {59, 131, 250, 1561, 2031};
+        var grades = com.dorohedoro.hole.registry.TieredItems.Grade.values();
+        for (int n = 0; n < grades.length; n++) {
+            var grade = grades[n];
+            ItemStack stack = new ItemStack(com.dorohedoro.hole.registry.ModItems.FRYING_PANS.get(grade).get());
+            var mods = stack.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+                    net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+            double hit = 1, speed = 4;
+            for (var e : mods.modifiers()) {
+                if (e.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) hit += e.modifier().amount();
+                if (e.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)) speed += e.modifier().amount();
+            }
+            boolean fire = stack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT);
+            boolean ok = Math.abs(hit - hits[n]) < 0.01 && Math.abs(speed - 1.1) < 0.01 && stack.getMaxDamage() == uses[n]
+                    && fire == (grade == com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE);
+            log((ok ? "PASS" : "FAIL") + " pan_tier_" + grade.name().toLowerCase(java.util.Locale.ROOT) + ": hit " + hit + " at "
+                    + String.format(java.util.Locale.ROOT, "%.1f", speed) + ", " + stack.getMaxDamage() + " uses, fire-resistant " + fire
+                    + " (expected " + hits[n] + ", " + uses[n] + ") named " + stack.getHoverName().getString());
+        }
+    }
+
+    private static void panCheck(MinecraftServer server, String check, int gyoza, int raw, int wear) {
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+        var inv = player.getInventory();
+        int cooked = inv.countItem(com.dorohedoro.hole.registry.ModItems.GYOZA.get());
+        int left = inv.countItem(com.dorohedoro.hole.registry.ModItems.RAW_GYOZA.get());
+        int damage = inv.getItem(0).is(com.dorohedoro.hole.registry.ModItems.FRYING_PAN.get()) ? inv.getItem(0).getDamageValue() : -1;
+        boolean ok = cooked == gyoza && left == raw && damage == wear;
+        log((ok ? "PASS" : "FAIL") + " " + check + ": " + cooked + " gyoza, " + left + " raw, pan wear " + damage
+                + " (expected " + gyoza + ", " + raw + ", " + wear + ")");
+    }
+
     private static net.minecraft.world.entity.animal.IronGolem golem(MinecraftServer server) {
         for (var e : server.overworld().getEntities(net.minecraft.world.entity.EntityType.IRON_GOLEM, e -> e.getTags().contains("qa_target")))
             return e;

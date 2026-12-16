@@ -131,6 +131,8 @@ final class ModRecipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.PIPE_WRENCH.get())
                 .pattern("I I").pattern(" I ").pattern(" S ").define('I', Items.IRON_INGOT).define('S', Items.STICK)
                 .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(output);
+        // The frying pan in five tiers: four of the tier's material beaten into the pan, a stick for the handle.
+        tiered(output, ModItems.FRYING_PANS, RecipeCategory.TOOLS, new String[]{"II ", "IIS"});
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.INDUSTRIAL_HATCHET.get())
                 .pattern("MI").pattern("MS").define('M', ModItems.SCRAP_METAL.get()).define('I', Items.IRON_INGOT).define('S', Items.STICK)
                 .unlockedBy("has_scrap_metal", has(ModItems.SCRAP_METAL.get())).save(output);
@@ -299,6 +301,41 @@ final class ModRecipes extends RecipeProvider {
                 .unlockedBy("has_right_leg", has(ModItems.SEVERED_RIGHT_LEG.get())).save(output, id("cooked_right_leg_from_smoking"));
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.SEVERED_RIGHT_LEG.get()), RecipeCategory.FOOD, ModItems.COOKED_RIGHT_LEG.get(), 0.35F, 600)
                 .unlockedBy("has_right_leg", has(ModItems.SEVERED_RIGHT_LEG.get())).save(output, id("cooked_right_leg_from_campfire"));
+    }
+
+    /**
+     * A five-tier family by vanilla's progression: the pattern's {@code I} is the tier's material (any planks, which
+     * scrap wood makes; the stone tool materials; iron ingots; diamonds) and {@code S} a stick. Netherite is never
+     * crafted: as vanilla's, it is the diamond one at a smithing table with an upgrade template and a netherite ingot.
+     */
+    private static void tiered(RecipeOutput output, com.dorohedoro.hole.registry.TieredItems.Family<?> family, RecipeCategory category, String[] pattern) {
+        for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values()) {
+            var item = family.get(grade).get();
+            if (grade == com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE) {
+                net.minecraft.data.recipes.SmithingTransformRecipeBuilder.smithing(
+                                Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                                Ingredient.of(family.get(com.dorohedoro.hole.registry.TieredItems.Grade.DIAMOND).get()),
+                                Ingredient.of(Items.NETHERITE_INGOT), category, item)
+                        .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                        .save(output, id(family.id(grade) + "_smithing"));
+                continue;
+            }
+            Ingredient material = switch (grade) {
+                case WOODEN -> Ingredient.of(net.minecraft.tags.ItemTags.PLANKS);
+                case STONE -> Ingredient.of(net.minecraft.tags.ItemTags.STONE_TOOL_MATERIALS);
+                case IRON -> Ingredient.of(Items.IRON_INGOT);
+                default -> Ingredient.of(Items.DIAMOND);
+            };
+            var unlock = switch (grade) {
+                case WOODEN -> has(net.minecraft.tags.ItemTags.PLANKS);
+                case STONE -> has(net.minecraft.tags.ItemTags.STONE_TOOL_MATERIALS);
+                case IRON -> has(Items.IRON_INGOT);
+                default -> has(Items.DIAMOND);
+            };
+            var builder = ShapedRecipeBuilder.shaped(category, item);
+            for (String row : pattern) builder.pattern(row);
+            builder.define('I', material).define('S', Items.STICK).unlockedBy("has_material", unlock).save(output, id(family.id(grade)));
+        }
     }
 
     private static ResourceLocation id(String path) {

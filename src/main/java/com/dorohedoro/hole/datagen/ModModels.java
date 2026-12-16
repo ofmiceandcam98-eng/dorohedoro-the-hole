@@ -106,6 +106,7 @@ final class ModModels {
             handheldItem(ModItems.RUSTED_PIPE.get());
             handheldItem(ModItems.COMBAT_KNIFE.get());
             handheldItem(ModItems.PIPE_WRENCH.get());
+            for (var pan : ModItems.FRYING_PANS.all()) handheldItem(pan.get());
             handheldItem(ModItems.INDUSTRIAL_HATCHET.get());
             basicItem(ModItems.MEDICAL_BANDAGE.get());
             basicItem(ModItems.MILITIA_RECORD.get());
