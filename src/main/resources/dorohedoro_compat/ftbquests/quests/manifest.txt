@@ -3,5 +3,7 @@ chapters/dorohedoro_welcome.snbt
 chapters/dorohedoro_streets.snbt
 chapters/dorohedoro_doors.snbt
 chapters/dorohedoro_hell.snbt
+chapters/dorohedoro_hard_living.snbt
+chapters/dorohedoro_militia.snbt
 lang/en_us.snbt
 data.snbt

@@ -202,6 +202,85 @@ const CHAPTERS = [
         tasks: [adv('dorohedoro:realms/returned_from_hell', 'Return from Hell through a gate')], rewards: [levels(5)] },
     ],
   },
+  {
+    n: 5, file: 'dorohedoro_hard_living', icon: 'dorohedoro:respirator',
+    title: 'Hard Living',
+    quests: [
+      { q: 40, x: 0, y: 0, shape: 'gear', deps: [2], icon: 'dorohedoro:scrap_wood',
+        title: 'Scrap Wood', subtitle: 'The Hole has no forests',
+        desc: ['Industrial Debris sometimes gives Scrap Wood along with its metal, and scrap heaps, sewer caches and warehouses hold more.',
+          '', 'Four Scrap Wood make two Spruce Planks and one makes two Sticks. It also burns as furnace fuel.'],
+        tasks: [item('dorohedoro:scrap_wood', 8)], rewards: [give('minecraft:coal', 2)] },
+      { q: 41, x: 2, y: 0, deps: [40], icon: 'dorohedoro:rusted_pipe',
+        title: 'Rusted Pipe', subtitle: 'The first weapon most people find',
+        desc: ['Two Scrap Metal on a Stick make a Rusted Pipe. It is crude, but it hits harder than a bare fist.'],
+        tasks: [item('dorohedoro:rusted_pipe', 1)], rewards: [give('minecraft:bread', 3)] },
+      { q: 42, x: 4, y: -1, deps: [41], icon: 'dorohedoro:industrial_hatchet',
+        title: 'Industrial Hatchet', subtitle: 'An axe from the scrap pile',
+        desc: ['Two Scrap Metal, an Iron Ingot and a Stick make an Industrial Hatchet. It chops wood like an iron axe.'],
+        tasks: [item('dorohedoro:industrial_hatchet', 1)], rewards: [xp(40)] },
+      { q: 43, x: 4, y: 1, deps: [41], icon: 'dorohedoro:combat_knife',
+        title: 'Better Than a Pipe', subtitle: 'Iron in the hand',
+        desc: ['An Iron Ingot on a leather-wrapped Stick makes a Combat Knife. Three Iron Ingots around a Stick make a Pipe Wrench, another good choice.'],
+        tasks: [item('dorohedoro:combat_knife', 1)], rewards: [give('minecraft:leather', 2)] },
+      { q: 44, x: 0, y: -3, icon: 'dorohedoro:gyoza',
+        title: 'Gyoza', subtitle: 'The Hole\'s favorite meal',
+        desc: ['Two Wheat and a Water Bucket make four Gyoza Wrappers, and you keep the bucket. Raw pork, beef, chicken, mutton, rabbit or rat meat with a carrot, potato, beetroot or mushroom makes four Gyoza Fillings.',
+          '', 'Fold a wrapper around a filling for a Raw Gyoza, then cook it in a furnace, smoker or campfire.'],
+        tasks: [item('dorohedoro:gyoza', 4)], rewards: [give('minecraft:carrot', 4)] },
+      { q: 45, x: 2, y: -3, deps: [44], icon: 'dorohedoro:medical_bandage',
+        title: 'Clean Bandages', subtitle: 'Small wounds, small fixes',
+        desc: ['White Wool and two String make four Medical Bandages. Hold one to a wound for a moment and it heals two hearts.',
+          '', 'They are modest by design. Keep a few on you.'],
+        tasks: [item('dorohedoro:medical_bandage', 4)], rewards: [give('minecraft:string', 4)] },
+      { q: 46, x: 0, y: 3, icon: 'dorohedoro:ash_snowball',
+        title: 'Ash-Snow', subtitle: 'The Hole\'s snow is poison',
+        desc: ['Where the Hole is cold, snow falls gray with ash. Ash-Snow and Sludge-Ice poison you through bare feet, and the falling ash does too under open sky.',
+          '', 'Dig up Ash-Snow with a shovel for Ash Snowballs. A hit from one is a heavy dose of Hole Toxin, so they make a nasty weapon.',
+          '', 'Wear boots. An Antidote Poultice clears the toxin and milk halves it.'],
+        tasks: [item('dorohedoro:ash_snowball', 4)], rewards: [give('minecraft:milk_bucket', 1)] },
+      { q: 47, x: 2, y: 2, deps: [46], icon: 'dorohedoro:respirator',
+        title: 'Respirator', subtitle: 'Breathe through charcoal',
+        desc: ['Three Leather, two Glass Panes and a piece of Charcoal make a Respirator.',
+          '', 'It stops the toxin in the falling ash, halves what an Ash Snowball does to you and helps you recover faster. It wears out as it filters.'],
+        tasks: [item('dorohedoro:respirator', 1)], rewards: [give('minecraft:charcoal', 4)] },
+      { q: 48, x: 2, y: 4, deps: [46], icon: 'dorohedoro:rain_cloak',
+        title: 'Rain Cloak', subtitle: 'Waxed wool against the weather',
+        desc: ['Leather, Wool and a Honeycomb make a Rain Cloak. Its hood keeps the rain and the ash-snow off.',
+          '', 'The Hole\'s rain harms sorcerers but not humans, so a sorcerer living here needs one most.'],
+        tasks: [item('dorohedoro:rain_cloak', 1)], rewards: [xp(60)] },
+    ],
+  },
+  {
+    n: 6, file: 'dorohedoro_militia', icon: 'dorohedoro:militia_spear',
+    title: 'The Old Militia',
+    quests: [
+      { q: 50, x: 0, y: 0, shape: 'gear', icon: 'dorohedoro:militia_record',
+        title: 'Papers in the Ruins', subtitle: 'The Hole once had a militia',
+        desc: ['The Hole has no police. Years ago its residents raised a militia to fight the sorcerers who came through to practice magic on them. It was wiped out long ago.',
+          '', 'Its papers survive in the burned ruin of its headquarters, at its guard posts, in the Torture Square and at the Neighborhood Council. Militia captains also sell a copy of the Charter.',
+          '', 'Find any Militia Record. Use it to read it.'],
+        tasks: [{ ...item('dorohedoro:militia_record', 1), match: 'none' }], rewards: [give('minecraft:paper', 6)] },
+      { q: 51, x: 2, y: -1, deps: [50], icon: 'dorohedoro:militia_spear',
+        title: 'Militia Spear', subtitle: 'What the old guard carried',
+        desc: ['Spears turn up in the ruined headquarters\' armory. A militia captain who likes you will also sell one.'],
+        tasks: [item('dorohedoro:militia_spear', 1)], rewards: [xp(60)] },
+      { q: 52, x: 2, y: 1, deps: [50], icon: 'dorohedoro:militia_trousers',
+        title: 'Suit Up', subtitle: 'Numbers on the chest',
+        desc: ['The militia wore numbered suits and gas-mask helmets. Captains sell Militia Suit Trousers, and a Volunteer\'s Suit Helmet once they like you.',
+          '', 'How the militia, the Cross-Eyes and the residents feel about you shows in the Factions tab of your character record (press B).'],
+        tasks: [item('dorohedoro:militia_trousers', 1)], rewards: [give('minecraft:iron_ingot', 2)] },
+      { q: 53, x: 4, y: 0, deps: [51, 52], optional: true, icon: 'dorohedoro:cross_eyes_jacket',
+        title: 'The Cross-Eyes', subtitle: 'Optional: the militia\'s old enemy',
+        desc: ['The Cross-Eyes gang runs its business out of hideouts in the city. The militia has no love for them.',
+          '', 'Defeat three Cross-Eyes members. They sometimes leave their jacket behind.'],
+        tasks: [kill('dorohedoro:cross_eyes', 3)], rewards: [give('minecraft:cooked_beef', 4)] },
+      { q: 54, x: 6, y: 0, deps: [53], optional: true, icon: 'dorohedoro:cross_eyes_jacket',
+        title: 'Trophy Jacket', subtitle: 'Optional: a Cross-Eyes Jacket',
+        desc: ['A Cross-Eyes member killed by a player sometimes drops the gang\'s jacket. Wear it, or keep it as proof.'],
+        tasks: [item('dorohedoro:cross_eyes_jacket', 1)], rewards: [xp(100)] },
+    ],
+  },
 ];
 
 // ---- SNBT writer (FTB style: tabs, no commas between entries, typed numbers) ----
@@ -237,7 +316,12 @@ function buildTask(ch, q, t, i) {
   const id = taskId(ch.n, q.q, i);
   if (t.title) lang[`task.${id}.title`] = t.title;
   switch (t.type) {
-    case 'item': return t.count > 1 ? { id, type: 'item', item: stack(t.id, 1), count: L(t.count) } : { id, type: 'item', item: stack(t.id, 1) };
+    case 'item': {
+      const out = t.count > 1 ? { id, type: 'item', item: stack(t.id, 1), count: L(t.count) } : { id, type: 'item', item: stack(t.id, 1) };
+      // FTB 2101.1.x: none | fuzzy | strict. Set for items that carry data components (a Militia Record's number).
+      if (t.match) out.match_components = t.match;
+      return out;
+    }
     case 'advancement': return { id, type: 'advancement', advancement: t.id, criterion: '' };
     case 'kill': return { id, type: 'kill', entity: t.id, value: L(t.count) };
     default: throw new Error(t.type);

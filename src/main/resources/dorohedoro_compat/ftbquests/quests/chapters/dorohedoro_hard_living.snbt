@@ -1,0 +1,272 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_hard_living"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "dorohedoro:respirator"
+	}
+	id: "0D0E0B0E05000000"
+	order_index: 4
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E01020000"]
+			icon: {
+				id: "dorohedoro:scrap_wood"
+			}
+			id: "0D0E0B0E05280000"
+			rewards: [
+				{
+					id: "0D0E0B0E05282000"
+					item: {
+						count: 2
+						id: "minecraft:coal"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					count: 8L
+					id: "0D0E0B0E05281000"
+					item: {
+						count: 1
+						id: "dorohedoro:scrap_wood"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E05280000"]
+			icon: {
+				id: "dorohedoro:rusted_pipe"
+			}
+			id: "0D0E0B0E05290000"
+			rewards: [
+				{
+					id: "0D0E0B0E05292000"
+					item: {
+						count: 3
+						id: "minecraft:bread"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E05291000"
+					item: {
+						count: 1
+						id: "dorohedoro:rusted_pipe"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E05290000"]
+			icon: {
+				id: "dorohedoro:industrial_hatchet"
+			}
+			id: "0D0E0B0E052A0000"
+			rewards: [
+				{
+					id: "0D0E0B0E052A2000"
+					type: "xp"
+					xp: 40
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E052A1000"
+					item: {
+						count: 1
+						id: "dorohedoro:industrial_hatchet"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E05290000"]
+			icon: {
+				id: "dorohedoro:combat_knife"
+			}
+			id: "0D0E0B0E052B0000"
+			rewards: [
+				{
+					id: "0D0E0B0E052B2000"
+					item: {
+						count: 2
+						id: "minecraft:leather"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E052B1000"
+					item: {
+						count: 1
+						id: "dorohedoro:combat_knife"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			icon: {
+				id: "dorohedoro:gyoza"
+			}
+			id: "0D0E0B0E052C0000"
+			rewards: [
+				{
+					id: "0D0E0B0E052C2000"
+					item: {
+						count: 4
+						id: "minecraft:carrot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E052C1000"
+					item: {
+						count: 1
+						id: "dorohedoro:gyoza"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E052C0000"]
+			icon: {
+				id: "dorohedoro:medical_bandage"
+			}
+			id: "0D0E0B0E052D0000"
+			rewards: [
+				{
+					id: "0D0E0B0E052D2000"
+					item: {
+						count: 4
+						id: "minecraft:string"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E052D1000"
+					item: {
+						count: 1
+						id: "dorohedoro:medical_bandage"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -3.0d
+		}
+		{
+			icon: {
+				id: "dorohedoro:ash_snowball"
+			}
+			id: "0D0E0B0E052E0000"
+			rewards: [
+				{
+					id: "0D0E0B0E052E2000"
+					item: {
+						count: 1
+						id: "minecraft:milk_bucket"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E052E1000"
+					item: {
+						count: 1
+						id: "dorohedoro:ash_snowball"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E052E0000"]
+			icon: {
+				id: "dorohedoro:respirator"
+			}
+			id: "0D0E0B0E052F0000"
+			rewards: [
+				{
+					id: "0D0E0B0E052F2000"
+					item: {
+						count: 4
+						id: "minecraft:charcoal"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E052F1000"
+					item: {
+						count: 1
+						id: "dorohedoro:respirator"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E052E0000"]
+			icon: {
+				id: "dorohedoro:rain_cloak"
+			}
+			id: "0D0E0B0E05300000"
+			rewards: [
+				{
+					id: "0D0E0B0E05302000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E05301000"
+					item: {
+						count: 1
+						id: "dorohedoro:rain_cloak"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 4.0d
+		}
+	]
+}

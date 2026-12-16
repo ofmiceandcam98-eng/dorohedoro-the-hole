@@ -19,7 +19,7 @@ import net.neoforged.fml.loading.FMLPaths;
  *
  * <ul>
  *   <li>No quest book yet: the whole book is copied, including its {@code data.snbt} settings.</li>
- *   <li>A book already exists (a modpack's own quests): only the Dorohedoro chapter group, its four chapter files and
+ *   <li>A book already exists (a modpack's own quests): only the Dorohedoro chapter group, its chapter files and
  *       its translations are added. The pack's settings and other chapters are left alone, and the two shared files
  *       that are edited ({@code chapter_groups.snbt} and {@code lang/en_us.snbt}) are backed up first.</li>
  *   <li>Running it again updates the Dorohedoro chapters in place. Quest IDs never change, so progress is kept.</li>

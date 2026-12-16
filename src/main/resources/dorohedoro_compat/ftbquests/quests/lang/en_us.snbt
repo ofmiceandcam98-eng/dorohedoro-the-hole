@@ -3,6 +3,8 @@
 	chapter.0D0E0B0E02000000.title: "Under the Streets"
 	chapter.0D0E0B0E03000000.title: "Doors Between Worlds"
 	chapter.0D0E0B0E04000000.title: "Hell"
+	chapter.0D0E0B0E05000000.title: "Hard Living"
+	chapter.0D0E0B0E06000000.title: "The Old Militia"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -166,6 +168,88 @@
 	quest.0D0E0B0E04240000.quest_desc: ["Travel back to the Hole through a Devil Gate. Dying and respawning does not count."]
 	quest.0D0E0B0E04240000.quest_subtitle: "Walk back through your gate alive"
 	quest.0D0E0B0E04240000.title: "Safe Return"
+	quest.0D0E0B0E05280000.quest_desc: [
+		"Industrial Debris sometimes gives Scrap Wood along with its metal, and scrap heaps, sewer caches and warehouses hold more."
+		""
+		"Four Scrap Wood make two Spruce Planks and one makes two Sticks. It also burns as furnace fuel."
+	]
+	quest.0D0E0B0E05280000.quest_subtitle: "The Hole has no forests"
+	quest.0D0E0B0E05280000.title: "Scrap Wood"
+	quest.0D0E0B0E05290000.quest_desc: ["Two Scrap Metal on a Stick make a Rusted Pipe. It is crude, but it hits harder than a bare fist."]
+	quest.0D0E0B0E05290000.quest_subtitle: "The first weapon most people find"
+	quest.0D0E0B0E05290000.title: "Rusted Pipe"
+	quest.0D0E0B0E052A0000.quest_desc: ["Two Scrap Metal, an Iron Ingot and a Stick make an Industrial Hatchet. It chops wood like an iron axe."]
+	quest.0D0E0B0E052A0000.quest_subtitle: "An axe from the scrap pile"
+	quest.0D0E0B0E052A0000.title: "Industrial Hatchet"
+	quest.0D0E0B0E052B0000.quest_desc: ["An Iron Ingot on a leather-wrapped Stick makes a Combat Knife. Three Iron Ingots around a Stick make a Pipe Wrench, another good choice."]
+	quest.0D0E0B0E052B0000.quest_subtitle: "Iron in the hand"
+	quest.0D0E0B0E052B0000.title: "Better Than a Pipe"
+	quest.0D0E0B0E052C0000.quest_desc: [
+		"Two Wheat and a Water Bucket make four Gyoza Wrappers, and you keep the bucket. Raw pork, beef, chicken, mutton, rabbit or rat meat with a carrot, potato, beetroot or mushroom makes four Gyoza Fillings."
+		""
+		"Fold a wrapper around a filling for a Raw Gyoza, then cook it in a furnace, smoker or campfire."
+	]
+	quest.0D0E0B0E052C0000.quest_subtitle: "The Hole's favorite meal"
+	quest.0D0E0B0E052C0000.title: "Gyoza"
+	quest.0D0E0B0E052D0000.quest_desc: [
+		"White Wool and two String make four Medical Bandages. Hold one to a wound for a moment and it heals two hearts."
+		""
+		"They are modest by design. Keep a few on you."
+	]
+	quest.0D0E0B0E052D0000.quest_subtitle: "Small wounds, small fixes"
+	quest.0D0E0B0E052D0000.title: "Clean Bandages"
+	quest.0D0E0B0E052E0000.quest_desc: [
+		"Where the Hole is cold, snow falls gray with ash. Ash-Snow and Sludge-Ice poison you through bare feet, and the falling ash does too under open sky."
+		""
+		"Dig up Ash-Snow with a shovel for Ash Snowballs. A hit from one is a heavy dose of Hole Toxin, so they make a nasty weapon."
+		""
+		"Wear boots. An Antidote Poultice clears the toxin and milk halves it."
+	]
+	quest.0D0E0B0E052E0000.quest_subtitle: "The Hole's snow is poison"
+	quest.0D0E0B0E052E0000.title: "Ash-Snow"
+	quest.0D0E0B0E052F0000.quest_desc: [
+		"Three Leather, two Glass Panes and a piece of Charcoal make a Respirator."
+		""
+		"It stops the toxin in the falling ash, halves what an Ash Snowball does to you and helps you recover faster. It wears out as it filters."
+	]
+	quest.0D0E0B0E052F0000.quest_subtitle: "Breathe through charcoal"
+	quest.0D0E0B0E052F0000.title: "Respirator"
+	quest.0D0E0B0E05300000.quest_desc: [
+		"Leather, Wool and a Honeycomb make a Rain Cloak. Its hood keeps the rain and the ash-snow off."
+		""
+		"The Hole's rain harms sorcerers but not humans, so a sorcerer living here needs one most."
+	]
+	quest.0D0E0B0E05300000.quest_subtitle: "Waxed wool against the weather"
+	quest.0D0E0B0E05300000.title: "Rain Cloak"
+	quest.0D0E0B0E06320000.quest_desc: [
+		"The Hole has no police. Years ago its residents raised a militia to fight the sorcerers who came through to practice magic on them. It was wiped out long ago."
+		""
+		"Its papers survive in the burned ruin of its headquarters, at its guard posts, in the Torture Square and at the Neighborhood Council. Militia captains also sell a copy of the Charter."
+		""
+		"Find any Militia Record. Use it to read it."
+	]
+	quest.0D0E0B0E06320000.quest_subtitle: "The Hole once had a militia"
+	quest.0D0E0B0E06320000.title: "Papers in the Ruins"
+	quest.0D0E0B0E06330000.quest_desc: ["Spears turn up in the ruined headquarters' armory. A militia captain who likes you will also sell one."]
+	quest.0D0E0B0E06330000.quest_subtitle: "What the old guard carried"
+	quest.0D0E0B0E06330000.title: "Militia Spear"
+	quest.0D0E0B0E06340000.quest_desc: [
+		"The militia wore numbered suits and gas-mask helmets. Captains sell Militia Suit Trousers, and a Volunteer's Suit Helmet once they like you."
+		""
+		"How the militia, the Cross-Eyes and the residents feel about you shows in the Factions tab of your character record (press B)."
+	]
+	quest.0D0E0B0E06340000.quest_subtitle: "Numbers on the chest"
+	quest.0D0E0B0E06340000.title: "Suit Up"
+	quest.0D0E0B0E06350000.quest_desc: [
+		"The Cross-Eyes gang runs its business out of hideouts in the city. The militia has no love for them."
+		""
+		"Defeat three Cross-Eyes members. They sometimes leave their jacket behind."
+	]
+	quest.0D0E0B0E06350000.quest_subtitle: "Optional: the militia's old enemy"
+	quest.0D0E0B0E06350000.title: "The Cross-Eyes"
+	quest.0D0E0B0E06360000.quest_desc: ["A Cross-Eyes member killed by a player sometimes drops the gang's jacket. Wear it, or keep it as proof."]
+	quest.0D0E0B0E06360000.quest_subtitle: "Optional: a Cross-Eyes Jacket"
+	quest.0D0E0B0E06360000.title: "Trophy Jacket"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"

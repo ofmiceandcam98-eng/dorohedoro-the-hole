@@ -24,13 +24,16 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **30 quests in 4 chapters** under one chapter group, "Dorohedoro: The Hole":
+- **44 quests in 6 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
   - Welcome to the Hole (7)
   - Under the Streets (8)
   - Doors Between Worlds (8)
   - Hell (7)
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Two quests are marked optional:
-  "First Technique" (sorcerers) and "Back in One Piece" (limb reattachment).
+  - Hard Living (9): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator and
+    the rain cloak
+  - The Old Militia (5): militia records, the spear, the suit, and the Cross-Eyes
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Four quests are marked optional:
+  "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), and the two Cross-Eyes quests.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.
@@ -62,8 +65,10 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 - **FTB's flexible mode:** the book uses `progression_mode: "flexible"`. A quest whose prerequisites are unfinished still
   records its task progress. The quest completes on its own as soon as the prerequisites do. The test proves this: the
   door is opened and used before the quests leading up to it, and both door quests complete once those are done.
-- **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Only one quest uses
-  a kill task: "Pest Control", 5 Sewer Roaches.
+- **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Two quests use
+  a kill task: "Pest Control", 5 Sewer Roaches, and the optional "The Cross-Eyes", 3 Cross-Eyes members.
+- **Items with data:** a Militia Record carries its number in `custom_data`. Its task sets `match_components: "none"`
+  so any of the eight records counts.
 
 ### Installing the book
 
@@ -74,7 +79,7 @@ FTB Quests reads quests only from `config/ftbquests/quests/`, never from inside 
 2. **In game:** an operator runs `/dorohedoro quests install`. It only works when FTB Quests is installed
    (`ModList.isLoaded("ftbquests")`). It then reloads the book with `/ftbquests reload`.
    - **No book yet:** the whole Dorohedoro book is written, including its `data.snbt`.
-   - **A pack already has a book:** only the Dorohedoro chapter group, its four chapters and its translation lines are
+   - **A pack already has a book:** only the Dorohedoro chapter group, its chapters and its translation lines are
      added. The pack's own chapters and settings are untouched. `chapter_groups.snbt` and `lang/en_us.snbt` are backed up
      to `*.before-dorohedoro` first.
    - **Running it again** updates the Dorohedoro chapters in place. IDs never change, so progress is kept.
