@@ -213,6 +213,10 @@ public final class ClientQa {
             DoorsClientQa.script(mc, t);
             return;
         }
+        if ("sewers".equals(MODE)) {
+            SewerClientQa.script(mc, t);
+            return;
+        }
         if (VISITS.length > 0) {
             visit(mc, t);
             return;

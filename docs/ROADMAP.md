@@ -8,8 +8,8 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project audit | Done, see `docs/PROJECT_AUDIT.md` |
-| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 60: v57 adds militia headquarters, v58 the Cross-Eyes headquarters, v60 the militia's ruined original headquarters beside the Torture Square; older worlds keep their own version. Continuing |
-| 2.5 | Sewer–cave hybrid | **Implemented only.** Still to verify in the real client (see below) |
+| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 61: v57 adds militia headquarters, v58 the Cross-Eyes headquarters, v60 the militia's ruined original headquarters beside the Torture Square, v61 sugar cane reed beds on the river banks; older worlds keep their own version. Continuing |
+| 2.5 | Sewer–cave hybrid | **client_verified** (2026-12-16, `-Pqa_mode=sewers`, seed 8675309): street kiosk and shaft, brick street sewer, junction, a cave-leading branch through lined, ruined and mined stages into a carved cavern joined to a vanilla lush cave; every vanilla ore and open natural caves below Y=24 around it. Evidence in `docs/evidence/sewers-2.5/` (see below) |
 | 3 | Sorcerers' World and Hell generation | Hell: **client_verified**. Sorcerers' World: vanilla Overworld terrain, never rains, its own cities, towns, hamlets and capitals in place of villages (16 building types, including the community-built Exchange). **server_verified** on two seeds, seen in the client. World seeds drive both realms |
 | 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). **En Family Door: planned** |
 | 5 | Resources, crafting, wood sources, gyoza | **Three batches client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel), the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug), the scavenged weapons (rusted pipe, combat knife, pipe wrench, industrial hatchet; 17 of 17 in game), and gear against the Hole (respirator, rain cloak, medical bandage; 19 of 19). See `docs/CRAFTING_RECIPES.md`. Open: the rest of the crafting seed (`docs/spec/CRAFTING_AND_ITEMS_SEED.csv`) |
@@ -31,8 +31,13 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 4. **The quest book:** from 30 to about 150 to 200 quests.
 5. **The En Family Door.**
 6. **Phase 8:** optimization and a full survival playthrough.
-7. **Checks still owed:** verify Phase 2.5 in the real client. The server QA checks `multiple_districts` and
-   `resource_sugar_cane` have always failed on the small test map.
+7. **Checks still owed:** done (2026-12-16). Phase 2.5 is client_verified. `multiple_districts` was a test-map-size
+   artifact (districts are 128-block cells) and now counts the lots within 384 blocks of the test map.
+   `resource_sugar_cane` found a real gap: river channels (sewer_cavern_version 5) had dropped the reed beds, the only
+   wild sugar cane. world_detail_version 61 grows them again, and the check now counts the cane at the nearest canal.
+   Both pass on seeds 42, 12345 and 8675309. Still failing, not investigated: `no_ore_in_city` and
+   `no_replaceable_rock_in_city` on all three seeds, and the server QA hangs in `SorcererTownQa.survey` (a Sorcerers'
+   World structure lookup that waits forever on chunk storage), so no report file is written.
 
 ## Queued: complete magic system
 
@@ -56,7 +61,19 @@ See `docs/PHASE3_REALMS_IMPLEMENTATION.md` for the realm definitions. Pass 78 ve
 
 ### Phase 2.5: sewer–cave hybrid
 
-Source-integrated: shallow connected sewers and flood infrastructure, ordinary natural caves below Y=24, deliberately rare long branches into caverns. **Mining and Minecraft vanilla resource progression must remain intact.** Status is `implemented` only; see `docs/SEWER_UNDERWORLD.md`. Verify in actual Minecraft before closing this work item. Do not regress to the previous cave-suppression design.
+Source-integrated: shallow connected sewers and flood infrastructure, ordinary natural caves below Y=24, deliberately rare long branches into caverns. **Mining and Minecraft vanilla resource progression must remain intact.** See `docs/SEWER_UNDERWORLD.md`. Do not regress to the previous cave-suppression design.
+
+**client_verified 2026-12-16** with `./gradlew runQaClient -Pqa_mode=sewers` (`SewerClientQa`) on seed 8675309, a fresh
+world at sewer_cavern_version 5 and world_detail_version 61. From the world's plan it finds the nearest access shaft and
+the nearest cave-leading branch to spawn, then photographs them as a spectator. Cave-leading branches came up at 78 of 240 non-canal crossings
+near spawn (32.5%, design 30%). Below Y=24 in the 11 by 11 chunks around the cavern: coal 1,630, iron 5,932, copper
+2,904, gold 2,632, redstone 3,999, lapis 2,158, diamond 2,846, emerald 39, and 12.3 open cave blocks per column. Screenshots
+and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
+- On a broad cavern the chamber's edge reaches back to about step 34 of the branch, so the "mined rock" stage between
+  the ruined masonry and the cavern is only a few blocks long there.
+- The docs describe cavern version 1; new worlds are at version 5 (`docs/SEWER_CAVERN_TRAVERSAL.md` predates it).
+- The same run walks the Sewer Cockroach and Scrap Rat past a low side camera: both legs step in time with ground speed
+  (limb swing 4 times ground speed) and stop at rest; the roach uses a tripod gait, the rat a trot.
 
 ## History: older checkpoint notes
 

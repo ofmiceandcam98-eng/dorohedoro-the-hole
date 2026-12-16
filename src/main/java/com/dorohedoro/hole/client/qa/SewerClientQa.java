@@ -1,0 +1,341 @@
+package com.dorohedoro.hole.client.qa;
+
+import static com.dorohedoro.hole.client.qa.ClientQa.closeScreen;
+import static com.dorohedoro.hole.client.qa.ClientQa.command;
+import static com.dorohedoro.hole.client.qa.ClientQa.log;
+import static com.dorohedoro.hole.client.qa.ClientQa.shot;
+
+import com.dorohedoro.hole.character.CharacterNetwork;
+import com.dorohedoro.hole.registry.ModBlocks;
+import com.dorohedoro.hole.worldgen.HoleChunkGenerator;
+import com.dorohedoro.hole.worldgen.city.CityPlan;
+import com.dorohedoro.hole.worldgen.city.CityTerrain40;
+import com.dorohedoro.hole.worldgen.city.Line;
+import com.dorohedoro.hole.worldgen.city.SewerCaveBranches;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Real-client walk through the Phase 2.5 sewer–cave hybrid ({@code -Pqa_mode=sewers}). From the plan of the world it
+ * finds the nearest street access shaft and the nearest cave-leading sewer branch to spawn, then photographs, as a
+ * spectator: the shaft from the street, the street-level sewer, a sewer junction, the start of the branch off the deep
+ * gallery, its lined, ruined and rock stages, the cavern mouth and the cavern floor. Afterwards the server counts the
+ * vanilla ores below Y=24 around the cavern, so the hybrid is shown not to have eaten ordinary mining.
+ */
+final class SewerClientQa {
+    private SewerClientQa() {}
+
+    private static final int STREET_Y = CityPlan.STREET_Y;
+    /** Upper sewer walkway floor; the camera's feet stand one above it. */
+    private static final int SEWER_FLOOR = 49;
+    /** Ticks for chunks to load after a long teleport, and after a short one. */
+    private static final int FAR = 300, NEAR = 120;
+
+    private record View(String name, double x, double y, double z, float yaw, float pitch, int settle, boolean dark) {}
+
+    private static final List<View> VIEWS = new ArrayList<>();
+    private static volatile boolean found;
+    private static int shotAt = -1, index;
+    private static int branchX, branchZ, branchDir, mouthZ;
+
+    static void script(Minecraft mc, int t) {
+        var server = mc.getSingleplayerServer();
+        // A busy machine can take the window's focus away; the pause menu must never sit over a photograph.
+        if (t > 40 && mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamerule doDaylightCycle false");
+            command(mc, "time set 6000");
+            command(mc, "gamemode spectator @a");
+            mc.options.hideGui = true;
+            if (server != null) server.execute(() -> find(server.overworld()));
+        } else if (t > 40 && found && shotAt == -1) {
+            if (VIEWS.isEmpty()) {
+                log("FAIL sewer_sites_found: nothing to photograph");
+                mc.stop();
+                return;
+            }
+            go(mc, VIEWS.get(0));
+            shotAt = t + VIEWS.get(0).settle();
+        } else if (shotAt > 0 && t == shotAt) {
+            View v = VIEWS.get(index);
+            if (server != null) {
+                BlockPos feet = BlockPos.containing(v.x(), v.y(), v.z());
+                server.execute(() -> log(String.format(Locale.ROOT, "view %s at %s: feet %s, below %s", v.name(), feet.toShortString(),
+                        id(server.overworld().getBlockState(feet).getBlock()), id(server.overworld().getBlockState(feet.below()).getBlock()))));
+            }
+            shot(mc, v.name());
+            index++;
+            if (index < VIEWS.size()) {
+                go(mc, VIEWS.get(index));
+                shotAt = t + 10 + VIEWS.get(index).settle();
+            } else {
+                shotAt = -2;
+            }
+        } else if (shotAt == -2) {
+            if (walk(mc, server)) {
+                shotAt = 0;
+                if (server != null) server.execute(() -> ores(server.overworld()));
+            }
+        } else if (shotAt == 0 && ores != null) {
+            log("sewer check complete, quitting");
+            mc.stop();
+        }
+    }
+
+    /** The sewer's own animals, each walked past a low side camera on a daylit platform, then photographed at rest. */
+    private static final String[] WALKERS = {"sewer_roach", "scrap_rat"};
+    private static final int STEER = 60, ARRIVE = 300, REST = 350;
+    private static int walker, walkT, frames, lastFrame;
+
+    /** One tick of the walk check; true once every animal has been photographed. */
+    private static boolean walk(Minecraft mc, net.minecraft.client.server.IntegratedServer server) {
+        if (server == null || walker >= WALKERS.length) return true;
+        String type = WALKERS[walker];
+        int px = (int) Math.floor(ClientQa.home.x), py = 200, pz = (int) Math.floor(ClientQa.home.z);
+        double startX = px - 9 + 0.5, endX = px + 10 + 0.5, laneZ = pz + 0.5;
+        walkT++;
+        if (walkT == 1) {
+            command(mc, "effect clear @a minecraft:night_vision");
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:air", px - 12, py, pz - 3, px + 12, py + 3, pz + 4));
+            command(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:smooth_stone", px - 12, py - 1, pz - 3, px + 12, py - 1, pz + 4));
+            command(mc, String.format(Locale.ROOT, "summon dorohedoro:%s %.2f %d %.2f {PersistenceRequired:1b,Silent:1b}", type, startX, py, laneZ));
+            // Side-on and low: the camera's eye is half a block over the platform, two blocks from the animal's lane.
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 8", px + 0.5, py - 1.15, pz + 2.5));
+            frames = 0;
+            lastFrame = 0;
+        } else if (walkT >= STEER && walkT < ARRIVE && walkT % 10 == 0) {
+            server.execute(() -> {
+                for (var m : animals(server.overworld(), type, px, py, pz)) m.getNavigation().moveTo(endX, py, laneZ, 1.0);
+            });
+        }
+        var near = animals(mc.level, type, px, py, pz);
+        var e = near.isEmpty() ? null : near.get(0);
+        if (walkT > STEER && walkT < ARRIVE && e != null && frames < 6 && walkT - lastFrame >= 2 && Math.abs(e.getX() - (px + 0.5)) < 1.4) {
+            String name = String.format(Locale.ROOT, "sewer-13-%s-walk-%d", type, frames + 1);
+            log(String.format(Locale.ROOT, "%s at x %.2f: ground speed %.3f blocks/tick, limb swing speed %.3f, phase %.2f, on ground %s",
+                    name, e.getX(), Math.hypot(e.getX() - e.xo, e.getZ() - e.zo), e.walkAnimation.speed(), e.walkAnimation.position(), e.onGround()));
+            shot(mc, name);
+            frames++;
+            lastFrame = walkT;
+        }
+        if (walkT == ARRIVE) {
+            if (frames == 0) log("FAIL " + type + "_walked_past_camera: it never crossed the camera's view" + (e == null ? " (not found)" : " (at x " + String.format(Locale.ROOT, "%.1f", e.getX()) + ")"));
+            server.execute(() -> {
+                for (var m : animals(server.overworld(), type, px, py, pz)) m.getNavigation().stop();
+            });
+            if (e != null) command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 8", e.getX(), py - 1.15, pz + 2.5));
+        } else if (walkT == REST) {
+            if (e != null) log(String.format(Locale.ROOT, "%s at rest: ground speed %.3f, limb swing speed %.3f", type,
+                    Math.hypot(e.getX() - e.xo, e.getZ() - e.zo), e.walkAnimation.speed()));
+            shot(mc, "sewer-14-" + type + "-standing");
+        } else if (walkT == REST + 5) {
+            command(mc, "kill @e[type=dorohedoro:" + type + "]");
+            walker++;
+            walkT = 0;
+        }
+        return false;
+    }
+
+    private static List<net.minecraft.world.entity.Mob> animals(net.minecraft.world.level.Level level, String type, int px, int py, int pz) {
+        if (level == null) return List.of();
+        var box = new net.minecraft.world.phys.AABB(px - 14, py - 2, pz - 5, px + 14, py + 4, pz + 6);
+        return level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, box,
+                m -> BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath().equals(type));
+    }
+
+    private static void go(Minecraft mc, View v) {
+        command(mc, v.dark() ? "effect clear @a minecraft:night_vision" : "effect give @a minecraft:night_vision infinite 0 true");
+        command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", v.x(), v.y(), v.z(), v.yaw(), v.pitch()));
+    }
+
+    private static int relief(CityPlan plan, int x, int z) {
+        return plan.settings.terrainRelief() ? CityTerrain40.offset(plan, x, z) : 0;
+    }
+
+    private static void find(ServerLevel level) {
+        if (!(level.getChunkSource().getGenerator() instanceof HoleChunkGenerator generator)) {
+            log("FAIL hole_generator: not a Hole world");
+            found = true;
+            return;
+        }
+        CityPlan plan = generator.plan(level);
+        int hx = (int) Math.floor(ClientQa.home.x), hz = (int) Math.floor(ClientQa.home.z);
+        int frequency = plan.settings.sewerCaveFrequency();
+        log("settings: sewer_cave_frequency " + frequency + ", sewer_cavern_version " + plan.settings.sewerCavernVersion()
+                + ", world_detail_version " + plan.settings.worldDetailVersion() + ", relief " + plan.settings.terrainRelief());
+        int i0 = plan.xIndex(hx), j0 = plan.zIndex(hz);
+        Line shaftX = null, shaftZ = null, caveX = null, caveZ = null;
+        double shaftD = Double.MAX_VALUE, caveD = Double.MAX_VALUE;
+        int caves = 0, crossings = 0;
+        for (int i = i0 - 8; i <= i0 + 8; i++) {
+            for (int j = j0 - 8; j <= j0 + 8; j++) {
+                Line xl = plan.xLine(i), zl = plan.zLine(j);
+                if (xl.kind() == Line.Kind.CANAL || zl.kind() == Line.Kind.CANAL) continue;
+                crossings++;
+                double d = Math.hypot(xl.center() - hx, zl.center() - hz);
+                if (plan.hasShaft(i, j) && d < shaftD) {
+                    shaftD = d;
+                    shaftX = xl;
+                    shaftZ = zl;
+                }
+                if (SewerCaveBranches.branchKind(plan.seed, i, j, frequency) == 0) {
+                    caves++;
+                    if (d < caveD) {
+                        caveD = d;
+                        caveX = xl;
+                        caveZ = zl;
+                    }
+                }
+            }
+        }
+        log(String.format(Locale.ROOT, "cave-leading branches at %d of %d non-canal crossings near spawn (%.1f%%)", caves, crossings, 100.0 * caves / Math.max(1, crossings)));
+        if (shaftX == null || caveX == null) {
+            log("FAIL sewer_sites_found: shaft " + shaftX + ", cave branch " + caveX);
+            found = true;
+            return;
+        }
+        int sx = shaftX.center(), sz = shaftZ.center();
+        int sr = relief(plan, sx, sz);
+        log("access shaft at crossing " + sx + "," + sz + " (relief " + sr + ")");
+        // The street over the shaft, looking down it; then inside the street sewer, walking toward the crossing.
+        VIEWS.add(new View("sewer-01-shaft-kiosk", sx + 0.5, STREET_Y + 1 + sr, sz + 9.5, 180, 12, FAR, false));
+        VIEWS.add(new View("sewer-01b-down-the-shaft", sx + 0.5, STREET_Y - 3 + sr, sz + 0.5, 180, 89, NEAR, false));
+        int ar = relief(plan, sx, sz + 14);
+        VIEWS.add(new View("sewer-02-street-sewer", sx + 0.5, SEWER_FLOOR + 1 + ar, sz + 14.5, 180, 5, NEAR, false));
+        VIEWS.add(new View("sewer-02b-street-sewer-unlit", sx + 0.5, SEWER_FLOOR + 1 + ar, sz + 14.5, 180, 5, 20, true));
+        VIEWS.add(new View("sewer-03-sewer-junction", sx + 0.5, SEWER_FLOOR + 1 + relief(plan, sx, sz + 5), sz + 5.5, 160, 10, 40, false));
+
+        int cx = caveX.center(), cz = caveZ.center();
+        int dir = SewerCaveBranches.branchDirection(plan.seed, caveX.index(), caveZ.index());
+        int bx = cx + 12;
+        branchX = bx;
+        branchZ = cz;
+        branchDir = dir;
+        mouthZ = cz + dir * 59;
+        float yaw = dir > 0 ? 0 : 180;
+        log("cave branch at crossing " + cx + "," + cz + " (index " + caveX.index() + "," + caveZ.index() + "), branch x " + bx + ", heading " + (dir > 0 ? "south" : "north") + ", cavern centre " + bx + "," + mouthZ);
+        // Along the branch: lined sewer, ruined masonry, mined rock, then the graded descent and the cavern.
+        int[] steps = {1, 10, 25, 38};
+        String[] names = {"sewer-04-branch-start", "sewer-05-branch-lined", "sewer-06-branch-ruined", "sewer-07-branch-rock"};
+        for (int k = 0; k < steps.length; k++) {
+            int step = steps[k], z = cz + dir * step;
+            int floor = -36 - Math.min(3, Math.max(0, (step - 15) / 8)) + relief(plan, bx, z);
+            VIEWS.add(new View(names[k], bx + 0.5, floor + 1, z + 0.5, yaw, 8, k == 0 ? FAR : NEAR, false));
+        }
+        // The cavern's shape depends on the world's sewer_cavern_version, so stand the camera on the floor that was
+        // actually generated rather than on a formula: the first walkable spot going down from the cavern roof.
+        // Start above the floor where the mined passage begins (step 31) and come down to the first standable floor;
+        // the cavern's pond counts as floor, so the scan never drops through it into a separate pocket below.
+        int roof = -38 + relief(plan, bx, cz + dir * 31) + 6;
+        int stepMouth = 50, zMouth = cz + dir * stepMouth;
+        int mouthFeet = feet(level, bx, zMouth, roof);
+        VIEWS.add(new View("sewer-08-cavern-mouth", bx + 0.5, mouthFeet, zMouth + 0.5, yaw, 15, NEAR, false));
+        int centreFeet = feet(level, bx + 4, mouthZ, roof);
+        log("cavern floor: feet y " + mouthFeet + " at the mouth, " + centreFeet + " at the centre");
+        VIEWS.add(new View("sewer-09-cavern-floor", bx + 4.5, centreFeet, mouthZ + 0.5, yaw + 30, 5, NEAR, false));
+        VIEWS.add(new View("sewer-09b-cavern-floor-unlit", bx + 4.5, centreFeet, mouthZ + 0.5, yaw + 30, 5, 20, true));
+        VIEWS.add(new View("sewer-10-cavern-overview", bx + 0.5, centreFeet + 7, mouthZ - dir * 10 + 0.5, yaw, 30, 40, false));
+        VIEWS.add(new View("sewer-11-cavern-back", bx + 4.5, centreFeet, mouthZ + 0.5, yaw + 180, 5, 40, false));
+        reeds(level, plan, hx, hz);
+        found = true;
+    }
+
+    /** The v61 reed beds: sugar cane on the wet banks of the river channel nearest spawn, photographed from the bank. */
+    private static void reeds(ServerLevel level, CityPlan plan, int hx, int hz) {
+        int i0 = plan.xIndex(hx), j0 = plan.zIndex(hz);
+        for (int d = 0; d <= 7; d++) {
+            Line[] lines = {plan.xLine(i0 + d), plan.xLine(i0 - d), plan.zLine(j0 + d), plan.zLine(j0 - d)};
+            for (int k = 0; k < lines.length; k++) {
+                Line line = lines[k];
+                if (line.kind() != Line.Kind.CANAL) continue;
+                // An x line has a fixed x and runs along z.
+                boolean alongZ = k < 2;
+                for (int a = -48; a <= 48; a++) {
+                    for (int across = -line.halfWidth(); across <= line.halfWidth(); across++) {
+                        int x = alongZ ? line.center() + across : hx + a, z = alongZ ? hz + a : line.center() + across;
+                        level.getChunk(x >> 4, z >> 4);
+                        for (int y = 58; y <= 80; y++) {
+                            if (!level.getBlockState(new BlockPos(x, y, z)).is(Blocks.SUGAR_CANE)) continue;
+                            log("reed bed: sugar cane at " + x + "," + y + "," + z + " on " + id(level.getBlockState(new BlockPos(x, y - 1, z)).getBlock())
+                                    + ", canal " + (alongZ ? "x=" : "z=") + line.center());
+                            // Stand back along the canal, a little above the bank, looking at the cane.
+                            double cx = alongZ ? x + 0.5 : x - 6.5, cz = alongZ ? z - 6.5 : z + 0.5;
+                            float yaw = alongZ ? 0 : -90;
+                            VIEWS.add(new View("sewer-12-reed-bed", cx, y + 1.5, cz, yaw, 20, FAR, false));
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        log("FAIL reed_bed_found: no sugar cane on the canal banks within 7 arterials of spawn");
+    }
+
+    /** Feet height of the first spot, going down from {@code top}, with solid ground and two blocks of air above it. */
+    private static int feet(ServerLevel level, int x, int z, int top) {
+        level.getChunk(x >> 4, z >> 4);
+        for (int y = top; y > level.getMinBuildHeight() + 2; y--) {
+            BlockPos p = new BlockPos(x, y, z);
+            if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()
+                    && (level.getBlockState(p.below()).isSolid()
+                        || level.getFluidState(p.below()).is(net.minecraft.tags.FluidTags.WATER))) return y;
+        }
+        return top;
+    }
+
+    private static volatile Map<String, Integer> ores;
+
+    /** Vanilla ores below Y=24 in the 11x11 chunks around the cavern: the hybrid must leave ordinary mining intact. */
+    private static void ores(ServerLevel level) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        String[] names = {"coal", "iron", "copper", "gold", "redstone", "lapis", "diamond", "emerald"};
+        Block[][] blocks = {{Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE}, {Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE},
+                {Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE}, {Blocks.GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE},
+                {Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE}, {Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE},
+                {Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE}, {Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE}};
+        for (String n : names) counts.put(n, 0);
+        int air = 0, brick = 0, columns = 0;
+        int ccx = branchX >> 4, ccz = mouthZ >> 4;
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                LevelChunk chunk = level.getChunk(ccx + dx, ccz + dz);
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        columns++;
+                        for (int y = level.getMinBuildHeight() + 1; y < 24; y++) {
+                            var state = chunk.getBlockState(new BlockPos(x, y, z));
+                            if (state.isAir()) air++;
+                            else if (state.is(ModBlocks.SEWER_BRICKWORK.get())) brick++;
+                            for (int k = 0; k < names.length; k++) {
+                                if (state.is(blocks[k][0]) || state.is(blocks[k][1])) counts.merge(names[k], 1, Integer::sum);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        log("ores below Y=24 in 11x11 chunks round the cavern: " + counts + "; open air blocks " + air + ", sewer brick " + brick + ", columns " + columns);
+        boolean all = true;
+        for (int k = 0; k < 7; k++) all &= counts.get(names[k]) > 0;
+        log((all ? "PASS" : "FAIL") + " vanilla_ores_below_24: coal, iron, copper, gold, redstone, lapis and diamond all present (emerald is biome-bound and reported only)");
+        log((air > columns * 4 ? "PASS" : "FAIL") + " natural_caves_below_24: " + air + " open blocks under Y=24 (" + String.format(Locale.ROOT, "%.1f", air / (double) columns) + " per column)");
+        ores = counts;
+    }
+
+    private static String id(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).toString();
+    }
+}
