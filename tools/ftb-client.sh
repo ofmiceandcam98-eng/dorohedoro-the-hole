@@ -35,5 +35,6 @@ grep -a "CLIENTQA" "$dir/client.log" | sed 's/.*CLIENTQA /  /'
 echo "errors: $(grep -ac '/ERROR\]' "$dir/client.log")  exceptions: $(grep -acE 'Exception|Caused by' "$dir/client.log")"
 # FTB writes team progress when the world is saved on exit, so quest completion is checked here, after the game closes.
 # Expected: origin, scrap, salt and sulfur, the whole door chapter up to the Sorcerers' World (the last two earned before
-# their prerequisites, so they must complete once those are done). Not: Hydra Forest (never visited), safe return from Hell.
-node tools/ftbquests/check-progress.mjs "$dir/saves/clientqa-8675309" "1:1,1:2,1:4,3:20,3:21,3:22,3:23,3:24,3:25,3:26" "3:27,4:36"
+# their prerequisites, so they must complete once those are done), Scrap Wood, Ash-Snow and a numbered Militia Record. Not:
+# Hydra Forest (never visited), safe return from Hell, the Rusted Pipe and the Militia Spear (never held).
+node tools/ftbquests/check-progress.mjs "$dir/saves/clientqa-8675309" "1:1,1:2,1:4,3:20,3:21,3:22,3:23,3:24,3:25,3:26,5:40,5:46,6:50" "3:27,4:36,5:41,6:51"

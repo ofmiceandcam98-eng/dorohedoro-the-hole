@@ -92,7 +92,8 @@ final class FtbClientQa {
         else if (t == INSTALL + 20) {
             Path book = mc.gameDirectory.toPath().resolve("config/ftbquests/quests");
             for (String file : List.of("chapter_groups.snbt", "chapters/dorohedoro_welcome.snbt", "chapters/dorohedoro_streets.snbt",
-                    "chapters/dorohedoro_doors.snbt", "chapters/dorohedoro_hell.snbt", "lang/en_us.snbt", "data.snbt")) {
+                    "chapters/dorohedoro_doors.snbt", "chapters/dorohedoro_hell.snbt", "chapters/dorohedoro_hard_living.snbt",
+                    "chapters/dorohedoro_militia.snbt", "lang/en_us.snbt", "data.snbt")) {
                 check("quest_file_" + file, Files.isRegularFile(book.resolve(file)), book.resolve(file).toString());
             }
         } else if (t == BOOK) command(mc, "execute as @a run ftbquests open_book");
@@ -105,7 +106,9 @@ final class FtbClientQa {
         // 2. Quests from ordinary play.
         else if (t == ITEMS) {
             closeScreen(mc);
-            for (String give : List.of("scrap_metal 8", "raw_sulfur 4", "rock_salt 4", "smoke_soaked_filter 1", "smoke_residue 3")) {
+            for (String give : List.of("scrap_metal 8", "raw_sulfur 4", "rock_salt 4", "smoke_soaked_filter 1", "smoke_residue 3",
+                    // Hard Living and the Old Militia; the record carries its number, as the real ones do.
+                    "scrap_wood 8", "ash_snowball 4", "militia_record[minecraft:custom_data={militia_record:1}] 1")) {
                 command(mc, "give @a dorohedoro:" + give);
             }
         } else if (t == ITEMS + 120) command(mc, "execute as @a run ftbquests open_book");
