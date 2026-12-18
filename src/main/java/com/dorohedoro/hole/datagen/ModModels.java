@@ -62,6 +62,12 @@ final class ModModels {
             simpleBlockWithItem(ModBlocks.ASH_SOIL.get(), cubeAll(ModBlocks.ASH_SOIL.get()));
             simpleBlockWithItem(ModBlocks.SEWER_BRICKWORK.get(), cubeAll(ModBlocks.SEWER_BRICKWORK.get()));
             ores();
+            // The smoke detector: a lamp under a copper grate, dark until it senses smoke (hand-written models).
+            var detectorOff = models().getExistingFile(modLoc("block/smoke_detector"));
+            var detectorOn = models().getExistingFile(modLoc("block/smoke_detector_on"));
+            getVariantBuilder(ModBlocks.SMOKE_DETECTOR.get()).forAllStates(state -> net.neoforged.neoforge.client.model.generators.ConfiguredModel.builder()
+                    .modelFile(state.getValue(com.dorohedoro.hole.machine.SmokeDetectorBlock.POWER) > 0 ? detectorOn : detectorOff).build());
+            simpleBlockItem(ModBlocks.SMOKE_DETECTOR.get(), detectorOff);
             simpleBlockWithItem(ModBlocks.LIMESTONE.get(), cubeAll(ModBlocks.LIMESTONE.get()));
             simpleBlockWithItem(ModBlocks.CHITIN_PLATING.get(), cubeAll(ModBlocks.CHITIN_PLATING.get()));
             simpleBlockWithItem(ModBlocks.GALVANIZED_PLATING.get(), cubeAll(ModBlocks.GALVANIZED_PLATING.get()));

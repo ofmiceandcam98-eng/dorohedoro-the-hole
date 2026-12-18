@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "power=0": {
+      "model": "dorohedoro:block/smoke_detector"
+    },
+    "power=1": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=10": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=11": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=12": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=13": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=14": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=15": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=2": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=3": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=4": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=5": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=6": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=7": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=8": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    },
+    "power=9": {
+      "model": "dorohedoro:block/smoke_detector_on"
+    }
+  }
+}

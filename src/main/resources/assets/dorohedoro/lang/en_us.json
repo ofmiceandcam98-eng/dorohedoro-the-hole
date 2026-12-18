@@ -121,6 +121,8 @@
   "block.dorohedoro.zinc_ore": "Zinc Ore",
   "block.dorohedoro.oil_shale_ore": "Oil Shale",
   "block.dorohedoro.galvanized_plating": "Galvanized Plating",
+  "block.dorohedoro.smoke_detector": "Smoke Detector",
+  "block.dorohedoro.smoke_detector.tip": "Gives a redstone signal near anyone carrying smoke",
   "block.dorohedoro.cavern_lamp": "Cavern Lamp",
   "item.dorohedoro.sludge_gland": "Sludge Gland",
   "item.dorohedoro.coagulated_tar": "Coagulated Tar",

@@ -55,6 +55,7 @@ final class ModLoot {
         @Override
         protected void generate() {
             dropSelf(ModBlocks.RUSTED_PLATING.get());
+            dropSelf(ModBlocks.SMOKE_DETECTOR.get());
             dropSelf(ModBlocks.HELL_ROCK.get());
             dropSelf(ModBlocks.ASH_SOIL.get());
             dropSelf(ModBlocks.SEWER_BRICKWORK.get());

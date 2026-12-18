@@ -2,6 +2,7 @@ package com.dorohedoro.hole.qa;
 
 import com.dorohedoro.hole.Dorohedoro;
 import com.dorohedoro.hole.item.FryingPanItem;
+import com.dorohedoro.hole.machine.SmokeDetectorBlock;
 import com.dorohedoro.hole.registry.ModItems;
 import com.dorohedoro.hole.registry.TieredItems;
 import com.google.gson.JsonObject;
@@ -72,6 +73,7 @@ final class ItemsQa {
             frying(server, check);
             wrenching(server, check);
             twinKnives(server, check);
+            detector(server, check);
         } catch (Exception e) {
             Dorohedoro.LOGGER.error("Items QA failed", e);
             check.check("items_qa_ran", false, e.toString());
@@ -341,6 +343,57 @@ final class ItemsQa {
                     "a hit of 4 gains " + bare + " with the off hand empty, " + shielded + " with a shield, a lone knife " + lone);
         } finally {
             player.getInventory().clearContent();
+        }
+    }
+
+    /**
+     * The smoke detector: a human carries no smoke, a sorcerer with smoke does and a spent one does not; with nobody
+     * near it gives 0, an En goon five blocks off gives 10 and lights a lamp beside it, one sixteen blocks off gives 0.
+     */
+    private static void detector(MinecraftServer server, SorcererTownQa.Check check) {
+        ServerLevel level = server.overworld();
+        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos at = new BlockPos(spawn.getX() - 6, 300, spawn.getZ() - 8), lamp = at.west();
+        BlockState beforeAt = level.getBlockState(at), beforeLamp = level.getBlockState(lamp);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var profile = player.getData(com.dorohedoro.hole.character.CharacterAttachments.PROFILE);
+        var smoke = player.getData(com.dorohedoro.hole.magic.SmokeAttachments.STATE);
+        com.dorohedoro.hole.entity.EnGoonEntity goon = null;
+        try {
+            player.setData(com.dorohedoro.hole.character.CharacterAttachments.PROFILE, com.dorohedoro.hole.character.CharacterProfile.UNSELECTED);
+            boolean human = !SmokeDetectorBlock.carriesSmoke(player);
+            player.setData(com.dorohedoro.hole.character.CharacterAttachments.PROFILE,
+                    new com.dorohedoro.hole.character.CharacterProfile("sorcerer", "mushroom", "", "quiz", true, 1));
+            player.setData(com.dorohedoro.hole.magic.SmokeAttachments.STATE, com.dorohedoro.hole.magic.SmokeState.EMPTY.withSmoke(50));
+            boolean sorcerer = SmokeDetectorBlock.carriesSmoke(player);
+            player.setData(com.dorohedoro.hole.magic.SmokeAttachments.STATE, com.dorohedoro.hole.magic.SmokeState.EMPTY.withSmoke(0));
+            boolean spent = !SmokeDetectorBlock.carriesSmoke(player);
+            check.check("detector_knows_who_carries_smoke", human && sorcerer && spent,
+                    "a human " + !human + ", a sorcerer with 50 smoke " + sorcerer + ", a spent sorcerer " + !spent + " (expected false, true, false)");
+
+            level.setBlock(at, com.dorohedoro.hole.registry.ModBlocks.SMOKE_DETECTOR.get().defaultBlockState(), 3);
+            level.setBlock(lamp, Blocks.REDSTONE_LAMP.defaultBlockState(), 3);
+            int none = SmokeDetectorBlock.update(level, at, level.getBlockState(at));
+            goon = com.dorohedoro.hole.registry.ModEntities.EN_GOON.get().create(level);
+            goon.setNoAi(true);
+            goon.moveTo(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 5.5, 0F, 0F);
+            level.addFreshEntity(goon);
+            int near = SmokeDetectorBlock.update(level, at, level.getBlockState(at));
+            boolean lit = level.getBlockState(lamp).getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT);
+            int signal = level.getSignal(lamp.east(), Direction.WEST);
+            goon.moveTo(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 16.5, 0F, 0F);
+            int far = SmokeDetectorBlock.update(level, at, level.getBlockState(at));
+            check.check("detector_signal_by_distance", none == 0 && near == 10 && signal == 10 && lit && far == 0,
+                    "nobody " + none + ", an En goon 5 blocks off " + near + " (signal " + signal + ", lamp lit " + lit + "), 16 off " + far
+                            + " (expected 0, 10, 0)");
+            boolean curve = SmokeDetectorBlock.power(0) == 15 && SmokeDetectorBlock.power(14.9) == 1 && SmokeDetectorBlock.power(15) == 0;
+            check.check("detector_range", curve, "15 beside it, 1 at 14.9 blocks, 0 at 15");
+        } finally {
+            if (goon != null) goon.discard();
+            player.setData(com.dorohedoro.hole.character.CharacterAttachments.PROFILE, profile);
+            player.setData(com.dorohedoro.hole.magic.SmokeAttachments.STATE, smoke);
+            level.setBlock(lamp, beforeLamp, 3);
+            level.setBlock(at, beforeAt, 3);
         }
     }
 

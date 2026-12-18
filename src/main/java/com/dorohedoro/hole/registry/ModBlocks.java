@@ -186,6 +186,12 @@ public final class ModBlocks {
             ignored -> new com.dorohedoro.hole.world.HungCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
                     .strength(0.5F).sound(SoundType.WOOL).noCollission().noOcclusion()));
 
+    /** The smoke detector: a redstone signal near anyone carrying smoke ({@link com.dorohedoro.hole.machine.SmokeDetectorBlock}). */
+    public static final DeferredBlock<com.dorohedoro.hole.machine.SmokeDetectorBlock> SMOKE_DETECTOR = register("smoke_detector",
+            () -> new com.dorohedoro.hole.machine.SmokeDetectorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE)
+                    .strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion()
+                    .lightLevel(state -> state.getValue(com.dorohedoro.hole.machine.SmokeDetectorBlock.POWER) > 0 ? 7 : 0)));
+
     private ModBlocks() {}
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {

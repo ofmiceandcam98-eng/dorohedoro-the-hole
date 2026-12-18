@@ -421,14 +421,15 @@ final class RecipesClientQa {
 
     // ---- -Pqa_mode=kit: the crafting seed's held items in the real client. ----
     private static final int WALK = 60, WALK_STEP = 100;
-    private static final int WRENCH = WALK + 5 * WALK_STEP, TWINS = WRENCH + 80;
+    private static final int WRENCH = WALK + 5 * WALK_STEP, TWINS = WRENCH + 80, DETECTOR = TWINS + 100;
     private static float twinBefore;
 
     /**
      * A militia member walks past the camera in profile with each tier of spear in turn (the walk rule: legs swing
      * opposite each other and the arms, nothing slides or clips), shot mid-stride; then the pipe wrench turns a
      * dispenser in the real client without opening it, and back again sneaking; then the twin knives hit an iron
-     * golem with the off hand empty (a hit of 4 lands 5.6) and with a shield in it (4), and their tooltip says so.
+     * golem with the off hand empty (a hit of 4 lands 5.6) and with a shield in it (4), and their tooltip says so; then the
+ * smoke detector lights a lamp while an En goon stands six blocks off, and goes quiet once it is gone.
      */
     static void kit(Minecraft mc, int t) {
         MinecraftServer server = mc.getSingleplayerServer();
@@ -486,7 +487,8 @@ final class RecipesClientQa {
             command(mc, "clear @a");
             command(mc, "give @a dorohedoro:pipe_wrench");
             command(mc, String.format(java.util.Locale.ROOT, "setblock %d %d %d minecraft:dispenser[facing=north]", bx, by + 1, bz - 1));
-            command(mc, String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 180 50", bx + 0.5, by + 1, bz + 0.7));
+            // From the south-east corner, so the dispenser's mouth shows on the east face once it is turned there.
+            command(mc, String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 135 33", bx + 1.7, by + 1, bz + 0.7));
         } else if (t == WRENCH + 15) {
             mc.player.getInventory().selected = 0;
             mc.gui.getChat().clearMessages(false);
@@ -547,10 +549,44 @@ final class RecipesClientQa {
             command(mc, "item replace entity @a weapon.offhand with minecraft:shield");
         } else if (t == TWINS + 90) {
             if (server != null) server.execute(() -> twinCheck(server, "twin_knives_one_knife_with_shield", 4F));
-        } else if (t == TWINS + 100) {
+        } else if (t == DETECTOR) {
+            // The smoke detector beside a redstone lamp; an En goon (a sorcerer) brought within six blocks, then taken away.
+            command(mc, "clear @a");
+            command(mc, "kill @e[type=minecraft:iron_golem,tag=qa_target]");
+            command(mc, String.format(java.util.Locale.ROOT, "setblock %d %d %d dorohedoro:smoke_detector", bx, by + 1, bz - 2));
+            command(mc, String.format(java.util.Locale.ROOT, "setblock %d %d %d minecraft:redstone_lamp", bx + 1, by + 1, bz - 2));
+            command(mc, String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 200 35", bx - 0.5, by + 1, bz + 1.0));
+        } else if (t == DETECTOR + 30) {
+            mc.gui.getChat().clearMessages(false);
+            shot(mc, "kit-detector-01-quiet");
+            detectorLog(mc, "detector_quiet_alone", false);
+            command(mc, String.format(java.util.Locale.ROOT,
+                    "summon dorohedoro:en_goon %d.5 %d %d.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[0f,0f]}", bx, by + 1, bz - 8));
+        } else if (t == DETECTOR + 75) {
+            shot(mc, "kit-detector-02-sensing");
+            detectorLog(mc, "detector_senses_en_goon", true);
+            command(mc, "kill @e[type=dorohedoro:en_goon]");
+        } else if (t == DETECTOR + 120) {
+            shot(mc, "kit-detector-03-quiet-again");
+            detectorLog(mc, "detector_quiet_again", false);
+            var lines = new ItemStack(com.dorohedoro.hole.registry.ModBlocks.SMOKE_DETECTOR.get()).getTooltipLines(
+                    net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player, net.minecraft.world.item.TooltipFlag.Default.NORMAL);
+            boolean tip = lines.stream().anyMatch(l -> l.getString().equals("Gives a redstone signal near anyone carrying smoke"));
+            log((tip ? "PASS" : "FAIL") + " detector_tooltip: " + lines.stream().map(Component::getString).toList());
+        } else if (t == DETECTOR + 130) {
             log("kit check complete, quitting");
             mc.stop();
         }
+    }
+
+    /** The detector's state and the lamp beside it, as this client sees them: sensing means a signal and a lit lamp. */
+    private static void detectorLog(Minecraft mc, String check, boolean sensing) {
+        var detector = mc.level.getBlockState(new net.minecraft.core.BlockPos(bx, by + 1, bz - 2));
+        var lamp = mc.level.getBlockState(new net.minecraft.core.BlockPos(bx + 1, by + 1, bz - 2));
+        int power = detector.hasProperty(com.dorohedoro.hole.machine.SmokeDetectorBlock.POWER) ? detector.getValue(com.dorohedoro.hole.machine.SmokeDetectorBlock.POWER) : -1;
+        boolean lit = lamp.hasProperty(net.minecraft.world.level.block.RedstoneLampBlock.LIT) && lamp.getValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT);
+        boolean ok = sensing ? power > 0 && lit : power == 0;
+        log((ok ? "PASS" : "FAIL") + " " + check + ": signal " + power + ", lamp lit " + lit);
     }
 
     private static net.minecraft.world.phys.AABB walkBox() {

@@ -162,6 +162,12 @@ final class ModRecipes extends RecipeProvider {
         // The militia spear: the iron one stays the militia's own (they carry it and sell it), so it is never crafted;
         // the other tiers are, a sword's two of material along a stick, and netherite by smithing.
         tiered(output, ModItems.MILITIA_SPEARS, RecipeCategory.COMBAT, new String[]{"  I", " I ", "S  "}, false, b -> {});
+        // The smoke detector: glass over a redstone lamp in a copper box (the seed's copper, redstone and glass), as
+        // vanilla's daylight detector is glass over quartz in wood.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SMOKE_DETECTOR.get())
+                .pattern("GGG").pattern("CRC").pattern("CCC")
+                .define('G', Items.GLASS).define('C', Items.COPPER_INGOT).define('R', Items.REDSTONE)
+                .unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT)).save(output);
         // Gear against the Hole: a respirator of leather, glass eyepieces and a charcoal filter; a rain cloak of wool
         // waxed with honeycomb, leather at the shoulders; bandages of wool and string.
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get())

@@ -1,0 +1,6 @@
+{
+  "parent": "dorohedoro:block/smoke_detector",
+  "textures": {
+    "lamp": "minecraft:block/redstone_lamp_on"
+  }
+}
