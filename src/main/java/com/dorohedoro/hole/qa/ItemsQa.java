@@ -69,6 +69,7 @@ final class ItemsQa {
             chopping(check);
             spears(check);
             frying(server, check);
+            wrenching(server, check);
         } catch (Exception e) {
             Dorohedoro.LOGGER.error("Items QA failed", e);
             check.check("items_qa_ran", false, e.toString());
@@ -227,6 +228,96 @@ final class ItemsQa {
             level.setBlock(heat, before[1], 3);
             level.setBlock(floor, before[0], 3);
         }
+    }
+
+    /**
+     * The pipe wrench's machinery use, by a fake player in survival: a piston turns from north to the next facing and,
+     * sneaking, back again; a hopper is turned all the way round and never faces up; a repeater and a chain turn; an
+     * extended piston and plain stone refuse; each turn wears the wrench one point, a refusal none.
+     */
+    private static void wrenching(MinecraftServer server, SorcererTownQa.Check check) {
+        ServerLevel level = server.overworld();
+        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos at = new BlockPos(spawn.getX() + 3, 300, spawn.getZ());
+        BlockState before = level.getBlockState(at), beforeFloor = level.getBlockState(at.below());
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        try {
+            // A floor, so a repeater has something to stand on.
+            level.setBlock(at.below(), Blocks.STONE.defaultBlockState(), 3);
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            player.getInventory().clearContent();
+            player.setShiftKeyDown(false);
+            ItemStack wrench = new ItemStack(ModItems.PIPE_WRENCH.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+            var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+
+            level.setBlock(at, Blocks.PISTON.defaultBlockState().setValue(facing, Direction.NORTH), 3);
+            var forward = wrench(player, wrench, at);
+            Direction once = level.getBlockState(at).getValue(facing);
+            player.setShiftKeyDown(true);
+            var backward = wrench(player, wrench, at);
+            player.setShiftKeyDown(false);
+            Direction twice = level.getBlockState(at).getValue(facing);
+            check.check("wrench_turns_piston", forward.consumesAction() && once == Direction.EAST && backward.consumesAction()
+                            && twice == Direction.NORTH && wrench.getDamageValue() == 2,
+                    "north, turned to " + once + " (expected east, clockwise), turned back sneaking to " + twice + "; wear " + wrench.getDamageValue() + " (expected 2)");
+
+            level.setBlock(at, Blocks.PISTON.defaultBlockState().setValue(facing, Direction.NORTH)
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.EXTENDED, true), 3);
+            var refused = wrench(player, wrench, at);
+            boolean still = level.getBlockState(at).getValue(facing) == Direction.NORTH;
+            check.check("wrench_leaves_extended_piston", !refused.consumesAction() && still && wrench.getDamageValue() == 2,
+                    "result " + refused + ", still north " + still + ", wear " + wrench.getDamageValue());
+
+            var hopperFacing = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING_HOPPER;
+            level.setBlock(at, Blocks.HOPPER.defaultBlockState(), 3);
+            List<Direction> seen = new ArrayList<>();
+            for (int n = 0; n < 5; n++) {
+                wrench(player, wrench, at);
+                seen.add(level.getBlockState(at).getValue(hopperFacing));
+            }
+            check.check("wrench_turns_hopper_never_up", !seen.contains(Direction.UP) && new java.util.HashSet<>(seen).size() == 5,
+                    "facings in turn: " + seen);
+
+            var horizontal = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+            level.setBlock(at, Blocks.REPEATER.defaultBlockState().setValue(horizontal, Direction.NORTH), 3);
+            wrench(player, wrench, at);
+            BlockState repeater = level.getBlockState(at);
+            check.check("wrench_turns_repeater", repeater.is(Blocks.REPEATER) && repeater.getValue(horizontal) == Direction.EAST,
+                    "north, turned to " + repeater.getValue(horizontal) + " (expected east) (" + repeater.getBlock() + ")");
+
+            var axis = net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS;
+            level.setBlock(at, Blocks.CHAIN.defaultBlockState().setValue(axis, Direction.Axis.Y), 3);
+            wrench(player, wrench, at);
+            check.check("wrench_turns_chain", level.getBlockState(at).getValue(axis) != Direction.Axis.Y,
+                    "upright, turned to " + level.getBlockState(at).getValue(axis));
+
+            // In adventure mode the player may not build, so the wrench leaves the machine be.
+            player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+            level.setBlock(at, Blocks.PISTON.defaultBlockState().setValue(facing, Direction.NORTH), 3);
+            int worn = wrench.getDamageValue();
+            var adventure = wrench(player, wrench, at);
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            check.check("wrench_respects_adventure", adventure == net.minecraft.world.InteractionResult.PASS
+                            && level.getBlockState(at).getValue(facing) == Direction.NORTH && wrench.getDamageValue() == worn,
+                    "result " + adventure + ", facing " + level.getBlockState(at).getValue(facing) + ", wear unchanged " + (wrench.getDamageValue() == worn));
+
+            level.setBlock(at, Blocks.STONE.defaultBlockState(), 3);
+            int wear = wrench.getDamageValue();
+            var stone = wrench(player, wrench, at);
+            check.check("wrench_ignores_stone", stone == net.minecraft.world.InteractionResult.PASS && wrench.getDamageValue() == wear,
+                    "result " + stone + " (the block's own use goes ahead), wear unchanged " + (wrench.getDamageValue() == wear));
+        } finally {
+            player.setShiftKeyDown(false);
+            player.getInventory().clearContent();
+            level.setBlock(at, before, 3);
+            level.setBlock(at.below(), beforeFloor, 3);
+        }
+    }
+
+    private static net.minecraft.world.InteractionResult wrench(net.minecraft.server.level.ServerPlayer player, ItemStack wrench, BlockPos at) {
+        var hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false);
+        return wrench.getItem().onItemUseFirst(wrench, new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
     }
 
     private static boolean use(net.minecraft.server.level.ServerPlayer player, ItemStack pan, BlockPos heat) {

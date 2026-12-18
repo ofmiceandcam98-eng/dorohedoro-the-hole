@@ -60,12 +60,13 @@ public final class ModItems {
      *  first IDs, so older worlds keep them. Each tier hits one harder than the last, as vanilla's swords do. */
     public static final TieredItems.Family<SwordItem> COMBAT_KNIVES = TieredItems.register(ITEMS, "combat_knife", TieredItems.Grade.IRON,
             (tier, props) -> new SwordItem(tier, props.attributes(SwordItem.createAttributes(tier, 1, -1.6F))));
-    public static final TieredItems.Family<SwordItem> PIPE_WRENCHES = TieredItems.register(ITEMS, "pipe_wrench", TieredItems.Grade.IRON,
-            (tier, props) -> new SwordItem(tier, props.attributes(SwordItem.createAttributes(tier, 3, -3.0F))));
+    /** The pipe wrench also turns machines to face another way ({@link com.dorohedoro.hole.item.PipeWrenchItem}). */
+    public static final TieredItems.Family<com.dorohedoro.hole.item.PipeWrenchItem> PIPE_WRENCHES = TieredItems.register(ITEMS, "pipe_wrench", TieredItems.Grade.IRON,
+            (tier, props) -> new com.dorohedoro.hole.item.PipeWrenchItem(tier, props.attributes(SwordItem.createAttributes(tier, 3, -3.0F))));
     public static final TieredItems.Family<AxeItem> INDUSTRIAL_HATCHETS = TieredItems.register(ITEMS, "industrial_hatchet", TieredItems.Grade.IRON,
             (tier, props) -> new AxeItem(tier, props.attributes(AxeItem.createAttributes(tier, 4.0F, -2.8F))));
     public static final DeferredItem<SwordItem> COMBAT_KNIFE = COMBAT_KNIVES.get(TieredItems.Grade.IRON);
-    public static final DeferredItem<SwordItem> PIPE_WRENCH = PIPE_WRENCHES.get(TieredItems.Grade.IRON);
+    public static final DeferredItem<com.dorohedoro.hole.item.PipeWrenchItem> PIPE_WRENCH = PIPE_WRENCHES.get(TieredItems.Grade.IRON);
     public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = INDUSTRIAL_HATCHETS.get(TieredItems.Grade.IRON);
     /** The frying pan in vanilla's five tiers: fries four of a food over heat in two seconds; the iron one (the bare
      *  ID) hits for 5 at 1.1 a second, one more or less a tier as vanilla's swords climb. */

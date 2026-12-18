@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:observer",
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:hopper",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "minecraft:barrel",
+    "minecraft:lightning_rod",
+    "minecraft:end_rod",
+    "minecraft:chain"
+  ]
+}

@@ -95,6 +95,15 @@ public final class ModDataGen {
             tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(ModBlocks.SLUDGE_ICE.get());
             // Walking through Ash-Snow layers sounds like walking through snow.
             tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.ASH_SNOW.get());
+            // What the pipe wrench can turn: machines with a facing (or an axis) and no second half to tear apart.
+            tag(com.dorohedoro.hole.item.PipeWrenchItem.WRENCHABLE).add(net.minecraft.world.level.block.Blocks.PISTON,
+                    net.minecraft.world.level.block.Blocks.STICKY_PISTON, net.minecraft.world.level.block.Blocks.OBSERVER,
+                    net.minecraft.world.level.block.Blocks.DISPENSER, net.minecraft.world.level.block.Blocks.DROPPER,
+                    net.minecraft.world.level.block.Blocks.HOPPER, net.minecraft.world.level.block.Blocks.REPEATER,
+                    net.minecraft.world.level.block.Blocks.COMPARATOR, net.minecraft.world.level.block.Blocks.FURNACE,
+                    net.minecraft.world.level.block.Blocks.SMOKER, net.minecraft.world.level.block.Blocks.BLAST_FURNACE,
+                    net.minecraft.world.level.block.Blocks.BARREL, net.minecraft.world.level.block.Blocks.LIGHTNING_ROD,
+                    net.minecraft.world.level.block.Blocks.END_ROD, net.minecraft.world.level.block.Blocks.CHAIN);
 
             // Convention ore tags. FTB Ultimine treats everything under c:ores/* as one vein by default, so a vein that
             // crosses from stone into deepslate is mined in one go, and other mods (JEI, EMI, ore finders) see these

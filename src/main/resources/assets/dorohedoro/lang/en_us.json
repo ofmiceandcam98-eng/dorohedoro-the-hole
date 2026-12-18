@@ -72,6 +72,7 @@
   "item.dorohedoro.rusted_pipe": "Rusted Pipe",
   "item.dorohedoro.combat_knife": "Combat Knife",
   "item.dorohedoro.pipe_wrench": "Pipe Wrench",
+  "item.dorohedoro.pipe_wrench.stuck": "It won't turn while the piston is pushed out",
   "item.dorohedoro.industrial_hatchet": "Industrial Hatchet",
   "item.dorohedoro.wooden_combat_knife": "Wooden Combat Knife",
   "item.dorohedoro.stone_combat_knife": "Stone Combat Knife",
