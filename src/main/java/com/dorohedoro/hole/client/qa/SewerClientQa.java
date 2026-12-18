@@ -146,6 +146,9 @@ final class SewerClientQa {
             shot(mc, "sewer-14-" + type + "-standing");
         } else if (walkT == REST + 5) {
             command(mc, "kill @e[type=dorohedoro:" + type + "]");
+            // The kill drops the animal's loot on the platform: the next walker's shots showed the roach's Reinforced
+            // Chitin floating beside the rat's head.
+            command(mc, "kill @e[type=minecraft:item]");
             walker++;
             walkT = 0;
         }
@@ -397,7 +400,12 @@ final class SewerClientQa {
                             // Stand back along the canal, a little above the bank, looking at the cane.
                             double cx = alongZ ? x + 0.5 : x - 6.5, cz = alongZ ? z - 6.5 : z + 0.5;
                             float yaw = alongZ ? 0 : -90;
-                            VIEWS.add(new View("sewer-12-reed-bed", cx, y + 1.5, cz, yaw, 20, FAR, false));
+                            // The bank steps up in places; a camera placed inside it photographs the bank from within.
+                            BlockPos feet = BlockPos.containing(cx, y + 1.5, cz);
+                            int lift = 0;
+                            while (lift < 6 && !(open(level, feet.above(lift)) && open(level, feet.above(lift + 1)))) lift++;
+                            if (lift > 0) log("reed bed camera raised " + lift + " block(s) out of the bank");
+                            VIEWS.add(new View("sewer-12-reed-bed", cx, y + 1.5 + lift, cz, yaw, 20, FAR, false));
                             return;
                         }
                     }
@@ -460,5 +468,11 @@ final class SewerClientQa {
 
     private static String id(Block block) {
         return BuiltInRegistries.BLOCK.getKey(block).toString();
+    }
+
+    /** A block a camera can stand in: nothing to collide with and no fluid in front of the lens. */
+    private static boolean open(ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty();
     }
 }

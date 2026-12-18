@@ -35,9 +35,15 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    artifact (districts are 128-block cells) and now counts the lots within 384 blocks of the test map.
    `resource_sugar_cane` found a real gap: river channels (sewer_cavern_version 5) had dropped the reed beds, the only
    wild sugar cane. world_detail_version 61 grows them again, and the check now counts the cane at the nearest canal.
-   Both pass on seeds 42, 12345 and 8675309. Still failing, not investigated: `no_ore_in_city` and
-   `no_replaceable_rock_in_city` on all three seeds, and the server QA hangs in `SorcererTownQa.survey` (a Sorcerers'
-   World structure lookup that waits forever on chunk storage), so no report file is written.
+   Both pass on seeds 42, 12345 and 8675309.
+   2026-12-18: the server QA no longer hangs. `SorcererTownQa`'s village check passed a radius in chunks to
+   `findNearestMapStructure`, which counts placement-grid rings, so it probed region files ~3,500 chunks out; the report
+   is written again (seed 8675309: 2m20s). `no_ore_in_city` and `no_replaceable_rock_in_city` are a real generation
+   problem: the concrete palette (`HoleKit.concrete()`) weathers walls with raw andesite and tuff, which the vanilla ore
+   and blob features vein after the city is painted (seed 12345: 2,318 rock and 17 ore blocks, all in tenement, shop and
+   apartment lots). world_detail_version 62 draws polished andesite and tuff instead; at 62 the whole server QA passes
+   on all three seeds (0 failures). **The preset stays at 61 until the owner approves the look**
+   (`docs/evidence/city-v62/tenement-gallery-v61-v62.png`: the polished blocks read as framed panels rather than grime).
 
 ## Queued: complete magic system
 
@@ -72,8 +78,25 @@ and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
 - On a broad cavern the chamber's edge reaches back to about step 34 of the branch, so the "mined rock" stage between
   the ruined masonry and the cavern is only a few blocks long there.
 - The docs describe cavern version 1; new worlds are at version 5 (`docs/SEWER_CAVERN_TRAVERSAL.md` predates it).
-- The same run walks the Sewer Cockroach and Scrap Rat past a low side camera: both legs step in time with ground speed
-  (limb swing 4 times ground speed) and stop at rest; the roach uses a tripod gait, the rat a trot.
+- The same run walks the Sewer Cockroach and Scrap Rat past a low side camera. Both step at a rate tied to ground speed
+  (limb swing 4 times ground speed) and stop at rest; the roach uses a tripod gait, the rat a trot. A closer look on
+  2026-12-18 found the roach's leg lift on the wrong half of the stride: the three feet swinging forward dipped into the
+  floor while the three pushing back floated over it. Fixed in `SewerRoachModel` (lift on the forward swing, faster
+  cadence, full stride from half walking pace). `SewerClientQa` now traces every foot of the real model as the
+  renderer poses it, 4 samples a tick, and logs each sole's height and slip. Real client, seed 8675309: before, soles
+  down to 3.7 px into the floor and planted feet slipping 2.5 to 3.3 px a step; after, never below the rest pose, 0.9 to
+  1.2 px clear on the forward swing, 0.9 to 1.2 px of slip a step (the most the 6 px between its hips allows without
+  neighboring claw pads meeting). Zoomed frames: `roach-gait-before-frames-3-4.png`, `roach-gait-after-frames-3-4.png`.
+  Not changed, for the owner: the roach's soles sit 2 px into the floor at rest (leg pivot y 19.5; 17.5 keeps the hips
+  on the body's flank); the rat's paw lift peaks when the paw is furthest back (it rises on `sin`, in phase with its
+  swing) instead of halfway through the forward swing, so a paw drags forward along the floor for the second half of
+  every swing. The trace confirms it: its paws never clear the floor (-1.0 to +0.1 px) and slip 2.2 to 2.7 px a step.
+- The green sprite seen once beside the rat's head was the roach's Reinforced Chitin: the script killed each walker
+  with `/kill`, which drops its loot where the next one walks. It now clears dropped items after each kill.
+- 2026-12-18 reruns found `natural_caves_below_24` site-dependent. Spawn shifts a little between runs, so the "nearest"
+  cave branch is sometimes the one heading south to the cavern at 4531,953 (12.3 open blocks per column, PASS) and
+  sometimes the one heading north to 4531,694 (3.6 per column, under the check's 4, FAIL). Not investigated: whether
+  that area is flooded by an aquifer (the check counts air only) or genuinely thin in caves.
 
 ## History: older checkpoint notes
 
