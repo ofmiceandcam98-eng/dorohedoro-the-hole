@@ -113,6 +113,26 @@ neoForge {
             systemProperty 'java.awt.headless', 'true'
         }
 
+        // Headless profiling harness (Phase 8). Driven by tools/soak.sh; see qa/SoakQa and docs/PERFORMANCE_PHASE8.md.
+        // -Pqa_mode=gen generates the same chunks in each realm and hashes them; -Pqa_mode=tick records the steady state.
+        qaSoak {
+            server()
+            gameDirectory = project.file(project.findProperty('qa_dir') ?: 'runs/soak/manual')
+            programArgument '--nogui'
+            systemProperty 'dorohedoro.soak', 'true'
+            systemProperty 'dorohedoro.soak.mode', project.findProperty('qa_mode') ?: 'tick'
+            systemProperty 'dorohedoro.soak.radius', project.findProperty('qa_radius') ?: '10'
+            systemProperty 'dorohedoro.soak.warmup', project.findProperty('qa_warmup') ?: '1200'
+            systemProperty 'dorohedoro.soak.measure', project.findProperty('qa_measure') ?: '6000'
+            systemProperty 'dorohedoro.soak.jfr', project.findProperty('qa_jfr') ?: 'true'
+            systemProperty 'dorohedoro.soak.dump', project.findProperty('qa_dump') ?: ''
+            systemProperty 'java.awt.headless', 'true'
+            // Fewer worldgen workers than cores, so a run leaves the machine usable and runs compare like for like.
+            jvmArguments.add("-XX:ActiveProcessorCount=${project.findProperty('qa_cpus') ?: '6'}".toString())
+            // Deep enough that worldgen stacks keep their mod frames.
+            jvmArguments.add('-XX:FlightRecorderOptions:stackdepth=256')
+        }
+
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
