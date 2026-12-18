@@ -92,6 +92,7 @@ public final class ModDataGen {
             tag(BlockTags.MINEABLE_WITH_SHOVEL).add(ModBlocks.ASH_SOIL.get(), ModBlocks.ASH_SNOW.get(), ModBlocks.ASH_SNOW_BLOCK.get());
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SLUDGE_ICE.get());
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SMOKE_DETECTOR.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SMOKE_REFINERY.get());
             // Like vanilla ice, snow cannot settle on Sludge-Ice, so the floes stay visible in snowy districts.
             tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(ModBlocks.SLUDGE_ICE.get());
             // Walking through Ash-Snow layers sounds like walking through snow.

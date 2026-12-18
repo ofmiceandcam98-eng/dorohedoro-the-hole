@@ -25,6 +25,7 @@ public final class Dorohedoro {
         container.registerConfig(ModConfig.Type.SERVER, SmokeWorldConfig.SPEC);
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        com.dorohedoro.hole.registry.ModComponents.register(modBus);
         com.dorohedoro.hole.registry.ModWearables.register(modBus);
         com.dorohedoro.hole.portal.RealmDoors.register(modBus);
         ModBlockEntities.register(modBus);

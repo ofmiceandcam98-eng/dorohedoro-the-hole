@@ -192,6 +192,11 @@ public final class ModBlocks {
                     .strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion()
                     .lightLevel(state -> state.getValue(com.dorohedoro.hole.machine.SmokeDetectorBlock.POWER) > 0 ? 7 : 0)));
 
+    /** The smoke refinery: refines smoke residue over heat ({@link com.dorohedoro.hole.machine.SmokeRefineryBlock}). */
+    public static final DeferredBlock<com.dorohedoro.hole.machine.SmokeRefineryBlock> SMOKE_REFINERY = register("smoke_refinery",
+            () -> new com.dorohedoro.hole.machine.SmokeRefineryBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE)
+                    .strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion().requiresCorrectToolForDrops()));
+
     private ModBlocks() {}
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {

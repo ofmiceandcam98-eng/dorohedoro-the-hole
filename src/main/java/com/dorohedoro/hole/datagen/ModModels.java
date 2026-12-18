@@ -68,6 +68,13 @@ final class ModModels {
             getVariantBuilder(ModBlocks.SMOKE_DETECTOR.get()).forAllStates(state -> net.neoforged.neoforge.client.model.generators.ConfiguredModel.builder()
                     .modelFile(state.getValue(com.dorohedoro.hole.machine.SmokeDetectorBlock.POWER) > 0 ? detectorOn : detectorOff).build());
             simpleBlockItem(ModBlocks.SMOKE_DETECTOR.get(), detectorOff);
+            // The smoke refinery, like the composter: the vessel, and what is in it at each level (hand-written models).
+            var refinery = models().getExistingFile(modLoc("block/smoke_refinery"));
+            var refineryParts = getMultipartBuilder(ModBlocks.SMOKE_REFINERY.get()).part().modelFile(refinery).addModel().end();
+            for (int level = 1; level <= com.dorohedoro.hole.machine.SmokeRefineryBlock.READY; level++)
+                refineryParts.part().modelFile(models().getExistingFile(modLoc("block/smoke_refinery_contents" + level))).addModel()
+                        .condition(com.dorohedoro.hole.machine.SmokeRefineryBlock.LEVEL, level).end();
+            simpleBlockItem(ModBlocks.SMOKE_REFINERY.get(), refinery);
             simpleBlockWithItem(ModBlocks.LIMESTONE.get(), cubeAll(ModBlocks.LIMESTONE.get()));
             simpleBlockWithItem(ModBlocks.CHITIN_PLATING.get(), cubeAll(ModBlocks.CHITIN_PLATING.get()));
             simpleBlockWithItem(ModBlocks.GALVANIZED_PLATING.get(), cubeAll(ModBlocks.GALVANIZED_PLATING.get()));
@@ -156,6 +163,15 @@ final class ModModels {
             basicItem(ModItems.SMOKE_CONDENSER.get());
             basicItem(ModItems.SMOKE_CONDUIT.get());
             basicItem(ModItems.PRESERVED_SMOKE_CONDUIT.get());
+            // The reagent jar, refined smoke and the canisters: until their art is approved they wear vanilla's glass
+            // bottle, a potion's bottle with its liquid untinted (a pale gray), and each canister the flask of its smoke.
+            withExistingParent("reagent_jar", mcLoc("item/generated")).texture("layer0", mcLoc("item/glass_bottle"));
+            withExistingParent("refined_smoke", mcLoc("item/generated"))
+                    .texture("layer0", mcLoc("item/potion_overlay")).texture("layer1", mcLoc("item/potion"));
+            withExistingParent("smoke_canister", mcLoc("item/generated")).texture("layer0", modLoc("item/empty_smoke_flask"));
+            for (var type : com.dorohedoro.hole.character.MagicType.values())
+                withExistingParent(type.id() + "_smoke_canister", mcLoc("item/generated"))
+                        .texture("layer0", modLoc("item/" + type.id() + "_smoke_flask"));
             basicItem(ModItems.DOOR_ACTIVATION_TOOL.get());
             basicItem(ModItems.DOOR_LINKING_KEY.get());
             basicItem(ModItems.DEVIL_SIGIL.get());

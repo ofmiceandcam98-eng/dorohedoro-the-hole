@@ -38,9 +38,10 @@ import java.util.Locale;
 /**
  * Headless checks for the crafting seed's items, on the dedicated server (no window): every five-tier family's recipes
  * through the real recipe manager (laid out as a player would, so a clashing recipe would show), the netherite upgrade
- * at the smithing table's recipe, each tier's numbers against vanilla's climb, the hatchets' chopping, and the frying
- * pan's frying by a fake player looking at a real campfire, furnace and stone. Set {@code DOROHEDORO_QA_ITEMS=false} to
- * skip.
+ * at the smithing table's recipe, each tier's numbers against vanilla's climb, the hatchets' chopping, the frying
+ * pan's frying by a fake player looking at a real campfire, furnace and stone, the pipe wrench on machines, the twin
+ * knives, the smoke detector, and the smoke still: its recipes, the refinery by hand over heat and cold, and the smoke
+ * canister filled and released. Set {@code DOROHEDORO_QA_ITEMS=false} to skip.
  */
 final class ItemsQa {
     private ItemsQa() {}
@@ -74,6 +75,9 @@ final class ItemsQa {
             wrenching(server, check);
             twinKnives(server, check);
             detector(server, check);
+            still(server, check);
+            refinery(server, check);
+            canister(server, check);
         } catch (Exception e) {
             Dorohedoro.LOGGER.error("Items QA failed", e);
             check.check("items_qa_ran", false, e.toString());
@@ -95,27 +99,38 @@ final class ItemsQa {
                 check.check("recipe_none_for_" + id, makers.isEmpty(), makers.isEmpty() ? "not craftable, as meant" : "made by " + makers);
                 continue;
             }
-            var holder = server.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, id));
-            if (holder.isEmpty()) {
-                check.check("recipe_" + id, false, "no recipe " + id);
-                continue;
-            }
-            var recipe = holder.get().value();
-            List<ItemStack> grid = new ArrayList<>();
-            for (int n = 0; n < 9; n++) grid.add(ItemStack.EMPTY);
-            int width = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
-            var ingredients = recipe.getIngredients();
-            for (int n = 0; n < ingredients.size(); n++) {
-                Ingredient ingredient = ingredients.get(n);
-                ItemStack[] options = ingredient.getItems();
-                if (options.length == 0) continue;
-                grid.set((n / width) * 3 + n % width, options[0].copyWithCount(1));
-            }
-            CraftingInput input = CraftingInput.of(3, 3, grid);
-            var made = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
-                    .map(h -> h.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
-            check.check("recipe_" + id, made.is(item), "a table laid out " + describe(grid) + " makes " + made);
+            craft(server, id, item, check);
         }
+    }
+
+    /**
+     * The named recipe laid out in a 3x3 grid as a player would and matched again by the manager, checked to make the
+     * item. Returns what the grid keeps once it is taken (a bucket's bucket, a jar's jar), empty if it failed.
+     */
+    private static List<ItemStack> craft(MinecraftServer server, String id, Item item, SorcererTownQa.Check check) {
+        ServerLevel level = server.overworld();
+        var holder = server.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, id));
+        if (holder.isEmpty()) {
+            check.check("recipe_" + id, false, "no recipe " + id);
+            return List.of();
+        }
+        var recipe = holder.get().value();
+        List<ItemStack> grid = new ArrayList<>();
+        for (int n = 0; n < 9; n++) grid.add(ItemStack.EMPTY);
+        int width = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
+        var ingredients = recipe.getIngredients();
+        for (int n = 0; n < ingredients.size(); n++) {
+            Ingredient ingredient = ingredients.get(n);
+            ItemStack[] options = ingredient.getItems();
+            if (options.length == 0) continue;
+            grid.set((n / width) * 3 + n % width, options[0].copyWithCount(1));
+        }
+        CraftingInput input = CraftingInput.of(3, 3, grid);
+        var match = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+        var made = match.map(h -> h.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+        check.check("recipe_" + id, made.is(item), "a table laid out " + describe(grid) + " makes " + made);
+        if (match.isEmpty()) return List.of();
+        return match.get().value().getRemainingItems(input).stream().filter(stack -> !stack.isEmpty()).toList();
     }
 
     private static void smithing(MinecraftServer server, TieredItems.Family<?> family, SorcererTownQa.Check check) {
@@ -395,6 +410,161 @@ final class ItemsQa {
             level.setBlock(lamp, beforeLamp, 3);
             level.setBlock(at, beforeAt, 3);
         }
+    }
+
+    /** The smoke still's three recipes; refined smoke gives its jar back when it seals a canister. */
+    private static void still(MinecraftServer server, SorcererTownQa.Check check) {
+        craft(server, "reagent_jar", ModItems.REAGENT_JAR.get(), check);
+        craft(server, "smoke_refinery", com.dorohedoro.hole.registry.ModBlocks.SMOKE_REFINERY.get().asItem(), check);
+        List<ItemStack> kept = craft(server, "smoke_canister", ModItems.SMOKE_CANISTER.get(), check);
+        boolean jar = kept.size() == 1 && kept.get(0).is(ModItems.REAGENT_JAR.get());
+        check.check("canister_recipe_gives_the_jar_back", jar, "the grid keeps " + kept + " (expected one reagent jar)");
+    }
+
+    /**
+     * The smoke refinery by a fake player's hand: four residue over a lit campfire light it and start the batch (its
+     * thirty seconds are forced here, not waited), a jar draws off the refined smoke; over stone it stays cold until a
+     * campfire is lit beneath it; broken full, it gives the residue back.
+     */
+    private static void refinery(MinecraftServer server, SorcererTownQa.Check check) {
+        ServerLevel level = server.overworld();
+        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos at = new BlockPos(spawn.getX() - 6, 300, spawn.getZ() - 12), below = at.below();
+        BlockState beforeAt = level.getBlockState(at), beforeBelow = level.getBlockState(below);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        ItemStack beforeHand = player.getMainHandItem().copy();
+        var block = com.dorohedoro.hole.registry.ModBlocks.SMOKE_REFINERY.get();
+        var levelProp = com.dorohedoro.hole.machine.SmokeRefineryBlock.LEVEL;
+        var lit = com.dorohedoro.hole.machine.SmokeRefineryBlock.LIT;
+        try {
+            level.setBlock(below, Blocks.CAMPFIRE.defaultBlockState(), 3);
+            level.setBlock(at, block.defaultBlockState(), 3);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMOKE_RESIDUE.get(), 5));
+            for (int n = 0; n < 5; n++) useOn(player, at);
+            BlockState full = level.getBlockState(at);
+            boolean scheduled = level.getBlockTicks().hasScheduledTick(at, block);
+            int kept = player.getMainHandItem().getCount();
+            check.check("refinery_takes_four_residue", full.getValue(levelProp) == 4 && kept == 1 && full.getValue(lit) && scheduled,
+                    "level " + full.getValue(levelProp) + ", residue left in hand " + kept + ", lit " + full.getValue(lit)
+                            + ", batch started " + scheduled + " (expected 4, 1, true, true)");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.REAGENT_JAR.get()));
+            useOn(player, at);
+            boolean early = player.getMainHandItem().is(ModItems.REAGENT_JAR.get());
+            level.getBlockState(at).tick(level, at, level.random);
+            BlockState ready = level.getBlockState(at);
+            int comparator = ready.getAnalogOutputSignal(level, at);
+            useOn(player, at);
+            boolean drawn = player.getMainHandItem().is(ModItems.REFINED_SMOKE.get());
+            int after = level.getBlockState(at).getValue(levelProp);
+            check.check("refinery_refines_over_heat", early && ready.getValue(levelProp) == 5 && comparator == 5 && drawn && after == 0,
+                    "a jar too soon kept " + early + "; after its time level " + ready.getValue(levelProp) + " (comparator " + comparator
+                            + "); the jar drawn off " + player.getMainHandItem() + ", level " + after + " (expected true, 5, 5, refined_smoke, 0)");
+
+            level.setBlock(below, Blocks.STONE.defaultBlockState(), 3);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMOKE_RESIDUE.get(), 4));
+            for (int n = 0; n < 4; n++) useOn(player, at);
+            level.getBlockState(at).tick(level, at, level.random);
+            BlockState cold = level.getBlockState(at);
+            level.setBlock(below, Blocks.CAMPFIRE.defaultBlockState(), 3);
+            boolean relit = level.getBlockState(at).getValue(lit);
+            check.check("refinery_needs_heat", cold.getValue(levelProp) == 4 && !cold.getValue(lit) && relit,
+                    "over stone: level " + cold.getValue(levelProp) + ", lit " + cold.getValue(lit) + "; a campfire lit beneath: lit "
+                            + relit + " (expected 4, false, true)");
+
+            level.destroyBlock(at, false);
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(1.5));
+            int back = drops.stream().filter(e -> e.getItem().is(ModItems.SMOKE_RESIDUE.get())).mapToInt(e -> e.getItem().getCount()).sum();
+            drops.forEach(net.minecraft.world.entity.Entity::discard);
+            check.check("refinery_gives_back_residue", back == 4, "broken full, it dropped " + back + " smoke residue (expected 4)");
+        } finally {
+            player.setItemInHand(InteractionHand.MAIN_HAND, beforeHand);
+            level.setBlock(at, beforeAt, 3);
+            level.setBlock(below, beforeBelow, 3);
+        }
+    }
+
+    /**
+     * The smoke canister in a fake player's hand: a human cannot fill it; a healing sorcerer fills it four times at 25
+     * smoke a charge and a fifth finds it full; another kind's canister refuses them; released, a charge heals, the next
+     * waits for Mend Flesh's cooldown, and the last leaves an empty canister.
+     */
+    private static void canister(MinecraftServer server, SorcererTownQa.Check check) {
+        ServerLevel level = server.overworld();
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var profileKey = com.dorohedoro.hole.character.CharacterAttachments.PROFILE;
+        var smokeKey = com.dorohedoro.hole.magic.SmokeAttachments.STATE;
+        var profile = player.getData(profileKey);
+        var smoke = player.getData(smokeKey);
+        ItemStack beforeHand = player.getMainHandItem().copy();
+        float health = player.getHealth();
+        Item healing = ModItems.HEALING_SMOKE_CANISTER.get();
+        try {
+            player.setData(profileKey, com.dorohedoro.hole.character.CharacterProfile.UNSELECTED);
+            player.setShiftKeyDown(true);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SMOKE_CANISTER.get()));
+            useItem(player);
+            boolean human = player.getMainHandItem().is(ModItems.SMOKE_CANISTER.get());
+            player.setData(profileKey, new com.dorohedoro.hole.character.CharacterProfile("sorcerer", "healing", "", "quiz", true, 1));
+            player.setData(smokeKey, com.dorohedoro.hole.magic.SmokeState.EMPTY.withSmoke(100));
+            for (int n = 0; n < 4; n++) useItem(player);
+            ItemStack filled = player.getMainHandItem().copy();
+            int left = com.dorohedoro.hole.magic.SmokeEngine.state(player).smoke();
+            player.setData(smokeKey, com.dorohedoro.hole.magic.SmokeState.EMPTY.withSmoke(100));
+            useItem(player);
+            int fifth = com.dorohedoro.hole.item.SmokeCanisterItem.charges(player.getMainHandItem());
+            int unspent = com.dorohedoro.hole.magic.SmokeEngine.state(player).smoke();
+            check.check("canister_filled_by_its_sorcerer", human && filled.is(healing)
+                            && com.dorohedoro.hole.item.SmokeCanisterItem.charges(filled) == 4 && left == 0 && fifth == 4 && unspent == 100,
+                    "a human kept it empty " + human + "; four fills by a healing sorcerer make " + filled + " with "
+                            + com.dorohedoro.hole.item.SmokeCanisterItem.charges(filled) + " charges, smoke 100 to " + left
+                            + "; a fifth: " + fifth + " charges, smoke " + unspent + " (expected true, healing_smoke_canister, 4, 0, 4, 100)");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, com.dorohedoro.hole.item.SmokeCanisterItem.filled(com.dorohedoro.hole.character.MagicType.MUSHROOM, 1));
+            useItem(player);
+            int other = com.dorohedoro.hole.item.SmokeCanisterItem.charges(player.getMainHandItem());
+            int otherSmoke = com.dorohedoro.hole.magic.SmokeEngine.state(player).smoke();
+            check.check("canister_keeps_its_kind", other == 1 && otherSmoke == 100,
+                    "a healing sorcerer at a mushroom canister: " + other + " charge, smoke " + otherSmoke + " (expected 1, 100)");
+
+            player.setShiftKeyDown(false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, com.dorohedoro.hole.item.SmokeCanisterItem.filled(com.dorohedoro.hole.character.MagicType.HEALING, 2));
+            player.setHealth(6F);
+            useItem(player);
+            float healed = player.getHealth();
+            int one = com.dorohedoro.hole.item.SmokeCanisterItem.charges(player.getMainHandItem());
+            boolean waits = player.getCooldowns().isOnCooldown(healing);
+            useItem(player);
+            int stillOne = com.dorohedoro.hole.item.SmokeCanisterItem.charges(player.getMainHandItem());
+            player.getCooldowns().removeCooldown(healing);
+            useItem(player);
+            boolean empty = player.getMainHandItem().is(ModItems.SMOKE_CANISTER.get());
+            check.check("canister_releases_its_charges", healed > 6F && one == 1 && waits && stillOne == 1 && empty,
+                    "health 6 to " + healed + ", charges 2 to " + one + ", cooling down " + waits + ", a second at once leaves " + stillOne
+                            + ", the last leaves " + player.getMainHandItem() + " (expected more than 6, 1, true, 1, smoke_canister)");
+            var bar = (com.dorohedoro.hole.item.SmokeCanisterItem) healing;
+            int fullBar = bar.getBarWidth(com.dorohedoro.hole.item.SmokeCanisterItem.filled(com.dorohedoro.hole.character.MagicType.HEALING, 4));
+            int oneBar = bar.getBarWidth(com.dorohedoro.hole.item.SmokeCanisterItem.filled(com.dorohedoro.hole.character.MagicType.HEALING, 1));
+            check.check("canister_bar", fullBar == 13 && oneBar == 3, "four charges " + fullBar + " wide, one " + oneBar + " (expected 13, 3)");
+        } finally {
+            player.setShiftKeyDown(false);
+            player.getCooldowns().removeCooldown(healing);
+            player.setHealth(health);
+            player.setItemInHand(InteractionHand.MAIN_HAND, beforeHand);
+            player.setData(profileKey, profile);
+            player.setData(smokeKey, smoke);
+        }
+    }
+
+    /** A fake player's hand used on the top of a block, as the server takes a click. */
+    private static void useOn(net.minecraft.server.level.ServerPlayer player, BlockPos at) {
+        var hit = new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.4, 0), Direction.UP, at, false);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+    }
+
+    /** A fake player's held item used in the air. */
+    private static void useItem(net.minecraft.server.level.ServerPlayer player) {
+        player.getMainHandItem().getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
     }
 
     private static net.minecraft.world.InteractionResult wrench(net.minecraft.server.level.ServerPlayer player, ItemStack wrench, BlockPos at) {

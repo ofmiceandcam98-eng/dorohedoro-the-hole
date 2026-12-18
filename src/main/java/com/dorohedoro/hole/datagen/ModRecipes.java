@@ -168,6 +168,21 @@ final class ModRecipes extends RecipeProvider {
                 .pattern("GGG").pattern("CRC").pattern("CCC")
                 .define('G', Items.GLASS).define('C', Items.COPPER_INGOT).define('R', Items.REDSTONE)
                 .unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT)).save(output);
+        // The smoke still: a reagent jar (the seed's glass bottle and clay, scrap wood for the cork); the refinery, a
+        // copper still over a cauldron around a smoke condenser; and the canister, iron round a flask, sealed with
+        // refined smoke (whose jar comes back).
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BREWING, ModItems.REAGENT_JAR.get())
+                .requires(Items.GLASS_BOTTLE).requires(Items.CLAY_BALL).requires(ModItems.SCRAP_WOOD.get())
+                .unlockedBy("has_smoke_residue", has(ModItems.SMOKE_RESIDUE.get())).save(output, id("reagent_jar"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.BREWING, ModBlocks.SMOKE_REFINERY.get())
+                .pattern("CGC").pattern("CKC").pattern("IUI")
+                .define('C', Items.COPPER_INGOT).define('G', Items.GLASS).define('K', ModItems.SMOKE_CONDENSER.get())
+                .define('I', Items.IRON_INGOT).define('U', Items.CAULDRON)
+                .unlockedBy("has_smoke_condenser", has(ModItems.SMOKE_CONDENSER.get())).save(output, id("smoke_refinery"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SMOKE_CANISTER.get())
+                .pattern(" I ").pattern("IRI").pattern("IFI")
+                .define('I', Items.IRON_INGOT).define('R', ModItems.REFINED_SMOKE.get()).define('F', ModItems.EMPTY_SMOKE_FLASK.get())
+                .unlockedBy("has_refined_smoke", has(ModItems.REFINED_SMOKE.get())).save(output, id("smoke_canister"));
         // Gear against the Hole: a respirator of leather, glass eyepieces and a charcoal filter; a rain cloak of wool
         // waxed with honeycomb, leather at the shoulders; bandages of wool and string.
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get())

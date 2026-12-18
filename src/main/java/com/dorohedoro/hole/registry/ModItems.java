@@ -175,6 +175,39 @@ public final class ModItems {
         };
     }
 
+    /** A stoppered jar for refined smoke [AU, from the crafting seed: "glass bottle, clay, cork substitute"]. */
+    public static final DeferredItem<Item> REAGENT_JAR = ITEMS.registerSimpleItem("reagent_jar", new Item.Properties().stacksTo(16));
+    /** Smoke residue refined over heat in a Smoke Refinery. Its jar comes back when it goes into a recipe. */
+    public static final DeferredItem<Item> REFINED_SMOKE = ITEMS.register("refined_smoke",
+            () -> new Item(new Item.Properties().stacksTo(16).craftRemainder(REAGENT_JAR.get())));
+    /** Four charges of one sorcerer's smoke ({@link com.dorohedoro.hole.item.SmokeCanisterItem}); this one is empty. */
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> SMOKE_CANISTER = ITEMS.register("smoke_canister",
+            () -> new com.dorohedoro.hole.item.SmokeCanisterItem(null, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> MUSHROOM_SMOKE_CANISTER = registerSmokeCanister(MagicType.MUSHROOM);
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> REPTILE_SMOKE_CANISTER = registerSmokeCanister(MagicType.REPTILE);
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> DISMEMBERMENT_SMOKE_CANISTER = registerSmokeCanister(MagicType.DISMEMBERMENT);
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> HEALING_SMOKE_CANISTER = registerSmokeCanister(MagicType.HEALING);
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> CURSE_SMOKE_CANISTER = registerSmokeCanister(MagicType.CURSE);
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> PROTECTION_SMOKE_CANISTER = registerSmokeCanister(MagicType.PROTECTION);
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> TIME_SMOKE_CANISTER = registerSmokeCanister(MagicType.TIME);
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> DESTRUCTION_SMOKE_CANISTER = registerSmokeCanister(MagicType.DESTRUCTION);
+    private static DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> registerSmokeCanister(MagicType type) {
+        return ITEMS.register(type.id() + "_smoke_canister",
+                () -> new com.dorohedoro.hole.item.SmokeCanisterItem(type, new Item.Properties().stacksTo(1)));
+    }
+    public static Item smokeCanister(MagicType type) {
+        return switch (type) {
+            case MUSHROOM -> MUSHROOM_SMOKE_CANISTER.get();
+            case REPTILE -> REPTILE_SMOKE_CANISTER.get();
+            case DISMEMBERMENT -> DISMEMBERMENT_SMOKE_CANISTER.get();
+            case HEALING -> HEALING_SMOKE_CANISTER.get();
+            case CURSE -> CURSE_SMOKE_CANISTER.get();
+            case PROTECTION -> PROTECTION_SMOKE_CANISTER.get();
+            case TIME -> TIME_SMOKE_CANISTER.get();
+            case DESTRUCTION -> DESTRUCTION_SMOKE_CANISTER.get();
+        };
+    }
+
     /** Original owner-bound limbs can be surgically reattached using their item provenance. */
     public static final DeferredItem<com.dorohedoro.hole.item.SeveredLimbItem> SEVERED_LEFT_ARM = ITEMS.register(
             "severed_left_arm", () -> new com.dorohedoro.hole.item.SeveredLimbItem(

@@ -193,6 +193,10 @@ public final class ClientQa {
             RecipesClientQa.kit(mc, t);
             return;
         }
+        if ("still".equals(MODE)) {
+            RecipesClientQa.still(mc, t);
+            return;
+        }
         if ("food".equals(MODE)) {
             RecipesClientQa.food(mc, t);
             return;

@@ -1,0 +1,25 @@
+{
+  "textures": {
+    "particle": "minecraft:block/cut_copper",
+    "inside": "minecraft:block/gray_concrete_powder"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        9,
+        2
+      ],
+      "to": [
+        14,
+        9,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#inside"
+        }
+      }
+    }
+  ]
+}

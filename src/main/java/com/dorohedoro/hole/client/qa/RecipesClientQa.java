@@ -579,6 +579,135 @@ final class RecipesClientQa {
         }
     }
 
+    // ---- -Pqa_mode=still: the smoke refinery, the reagent jar and the smoke canister in the real client. ----
+    private static final String[] STILL_RECIPES = {"reagent_jar", "smoke_refinery", "smoke_canister"};
+    private static final int STILL = 60, STILL_FILL = STILL + STILL_RECIPES.length * STEP,
+            STILL_READY = STILL_FILL + 60 + com.dorohedoro.hole.machine.SmokeRefineryBlock.REFINE_TICKS + 15,
+            STILL_CANISTER = STILL_READY + 40;
+
+    /**
+     * The smoke still in the real client: its three recipes laid out in a crafting table; then, in survival, four smoke
+     * residue put by hand into a refinery over a lit campfire, which lights and smokes; thirty seconds later it is
+     * refined (white smoke), and a reagent jar draws it off as refined smoke. Then a healing sorcerer sneaks and fills
+     * an empty canister four times (100 smoke), its bar and tooltip show four charges, and a charge released heals them.
+     */
+    static void still(Minecraft mc, int t) {
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamemode creative @a");
+            command(mc, "gamerule doDaylightCycle false");
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "time set 6000");
+            command(mc, "weather clear");
+            bx = (int) Math.floor(ClientQa.home.x);
+            bz = (int) Math.floor(ClientQa.home.z);
+            by = (int) Math.floor(ClientQa.home.y) + 30;
+            command(mc, String.format(java.util.Locale.ROOT, "fill %d %d %d %d %d %d minecraft:polished_andesite", bx - 6, by, bz - 6, bx + 6, by, bz + 6));
+            command(mc, String.format(java.util.Locale.ROOT, "fill %d %d %d %d %d %d minecraft:air", bx - 6, by + 1, bz - 6, bx + 6, by + 5, bz + 6));
+            command(mc, String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 180 10", bx + 0.5, by + 1, bz + 0.5));
+            mc.options.hideGui = false;
+        } else if (t >= STILL && t < STILL_FILL && server != null) {
+            int i = (t - STILL) / STEP, phase = (t - STILL) % STEP;
+            String id = STILL_RECIPES[i];
+            if (phase == 0) server.execute(() -> open(server, id));
+            else if (phase == 35) shot(mc, "still-0" + (i + 1) + "-recipe-" + id);
+            else if (phase == 45) server.execute(() -> server.getPlayerList().getPlayers().get(0).closeContainer());
+        } else if (t == STILL_FILL) {
+            // A refinery on a lit campfire; the player on a step south of it, looking down into it.
+            command(mc, String.format(java.util.Locale.ROOT, "fill %d %d %d %d %d %d minecraft:air", bx - 6, by + 1, bz - 6, bx + 6, by + 5, bz + 6));
+            command(mc, String.format(java.util.Locale.ROOT, "setblock %d %d %d minecraft:campfire", bx, by + 1, bz - 2));
+            command(mc, String.format(java.util.Locale.ROOT, "setblock %d %d %d dorohedoro:smoke_refinery", bx, by + 2, bz - 2));
+            command(mc, String.format(java.util.Locale.ROOT, "setblock %d %d %d minecraft:polished_andesite", bx, by + 1, bz));
+            command(mc, "gamemode survival @a");
+            command(mc, "clear @a");
+            command(mc, "give @a dorohedoro:smoke_residue 4");
+            command(mc, "give @a dorohedoro:reagent_jar");
+            command(mc, String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 180 33", bx + 0.5, by + 2, bz + 0.5));
+        } else if (t == STILL_FILL + 15) {
+            mc.player.getInventory().selected = 0;
+            mc.gui.getChat().clearMessages(false);
+        } else if (t >= STILL_FILL + 20 && t < STILL_FILL + 44 && (t - STILL_FILL - 20) % 6 == 0) mc.options.keyUse.setDown(true);
+        else if (t >= STILL_FILL + 22 && t < STILL_FILL + 46 && (t - STILL_FILL - 22) % 6 == 0) mc.options.keyUse.setDown(false);
+        else if (t == STILL_FILL + 60) {
+            var state = refineryState(mc);
+            boolean ok = state != null && state.getValue(com.dorohedoro.hole.machine.SmokeRefineryBlock.LEVEL) == 4
+                    && state.getValue(com.dorohedoro.hole.machine.SmokeRefineryBlock.LIT) && mc.player.getInventory().getItem(0).isEmpty();
+            log((ok ? "PASS" : "FAIL") + " still_refinery_filled_by_hand: " + state + ", residue left " + mc.player.getInventory().getItem(0));
+            shot(mc, "still-04-refinery-refining");
+        } else if (t == STILL_READY) {
+            var state = refineryState(mc);
+            boolean ok = state != null && state.getValue(com.dorohedoro.hole.machine.SmokeRefineryBlock.LEVEL) == 5;
+            log((ok ? "PASS" : "FAIL") + " still_refined_in_thirty_seconds: " + state);
+            shot(mc, "still-05-refined");
+            mc.player.getInventory().selected = 1;
+        } else if (t == STILL_READY + 5) mc.options.keyUse.setDown(true);
+        else if (t == STILL_READY + 7) mc.options.keyUse.setDown(false);
+        else if (t == STILL_READY + 20) {
+            var state = refineryState(mc);
+            ItemStack drawn = mc.player.getInventory().getItem(1);
+            boolean ok = drawn.is(com.dorohedoro.hole.registry.ModItems.REFINED_SMOKE.get()) && state != null
+                    && state.getValue(com.dorohedoro.hole.machine.SmokeRefineryBlock.LEVEL) == 0;
+            log((ok ? "PASS" : "FAIL") + " still_jar_draws_it_off: hand " + drawn + ", refinery " + state);
+            shot(mc, "still-06-drawn-off");
+        } else if (t == STILL_CANISTER && server != null) {
+            command(mc, "clear @a");
+            command(mc, "give @a dorohedoro:smoke_canister");
+            command(mc, String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 180 -30", bx + 0.5, by + 2, bz + 0.5));
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.setData(com.dorohedoro.hole.character.CharacterAttachments.PROFILE,
+                        new com.dorohedoro.hole.character.CharacterProfile("sorcerer", "healing", "", "quiz", true, 1));
+                player.setData(com.dorohedoro.hole.magic.SmokeAttachments.STATE,
+                        com.dorohedoro.hole.magic.SmokeState.initial(com.dorohedoro.hole.magic.SmokeSkill.MEND_FLESH));
+            });
+        } else if (t == STILL_CANISTER + 10) {
+            mc.player.getInventory().selected = 0;
+            mc.options.keyShift.setDown(true);
+        } else if (t >= STILL_CANISTER + 15 && t < STILL_CANISTER + 39 && (t - STILL_CANISTER - 15) % 6 == 0) mc.options.keyUse.setDown(true);
+        else if (t >= STILL_CANISTER + 17 && t < STILL_CANISTER + 41 && (t - STILL_CANISTER - 17) % 6 == 0) mc.options.keyUse.setDown(false);
+        else if (t == STILL_CANISTER + 45) {
+            mc.options.keyShift.setDown(false);
+            if (server != null) server.execute(() -> canisterLog(server, "still_canister_filled_four_times", 4, 20));
+            var lines = mc.player.getMainHandItem().getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player,
+                    net.minecraft.world.item.TooltipFlag.Default.NORMAL);
+            boolean tip = lines.stream().anyMatch(l -> l.getString().equals("Charges: 4 of 4"));
+            log((tip ? "PASS" : "FAIL") + " still_canister_tooltip: " + lines.stream().map(Component::getString).toList());
+            shot(mc, "still-07-canister-filled");
+        } else if (t == STILL_CANISTER + 50 && server != null) {
+            server.execute(() -> server.getPlayerList().getPlayers().get(0).setHealth(8F));
+        } else if (t == STILL_CANISTER + 55) mc.options.keyUse.setDown(true);
+        else if (t == STILL_CANISTER + 57) mc.options.keyUse.setDown(false);
+        else if (t == STILL_CANISTER + 59) shot(mc, "still-08-canister-released");
+        else if (t == STILL_CANISTER + 70) {
+            if (server != null) server.execute(() -> {
+                canisterLog(server, "still_canister_released_a_charge", 3, -1);
+                float health = server.getPlayerList().getPlayers().get(0).getHealth();
+                log((health > 8F ? "PASS" : "FAIL") + " still_canister_heals: health 8 to " + health);
+            });
+        } else if (t == STILL_CANISTER + 80) {
+            log("still check complete, quitting");
+            mc.stop();
+        }
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState refineryState(Minecraft mc) {
+        var state = mc.level.getBlockState(new net.minecraft.core.BlockPos(bx, by + 2, bz - 2));
+        return state.is(com.dorohedoro.hole.registry.ModBlocks.SMOKE_REFINERY.get()) ? state : null;
+    }
+
+    /** The canister in hand on the server, and the most smoke the player may have left (-1: any); a player regains some as they go. */
+    private static void canisterLog(MinecraftServer server, String check, int charges, int smoke) {
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+        ItemStack held = player.getMainHandItem();
+        int left = com.dorohedoro.hole.item.SmokeCanisterItem.charges(held);
+        int has = com.dorohedoro.hole.magic.SmokeEngine.state(player).smoke();
+        boolean ok = held.is(com.dorohedoro.hole.registry.ModItems.HEALING_SMOKE_CANISTER.get()) && left == charges && (smoke < 0 || has <= smoke);
+        log((ok ? "PASS" : "FAIL") + " " + check + ": " + held + " with " + left + " charges, smoke " + has
+                + " (expected a healing canister, " + charges + (smoke < 0 ? ")" : ", smoke at most " + smoke + ")"));
+    }
+
     /** The detector's state and the lamp beside it, as this client sees them: sensing means a signal and a lit lamp. */
     private static void detectorLog(Minecraft mc, String check, boolean sensing) {
         var detector = mc.level.getBlockState(new net.minecraft.core.BlockPos(bx, by + 1, bz - 2));
