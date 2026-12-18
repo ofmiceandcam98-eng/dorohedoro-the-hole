@@ -211,28 +211,39 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
         float motion = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
         float attack = entity.swinging ? (0.5F + 0.5F * Mth.sin(ageInTicks * 1.1F)) : 0.0F;
         float recoil = entity.hurtTime > 0 ? (entity.hurtTime / 10.0F) : 0.0F;
-        leg_l_0.zRot = -1 * (Mth.sin(limbSwing * 2.15F + 0.0000F) * motion * 0.48F + attack * 0.16F);
-        leg_l_0.xRot = Mth.cos(limbSwing * 2.15F + 0.0000F) * motion * 0.22F;
-        leg_l_1.zRot = -1 * (Mth.sin(limbSwing * 2.15F + 3.1416F) * motion * 0.48F + attack * 0.16F);
-        leg_l_1.xRot = Mth.cos(limbSwing * 2.15F + 3.1416F) * motion * 0.22F;
-        leg_l_2.zRot = -1 * (Mth.sin(limbSwing * 2.15F + 0.0000F) * motion * 0.48F + attack * 0.16F);
-        leg_l_2.xRot = Mth.cos(limbSwing * 2.15F + 0.0000F) * motion * 0.22F;
-        leg_r_0.zRot = 1 * (Mth.sin(limbSwing * 2.15F + 3.1416F) * motion * 0.48F + attack * 0.16F);
-        leg_r_0.xRot = Mth.cos(limbSwing * 2.15F + 3.1416F) * motion * 0.22F;
-        leg_r_1.zRot = 1 * (Mth.sin(limbSwing * 2.15F + 0.0000F) * motion * 0.48F + attack * 0.16F);
-        leg_r_1.xRot = Mth.cos(limbSwing * 2.15F + 0.0000F) * motion * 0.22F;
-        leg_r_2.zRot = 1 * (Mth.sin(limbSwing * 2.15F + 3.1416F) * motion * 0.48F + attack * 0.16F);
-        leg_r_2.xRot = Mth.cos(limbSwing * 2.15F + 3.1416F) * motion * 0.22F;
+        // Tripod gait: L0, R1 and L2 step together, then R0, L1 and R2 (see leg()).
+        float stride = Mth.clamp(limbSwingAmount * 2.0F, 0.0F, 1.0F);
+        leg(leg_l_0, 1.0F, 0.0F, limbSwing, stride, attack);
+        leg(leg_l_1, 1.0F, Mth.PI, limbSwing, stride, attack);
+        leg(leg_l_2, 1.0F, 0.0F, limbSwing, stride, attack);
+        leg(leg_r_0, -1.0F, Mth.PI, limbSwing, stride, attack);
+        leg(leg_r_1, -1.0F, 0.0F, limbSwing, stride, attack);
+        leg(leg_r_2, -1.0F, Mth.PI, limbSwing, stride, attack);
         antenna_l.yRot = Mth.sin(ageInTicks * 0.21F) * 0.30F + attack * 0.34F;
         antenna_r.yRot = -Mth.sin(ageInTicks * 0.19F + 0.8F) * 0.28F - attack * 0.34F;
         head.xRot = attack * -0.32F + recoil * 0.14F;
         head.yRot = Mth.sin(ageInTicks * 0.07F) * 0.085F;
-        body.xRot = Mth.sin(limbSwing * 2.15F) * motion * 0.045F + recoil * 0.09F;
-        leg_l_0.y = 19.500F - Math.max(0.0F, Mth.sin(limbSwing * 2.15F + 0.0000F)) * motion * 0.75F;
-        leg_l_1.y = 19.500F - Math.max(0.0F, Mth.sin(limbSwing * 2.15F + 3.1416F)) * motion * 0.75F;
-        leg_l_2.y = 19.500F - Math.max(0.0F, Mth.sin(limbSwing * 2.15F + 0.0000F)) * motion * 0.75F;
-        leg_r_0.y = 19.500F - Math.max(0.0F, Mth.sin(limbSwing * 2.15F + 3.1416F)) * motion * 0.75F;
-        leg_r_1.y = 19.500F - Math.max(0.0F, Mth.sin(limbSwing * 2.15F + 0.0000F)) * motion * 0.75F;
-        leg_r_2.y = 19.500F - Math.max(0.0F, Mth.sin(limbSwing * 2.15F + 3.1416F)) * motion * 0.75F;
+        body.xRot = Mth.sin(limbSwing * STEP_RATE) * motion * 0.045F + recoil * 0.09F;
+    }
+
+    /**
+     * Strides per limb-swing unit, and the fore-aft sweep. limbSwing grows 4 per block walked, so one half stride carries
+     * the body 4 * pi / STEP_RATE = 3.9 px while a planted sole (6.5 px under its hip) sweeps 13 * sin(SWEEP) = 2.8 px
+     * back: feet slip about 1 px a step. A longer sweep would close the 6 px between neighbouring hips enough for the
+     * 3.1 px claw pads of antiphase feet to meet when both touch down, so the cadence carries the rest.
+     */
+    private static final float STEP_RATE = 3.2F, SWEEP = 0.22F, LIFT = 0.30F;
+
+    /**
+     * One leg. {@code side} is +1 for the left legs (reaching along -x), -1 for the right; a positive {@code side * zRot}
+     * raises the foot. The foot lifts only while it swings forward (sin > 0, xRot going from back to front) and is down
+     * while it pushes back. Leg amplitude reaches full stride at half walking pace and eases to the neutral pose as the
+     * roach stops, so the legs never freeze mid-stride or move while it stands still.
+     */
+    private static void leg(ModelPart leg, float side, float phase, float limbSwing, float stride, float attack) {
+        float lifted = Math.max(0.0F, Mth.sin(limbSwing * STEP_RATE + phase)) * stride;
+        leg.zRot = side * (lifted * LIFT - attack * 0.16F);
+        leg.xRot = Mth.cos(limbSwing * STEP_RATE + phase) * stride * SWEEP;
+        leg.y = 19.5F - lifted * 0.75F;
     }
 }
