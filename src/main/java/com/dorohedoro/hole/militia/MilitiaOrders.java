@@ -115,6 +115,7 @@ public final class MilitiaOrders {
             if (o.kind != kind || complete(state, i)) continue;
             int before = state.progress(i), used = Math.min(amount, o.goal - before), after = before + used;
             state.setProgress(i, after);
+            if (used > 0) com.dorohedoro.hole.progress.HoleAdvancements.award(player, com.dorohedoro.hole.progress.HoleAdvancements.MILITIA_CONTRIBUTED);
             measures(state, kind, before, after);
             player.displayClientMessage(Component.translatable("militia.dorohedoro.order.progress",
                     Component.translatable(kind.key()), after, o.goal).withStyle(ChatFormatting.GOLD), true);
@@ -162,6 +163,7 @@ public final class MilitiaOrders {
         broadcast(server, Component.translatable("militia.dorohedoro.stage.reached", state.stageName(), state.stage(), MilitiaState.MAX_STAGE)
                 .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD), true);
         broadcast(server, Component.translatable("militia.dorohedoro.stage.reached." + state.stage()).withStyle(ChatFormatting.GRAY), false);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) com.dorohedoro.hole.progress.HoleAdvancements.awardMilitiaStage(p, state.stage());
         FactionStanding.syncAll(server);
     }
 
@@ -195,6 +197,7 @@ public final class MilitiaOrders {
             for (int i = 0; i < PER_STAGE; i++) was[i] = complete(state, i);
             state.addRecord(record);
             state.setSupport(state.support() + 2);
+            com.dorohedoro.hole.progress.HoleAdvancements.award(player, com.dorohedoro.hole.progress.HoleAdvancements.MILITIA_RECORD_FILED);
             if (!player.getAbilities().instabuild) stack.shrink(1);
             player.displayClientMessage(Component.translatable("militia.dorohedoro.record.filed",
                     MilitiaRecords.title(record), state.recordCount(), MilitiaRecords.COUNT).withStyle(ChatFormatting.GOLD), true);
@@ -230,6 +233,7 @@ public final class MilitiaOrders {
     /** The current orders, read out in chat. */
     public static void tell(ServerPlayer player) {
         MilitiaState state = MilitiaState.get(player.server);
+        com.dorohedoro.hole.progress.HoleAdvancements.award(player, com.dorohedoro.hole.progress.HoleAdvancements.MILITIA_ORDERS_HEARD);
         player.sendSystemMessage(Component.translatable("militia.dorohedoro.orders.header", state.stageName(), state.stage(), MilitiaState.MAX_STAGE)
                 .withStyle(ChatFormatting.YELLOW));
         List<Order> orders = forStage(state.stage());

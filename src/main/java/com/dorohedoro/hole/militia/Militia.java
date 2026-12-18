@@ -75,6 +75,7 @@ public final class Militia {
         level.playSound(null, m.blockPosition(), net.minecraft.sounds.SoundEvents.VILLAGER_YES, net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F);
         if (!player.getAbilities().instabuild) spear.shrink(1);
         player.sendSystemMessage(Component.translatable("militia.dorohedoro.recruit.joined").withStyle(net.minecraft.ChatFormatting.GOLD));
+        com.dorohedoro.hole.progress.HoleAdvancements.award(player, com.dorohedoro.hole.progress.HoleAdvancements.MILITIA_RECRUITED);
         MilitiaOrders.contribute(player, MilitiaOrders.Kind.RECRUITS, 1);
         return m;
     }
