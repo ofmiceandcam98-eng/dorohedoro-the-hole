@@ -41,7 +41,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *       without it);</li>
  *   <li>an FTB Chunks claim owned by another team blocks the mod's own block placement and explosions, and stops a
  *       door from opening its far end inside that claim; the same door opens once the claim is gone, and the player
- *       travels through it and back.</li>
+ *       travels through it and back;</li>
+ *   <li>the book's structure and biome tasks see the player: standing inside a sorcerers' town and the Hell Store,
+ *       then on the Hell Wastes. The test checks this the way FTB does (a structure piece at the player's feet, the
+ *       biome at the player's feet), and the saved progress shows FTB agreed.</li>
  * </ol>
  * Every result is logged as {@code CLIENTQA PASS ...} or {@code CLIENTQA FAIL ...}. Checks that need a mod that is
  * not installed are logged as {@code SKIP}. Quest completion is read from FTB's saved team progress by
@@ -67,7 +70,8 @@ final class FtbClientQa {
     private static final int ULTIMINE = ITEMS + 220;
     private static final int CLAIMS = ULTIMINE + 300;
     private static final int DOOR = CLAIMS + 140;
-    private static final int PROGRESS = DOOR + 520;
+    private static final int LANDMARKS = DOOR + 520;
+    private static final int PROGRESS = LANDMARKS + 940;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -108,7 +112,9 @@ final class FtbClientQa {
             closeScreen(mc);
             for (String give : List.of("scrap_metal 8", "raw_sulfur 4", "rock_salt 4", "smoke_soaked_filter 1", "smoke_residue 3",
                     // Hard Living and the Old Militia; the record carries its number, as the real ones do.
-                    "scrap_wood 8", "ash_snowball 4", "militia_record[minecraft:custom_data={militia_record:1}] 1")) {
+                    "scrap_wood 8", "ash_snowball 4", "militia_record[minecraft:custom_data={militia_record:1}] 1",
+                    // Creature Parts.
+                    "rat_fur 4", "bitumen 2")) {
                 command(mc, "give @a dorohedoro:" + give);
             }
         } else if (t == ITEMS + 120) command(mc, "execute as @a run ftbquests open_book");
@@ -117,7 +123,8 @@ final class FtbClientQa {
         else if (t >= ULTIMINE && t < CLAIMS) ultimine(mc, t - ULTIMINE);
         // 4. Claims.
         else if (t >= CLAIMS && t < DOOR) claims(mc, t - CLAIMS);
-        else if (t >= DOOR && t < PROGRESS) door(mc, t - DOOR);
+        else if (t >= DOOR && t < LANDMARKS) door(mc, t - DOOR);
+        else if (t >= LANDMARKS && t < PROGRESS) landmarks(mc, t - LANDMARKS);
         else if (t == PROGRESS) {
             closeScreen(mc);
             server(mc, (server, player) -> log("progress world " + server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize()));
@@ -338,6 +345,104 @@ final class FtbClientQa {
             }
         } else if (k == 490) command(mc, "execute as @a run ftbquests open_book");
         else if (k == 515) shot(mc, "ftb-08-book-after-door");
+    }
+
+    private static final ResourceKey<Level> HELL =
+            ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("dorohedoro", "hell"));
+    private static ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> landmark;
+
+    /**
+     * The quest book's structure and biome tasks. Each stop waits 300 ticks: generating a town's chunks can stall the
+     * server for a few seconds while this clock runs on, and FTB re-checks location tasks every few seconds after that.
+     */
+    private static void landmarks(Minecraft mc, int k) {
+        if (k == 0) {
+            closeScreen(mc);
+            command(mc, "gamemode creative @a");
+            server(mc, (server, player) -> standInside(server, player, SORCERERS_WORLD, "sorcerer_settlement"));
+        } else if (k == 290) shot(mc, "ftb-09-sorcerers-town");
+        else if (k == 300) {
+            server(mc, (server, player) -> {
+                insideCheck(player, "landmark_inside_sorcerers_town");
+                standInside(server, player, HELL, "hell_store");
+            });
+        } else if (k == 590) shot(mc, "ftb-10-hell-store");
+        else if (k == 600) {
+            server(mc, (server, player) -> {
+                insideCheck(player, "landmark_inside_hell_store");
+                ServerLevel hell = server.getLevel(HELL);
+                var wastes = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("dorohedoro", "hell_wastes"));
+                var found = hell == null ? null : hell.findClosestBiome3d(b -> b.is(wastes), player.blockPosition(), 6400, 32, 64);
+                if (found == null) {
+                    check("landmark_hell_wastes_found", false, "no Hell Wastes within 6400 blocks");
+                    return;
+                }
+                BlockPos at = found.getFirst();
+                hell.getChunk(at.getX() >> 4, at.getZ() >> 4);
+                int y = hell.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+                player.teleportTo(hell, at.getX() + 0.5, y, at.getZ() + 0.5, 0, 30);
+                log("standing on the Hell Wastes at " + at.getX() + ", " + y + ", " + at.getZ());
+            });
+        } else if (k == 890) shot(mc, "ftb-11-hell-wastes");
+        else if (k == 900) {
+            server(mc, (server, player) -> {
+                var biome = player.level().getBiome(player.blockPosition());
+                check("landmark_on_hell_wastes", biome.is(ResourceLocation.fromNamespaceAndPath("dorohedoro", "hell_wastes")),
+                        "biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
+            });
+        }
+    }
+
+    /**
+     * Finds the nearest structure of this kind, generates its start chunk and puts the player on a free standing spot
+     * inside one of its pieces: two air blocks over a solid one, within the piece's box.
+     */
+    private static void standInside(MinecraftServer server, ServerPlayer player, ResourceKey<Level> dimension, String name) {
+        landmark = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("dorohedoro", name));
+        ServerLevel level = server.getLevel(dimension);
+        var holder = level == null ? java.util.Optional.<net.minecraft.core.Holder.Reference<net.minecraft.world.level.levelgen.structure.Structure>>empty()
+                : level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(landmark);
+        if (holder.isEmpty()) {
+            check("landmark_" + name + "_found", false, "no level or no structure " + landmark.location());
+            return;
+        }
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                net.minecraft.core.HolderSet.direct(holder.get()), BlockPos.ZERO, 100, false);
+        if (found == null) {
+            check("landmark_" + name + "_found", false, "none within 100 chunks of the origin");
+            return;
+        }
+        BlockPos at = found.getFirst();
+        var start = level.structureManager().getStartForStructure(net.minecraft.core.SectionPos.of(at), holder.get().value(),
+                level.getChunk(at.getX() >> 4, at.getZ() >> 4));
+        if (start == null || !start.isValid()) {
+            check("landmark_" + name + "_found", false, "no valid start at " + at.toShortString());
+            return;
+        }
+        for (var piece : start.getPieces()) {
+            var box = piece.getBoundingBox();
+            int x = box.getCenter().getX(), z = box.getCenter().getZ();
+            level.getChunk(x >> 4, z >> 4);
+            for (int y = box.maxY(); y > box.minY(); y--) {
+                BlockPos feet = new BlockPos(x, y, z);
+                if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
+                        && !level.getBlockState(feet.below()).isAir()) {
+                    player.teleportTo(level, x + 0.5, y, z + 0.5, 0, 30);
+                    check("landmark_" + name + "_found", true, start.getPieces().size() + " pieces; standing at "
+                            + feet.toShortString() + " in " + piece.getClass().getSimpleName());
+                    return;
+                }
+            }
+        }
+        check("landmark_" + name + "_found", false, "no free standing spot inside any of " + start.getPieces().size() + " pieces");
+    }
+
+    /** The same test FTB's structure task makes. */
+    private static void insideCheck(ServerPlayer player, String name) {
+        ServerLevel level = (ServerLevel) player.level();
+        var structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(landmark);
+        boolean inside = structure != null && level.structureManager().getStructureWithPieceAt(player.blockPosition(), structure).isValid();
+        check(name, inside, landmark.location() + " at " + player.blockPosition().toShortString() + " in " + player.level().dimension().location());
     }
 
     /** The short name of the test player's own FTB team. */
