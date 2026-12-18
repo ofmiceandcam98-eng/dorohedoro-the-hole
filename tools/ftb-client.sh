@@ -39,4 +39,6 @@ echo "errors: $(grep -ac '/ERROR\]' "$dir/client.log")  exceptions: $(grep -acE 
 # Hydra Forest (never visited), safe return from Hell, the Rusted Pipe and the Militia Spear (never held).
 # Also expected: a sorcerers' town, the Hell Wastes and the Store (stood in), Scrap Rat Fur and Bitumen (given). Not: En's
 # Mansion (never visited), Sewer Sealant (never held). Limestone (given) but not Lime Powder.
-node tools/ftbquests/check-progress.mjs "$dir/saves/clientqa-8675309" "1:1,1:2,1:4,3:20,3:21,3:22,3:23,3:24,3:25,3:26,5:40,5:46,6:50,7:60,7:63,7:66,8:70,8:75,10:94" "3:27,4:36,5:41,6:51,7:62,8:76,10:95"
+# Into Hell, the Hell Wastes and the Store are checked by task (c:q:t): the test reaches Hell by teleport, never opening
+# a Devil Gate (4:30-4:32), so those quests keep their task progress and wait for their prerequisites, as in play.
+node tools/ftbquests/check-progress.mjs "$dir/saves/clientqa-8675309" "1:1,1:2,1:4,3:20,3:21,3:22,3:23,3:24,3:25,3:26,5:40,5:46,6:50,7:60,4:33:0,7:63:0,7:66:0,8:70,8:75,10:94" "3:27,4:36,5:41,6:51,7:62,8:76,10:95"
