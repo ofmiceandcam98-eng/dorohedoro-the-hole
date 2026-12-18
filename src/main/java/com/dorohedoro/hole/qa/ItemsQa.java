@@ -60,7 +60,8 @@ final class ItemsQa {
                     new Family(ModItems.PIPE_WRENCHES, 4F, 1.0, true),
                     new Family(ModItems.INDUSTRIAL_HATCHETS, 5F, 1.2, true),
                     new Family(ModItems.CLAW_HAMMERS, 5F, 1.1, true),
-                    new Family(ModItems.MILITIA_SPEARS, 5F, 1.2, false));
+                    new Family(ModItems.MILITIA_SPEARS, 5F, 1.2, false),
+                    new Family(ModItems.TWIN_KNIVES, 2F, 1.8, true));
             for (Family family : families) {
                 recipes(server, family, check);
                 smithing(server, family.items(), check);
@@ -70,6 +71,7 @@ final class ItemsQa {
             spears(check);
             frying(server, check);
             wrenching(server, check);
+            twinKnives(server, check);
         } catch (Exception e) {
             Dorohedoro.LOGGER.error("Items QA failed", e);
             check.check("items_qa_ran", false, e.toString());
@@ -312,6 +314,33 @@ final class ItemsQa {
             player.getInventory().clearContent();
             level.setBlock(at, before, 3);
             level.setBlock(at.below(), beforeFloor, 3);
+        }
+    }
+
+    /**
+     * The second knife: with the off hand empty the pair's hit gains {@link com.dorohedoro.hole.item.TwinKnivesItem#SECOND}
+     * of itself; with a shield in the off hand it gains nothing; a lone combat knife never does.
+     */
+    private static void twinKnives(MinecraftServer server, SorcererTownQa.Check check) {
+        ServerLevel level = server.overworld();
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        try {
+            player.getInventory().clearContent();
+            ItemStack twins = new ItemStack(ModItems.TWIN_KNIVES.get(TieredItems.Grade.IRON).get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, twins);
+            var source = level.damageSources().playerAttack(player);
+            float bare = twins.getItem().getAttackDamageBonus(player, 4F, source);
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+            float shielded = twins.getItem().getAttackDamageBonus(player, 4F, source);
+            player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            ItemStack knife = new ItemStack(ModItems.COMBAT_KNIFE.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, knife);
+            float lone = knife.getItem().getAttackDamageBonus(player, 4F, source);
+            check.check("twin_knives_second_knife", Math.abs(bare - 4F * com.dorohedoro.hole.item.TwinKnivesItem.SECOND) < 0.01
+                            && shielded == 0F && lone == 0F,
+                    "a hit of 4 gains " + bare + " with the off hand empty, " + shielded + " with a shield, a lone knife " + lone);
+        } finally {
+            player.getInventory().clearContent();
         }
     }
 

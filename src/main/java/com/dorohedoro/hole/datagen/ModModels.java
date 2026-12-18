@@ -116,6 +116,9 @@ final class ModModels {
                     } else withExistingParent(family.id(grade), mcLoc("item/handheld"))
                             .texture("layer0", modLoc("item/" + family.base()));
                 }
+            // Twin knives: until their art is approved, every tier wears the iron combat knife's sprite.
+            for (var twin : ModItems.TWIN_KNIVES.all())
+                withExistingParent(twin.getId().getPath(), mcLoc("item/handheld")).texture("layer0", modLoc("item/combat_knife"));
             basicItem(ModItems.MEDICAL_BANDAGE.get());
             basicItem(ModItems.MILITIA_RECORD.get());
             basicItem(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());

@@ -66,6 +66,11 @@ public final class ModItems {
     public static final TieredItems.Family<AxeItem> INDUSTRIAL_HATCHETS = TieredItems.register(ITEMS, "industrial_hatchet", TieredItems.Grade.IRON,
             (tier, props) -> new AxeItem(tier, props.attributes(AxeItem.createAttributes(tier, 4.0F, -2.8F))));
     public static final DeferredItem<SwordItem> COMBAT_KNIFE = COMBAT_KNIVES.get(TieredItems.Grade.IRON);
+    /** Twin knives, born in five tiers: two of a tier's combat knives and a strap of leather. With the off hand empty
+     *  the second knife lands with the first ({@link com.dorohedoro.hole.item.TwinKnivesItem}). */
+    public static final TieredItems.Family<com.dorohedoro.hole.item.TwinKnivesItem> TWIN_KNIVES = TieredItems.register(ITEMS,
+            "twin_knives", TieredItems.Grade.IRON,
+            (tier, props) -> new com.dorohedoro.hole.item.TwinKnivesItem(tier, props.attributes(SwordItem.createAttributes(tier, 1, -2.2F))));
     public static final DeferredItem<com.dorohedoro.hole.item.PipeWrenchItem> PIPE_WRENCH = PIPE_WRENCHES.get(TieredItems.Grade.IRON);
     public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = INDUSTRIAL_HATCHETS.get(TieredItems.Grade.IRON);
     /** The frying pan in vanilla's five tiers: fries four of a food over heat in two seconds; the iron one (the bare

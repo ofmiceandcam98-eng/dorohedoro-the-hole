@@ -20,6 +20,11 @@
     "dorohedoro:stone_claw_hammer",
     "dorohedoro:claw_hammer",
     "dorohedoro:diamond_claw_hammer",
-    "dorohedoro:netherite_claw_hammer"
+    "dorohedoro:netherite_claw_hammer",
+    "dorohedoro:wooden_twin_knives",
+    "dorohedoro:stone_twin_knives",
+    "dorohedoro:twin_knives",
+    "dorohedoro:diamond_twin_knives",
+    "dorohedoro:netherite_twin_knives"
   ]
 }

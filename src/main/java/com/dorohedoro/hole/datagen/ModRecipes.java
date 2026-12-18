@@ -143,6 +143,20 @@ final class ModRecipes extends RecipeProvider {
         tiered(output, ModItems.COMBAT_KNIVES, RecipeCategory.COMBAT, new String[]{"I", "I", "L"}, false, b -> b.define('L', Items.LEATHER));
         tiered(output, ModItems.PIPE_WRENCHES, RecipeCategory.COMBAT, new String[]{"I I", " I ", " S "}, false, b -> {});
         tiered(output, ModItems.INDUSTRIAL_HATCHETS, RecipeCategory.TOOLS, new String[]{"II", "IS"}, false, b -> {});
+        // Twin knives: two of a tier's combat knives and a leather strap, shapeless; netherite only by smithing.
+        for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values()) {
+            if (grade == com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE) continue;
+            var knife = ModItems.COMBAT_KNIVES.get(grade).get();
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, ModItems.TWIN_KNIVES.get(grade).get())
+                    .requires(knife, 2).requires(Items.LEATHER)
+                    .unlockedBy("has_knife", has(knife)).save(output, id(ModItems.TWIN_KNIVES.id(grade)));
+        }
+        net.minecraft.data.recipes.SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                        Ingredient.of(ModItems.TWIN_KNIVES.get(com.dorohedoro.hole.registry.TieredItems.Grade.DIAMOND).get()),
+                        Ingredient.of(Items.NETHERITE_INGOT), RecipeCategory.COMBAT,
+                        ModItems.TWIN_KNIVES.get(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE).get())
+                .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                .save(output, id(ModItems.TWIN_KNIVES.id(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE) + "_smithing"));
         // The claw hammer (Shin's weapon, and anyone's tool): a head of three on a stick, an axe's material, every tier.
         tiered(output, ModItems.CLAW_HAMMERS, RecipeCategory.COMBAT, new String[]{"III", " S "});
         // The militia spear: the iron one stays the militia's own (they carry it and sell it), so it is never crafted;
