@@ -31,6 +31,10 @@ import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
@@ -50,14 +54,27 @@ final class RealmBiomeData {
     private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_REDSTONE_C = configured("hell_ore_redstone");
     private static final ResourceKey<ConfiguredFeature<?, ?>> HELL_DIAMOND_C = configured("hell_ore_diamond");
 
-    private static final ResourceKey<ConfiguredFeature<?, ?>> EN_GATEHOUSE_C = configured("en_gatehouse");
-    private static final ResourceKey<PlacedFeature> EN_GATEHOUSE = placed("en_gatehouse");
+    private static final ResourceKey<ConfiguredFeature<?, ?>> FROST_PATCH_CONFIGURED = configured("sw_frost_snow_patch");
+    private static final ResourceKey<PlacedFeature> FROST_PATCH_PLACED = placed("sw_frost_snow_patch");
+
     private static final ResourceKey<PlacedFeature> HELL_COAL = placed("hell_ore_coal");
     private static final ResourceKey<PlacedFeature> HELL_IRON = placed("hell_ore_iron");
     private static final ResourceKey<PlacedFeature> HELL_COPPER = placed("hell_ore_copper");
     private static final ResourceKey<PlacedFeature> HELL_GOLD = placed("hell_ore_gold");
     private static final ResourceKey<PlacedFeature> HELL_REDSTONE = placed("hell_ore_redstone");
     private static final ResourceKey<PlacedFeature> HELL_DIAMOND = placed("hell_ore_diamond");
+
+    /** Hell's horn spires: dense in the Horns, scattered in the Wastes, rare on the Soul Flats. */
+    private static final ResourceKey<ConfiguredFeature<?, ?>> HORN_SPIRE_C = configured("hell_horn_spire");
+    private static final ResourceKey<PlacedFeature> HORN_SPIRES_DENSE = placed("hell_horn_spires_dense");
+    private static final ResourceKey<PlacedFeature> HORN_SPIRES_SCATTERED = placed("hell_horn_spires_scattered");
+    private static final ResourceKey<PlacedFeature> HORN_SPIRES_RARE = placed("hell_horn_spires_rare");
+
+    private static final ResourceKey<ConfiguredFeature<?, ?>> CRATER_C = configured("hell_crater");
+    private static final ResourceKey<PlacedFeature> CRATERS = placed("hell_craters");
+
+    private static final ResourceKey<ConfiguredFeature<?, ?>> BLOOD_LAKE_C = configured("hell_blood_lake");
+    private static final ResourceKey<PlacedFeature> BLOOD_LAKES = placed("hell_blood_lakes");
 
     private RealmBiomeData() {}
 
@@ -71,13 +88,20 @@ final class RealmBiomeData {
 
     /** Vanilla ores do not replace hell rock, so Hell declares its own veins. Mining stays worthwhile in every realm. */
     static void configuredFeatures(BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        FeatureUtils.register(context, FROST_PATCH_CONFIGURED, Feature.SIMPLE_BLOCK,
+                new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.SNOW)));
         ore(context, HELL_COAL_C, Blocks.DEEPSLATE_COAL_ORE, 14);
         ore(context, HELL_IRON_C, Blocks.DEEPSLATE_IRON_ORE, 9);
         ore(context, HELL_COPPER_C, Blocks.DEEPSLATE_COPPER_ORE, 10);
         ore(context, HELL_GOLD_C, Blocks.DEEPSLATE_GOLD_ORE, 9);
         ore(context, HELL_REDSTONE_C, Blocks.DEEPSLATE_REDSTONE_ORE, 8);
         ore(context, HELL_DIAMOND_C, Blocks.DEEPSLATE_DIAMOND_ORE, 7);
-        FeatureUtils.register(context, EN_GATEHOUSE_C, com.dorohedoro.hole.registry.ModWorldgen.EN_GATEHOUSE.get(),
+        FeatureUtils.register(context, BLOOD_LAKE_C, Feature.LAKE, new net.minecraft.world.level.levelgen.feature.LakeFeature.Configuration(
+                BlockStateProvider.simple(com.dorohedoro.hole.fluid.ModFluids.BLOOD_BLOCK.get()),
+                BlockStateProvider.simple(ModBlocks.HELL_ROCK.get())));
+        FeatureUtils.register(context, CRATER_C, com.dorohedoro.hole.registry.ModWorldgen.HELL_CRATER.get(),
+                net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE);
+        FeatureUtils.register(context, HORN_SPIRE_C, com.dorohedoro.hole.registry.ModWorldgen.HORN_SPIRE.get(),
                 net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE);
     }
 
@@ -94,8 +118,28 @@ final class RealmBiomeData {
         vein(context, features, HELL_GOLD, HELL_GOLD_C, 8, -60, 70);
         vein(context, features, HELL_REDSTONE, HELL_REDSTONE_C, 8, -60, 40);
         vein(context, features, HELL_DIAMOND, HELL_DIAMOND_C, 5, -60, 24);
-        // The feature picks its own spot and rarity, and always builds one near the origin.
-        PlacementUtils.register(context, EN_GATEHOUSE, features.getOrThrow(EN_GATEHOUSE_C), List.of(BiomeFilter.biome()));
+        // About one crater in every two chunks, on every open Hell surface.
+        PlacementUtils.register(context, CRATERS, features.getOrThrow(CRATER_C), List.of(
+                net.minecraft.world.level.levelgen.placement.RarityFilter.onAverageOnceEvery(2), InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome()));
+        PlacementUtils.register(context, BLOOD_LAKES, features.getOrThrow(BLOOD_LAKE_C), List.of(
+                net.minecraft.world.level.levelgen.placement.RarityFilter.onAverageOnceEvery(6), InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome()));
+        spires(context, features, HORN_SPIRES_DENSE, 3);
+        spires(context, features, HORN_SPIRES_SCATTERED, 9);
+        spires(context, features, HORN_SPIRES_RARE, 24);
+        // Ground frost is generated as a feature; Sorcerer sky remains precipitation-free.
+        PlacementUtils.register(context, FROST_PATCH_PLACED, features.getOrThrow(FROST_PATCH_CONFIGURED), List.of(
+                CountPlacement.of(45), InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES), BiomeFilter.biome()));
+    }
+
+    /** One spire on average in every {@code every} chunks, on the surface. */
+    private static void spires(BootstrapContext<PlacedFeature> context, HolderGetter<ConfiguredFeature<?, ?>> features,
+                               ResourceKey<PlacedFeature> key, int every) {
+        PlacementUtils.register(context, key, features.getOrThrow(HORN_SPIRE_C), List.of(
+                net.minecraft.world.level.levelgen.placement.RarityFilter.onAverageOnceEvery(every), InSquarePlacement.spread(),
+                HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG), BiomeFilter.biome()));
     }
 
     private static void vein(BootstrapContext<PlacedFeature> context, HolderGetter<ConfiguredFeature<?, ?>> features,
@@ -115,6 +159,7 @@ final class RealmBiomeData {
     private static final Air OPEN_SKY = new Air(0xB9C6C4, 0x8FB4C4, 0x3F76E4, 0x050533, 0x7DA24E, 0x5F8F3E);
     private static final Air CITY_AIR = new Air(0xA9A7A0, 0x8D9CA6, 0x3F6D9E, 0x050533, 0x76924E, 0x5C7E3C);
     private static final Air DEEP_WOOD = new Air(0x7D9184, 0x6E8E86, 0x3D6A6E, 0x06242A, 0x3E6B38, 0x2F5A2D);
+    private static final Air FROST_AIR = new Air(0xAFB9BF, 0xB8C9D7, 0x577A91, 0x0B1830, 0xABB6AA, 0x8F9F92);
     private static final Air BLIGHT_AIR = new Air(0x9C8E8E, 0x8A7F86, 0x5A5A6E, 0x1B1420, 0x7A6E56, 0x6C5F4C);
 
     private static void sorcerers(BootstrapContext<Biome> context) {
@@ -123,6 +168,9 @@ final class RealmBiomeData {
         context.register(RealmBiomes.SW_FARMLAND, sorcererBiome(OPEN_SKY, sorcererSpawns(true), countryside(context)));
         context.register(RealmBiomes.SW_WOODLAND, sorcererBiome(OPEN_SKY, sorcererSpawns(true), woodland(context)));
         context.register(RealmBiomes.SW_HYDRA_FOREST, sorcererBiome(DEEP_WOOD, sorcererSpawns(true), hydraForest(context)));
+        // High-altitude dry frost. The Sorcerers' World canonically has no ordinary precipitation.
+        context.register(RealmBiomes.SW_FROSTBOUND_HIGHLANDS,
+                sorcererBiome(FROST_AIR, sorcererSpawns(false), frostHighlands(context), -0.4F));
         context.register(RealmBiomes.SW_BLIGHT, sorcererBiome(BLIGHT_AIR, sorcererSpawns(false), blight(context)));
 
         MobSpawnSettings.Builder waterLife = new MobSpawnSettings.Builder();
@@ -151,9 +199,13 @@ final class RealmBiomeData {
     }
 
     private static Biome sorcererBiome(Air air, MobSpawnSettings.Builder spawns, BiomeGenerationSettings.Builder generation) {
+        return sorcererBiome(air, spawns, generation, 0.8F);
+    }
+
+    private static Biome sorcererBiome(Air air, MobSpawnSettings.Builder spawns, BiomeGenerationSettings.Builder generation, float temperature) {
         return new Biome.BiomeBuilder()
                 .hasPrecipitation(false)
-                .temperature(0.8F)
+                .temperature(temperature)
                 .downfall(0.4F)
                 .specialEffects(new BiomeSpecialEffects.Builder()
                         .fogColor(air.fog).skyColor(air.sky).waterColor(air.water).waterFogColor(air.waterFog)
@@ -175,7 +227,6 @@ final class RealmBiomeData {
         BiomeDefaultFeatures.addDefaultUndergroundVariety(generation);
         BiomeDefaultFeatures.addDefaultSprings(generation);
         BiomeDefaultFeatures.addSurfaceFreezing(generation);
-        generation.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, EN_GATEHOUSE);
         return generation;
     }
 
@@ -223,6 +274,13 @@ final class RealmBiomeData {
         return generation;
     }
 
+    private static BiomeGenerationSettings.Builder frostHighlands(BootstrapContext<Biome> context) {
+        BiomeGenerationSettings.Builder generation = base(context);
+        minerals(generation);
+        generation.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, FROST_PATCH_PLACED);
+        return generation;
+    }
+
     private static BiomeGenerationSettings.Builder blight(BootstrapContext<Biome> context) {
         BiomeGenerationSettings.Builder generation = base(context);
         minerals(generation);
@@ -243,10 +301,10 @@ final class RealmBiomeData {
     private static final Air BLACK_AIR = new Air(0x161413, 0x0C0A0A, 0x1E1C1C, 0x080707, 0x2E2A26, 0x26221E);
 
     private static void hell(BootstrapContext<Biome> context) {
-        context.register(RealmBiomes.HELL_WASTES, hellBiome(ASH, 0.004F, hellGeneration(context)));
-        context.register(RealmBiomes.HELL_HORNS, hellBiome(HORN_AIR, 0.002F, hellGeneration(context)));
-        context.register(RealmBiomes.HELL_SOUL_FLATS, hellBiome(SOUL_AIR, 0.006F, hellGeneration(context)));
-        context.register(RealmBiomes.HELL_CAVERNS, hellBiome(BLACK_AIR, 0.0F, hellGeneration(context)));
+        context.register(RealmBiomes.HELL_WASTES, hellBiome(ASH, 0.004F, hellGeneration(context, HORN_SPIRES_SCATTERED)));
+        context.register(RealmBiomes.HELL_HORNS, hellBiome(HORN_AIR, 0.002F, hellGeneration(context, HORN_SPIRES_DENSE)));
+        context.register(RealmBiomes.HELL_SOUL_FLATS, hellBiome(SOUL_AIR, 0.006F, hellGeneration(context, HORN_SPIRES_RARE)));
+        context.register(RealmBiomes.HELL_CAVERNS, hellBiome(BLACK_AIR, 0.0F, hellGeneration(context, null)));
     }
 
     private static Biome hellBiome(Air air, float ash, BiomeGenerationSettings.Builder generation) {
@@ -268,7 +326,7 @@ final class RealmBiomeData {
                 .build();
     }
 
-    private static BiomeGenerationSettings.Builder hellGeneration(BootstrapContext<Biome> context) {
+    private static BiomeGenerationSettings.Builder hellGeneration(BootstrapContext<Biome> context, ResourceKey<PlacedFeature> spires) {
         HolderGetter<PlacedFeature> features = context.lookup(Registries.PLACED_FEATURE);
         HolderGetter<ConfiguredWorldCarver<?>> carvers = context.lookup(Registries.CONFIGURED_CARVER);
         BiomeGenerationSettings.Builder generation = new BiomeGenerationSettings.Builder(features, carvers);
@@ -276,6 +334,12 @@ final class RealmBiomeData {
             generation.addFeature(GenerationStep.Decoration.UNDERGROUND_ORES, vein);
         }
         generation.addFeature(GenerationStep.Decoration.FLUID_SPRINGS, MiscOverworldPlacements.SPRING_LAVA);
+        if (spires != null) {
+            // Craters first, so spires stand on the pitted ground rather than being carved by it.
+            generation.addFeature(GenerationStep.Decoration.LAKES, BLOOD_LAKES);
+            generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, CRATERS);
+            generation.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS, spires);
+        }
         return generation;
     }
 }

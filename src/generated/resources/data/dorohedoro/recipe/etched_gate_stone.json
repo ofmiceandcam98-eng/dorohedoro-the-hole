@@ -3,22 +3,22 @@
   "category": "building",
   "key": {
     "B": {
-      "item": "minecraft:bone"
-    },
-    "D": {
-      "item": "minecraft:polished_deepslate"
+      "item": "minecraft:bone_block"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "item": "minecraft:redstone_block"
+    },
+    "S": {
+      "item": "minecraft:stone_bricks"
     }
   },
   "pattern": [
-    "DDD",
-    "DBD",
-    "DRD"
+    "BSB",
+    "SRS",
+    "BSB"
   ],
   "result": {
-    "count": 8,
+    "count": 4,
     "id": "dorohedoro:etched_gate_stone"
   }
 }

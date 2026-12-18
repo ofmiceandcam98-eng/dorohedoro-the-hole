@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -88,7 +89,12 @@ final class DoorPlacement {
         return best == null ? null : new Exit(best, facing, false);
     }
 
-    /** Clears a 3 wide, 2 deep, 3 tall pocket and lays an obsidian floor, sealing any fluid around it. */
+    /**
+     * Clears a 3 wide, 3 tall landing in front of the exit and lays a floor 5 deep under it, sealing any fluid around the
+     * doorway. Over open water it stands on the surface (never below sea level + 1), so you step out onto a small deck,
+     * not into the sea. The floor is obsidian for a Nether Door; for a realm door it is the world's own stone, stone bricks
+     * in the Hole and the Sorcerers' World, hell rock in Hell, so a realm door never looks like a Nether portal.
+     */
     static @Nullable Exit buildPlatform(ServerLevel level, BlockPos target, Direction facing, @Nullable ServerPlayer player, DoorType type) {
         loadArea(level, target);
         int y;
@@ -96,7 +102,7 @@ final class DoorPlacement {
             y = Mth.clamp(target.getY(), level.getMinBuildHeight() + 32, topY(level) - 8);
         } else {
             y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.getX(), target.getZ());
-            y = Mth.clamp(y, level.getMinBuildHeight() + 2, topY(level));
+            y = Mth.clamp(Math.max(y, level.getSeaLevel() + 1), level.getMinBuildHeight() + 2, topY(level));
         }
         BlockPos lower = new BlockPos(target.getX(), y, target.getZ());
         if (!level.getWorldBorder().isWithinBounds(lower)) {
@@ -107,25 +113,41 @@ final class DoorPlacement {
         if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
             return null;
         }
+        BlockState stone = floorFor(level, type);
         Direction side = facing.getClockWise();
         Direction back = facing.getOpposite(); // Arrival side of the exit door.
         for (int w = -2; w <= 2; w++) {
-            for (int d = -1; d <= 2; d++) {
+            for (int d = -1; d <= 5; d++) {
                 for (int h = -1; h <= 3; h++) {
                     BlockPos pos = lower.relative(side, w).relative(back, d).above(h);
-                    boolean inside = Math.abs(w) <= 1 && d >= 0 && d <= 1 && h >= 0 && h <= 2;
-                    boolean floor = Math.abs(w) <= 1 && d >= 0 && d <= 1 && h == -1;
-                    if (inside) {
+                    boolean lane = Math.abs(w) <= 1 && d >= 0 && d <= 4;
+                    boolean doorway = lane && d <= 1 && h >= 0 && h <= 2;
+                    boolean landing = lane && d >= 2 && h >= 0 && h <= 2;
+                    boolean floor = Math.abs(w) <= 1 && d >= -1 && d <= 4 && h == -1;
+                    BlockState here = level.getBlockState(pos);
+                    if (doorway || (landing && (here.canBeReplaced() || !here.getFluidState().isEmpty()))) {
                         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
                     } else if (floor) {
-                        level.setBlockAndUpdate(pos, Blocks.OBSIDIAN.defaultBlockState());
-                    } else if (!level.getFluidState(pos).isEmpty()) {
-                        level.setBlockAndUpdate(pos, Blocks.OBSIDIAN.defaultBlockState());
+                        if (!here.isFaceSturdy(level, pos, Direction.UP) || !here.getFluidState().isEmpty()) {
+                            level.setBlockAndUpdate(pos, stone);
+                        }
+                    } else if (!here.getFluidState().isEmpty() && !landing && d <= 1) {
+                        level.setBlockAndUpdate(pos, stone);
                     }
                 }
             }
         }
         return new Exit(lower, facing, false);
+    }
+
+    private static BlockState floorFor(ServerLevel level, DoorType type) {
+        if (type == DoorType.NETHER_DOOR) {
+            return Blocks.OBSIDIAN.defaultBlockState();
+        }
+        if (level.dimension().equals(com.dorohedoro.hole.worldgen.RealmBiomes.HELL)) {
+            return com.dorohedoro.hole.registry.ModBlocks.HELL_ROCK.get().defaultBlockState();
+        }
+        return Blocks.STONE_BRICKS.defaultBlockState();
     }
 
     static boolean isSafe(ServerLevel level, BlockPos lower, Direction facing) {
@@ -187,9 +209,6 @@ final class DoorPlacement {
                 .setValue(DoorBlock.HINGE, hinge)
                 .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER)
                 .setValue(DimensionalDoorBlock.EXIT, true);
-        if (source.hasProperty(SmokeDoorBlock.STYLE)) {
-            lower = lower.setValue(SmokeDoorBlock.STYLE, source.getValue(SmokeDoorBlock.STYLE));
-        }
         level.setBlock(exit.lower(), lower, 3);
         level.setBlock(exit.lower().above(), lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
     }

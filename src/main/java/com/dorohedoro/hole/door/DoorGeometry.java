@@ -12,7 +12,8 @@ import qouteall.q_misc_util.my_util.DQuaternion;
  *
  * <p>A door with {@code FACING = F} was placed by a player looking toward F. The closed panel lies on the near face
  * (the face toward the player) and swings into the block, ending along the hinge face. The portal plane is the far
- * face, so the swinging panel always stays in front of the live view and hides whatever part of the opening it covers.
+ * face (set back from it by {@link #SET_BACK}), so the swinging panel always stays in front of the live view and hides
+ * whatever part of the opening it covers.
  * The aperture excludes the strip the open panel occupies, so the panel never overlaps the portal.
  *
  * <pre>
@@ -27,6 +28,14 @@ public final class DoorGeometry {
     public static final double PANEL = 3.0 / 16.0;
     public static final double HEIGHT = 2.0;
     public static final double WIDTH = 1.0 - PANEL;
+    /**
+     * How far the portal plane sits in from the far face. A door set flush against a wall has that wall right behind
+     * the far face; Immersive Portals ignores blocks behind a portal only for a body whose box already overlaps the
+     * plane, so with the plane on the face itself the body met the wall first and could not get through. Set back by
+     * a panel's thickness, the body overlaps the plane before it reaches the wall. The open panel lies along the
+     * hinge face, outside the aperture, so the two never meet.
+     */
+    public static final double SET_BACK = PANEL;
 
     private DoorGeometry() {}
 
@@ -44,7 +53,7 @@ public final class DoorGeometry {
         Vec3 f = Vec3.atLowerCornerOf(facing.getNormal());
         Vec3 h = Vec3.atLowerCornerOf(hingeDirection(facing, hinge).getNormal());
         return new Vec3(lower.getX() + 0.5, lower.getY() + HEIGHT / 2.0, lower.getZ() + 0.5)
-                .add(f.scale(0.5))
+                .add(f.scale(0.5 - SET_BACK))
                 .add(h.scale(-PANEL / 2.0));
     }
 

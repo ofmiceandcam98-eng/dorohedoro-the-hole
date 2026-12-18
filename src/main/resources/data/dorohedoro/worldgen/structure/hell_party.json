@@ -1,0 +1,8 @@
+{
+  "type": "dorohedoro:hell_landmark",
+  "landmark": "party",
+  "biomes": "#dorohedoro:has_structure/hell_party",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

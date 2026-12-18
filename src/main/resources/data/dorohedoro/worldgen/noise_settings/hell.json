@@ -15,15 +15,15 @@
     "size_vertical": 2
   },
   "noise_router": {
-    "barrier": 0,
-    "continents": 0,
+    "barrier": 0.0,
+    "continents": 0.0,
     "depth": {
       "type": "minecraft:noise",
       "noise": "dorohedoro:hell_regions",
-      "xz_scale": 1,
-      "y_scale": 0
+      "xz_scale": 1.0,
+      "y_scale": 0.0
     },
-    "erosion": 0,
+    "erosion": 0.0,
     "final_density": {
       "type": "minecraft:squeeze",
       "argument": {
@@ -41,8 +41,8 @@
                   "type": "minecraft:y_clamped_gradient",
                   "from_y": 30,
                   "to_y": 270,
-                  "from_value": 1,
-                  "to_value": -1
+                  "from_value": 1.0,
+                  "to_value": -1.0
                 },
                 "argument2": -0.667
               },
@@ -54,8 +54,8 @@
                   "argument2": {
                     "type": "minecraft:noise",
                     "noise": "dorohedoro:hell_ground",
-                    "xz_scale": 1,
-                    "y_scale": 0
+                    "xz_scale": 1.0,
+                    "y_scale": 0.0
                   }
                 },
                 "argument2": {
@@ -72,15 +72,15 @@
                           "argument1": {
                             "type": "minecraft:noise",
                             "noise": "dorohedoro:hell_mesas",
-                            "xz_scale": 1,
-                            "y_scale": 0
+                            "xz_scale": 1.0,
+                            "y_scale": 0.0
                           },
                           "argument2": -0.32
                         },
-                        "argument2": 9
+                        "argument2": 9.0
                       },
-                      "min": 0,
-                      "max": 1
+                      "min": 0.0,
+                      "max": 1.0
                     }
                   },
                   "argument2": {
@@ -97,15 +97,15 @@
                             "argument1": {
                               "type": "minecraft:noise",
                               "noise": "dorohedoro:hell_regions",
-                              "xz_scale": 1,
-                              "y_scale": 0
+                              "xz_scale": 1.0,
+                              "y_scale": 0.0
                             },
                             "argument2": 0.05
                           },
-                          "argument2": 6
+                          "argument2": 6.0
                         },
-                        "min": 0,
-                        "max": 1
+                        "min": 0.0,
+                        "max": 1.0
                       },
                       "argument2": {
                         "type": "minecraft:square",
@@ -122,26 +122,26 @@
                                   "type": "minecraft:y_clamped_gradient",
                                   "from_y": 70,
                                   "to_y": 280,
-                                  "from_value": 0,
-                                  "to_value": 34
+                                  "from_value": 0.0,
+                                  "to_value": 34.0
                                 },
-                                "shift_y": 0,
+                                "shift_y": 0.0,
                                 "shift_z": {
                                   "type": "minecraft:y_clamped_gradient",
                                   "from_y": 90,
                                   "to_y": 280,
-                                  "from_value": 0,
-                                  "to_value": -18
+                                  "from_value": 0.0,
+                                  "to_value": -18.0
                                 },
-                                "xz_scale": 1,
-                                "y_scale": 0
+                                "xz_scale": 1.0,
+                                "y_scale": 0.0
                               },
                               "argument2": -0.4
                             },
-                            "argument2": 5
+                            "argument2": 5.0
                           },
-                          "min": 0,
-                          "max": 1
+                          "min": 0.0,
+                          "max": 1.0
                         }
                       }
                     }
@@ -183,42 +183,42 @@
         }
       }
     },
-    "fluid_level_floodedness": 0,
-    "fluid_level_spread": 0,
+    "fluid_level_floodedness": 0.0,
+    "fluid_level_spread": 0.0,
     "initial_density_without_jaggedness": {
       "type": "minecraft:add",
       "argument1": {
         "type": "minecraft:y_clamped_gradient",
         "from_y": 30,
         "to_y": 270,
-        "from_value": 1,
-        "to_value": -1
+        "from_value": 1.0,
+        "to_value": -1.0
       },
       "argument2": -0.667
     },
-    "lava": 0,
-    "ridges": 0,
+    "lava": 0.0,
+    "ridges": 0.0,
     "temperature": {
       "type": "minecraft:shifted_noise",
       "noise": "minecraft:temperature",
       "shift_x": "minecraft:shift_x",
-      "shift_y": 0,
+      "shift_y": 0.0,
       "shift_z": "minecraft:shift_z",
       "xz_scale": 0.25,
-      "y_scale": 0
+      "y_scale": 0.0
     },
     "vegetation": {
       "type": "minecraft:shifted_noise",
       "noise": "minecraft:vegetation",
       "shift_x": "minecraft:shift_x",
-      "shift_y": 0,
+      "shift_y": 0.0,
       "shift_z": "minecraft:shift_z",
       "xz_scale": 0.25,
-      "y_scale": 0
+      "y_scale": 0.0
     },
-    "vein_gap": 0,
-    "vein_ridged": 0,
-    "vein_toggle": 0
+    "vein_gap": 0.0,
+    "vein_ridged": 0.0,
+    "vein_toggle": 0.0
   },
   "ore_veins_enabled": false,
   "sea_level": -64,

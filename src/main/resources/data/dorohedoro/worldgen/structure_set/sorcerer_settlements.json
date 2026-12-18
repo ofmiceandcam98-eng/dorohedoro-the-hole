@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "dorohedoro:sorcerer_settlement",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 16,
+    "salt": 10387312
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "kind=hanged_top": { "model": "dorohedoro:block/hung_corpse_hanged_top" },
+    "kind=hanged_bottom": { "model": "dorohedoro:block/hung_corpse_hanged_bottom" },
+    "kind=strung_top": { "model": "dorohedoro:block/hung_corpse_strung_top" },
+    "kind=strung_bottom": { "model": "dorohedoro:block/hung_corpse_strung_bottom" }
+  }
+}

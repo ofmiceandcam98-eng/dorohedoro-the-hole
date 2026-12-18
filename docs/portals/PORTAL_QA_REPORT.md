@@ -1,5 +1,7 @@
 # Portal QA report
 
+> **Update (2026-12-18).** Frame gates are gone. The Artificial Door and Devil Gate are now the Sorcerers' World Door and the Hell Gate Door, seamless two-block doors on this same backend, and saved gates turn into doors. This branch's own Smoke Door is replaced by the magic system's. Where this page speaks of gates, leaves or the Smoke Door bottle, it describes the earlier build. Current state: `DOOR_TYPES_PLAN.md`.
+
 Date: 2026-12-03, server tables and client gate run updated 2026-12-05.
 Build: NeoForge 21.1.265, Immersive Portals 6.0.7, Cloth Config 15.0.140, Java 21.
 Everything below was run in this repository's headless container. Nothing listed as passed is inferred: each row comes from a test that ran.

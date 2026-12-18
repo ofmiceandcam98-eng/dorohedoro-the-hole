@@ -20,6 +20,7 @@ public final class RealmBiomes {
     public static final ResourceKey<Biome> SW_BLIGHT = biome("sw_blight");
     public static final ResourceKey<Biome> SW_WATERS = biome("sw_waters");
     public static final ResourceKey<Biome> SW_CAVES = biome("sw_caves");
+    public static final ResourceKey<Biome> SW_FROSTBOUND_HIGHLANDS = biome("sw_frostbound_highlands");
 
     public static final ResourceKey<Biome> HELL_WASTES = biome("hell_wastes");
     public static final ResourceKey<Biome> HELL_HORNS = biome("hell_horns");

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_deepslate": {
+    "has_bone": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:polished_deepslate"
+            "items": "minecraft:bone_block"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_deepslate"
+      "has_bone"
     ]
   ],
   "rewards": {

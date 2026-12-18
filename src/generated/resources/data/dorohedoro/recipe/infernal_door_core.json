@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "E": {
-      "item": "dorohedoro:etched_gate_stone"
+    "B": {
+      "item": "minecraft:bone_block"
     },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "O": {
-      "item": "minecraft:diamond"
+    "C": {
+      "item": "dorohedoro:preserved_smoke_conduit"
     },
     "R": {
-      "item": "minecraft:redstone_block"
+      "item": "dorohedoro:etched_gate_stone"
+    },
+    "S": {
+      "item": "dorohedoro:devil_sigil"
     }
   },
   "pattern": [
-    "EGE",
-    "GOG",
-    "ERE"
+    "BSB",
+    "RCR",
+    "BSB"
   ],
   "result": {
     "count": 1,

@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "B": {
-      "item": "minecraft:stone_bricks"
-    },
-    "C": {
-      "item": "minecraft:copper_ingot"
-    },
     "I": {
       "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "dorohedoro:rusted_plating"
+    },
+    "S": {
+      "item": "minecraft:stone_bricks"
     }
   },
   "pattern": [
-    "IBI",
-    "BCB",
-    "IBI"
+    "IRI",
+    "RSR",
+    "IRI"
   ],
   "result": {
-    "count": 8,
+    "count": 4,
     "id": "dorohedoro:reinforced_door_frame"
   }
 }

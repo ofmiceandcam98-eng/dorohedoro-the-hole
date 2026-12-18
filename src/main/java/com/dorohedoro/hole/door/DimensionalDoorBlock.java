@@ -45,7 +45,11 @@ public class DimensionalDoorBlock extends DoorBlock implements EntityBlock {
     private final DoorType doorType;
 
     public DimensionalDoorBlock(DoorType doorType, Properties properties) {
-        super(BlockSetType.IRON, properties);
+        this(doorType, BlockSetType.IRON, properties);
+    }
+
+    protected DimensionalDoorBlock(DoorType doorType, BlockSetType sounds, Properties properties) {
+        super(sounds, properties);
         this.doorType = doorType;
         registerDefaultState(defaultBlockState().setValue(EXIT, false));
     }
@@ -97,8 +101,8 @@ public class DimensionalDoorBlock extends DoorBlock implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        // Only the Nether Door is attuned by hand. Smoke and En Family doors find their own exits.
-        if (!stack.is(Items.FLINT_AND_STEEL) || doorType.autoAttune() || doorType.temporary()) {
+        // Only the Nether Door is attuned by hand. The realm doors link the first time they are opened.
+        if (!stack.is(Items.FLINT_AND_STEEL) || doorType.autoAttune()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level instanceof ServerLevel server && player instanceof ServerPlayer serverPlayer) {

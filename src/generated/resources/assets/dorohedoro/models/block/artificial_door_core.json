@@ -1,8 +1,6 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "front": "dorohedoro:block/artificial_door_core",
-    "side": "dorohedoro:block/reinforced_door_frame",
-    "top": "dorohedoro:block/reinforced_door_frame"
+    "all": "dorohedoro:block/artificial_door_core"
   }
 }

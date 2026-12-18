@@ -1,0 +1,8 @@
+{
+  "type": "dorohedoro:hell_landmark",
+  "landmark": "en_mansion",
+  "biomes": "#dorohedoro:has_structure/sorcerer_settlement",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

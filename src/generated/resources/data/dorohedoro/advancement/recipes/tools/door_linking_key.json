@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_residue": {
+    "has_redstone": {
       "conditions": {
         "items": [
           {
-            "items": "dorohedoro:smoke_residue"
+            "items": "minecraft:redstone"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_residue"
+      "has_redstone"
     ]
   ],
   "rewards": {

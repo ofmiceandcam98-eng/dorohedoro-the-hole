@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_residue": {
+    "has_copper": {
       "conditions": {
         "items": [
           {
-            "items": "dorohedoro:smoke_residue"
+            "items": "minecraft:copper_ingot"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_residue"
+      "has_copper"
     ]
   ],
   "rewards": {

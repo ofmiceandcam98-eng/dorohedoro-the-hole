@@ -1,12 +1,10 @@
 package com.dorohedoro.hole.registry;
 
 import com.dorohedoro.hole.Dorohedoro;
-import com.dorohedoro.hole.worldgen.HellBiomeSource;
 import com.dorohedoro.hole.worldgen.HoleBiomeSource;
-import com.dorohedoro.hole.worldgen.OriginBasin;
-import com.dorohedoro.hole.worldgen.SorcererBiomeSource;
-import net.minecraft.world.level.levelgen.DensityFunction;
 import com.dorohedoro.hole.worldgen.HoleChunkGenerator;
+import com.dorohedoro.hole.worldgen.SorcererBiomeSource;
+import com.dorohedoro.hole.worldgen.HellBiomeSource;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -27,27 +25,32 @@ public final class ModWorldgen {
     public static final Supplier<MapCodec<HoleBiomeSource>> HOLE_BIOME_SOURCE =
             BIOME_SOURCES.register("hole_districts", () -> HoleBiomeSource.CODEC);
 
-    public static final Supplier<MapCodec<SorcererBiomeSource>> SORCERER_BIOME_SOURCE =
+    /** Both new realms use vanilla's noise chunk generator with independent terrain settings. */
+    public static final Supplier<MapCodec<SorcererBiomeSource>> SORCERER_LANDS =
             BIOME_SOURCES.register("sorcerer_lands", () -> SorcererBiomeSource.CODEC);
-    public static final Supplier<MapCodec<HellBiomeSource>> HELL_BIOME_SOURCE =
+    /** New Sorcerers' World: vanilla overworld biomes behind a marker type (see SorcererVanillaBiomeSource). */
+    public static final Supplier<MapCodec<com.dorohedoro.hole.worldgen.SorcererVanillaBiomeSource>> SORCERER_VANILLA =
+            BIOME_SOURCES.register("sorcerer_vanilla", () -> com.dorohedoro.hole.worldgen.SorcererVanillaBiomeSource.CODEC);
+    public static final Supplier<MapCodec<HellBiomeSource>> HELL_REALMS =
             BIOME_SOURCES.register("hell_realms", () -> HellBiomeSource.CODEC);
-
-    private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTIONS =
-            DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Dorohedoro.MOD_ID);
-    public static final Supplier<MapCodec<OriginBasin>> ORIGIN_BASIN =
-            DENSITY_FUNCTIONS.register("origin_basin", () -> OriginBasin.DATA_CODEC);
-
-    private ModWorldgen() {}
 
     private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, Dorohedoro.MOD_ID);
-    public static final Supplier<com.dorohedoro.hole.worldgen.EnGatehouseFeature> EN_GATEHOUSE =
-            FEATURES.register("en_gatehouse", com.dorohedoro.hole.worldgen.EnGatehouseFeature::new);
+    /** Hell's horn-like mountains. */
+    public static final Supplier<com.dorohedoro.hole.worldgen.hell.HornSpireFeature> HORN_SPIRE = FEATURES.register("horn_spire",
+            () -> new com.dorohedoro.hole.worldgen.hell.HornSpireFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+
+    /** Hell's craters, strewn with the dead and sometimes En's mushrooms. */
+    public static final Supplier<com.dorohedoro.hole.worldgen.hell.HellCraterFeature> HELL_CRATER = FEATURES.register("hell_crater",
+            () -> new com.dorohedoro.hole.worldgen.hell.HellCraterFeature(net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+
+    private ModWorldgen() {}
 
     public static void register(IEventBus modBus) {
-        FEATURES.register(modBus);
         CHUNK_GENERATORS.register(modBus);
         BIOME_SOURCES.register(modBus);
-        DENSITY_FUNCTIONS.register(modBus);
+        FEATURES.register(modBus);
+        // Sorcerers' World cities, towns and hamlets.
+        com.dorohedoro.hole.worldgen.sorcerer.SorcererStructures.register(modBus);
     }
 }

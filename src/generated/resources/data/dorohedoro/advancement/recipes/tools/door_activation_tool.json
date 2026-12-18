@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_frame": {
+    "has_redstone": {
       "conditions": {
         "items": [
           {
-            "items": "dorohedoro:reinforced_door_frame"
+            "items": "minecraft:redstone"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_frame"
+      "has_redstone"
     ]
   ],
   "rewards": {

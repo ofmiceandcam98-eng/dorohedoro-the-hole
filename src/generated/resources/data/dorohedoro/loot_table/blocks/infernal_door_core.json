@@ -5,13 +5,6 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "block": "dorohedoro:infernal_door_core",
-          "condition": "minecraft:block_state_property",
-          "properties": {
-            "exit": "false"
-          }
-        },
-        {
           "condition": "minecraft:survives_explosion"
         }
       ],

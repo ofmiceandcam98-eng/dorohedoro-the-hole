@@ -67,6 +67,13 @@ public final class DoorClientQa {
                 }
             }
         }
+        // A new character picks an origin first. The test plays a human, as the mod's own client tests do.
+        if (mc.screen instanceof com.dorohedoro.hole.client.character.CharacterCreationScreen) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.dorohedoro.hole.character.CharacterNetwork.Submit("human", ""));
+            mc.setScreen(null);
+            Dorohedoro.LOGGER.info("DOORQA-CLIENT note chose the human origin on the character screen");
+            return;
+        }
         if (driver == null && mc.player != null && mc.level != null && mc.getSingleplayerServer() != null) {
             String[] p = spec.split(",");
             driver = new Driver(new BlockPos(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()), Integer.parseInt(p[2].trim())));
@@ -231,35 +238,35 @@ public final class DoorClientQa {
         private BlockPos gateCore;
 
         /**
-         * The Artificial Door the server test leaves linked near (64, 24): walk up to it shut, check its portal is already
-         * there (so opening shows the far side at once), open it, film the leaves, walk through and look back.
+         * The Sorcerers' World Door the server test leaves linked at (64, 24): walk up to it shut, check its portal is
+         * already there (so opening shows the far side at once), open it, film it swinging, walk through and look back.
          */
         private void gatePlan() {
             server(level -> {
                 level.getChunk(64 >> 4, 24 >> 4);
                 int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 64, 24);
                 for (int y = top - 12; y <= top + 2 && gateCore == null; y++) {
-                    if (level.getBlockEntity(new BlockPos(64, y, 24)) instanceof GateCoreBlockEntity) {
+                    if (level.getBlockEntity(new BlockPos(64, y, 24)) instanceof DimensionalDoorBlockEntity d && d.doorType() == DoorType.SORCERERS_DOOR) {
                         gateCore = new BlockPos(64, y, 24);
                     }
                 }
                 if (gateCore == null) {
-                    note("gate", "no Artificial Door core near 64, 24");
+                    note("gate", "no Sorcerers' Door near 64, 24");
                     return;
                 }
-                GateCoreBlockEntity core = (GateCoreBlockEntity) level.getBlockEntity(gateCore);
+                DimensionalDoorBlockEntity core = (DimensionalDoorBlockEntity) level.getBlockEntity(gateCore);
                 report.addProperty("gate_core", gateCore.toShortString());
                 report.addProperty("gate_linked", core.linkId() != null);
                 Vec3 ap = core.apertureCenter();
                 net.minecraft.core.Direction back = core.facing().getOpposite();
-                double x = ap.x + back.getStepX() * 4.0, z = ap.z + back.getStepZ() * 4.0, y = gateCore.getY() + 1;
+                double x = ap.x + back.getStepX() * 4.0, z = ap.z + back.getStepZ() * 4.0, y = gateCore.getY();
                 double ex = ap.x - x, ez = ap.z - z, ey = ap.y - (y + 1.62);
                 float yaw = (float) Math.toDegrees(Math.atan2(-ex, ez));
                 float pitch = (float) -Math.toDegrees(Math.atan2(ey, Math.sqrt(ex * ex + ez * ez)));
                 serverPlayer().teleportTo(level, x, y, z, yaw, pitch);
             });
             after("gate warm check", 60, () -> server(level -> {
-                if (gateCore == null || !(level.getBlockEntity(gateCore) instanceof GateCoreBlockEntity core)) {
+                if (gateCore == null || !(level.getBlockEntity(gateCore) instanceof DimensionalDoorBlockEntity core)) {
                     return;
                 }
                 boolean warm = core.phase() == DoorAnchorBlockEntity.Phase.CLOSED && core.portalId() != null
@@ -277,7 +284,7 @@ public final class DoorClientQa {
             after("14b gate opening", 6, () -> shot("14b_gate_opening_t8"));
             after("14c gate open", 14, () -> shot("14c_gate_open"));
             after("gate walk", 5, () -> walking = true);
-            after("gate arrive", 50, () -> {
+            after("gate arrive", 30, () -> {
                 walking = false;
                 report.addProperty("gate_dimension_after_walk", dimension().toString());
                 note("gate_dimension_after_walk", dimension().toString());

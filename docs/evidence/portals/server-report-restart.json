@@ -1,14 +1,14 @@
 {
   "phase": "restart",
   "immersive_portals_loaded": true,
-  "links_after_restart": 4,
+  "links_after_restart": 6,
   "failures": 0,
-  "checks_total": 18,
+  "checks_total": 16,
   "checks": [
     {
       "name": "door still present after restart",
       "passed": true,
-      "detail": "BlockPos{x\u003d24, y\u003d69, z\u003d24}"
+      "detail": "BlockPos{x\u003d24, y\u003d65, z\u003d24}"
     },
     {
       "name": "link survives restart",
@@ -26,14 +26,14 @@
       "detail": "1 / 1"
     },
     {
-      "name": "open pair restored after restart: portal sits in the door\u0027s far face",
+      "name": "open pair restored after restart: portal sits just inside the door\u0027s far face",
       "passed": true,
-      "detail": "(24.40625, 70.0, 25.0) vs (24.40625, 70.0, 25.0)"
+      "detail": "(24.40625, 66.0, 24.8125) vs (24.40625, 66.0, 24.8125)"
     },
     {
       "name": "open pair restored after restart: portal maps aperture to aperture",
       "passed": true,
-      "detail": "(1.40625, 66.0, 4.0) vs (1.40625, 66.0, 4.0)"
+      "detail": "(1.40625, 66.0, 4.1875) vs (1.40625, 66.0, 4.1875)"
     },
     {
       "name": "open pair restored after restart: portal faces the approaching player",
@@ -76,24 +76,14 @@
       "detail": ""
     },
     {
-      "name": "artificial: core still present after restart",
+      "name": "sorcerers: still linked after restart",
       "passed": true,
-      "detail": ""
+      "detail": "BlockPos{x\u003d64, y\u003d79, z\u003d24}"
     },
     {
-      "name": "artificial: still formed and linked after restart",
+      "name": "old gate: its doors are still joined after restart",
       "passed": true,
-      "detail": ""
-    },
-    {
-      "name": "artificial: shut after restart",
-      "passed": true,
-      "detail": "CLOSED"
-    },
-    {
-      "name": "en: still linked after restart",
-      "passed": true,
-      "detail": ""
+      "detail": "BlockPos{x\u003d20, y\u003d67, z\u003d-60}"
     }
   ]
 }

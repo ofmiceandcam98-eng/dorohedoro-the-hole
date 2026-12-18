@@ -8,13 +8,16 @@
     "G": {
       "item": "minecraft:glass"
     },
-    "S": {
-      "item": "dorohedoro:smoke_residue"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
     }
   },
   "pattern": [
     "CGC",
-    "GSG",
+    "IRI",
     "CGC"
   ],
   "result": {

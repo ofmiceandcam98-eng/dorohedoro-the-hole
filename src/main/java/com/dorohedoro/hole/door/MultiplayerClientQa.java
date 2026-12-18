@@ -72,6 +72,12 @@ public final class MultiplayerClientQa {
         if (player == null) {
             return;
         }
+        if (mc.screen instanceof com.dorohedoro.hole.client.character.CharacterCreationScreen) {
+            // A new character picks an origin first; the test plays a human, as the mod's own client tests do.
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.dorohedoro.hole.character.CharacterNetwork.Submit("human", ""));
+            mc.setScreen(null);
+            note("origin", "chose human");
+        }
         ticks++;
         if (!(player.input instanceof DoorClientQa.ScriptedInput)) {
             player.input = new DoorClientQa.ScriptedInput();

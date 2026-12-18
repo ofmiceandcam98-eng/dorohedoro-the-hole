@@ -39,9 +39,8 @@ import qouteall.imm_ptl.core.portal.Portal;
 import qouteall.q_misc_util.my_util.DQuaternion;
 
 /**
- * Server-side authority for every dimensional door and gate: linking, forming, opening, safe closing, warm portals,
- * temporary doors and cleanup. It only talks to {@link DoorAnchorBlockEntity}, so two-block doors and frame gates share
- * all of it.
+ * Server-side authority for every seamless door (the Nether Door, the Sorcerers' Door and the Hell Door): linking,
+ * opening, safe closing, warm portals and cleanup. It only talks to {@link DoorAnchorBlockEntity}.
  *
  * <p><b>Linking</b> is asynchronous. The destination area is requested with a chunk ticket and generated off the server
  * thread; the exit is found or built on a later tick once the chunks are there. Already-loaded areas finish at once.
@@ -51,8 +50,6 @@ import qouteall.q_misc_util.my_util.DQuaternion;
  * once the anchor is shut and nobody is near.
  */
 public final class DoorService {
-    /** Smoke Door lifetime, about 90 s as the spec suggests. */
-    public static final int SMOKE_LIFETIME_TICKS = 90 * 20;
     /** A player this close to a linked anchor gets its portal spawned. */
     static final double WARM_IN = 20;
     /** A shut anchor with nobody this close loses its portal. */
@@ -96,7 +93,7 @@ public final class DoorService {
     // ---------------------------------------------------------------- player actions
 
     /** Empty-hand use. Sneaking owners toggle the lock; everyone else opens or closes. */
-    static void use(ServerLevel level, BlockPos pos, ServerPlayer player, boolean sneaking) {
+    public static void use(ServerLevel level, BlockPos pos, ServerPlayer player, boolean sneaking) {
         End self = end(level, pos);
         if (self == null) {
             return;
@@ -107,10 +104,6 @@ public final class DoorService {
             message(player, anchor.locked() ? "dorohedoro.door.locked" : "dorohedoro.door.unlocked");
             return;
         }
-        if (anchor instanceof GateCoreBlockEntity core && !core.formed()) {
-            message(player, core.doorType() == DoorType.DEVIL_GATE && !core.hasSigil() ? "dorohedoro.gate.needs_sigil" : "dorohedoro.gate.not_formed");
-            return;
-        }
         if (PENDING.containsKey(self.global())) {
             message(player, "dorohedoro.door.searching");
             return;
@@ -119,6 +112,14 @@ public final class DoorService {
             case OPENING, OPEN -> requestClose(self, player);
             case CLOSING -> message(player, "dorohedoro.door.busy");
             case CLOSED -> {
+                if (timetabled(self)) {
+                    // The En Family Door keeps the goons' timetable: departures only in its slots.
+                    if (player != null) {
+                        player.displayClientMessage(Component.literal(com.dorohedoro.hole.portal.EnFamilyDoor.status(level))
+                                .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                    }
+                    return;
+                }
                 if (anchor.linkId() == null && self.type().autoAttune() && DoorLinks.get(level.getServer()).get(anchor.linkId()) == null) {
                     attune(level, pos, player, true);
                 } else {
@@ -126,6 +127,13 @@ public final class DoorService {
                 }
             }
         }
+    }
+
+    /** True for the En Family Door at En's Mansion outside its departure slots. */
+    static boolean timetabled(End self) {
+        return self.type() == DoorType.SORCERERS_DOOR && self.level().dimension().equals(com.dorohedoro.hole.worldgen.RealmBiomes.SORCERERS_WORLD)
+                && !com.dorohedoro.hole.portal.EnFamilyDoor.open(self.level())
+                && com.dorohedoro.hole.portal.EnFamilyDoor.is(self.level(), self.pos());
     }
 
     /**
@@ -151,8 +159,17 @@ public final class DoorService {
             message(player, "dorohedoro.door.locked_by_owner");
             return AttuneResult.REFUSED;
         }
+        if (faceTheOpenSide(level, self.pos())) {
+            self = end(level, pos);
+            if (self == null) return AttuneResult.REFUSED;
+        }
         DoorType type = self.type();
         ResourceKey<Level> destinationKey = type.otherSide(level.dimension());
+        // A Hell Door someone arrived at from the Sorcerers' World before doors were seamless leads back there.
+        if (type == DoorType.HELL_DOOR && level.dimension().equals(com.dorohedoro.hole.worldgen.RealmBiomes.HELL)
+                && com.dorohedoro.hole.portal.HellDoorLinks.get(level).leadsToSorcerers(pos)) {
+            destinationKey = com.dorohedoro.hole.worldgen.RealmBiomes.SORCERERS_WORLD;
+        }
         if (destinationKey == null) {
             message(player, "dorohedoro.door.wrong_dimension." + type.id());
             return AttuneResult.REFUSED;
@@ -172,6 +189,33 @@ public final class DoorService {
         PENDING.put(self.global(), pending);
         message(player, "dorohedoro.door.searching");
         return AttuneResult.PENDING;
+    }
+
+    /**
+     * A door is walked into from the side opposite its facing. One set against a wall with its entry side walled in
+     * (the Devil Church's Hell Door in worlds made before 2026-12-18 faced the wall) turns round to face the open side
+     * before it links, so the room it stands in is the side people walk in from. Returns true if it turned.
+     */
+    static boolean faceTheOpenSide(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof DoorBlock)) return false;
+        BlockPos lower = state.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? pos.below() : pos;
+        BlockState low = level.getBlockState(lower), high = level.getBlockState(lower.above());
+        if (!(low.getBlock() instanceof DoorBlock) || !high.is(low.getBlock())) return false;
+        Direction facing = low.getValue(DoorBlock.FACING);
+        if (walkable(level, lower.relative(facing.getOpposite())) || !walkable(level, lower.relative(facing))) return false;
+        Direction turned = facing.getOpposite();
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        level.setBlock(lower, low.setValue(DoorBlock.FACING, turned), flags);
+        level.setBlock(lower.above(), high.setValue(DoorBlock.FACING, turned), flags);
+        Dorohedoro.LOGGER.info("Turned the door at {} {} to face {}: its entry side was walled in", level.dimension().location(), lower, turned.getOpposite());
+        return true;
+    }
+
+    /** Room to stand: the cell and the one above have no collision. */
+    private static boolean walkable(ServerLevel level, BlockPos feet) {
+        return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty();
     }
 
     /** True while an anchor waits for its destination to load. */
@@ -216,10 +260,6 @@ public final class DoorService {
                 releaseTicket(destination, p.target());
                 Dorohedoro.LOGGER.warn("Door at {} gave up waiting for {} {}", p.source(), p.destination().location(), p.target());
                 message(playerOf(server, p), "dorohedoro.door.no_safe_exit");
-                End self = end(source, p.source().pos());
-                if (self != null && self.type().temporary()) {
-                    dissolve(self);
-                }
             }
         }
         for (Pending p : ready) {
@@ -259,51 +299,33 @@ public final class DoorService {
         }
         DoorType type = self.type();
         Direction exitFacing = self.facing().getOpposite();
-        BlockPos exitPos;
-        if (type.kind() == DoorType.Kind.GATE) {
-            DoorPlacement.Exit exit = GatePlacement.findUnlinkedGate(destination, p.target(), type, links, PENDING.keySet());
-            if (exit == null) {
-                exit = GatePlacement.buildExitGate(destination, p.target(), exitFacing, player, type);
-            }
-            exitPos = exit == null ? null : exit.lower();
-        } else {
-            DoorPlacement.Exit exit = type.temporary() ? null : DoorPlacement.findUnlinkedDoor(destination, p.target(), type, links, PENDING.keySet());
-            if (exit == null) {
-                exit = DoorPlacement.findSafeSpot(destination, p.target(), exitFacing);
-            }
-            if (exit == null) {
-                exit = DoorPlacement.buildPlatform(destination, p.target(), exitFacing, player, type);
-            }
-            if (exit != null && !exit.existing()) {
-                if (NeoForge.EVENT_BUS.post(new DimensionalDoorEvent(DimensionalDoorEvent.Action.ATTUNE, player, level, self.pos(), type,
-                        GlobalPos.of(p.destination(), exit.lower()))).isCanceled()) {
-                    message(player, "dorohedoro.door.refused");
-                    failTemporary(self);
-                    return false;
-                }
-                DimensionalDoorBlockEntity door = (DimensionalDoorBlockEntity) self.anchor();
-                DoorHingeSide exitHinge = DoorGeometry.partnerHinge(self.facing(), door.hinge(), exit.facing());
-                DoorPlacement.placeExitDoor(destination, exit, level.getBlockState(self.pos()), exitHinge);
-            }
-            exitPos = exit == null ? null : exit.lower();
+        DoorPlacement.Exit exit = DoorPlacement.findUnlinkedDoor(destination, p.target(), type, links, PENDING.keySet());
+        if (exit == null) {
+            exit = DoorPlacement.findSafeSpot(destination, p.target(), exitFacing);
         }
-        End other = exitPos == null ? null : end(destination, exitPos);
+        if (exit == null) {
+            exit = DoorPlacement.buildPlatform(destination, p.target(), exitFacing, player, type);
+        }
+        if (exit != null && !exit.existing()) {
+            if (NeoForge.EVENT_BUS.post(new DimensionalDoorEvent(DimensionalDoorEvent.Action.ATTUNE, player, level, self.pos(), type,
+                    GlobalPos.of(p.destination(), exit.lower()))).isCanceled()) {
+                message(player, "dorohedoro.door.refused");
+                return false;
+            }
+            DimensionalDoorBlockEntity door = (DimensionalDoorBlockEntity) self.anchor();
+            DoorHingeSide exitHinge = DoorGeometry.partnerHinge(self.facing(), door.hinge(), exit.facing());
+            DoorPlacement.placeExitDoor(destination, exit, level.getBlockState(self.pos()), exitHinge);
+        }
+        End other = exit == null ? null : end(destination, exit.lower());
         if (other == null) {
             message(player, "dorohedoro.door.no_safe_exit");
-            failTemporary(self);
-            return false;
-        }
-        if (type.kind() == DoorType.Kind.GATE && NeoForge.EVENT_BUS.post(new DimensionalDoorEvent(DimensionalDoorEvent.Action.ATTUNE,
-                player, level, self.pos(), type, other.global())).isCanceled()) {
-            message(player, "dorohedoro.door.refused");
             return false;
         }
         UUID owner = self.anchor().owner() != null ? self.anchor().owner() : p.player();
         link(self, other, owner);
-        if (type.temporary()) {
-            long expires = self.anchor().expiresAt() > 0 ? self.anchor().expiresAt() : level.getGameTime() + SMOKE_LIFETIME_TICKS;
-            self.anchor().setExpiresAt(expires);
-            other.anchor().setExpiresAt(expires);
+        if (type == DoorType.HELL_DOOR && level.dimension().equals(com.dorohedoro.hole.worldgen.RealmBiomes.SORCERERS_WORLD)) {
+            // The Devil Church's door: its Hell end leads back to the Sorcerers' World, even if this end is later remade.
+            com.dorohedoro.hole.portal.HellDoorLinks.get(destination).markToSorcerers(other.pos());
         }
         Dorohedoro.LOGGER.info("Attuned {} at {} {} to {} {} in {} ms", type.id(), level.dimension().location(), self.pos(),
                 p.destination().location(), other.pos(), (System.nanoTime() - started) / 1000 / 1000.0);
@@ -312,6 +334,19 @@ public final class DoorService {
         if (p.openWhenDone()) {
             open(self, player);
         }
+        return true;
+    }
+
+    /**
+     * Links two unlinked doors directly, without the search. Used when an old frame gate becomes a door: both ends of
+     * the old gate become doors and stay joined to each other.
+     */
+    public static boolean pair(End a, End b) {
+        DoorLinks links = DoorLinks.get(a.level().getServer());
+        if (links.get(a.anchor().linkId()) != null || links.get(b.anchor().linkId()) != null || a.type() != b.type()) {
+            return false;
+        }
+        link(a, b, a.anchor().owner());
         return true;
     }
 
@@ -324,135 +359,6 @@ public final class DoorService {
         }
     }
 
-    private static void failTemporary(End self) {
-        if (self.type().temporary()) {
-            dissolve(self);
-        }
-    }
-
-    // ---------------------------------------------------------------- doors and gates being made
-
-    /** A Smoke Door was just placed: it belongs to its placer, has a lifetime, and finds its exit at once. */
-    static void formSmokeDoor(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player) {
-        End self = end(level, pos);
-        if (self == null) {
-            return;
-        }
-        if (player != null) {
-            self.anchor().setOwner(player.getUUID());
-        }
-        self.anchor().setExpiresAt(level.getGameTime() + SMOKE_LIFETIME_TICKS);
-        if (attune(level, pos, player, true) == AttuneResult.REFUSED && end(level, pos) != null) {
-            dissolve(self);
-        }
-    }
-
-    /**
-     * Activation tool or ritual dagger on a gate core: validate the frame, form the leaves in a burst of smoke, then
-     * link. A formed but unlinked gate just links again. Returns true if it did anything.
-     */
-    static boolean activateGate(ServerLevel level, GateCoreBlockEntity core, ServerPlayer player) {
-        if (core.locked() && !mayManage(player, core)) {
-            message(player, "dorohedoro.door.locked_by_owner");
-            return false;
-        }
-        if (core.doorType() == DoorType.DEVIL_GATE && !core.hasSigil() && !level.getBlockState(core.getBlockPos()).getValue(GateCoreBlock.EXIT)) {
-            message(player, "dorohedoro.gate.needs_sigil");
-            return false;
-        }
-        if (core.formed() && DoorLinks.get(level.getServer()).get(core.linkId()) != null) {
-            message(player, "dorohedoro.door.already_attuned");
-            return false;
-        }
-        if (!core.formed()) {
-            GateLayout layout = GateFrames.validate(level, core);
-            if (layout == null) {
-                message(player, "dorohedoro.gate.bad_frame." + core.doorType().id());
-                return false;
-            }
-            core.setFormed(true, layout.minK());
-            if (core.owner() == null) {
-                core.setOwner(player.getUUID());
-            }
-            GateFrames.placeLeaves(level, layout, false);
-            Vec3 c = layout.apertureCenter();
-            level.sendParticles(core.doorType() == DoorType.DEVIL_GATE ? ParticleTypes.SOUL : ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                    c.x, c.y, c.z, 40, layout.width() / 2.0, 1.2, 0.4, 0.01);
-            level.playSound(null, core.getBlockPos(), core.doorType() == DoorType.DEVIL_GATE ? SoundEvents.SCULK_SHRIEKER_SHRIEK : SoundEvents.FIRE_EXTINGUISH,
-                    SoundSource.BLOCKS, 1.0F, 0.6F);
-        }
-        attune(level, core.getBlockPos(), player, false);
-        return true;
-    }
-
-    /** A frame block near this core changed. A broken frame collapses the gate. */
-    static void checkGate(ServerLevel level, GateCoreBlockEntity core) {
-        if (core.formed() && !core.isIntact(level)) {
-            collapse(level, core);
-        }
-    }
-
-    /** Leaves vanish, the link is dropped, the far gate is shut. The core and the rest of the frame stay. */
-    static void collapse(ServerLevel level, GateCoreBlockEntity core) {
-        End self = end(level, core.getBlockPos());
-        if (self == null) {
-            return;
-        }
-        Dorohedoro.LOGGER.info("Gate at {} {} collapsed", level.dimension().location(), core.getBlockPos());
-        unlink(self);
-        GateLayout layout = core.layout();
-        GateFrames.removeLeaves(level, layout);
-        core.setPhase(DoorAnchorBlockEntity.Phase.CLOSED);
-        core.setFormed(false, 0);
-        Vec3 c = layout.apertureCenter();
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 30, 0.8, 1.2, 0.4, 0.02);
-        level.playSound(null, core.getBlockPos(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.5F);
-    }
-
-    static boolean canKeyLink(ServerLevel level, GateCoreBlockEntity core, ServerPlayer player) {
-        if (!mayManage(player, core)) {
-            message(player, "dorohedoro.door.locked_by_owner");
-            return false;
-        }
-        if (core.doorType() != DoorType.ARTIFICIAL_DOOR || !core.formed()) {
-            message(player, "dorohedoro.key.needs_formed");
-            return false;
-        }
-        if (DoorLinks.get(level.getServer()).get(core.linkId()) != null || PENDING.containsKey(DoorLinks.at(level, core.getBlockPos()))) {
-            message(player, "dorohedoro.door.already_attuned");
-            return false;
-        }
-        return true;
-    }
-
-    /** Door Linking Key: pairs two gates the player built, one in each world. */
-    static boolean keyLink(ServerLevel level, GlobalPos stored, GateCoreBlockEntity core, ServerPlayer player) {
-        if (!canKeyLink(level, core, player)) {
-            return false;
-        }
-        ServerLevel otherLevel = level.getServer().getLevel(stored.dimension());
-        if (otherLevel == null || !core.doorType().otherSide(level.dimension()).equals(stored.dimension())) {
-            message(player, "dorohedoro.key.same_world");
-            return false;
-        }
-        otherLevel.getChunk(stored.pos());
-        End other = end(otherLevel, stored.pos());
-        if (!(other != null && other.anchor() instanceof GateCoreBlockEntity otherCore) || !canKeyLink(otherLevel, otherCore, player)) {
-            message(player, "dorohedoro.key.lost");
-            return true; // Clear the key: what it pointed at is gone or taken.
-        }
-        End self = end(level, core.getBlockPos());
-        if (self == null || NeoForge.EVENT_BUS.post(new DimensionalDoorEvent(DimensionalDoorEvent.Action.ATTUNE, player, level,
-                core.getBlockPos(), core.doorType(), other.global())).isCanceled()) {
-            message(player, "dorohedoro.door.refused");
-            return false;
-        }
-        link(self, other, core.owner() != null ? core.owner() : player.getUUID());
-        level.playSound(null, core.getBlockPos(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 0.8F, 0.9F);
-        message(player, "dorohedoro.door.attuned");
-        return true;
-    }
-
     // ---------------------------------------------------------------- opening and closing
 
     private static void open(End self, @Nullable ServerPlayer player) {
@@ -462,21 +368,14 @@ public final class DoorService {
             self.level().playSound(null, self.pos(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.6F, 0.6F);
             return;
         }
-        if (anchor instanceof GateCoreBlockEntity core && !core.isIntact(self.level())) {
-            collapse(self.level(), core);
-            message(player, "dorohedoro.gate.broken");
-            return;
-        }
         End other = partner(self);
-        if (other == null) {
-            message(player, anchor.linkId() == null
-                    ? (anchor instanceof GateCoreBlockEntity ? "dorohedoro.gate.not_linked" : "dorohedoro.door.not_attuned")
-                    : "dorohedoro.door.link_broken");
+        if (other == null && self.type().autoAttune()) {
+            // A realm door whose far side is gone reaches for a new one, as it did the first time.
+            attune(self.level(), self.pos(), player, true);
             return;
         }
-        if (other.anchor() instanceof GateCoreBlockEntity otherCore && !otherCore.isIntact(other.level())) {
-            collapse(other.level(), otherCore);
-            message(player, "dorohedoro.door.link_broken");
+        if (other == null) {
+            message(player, anchor.linkId() == null ? "dorohedoro.door.not_attuned" : "dorohedoro.door.link_broken");
             return;
         }
         if (other.anchor().phase() != DoorAnchorBlockEntity.Phase.CLOSED) {
@@ -511,9 +410,8 @@ public final class DoorService {
         b.anchor().setPhase(DoorAnchorBlockEntity.Phase.OPENING);
         a.anchor().applyOpen(a.level(), true);
         b.anchor().applyOpen(b.level(), true);
-        boolean gate = a.type().kind() == DoorType.Kind.GATE;
-        a.level().playSound(null, a.pos(), gate ? SoundEvents.WOODEN_DOOR_OPEN : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, gate ? 0.6F : 0.8F);
-        b.level().playSound(null, b.pos(), gate ? SoundEvents.WOODEN_DOOR_OPEN : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, gate ? 0.6F : 0.8F);
+        a.level().playSound(null, a.pos(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.8F);
+        b.level().playSound(null, b.pos(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
     /** Spawns {@code self}'s portal toward {@code other}, or keeps the existing one if it still matches. */
@@ -553,8 +451,7 @@ public final class DoorService {
     private static void beginClose(End end) {
         end.anchor().setPhase(DoorAnchorBlockEntity.Phase.CLOSING);
         end.anchor().applyOpen(end.level(), false);
-        boolean gate = end.type().kind() == DoorType.Kind.GATE;
-        end.level().playSound(null, end.pos(), gate ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, gate ? 0.6F : 0.8F);
+        end.level().playSound(null, end.pos(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
     private static void finishClose(ServerLevel level, DoorAnchorBlockEntity anchor) {
@@ -592,18 +489,6 @@ public final class DoorService {
             case CLOSED, OPEN -> {}
         }
         int phaseOffset = (int) (pos.asLong() & 15);
-        // Temporary doors: ask to close when the time is up, dissolve once shut (or if they never linked).
-        if (anchor.expiresAt() > 0 && now >= anchor.expiresAt()) {
-            if (anchor.isPassable()) {
-                anchor.requestClose(true);
-            } else if (anchor.phase() == DoorAnchorBlockEntity.Phase.CLOSED && !PENDING.containsKey(DoorLinks.at(level, pos))) {
-                End self = end(level, pos);
-                if (self != null) {
-                    dissolve(self);
-                }
-                return;
-            }
-        }
         if (anchor.isPassable() && anchor.closeRequested() && now % 4 == 0) {
             End self = end(level, pos);
             if (self == null) {
@@ -620,9 +505,6 @@ public final class DoorService {
         }
         if ((now + phaseOffset) % 10 == 0) {
             warm(level, pos, anchor);
-        }
-        if (anchor instanceof GateCoreBlockEntity core && core.formed() && (now + phaseOffset) % 20 == 5) {
-            checkGate(level, core);
         }
     }
 
@@ -661,23 +543,11 @@ public final class DoorService {
 
     // ---------------------------------------------------------------- removal
 
-    /** The anchor block is being replaced: drop its link and shut the far end. A temporary partner dissolves too. */
+    /** The anchor block is being replaced: drop its link and shut the far end. */
     static void onAnchorRemoved(ServerLevel level, BlockPos pos, DoorAnchorBlockEntity anchor) {
         PENDING.remove(DoorLinks.at(level, pos));
         removePortal(level, anchor);
-        End far = unlinkFrom(level, pos, anchor);
-        if (far != null && far.type().temporary()) {
-            dissolve(far);
-        }
-    }
-
-    /** Drops {@code self}'s link and resets both ends to shut and unlinked. */
-    private static void unlink(End self) {
-        removePortal(self.level(), self.anchor());
-        unlinkFrom(self.level(), self.pos(), self.anchor());
-        self.anchor().setLink(null, null);
-        self.anchor().setPhase(DoorAnchorBlockEntity.Phase.CLOSED);
-        self.anchor().applyOpen(self.level(), false);
+        unlinkFrom(level, pos, anchor);
     }
 
     private static @Nullable End unlinkFrom(ServerLevel level, BlockPos pos, DoorAnchorBlockEntity anchor) {
@@ -702,22 +572,6 @@ public final class DoorService {
         other.anchor().setLink(null, null);
         other.anchor().applyOpen(otherLevel, false);
         return other;
-    }
-
-    /** Removes a temporary door in a puff of smoke. It drops nothing. */
-    static void dissolve(End end) {
-        ServerLevel level = end.level();
-        BlockPos pos = end.pos();
-        Vec3 c = end.aperture();
-        level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x, c.y, c.z, 24, 0.3, 0.8, 0.3, 0.02);
-        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.7F);
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof DimensionalDoorBlock) {
-            level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            if (level.getBlockState(pos).getBlock() instanceof DimensionalDoorBlock) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            }
-        }
     }
 
     // ---------------------------------------------------------------- helpers

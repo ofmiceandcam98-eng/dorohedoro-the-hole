@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "FF",
+    "FC",
+    "FF"
+  ],
+  "key": {
+    "F": {
+      "item": "dorohedoro:etched_gate_stone"
+    },
+    "C": {
+      "item": "dorohedoro:infernal_door_core"
+    }
+  },
+  "result": {
+    "id": "dorohedoro:hell_door",
+    "count": 1
+  }
+}

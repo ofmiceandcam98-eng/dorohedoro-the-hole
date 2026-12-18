@@ -1,5 +1,6 @@
 package com.dorohedoro.hole.worldgen;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.stream.Stream;
@@ -28,7 +29,9 @@ public final class SorcererBiomeSource extends BiomeSource {
             RegistryOps.retrieveElement(RealmBiomes.SW_HYDRA_FOREST),
             RegistryOps.retrieveElement(RealmBiomes.SW_BLIGHT),
             RegistryOps.retrieveElement(RealmBiomes.SW_WATERS),
-            RegistryOps.retrieveElement(RealmBiomes.SW_CAVES)
+            RegistryOps.retrieveElement(RealmBiomes.SW_CAVES),
+            RegistryOps.retrieveElement(RealmBiomes.SW_FROSTBOUND_HIGHLANDS),
+            Codec.BOOL.optionalFieldOf("frostbound_regions", false).forGetter(src -> src.frostboundRegions)
     ).apply(instance, instance.stable(SorcererBiomeSource::new)));
 
     private final Holder<Biome> city;
@@ -39,9 +42,12 @@ public final class SorcererBiomeSource extends BiomeSource {
     private final Holder<Biome> blight;
     private final Holder<Biome> waters;
     private final Holder<Biome> caves;
+    private final Holder<Biome> frostboundHighlands;
+    private final boolean frostboundRegions;
 
     private SorcererBiomeSource(Holder<Biome> city, Holder<Biome> cityEdge, Holder<Biome> farmland, Holder<Biome> woodland,
-                                Holder<Biome> hydraForest, Holder<Biome> blight, Holder<Biome> waters, Holder<Biome> caves) {
+                                Holder<Biome> hydraForest, Holder<Biome> blight, Holder<Biome> waters, Holder<Biome> caves,
+                                Holder<Biome> frostboundHighlands, boolean frostboundRegions) {
         this.city = city;
         this.cityEdge = cityEdge;
         this.farmland = farmland;
@@ -50,6 +56,8 @@ public final class SorcererBiomeSource extends BiomeSource {
         this.blight = blight;
         this.waters = waters;
         this.caves = caves;
+        this.frostboundHighlands = frostboundHighlands;
+        this.frostboundRegions = frostboundRegions;
     }
 
     @Override
@@ -59,7 +67,7 @@ public final class SorcererBiomeSource extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.of(city, cityEdge, farmland, woodland, hydraForest, blight, waters, caves);
+        return Stream.of(city, cityEdge, farmland, woodland, hydraForest, blight, waters, caves, frostboundHighlands);
     }
 
     @Override
@@ -84,6 +92,8 @@ public final class SorcererBiomeSource extends BiomeSource {
         }
         double warmth = sampler.temperature().compute(point);
         double moisture = sampler.humidity().compute(point);
+        // Remote, dry highlands. Dry frost is a gameplay adaptation; it does not rain or snow here.
+        if (frostboundRegions && continents > 0.30 && warmth < -0.32 && weirdness > 0.22) return frostboundHighlands;
         if (warmth > 0.34 && moisture < -0.12) {
             return blight;
         }

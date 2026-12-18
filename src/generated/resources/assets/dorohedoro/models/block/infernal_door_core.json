@@ -1,8 +1,6 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "front": "dorohedoro:block/infernal_door_core",
-    "side": "dorohedoro:block/etched_gate_stone",
-    "top": "dorohedoro:block/etched_gate_stone"
+    "all": "dorohedoro:block/infernal_door_core"
   }
 }

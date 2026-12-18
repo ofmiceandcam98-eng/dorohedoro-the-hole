@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "dorohedoro:gyoza_meats"
+    },
+    {
+      "tag": "dorohedoro:gyoza_vegetables"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "dorohedoro:gyoza_filling"
+  }
+}

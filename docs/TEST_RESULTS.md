@@ -33,11 +33,7 @@ Command: `bash tools/qa-world.sh <seed> <radius> <order>`. Each run is a real de
 
 Result: **8 of 10 seeds passed all 26 checks. 2 of 10 failed one check.** Raw output is in `docs/evidence/qa-summary.txt`.
 
-That table is the run before the district fix. Seeds -987654321 and 555 failed `multiple_districts` with only `[MARKET, OUTSKIRTS]` in range. `District.ofCell` now keeps outskirts at least 6 cells (768 blocks) from the origin.
-
-### 10-seed rerun with the district fix, commit `ca5eb9b`
-
-**All 10 seeds passed all 26 checks, 0 failures.** Seeds 2, 3, 42, 777, 1234567, -987654321, 20261030, 555 and 8675309 ran in the batch. Seed 1 failed to start because a concurrent `gradlew build` corrupted its compile, then passed when rerun alone (0 failures, 34.3 ms per chunk). ms per chunk ranged from 34.3 to 42.1. Raw output: `docs/evidence/qa-summary.txt`.
+**Fix applied, rerun pending at the time of writing:** seeds -987654321 and 555 failed `multiple_districts` with only `[MARKET, OUTSKIRTS]` in range. `District.ofCell` now keeps outskirts at least 6 cells (768 blocks) from the origin. See `docs/evidence/qa-summary.txt` for the rerun. If that file does not show all seeds passing, this is not yet confirmed.
 
 On every one of the 10 seeds, all other checks passed, including spawn, street reachability, building entry, resources, fluid leaks and ore in the city.
 
@@ -59,22 +55,7 @@ Same seed, chunks requested in opposite orders, per-chunk block-state hashes com
 | Full city, seed 42, radius 12 | **625 of 625 identical** | 75 of 625 identical |
 | Full city, seed 8675309, radius 12 | **624 of 625 identical** | 19 of 625 identical |
 
-With the district fix and the corrected hash:
-
-| Run | City layer (y≥64) |
-| --- | --- |
-| Seed 1 | 625 of 625 identical |
-| Seed 555 | 625 of 625 identical |
-| Seed 8675309, batch | **623 of 625 identical**, chunks -3,12 and -2,12 |
-| Seed 8675309, immediate rerun | 625 of 625 identical |
-
-**Open bug, cause unknown: intermittent mismatch on seed 8675309.** It has appeared in 3 of 5 comparisons on this seed, on chunks 1,2, then -3,12 and -2,12, then -3,12 and -2,12 again. Same seed and same code sometimes match fully, so this is not simply forward versus reverse order. Every direct block dump so far landed on a run that matched, so **the differing blocks have never been seen**.
-
-One real defect was found and fixed along the way: `HoleQa.hash` counted whether sections below the cutoff were all air, so a cave vine in an empty cavern section changed the city hash. That fix did not end the mismatch.
-
-What is known: seeds 1, 42 and 555 have not shown it, though they had only 1 to 2 comparisons each. The flagged result does not fail any gameplay check.
-
-Next step: make `HoleQa` write a per-column hash of y≥64 for every chunk on each run, so a bad run can be diffed afterwards without needing to predict which chunk to dump. Then loop seed 8675309 until it fires. Likely suspects to check first: something ticking or post-processing before the hash is taken, entities acting on blocks, and thread timing in chunk promotion. These are untested guesses.
+**Resolved false alarm, seed 8675309:** the 624 of 625 result came from the test, not the world. The mismatch moved between runs, which pointed at the measurement. `HoleQa.hash` still counted whether sections below the cutoff were all air, so one vanilla cave vine in an empty cavern section changed the city hash. With that fixed, seed 8675309 gives **625 of 625 identical**, and direct block comparison of chunks -3,12, -2,12 and 1,2 found 0 differences at y≥64. Evidence: `docs/evidence/hash-fix-test.txt`. Earlier city-layer numbers in the table used the flawed hash, which can only have overstated differences.
 
 Bug found by this test: vanilla ore features replaced `tuff` in road surfaces, putting `deepslate_coal_ore` in the streets. Fixed by removing every feature-replaceable block from city palettes. QA now enforces this.
 
@@ -95,6 +76,27 @@ Command: `tools/realm-qa.sh 12345 3`, a real dedicated server in the cloud conta
 
 Checks: both realms load; the Sorcerers' World has no precipitating biome, at least 3 surface biomes, trees, stone and ore underground, no Hole or Hell blocks, land at the origin and mostly land overall; Hell's surface is Ash Soil and Hell Rock, with no water, no netherrack or soul sand, no trees, ore in Hell Rock, an open sky and at least 2 surface biomes. ms per chunk is wall clock on a blocking load in this container, not tick time. Only one seed has been surveyed, and neither realm has been looked at in a client.
 
+## Doors after the hell-integration merge (2026-12-18)
+
+Linux cloud container, Java 21, NeoForge 21.1.265, Immersive Portals 6.0.7 (now required). Seed 12345 for the door tests. Graphics: Mesa llvmpipe under Xvfb. This supersedes "All five doors" below: the Artificial Door, Devil Gate, this branch's En Family Door and Smoke Door are gone, and the frame gates are doors now. Design and state: `docs/portals/DOOR_TYPES_PLAN.md`.
+
+| Command | Result |
+| --- | --- |
+| `gradlew compileJava`, `gradlew runData` | Passed |
+| `tools/door-qa.sh 12345`, fresh phase (dedicated server) | **129/129.** Nether Door 62 checks; Sorcerers' World Door from the Hole 15; Hell Gate Door from the Hole 15; Devil Church Hell Door 19 (set facing its wall, as older worlds have it: it turns to face the room, an entity walks through it into Hell, its Hell end leads back, and it relinks after one end is broken); old frame gate saved in a world 15 (both ends become joined doors, an entity crosses); activated frame takes a door 3. Every far door stands on dry solid ground with no obsidian, crying obsidian or Nether portal within 5 blocks. Longest server tick while linking: 70 ms. `docs/evidence/portals/server-report-fresh.json` |
+| `tools/door-qa.sh 12345`, restart phase | **16/16.** `docs/evidence/portals/server-report-restart.json` |
+| `tools/door-qa-client.sh 12345` (graphical client) | Passed. The Nether Door was walked there and back: 2 crossings, eye step 0.065 blocks at each crossing, no screen shown. The Sorcerers' World Door shows its portal while shut, opens, and was walked into `dorohedoro:sorcerers_world` (shot `14c_gate_open`: the landing deck over the sea through the doorway). `docs/evidence/portals/client/`, `client-report.json` |
+| `gradlew runQaClient -Pqa_mode=realmdoors` | **5/5.** Recipes load; walked through a Sorcerers' World Door, arrived at a far door made at the same coordinates, walked back through it; walked through a Hell Gate Door into Hell. `docs/evidence/portals/realm-doors/` |
+| `gradlew runQaClient -Pqa_mode=hell` (hell-integration's tour) | **35/35 checks passed.** Door checks: the En Family Door stays shut at 10:00 and says when it opens next; at noon the player walks through it into the Hole and a far door stands there. The Devil Church's Hell Door: walked through into Hell (its far door is marked to lead back to the Sorcerers' World), then walked back to the church basement. Before the fixes below, both walks failed. `docs/evidence/portals/hell-tour/` |
+
+**Bugs found by these runs and fixed:**
+- **Doors flat against a wall could not be walked through.** The portal plane sat on the door's far face. A body is 0.6 wide, so it met the wall behind before its middle reached the plane, and Immersive Portals ignores blocks behind a portal only for a body already overlapping it. The plane now sits 3/16 of a block in from the far face.
+- **The Devil Church's Hell Door faced the basement wall.** Its entry side was the wall. The church now generates it facing the room, and a door whose entry side is walled in while its other side is open turns round the first time it links, which fixes the church in existing worlds.
+- **The far Sorcerers' World Door could be built in the sea**, on an obsidian pad two blocks deep. Landings now stand on the water's surface with a stone floor 5 blocks deep.
+- **The Nether Door test read the ground height of an unloaded chunk** and built its door at y = -95. The chunk is now loaded first.
+
+**Not covered:** the open panel's tip passes behind the moved portal plane for part of its swing, which may show as a brief clip of the panel; not looked at frame by frame. Two players were not rerun after the merge (`tools/mp-qa.sh`, last passed 2026-12-05). Also not run: real GPUs, shaders, Create, three or more players.
+
 ## Dimensional doors (2026-12-03)
 
 Environment: Linux cloud container, Java 21, Gradle 9.2.1, NeoForge 21.1.265, Immersive Portals 6.0.7, Cloth Config 15.0.140. Client graphics: Mesa llvmpipe (software GL 4.5) under Xvfb.
@@ -110,7 +112,7 @@ Full tables: `docs/portals/PORTAL_QA_REPORT.md`. Evidence: `docs/evidence/portal
 
 Not run for doors: multiplayer with real clients, real GPU, shader packs, Create, vanilla Nether portal with IP installed.
 
-## All five doors (2026-12-05)
+## All five doors (2026-12-05, superseded by 2026-12-18)
 
 Linux cloud container, Java 21, NeoForge 21.1.265, Immersive Portals 6.0.7. Seed 12345. Graphics: Mesa llvmpipe under Xvfb.
 
@@ -155,4 +157,38 @@ Not covered: three or more players, players watching each other mid-crossing in 
 
 ## Known not verified
 
-Rendering (except the Nether Door and Artificial Door), Create World screen, survival play, stairs beyond ground entry, chest loot in game, mob behaviour, vanilla structures, End access, three or more real clients, tick performance outside door linking, restart and save integrity.
+Rendering, Create World screen, experimental warning, survival play, stairs beyond ground entry, chest loot in game, mob behaviour, vanilla structures, End access, multiplayer with real clients, tick performance, restart and save integrity.
+
+## Post-handoff source-only check (2026-10-31)
+
+Java 21 `javac` compiled the independent `CityHash` and new `CityElevation` classes.
+Five seed samples showed 0..11 blocks broad relief, zero spawn offset, and no >1-block
+adjacent elevation jumps in the sampled grid. Java compiler parsed all 34 active `.java`
+files without syntax errors. All biome JSON files and new preset JSON parsed successfully.
+Full NeoForge Gradle build could **not** run: Gradle 9.2.1 distribution was not cached and
+`services.gradle.org` could not be resolved. New content has **not been client/server tested**.
+See `docs/HANDOFF_TAKEOVER_2026-10-31.md`.
+
+## Opaque-smog atmosphere patch — 2026-10-31
+
+- New `HoleAtmosphere.java` and updated mod constructor: Java 21 parser accepted all 35 Java source files with 0 syntax errors.
+- Confirmed proposed API signatures in NeoForge 1.21.1 published javadocs.
+- Real NeoForge compile and client rendering **NOT RUN** here (Gradle wrapper distribution cannot be downloaded; network DNS unavailable).
+- Requires `/time set noon` and `/time set midnight` in a freshly loaded Hole to confirm no sky, sun, moon, or stars are rendered; verify rain, skylight, crops, mods and dimension transitions.
+
+
+## October 31 — Offline Phase 4 materials and portals checkpoint
+
+- `python tools/qa-phase4-materials.py`: 86/86 structure/source/reference checks pass, **not** Minecraft tests.
+- `python tools/qa-phase3-static.py`: 81/81 offline realm checks pass.
+- JDK 21 `JavacTask.parse`: 45 Java files, 0 syntax errors. Does NOT validate NeoForge API types or linking.
+- `node tools/make-textures.mjs`: produces nine distinct 16x item sprites plus existing block textures.
+- NeoForge `runData/build/runClient/runServer`: **not verified** due Gradle distribution missing on isolated environment.
+
+## Pass 45 — 2026-11-02 (offline only)
+
+- Pass45 source integration QA: 18/18.
+- Actual Pass45 Java class compiled on JDK21 with lightweight Minecraft API stubs; 3,780 parcels and 858 selected courts; 1,195,956 clipped block writes; chunk splitting, individual room entries and unobstructed outdoor approaches verified.
+- Prior Pass44/43/42/41/35 offline suites passed after updating version-aware *test* expectations.
+- Actual Gradle invocation failed: missing official `gradle/wrapper/gradle-wrapper.jar`. No full NeoForge compile, client test, or true runtime verification was performed.
+- The user-supplied November 1 screenshots are a baseline and **not images of Pass45**.

@@ -4,9 +4,22 @@ import com.dorohedoro.hole.Dorohedoro;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
+import com.dorohedoro.hole.item.SewerEchoProbeItem;
+import com.dorohedoro.hole.item.EmptySmokeFlaskItem;
+import com.dorohedoro.hole.item.FilledSmokeFlaskItem;
+import com.dorohedoro.hole.character.MagicType;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -17,25 +30,281 @@ public final class ModItems {
 
     /** Salvaged metal. Nine craft into an iron ingot, so scavenging alone can reach iron tools. */
     public static final DeferredItem<Item> SCRAP_METAL = ITEMS.registerSimpleItem("scrap_metal");
+    /** Broken boards and crate slats picked out of the city's debris [AU]: the Hole's everyday wood, made into planks
+     *  and sticks, or burnt. */
+    public static final DeferredItem<Item> SCRAP_WOOD = ITEMS.registerSimpleItem("scrap_wood");
+    /**
+     * Gyoza, the Hole's food [CANON: Nikaido's Hungry Bug, and Caiman's favourite]. The chain [AU]: wheat and water make
+     * wrappers, meat and a vegetable or mushroom make the filling, the two fold into raw gyoza, which fry in a furnace,
+     * smoker or over a campfire. Small and quick to eat, they feed well.
+     */
+    public static final DeferredItem<Item> GYOZA_WRAPPER = ITEMS.registerSimpleItem("gyoza_wrapper");
+    public static final DeferredItem<Item> GYOZA_FILLING = ITEMS.registerSimpleItem("gyoza_filling");
+    public static final DeferredItem<Item> RAW_GYOZA = ITEMS.registerSimpleItem("raw_gyoza",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1F)
+                    .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 300, 0), 0.4F).build()));
+    public static final DeferredItem<Item> GYOZA = ITEMS.registerSimpleItem("gyoza",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.75F).fast().build()));
+    /**
+     * Scavenged weapons and tools [AU, in the Hole's spirit: its people fight with whatever the junk heaps give them].
+     * Damage counts the fist: a rusted pipe hits for 5 at 1.2 a second, the combat knife for 4 at 2.4, the pipe wrench
+     * for 6 at 1.0, the industrial hatchet for 7 at 1.2 and chops like an iron axe. Swords take sword enchantments.
+     */
+    /** Stone's numbers, but mended with scrap metal rather than cobblestone. */
+    public static final net.neoforged.neoforge.common.SimpleTier SCRAP_TIER = new net.neoforged.neoforge.common.SimpleTier(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_STONE_TOOL, 131, 4.0F, 1.0F, 5,
+            () -> net.minecraft.world.item.crafting.Ingredient.of(SCRAP_METAL.get()));
+    public static final DeferredItem<SwordItem> RUSTED_PIPE = ITEMS.register("rusted_pipe",
+            () -> new SwordItem(SCRAP_TIER, new Item.Properties().attributes(SwordItem.createAttributes(SCRAP_TIER, 3, -2.8F))));
+    public static final DeferredItem<SwordItem> COMBAT_KNIFE = ITEMS.register("combat_knife",
+            () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 1, -1.6F))));
+    public static final DeferredItem<SwordItem> PIPE_WRENCH = ITEMS.register("pipe_wrench",
+            () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 3, -3.0F))));
+    public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = ITEMS.register("industrial_hatchet",
+            () -> new AxeItem(Tiers.IRON, new Item.Properties().attributes(AxeItem.createAttributes(Tiers.IRON, 4.0F, -2.8F))));
+    public static final DeferredItem<Item> MEDICAL_BANDAGE = ITEMS.register("medical_bandage",
+            () -> new com.dorohedoro.hole.item.MedicalBandageItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> RAW_SULFUR = ITEMS.registerSimpleItem("raw_sulfur");
+    public static final DeferredItem<Item> ROCK_SALT = ITEMS.registerSimpleItem("rock_salt");
+    public static final DeferredItem<Item> LIME_POWDER = ITEMS.registerSimpleItem("lime_powder");
+    public static final DeferredItem<Item> REINFORCED_CHITIN = ITEMS.registerSimpleItem("reinforced_chitin");
+    public static final DeferredItem<Item> ROACH_ANTENNA = ITEMS.registerSimpleItem("roach_antenna");
+    public static final DeferredItem<Item> RAT_FUR = ITEMS.registerSimpleItem("rat_fur");
+    public static final DeferredItem<Item> RAW_RAT_MEAT = ITEMS.registerSimpleItem("raw_rat_meat",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.15F).build()));
+    public static final DeferredItem<Item> COOKED_RAT_MEAT = ITEMS.registerSimpleItem("cooked_rat_meat",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.55F).build()));
+    public static final DeferredItem<Item> SALTED_RAT_RATION = ITEMS.registerSimpleItem("salted_rat_ration",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.7F).build()));
+    public static final DeferredItem<Item> LEECH_MUCUS = ITEMS.registerSimpleItem("leech_mucus");
+    public static final DeferredItem<Item> LEECH_SUCKER = ITEMS.registerSimpleItem("leech_sucker");
+    public static final DeferredItem<Item> MEDICAL_SALVE = ITEMS.registerSimpleItem("medical_salve",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F)
+                    .alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 100, 0), 1.0F).build()));
+    public static final DeferredItem<Item> LUMINOUS_SCALE = ITEMS.registerSimpleItem("luminous_scale");
+    /** The Militia's spear, a head impaled on it [CANON: the Militia panel]: an iron sword's bite, slower; drawn back and
+     *  let go, a longer stab ({@link com.dorohedoro.hole.item.MilitiaSpearItem}). */
+    public static final DeferredItem<Item> MILITIA_SPEAR = ITEMS.register("militia_spear",
+            () -> new com.dorohedoro.hole.item.MilitiaSpearItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.8F))));
+    /** One of the old militia's eight records, its number in custom_data ({@link com.dorohedoro.hole.militia.MilitiaRecords}). */
+    public static final DeferredItem<Item> MILITIA_RECORD = ITEMS.register("militia_record",
+            () -> new com.dorohedoro.hole.item.MilitiaRecordItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> MOTH_SILK = ITEMS.registerSimpleItem("moth_silk");
+    public static final DeferredItem<Item> GLOW_TONIC = ITEMS.registerSimpleItem("glow_tonic",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F)
+                    .alwaysEdible().effect(() -> new MobEffectInstance(MobEffects.NIGHT_VISION, 1800, 0), 1.0F).build()));
+    public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
+    public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
+    public static final DeferredItem<Item> BRASS_INGOT = ITEMS.registerSimpleItem("brass_ingot");
+    public static final DeferredItem<Item> OIL_SHALE_CHUNK = ITEMS.registerSimpleItem("oil_shale_chunk");
+    public static final DeferredItem<Item> BITUMEN = ITEMS.registerSimpleItem("bitumen");
+    public static final DeferredItem<Item> SLUDGE_GLAND = ITEMS.registerSimpleItem("sludge_gland");
+    public static final DeferredItem<Item> COAGULATED_TAR = ITEMS.registerSimpleItem("coagulated_tar");
+    public static final DeferredItem<Item> CORROSIVE_GLAND = ITEMS.registerSimpleItem("corrosive_gland");
+    public static final DeferredItem<Item> METALLIC_CARAPACE = ITEMS.registerSimpleItem("metallic_carapace");
+    public static final DeferredItem<Item> BURROWER_CLAW = ITEMS.registerSimpleItem("burrower_claw");
+    public static final DeferredItem<Item> DENSE_HIDE = ITEMS.registerSimpleItem("dense_hide");
+    public static final DeferredItem<Item> SPORE_SAC = ITEMS.registerSimpleItem("spore_sac");
+    public static final DeferredItem<Item> FUNGAL_MEMBRANE = ITEMS.registerSimpleItem("fungal_membrane");
+    public static final DeferredItem<Item> ANTIDOTE_POULTICE = ITEMS.register("antidote_poultice",
+            () -> new com.dorohedoro.hole.item.AntidotePoulticeItem(new Item.Properties().stacksTo(16)
+                    .food(new FoodProperties.Builder().nutrition(0).saturationModifier(0.0F).alwaysEdible().build())));
+    public static final DeferredItem<Item> SEWER_SEALANT = ITEMS.registerSimpleItem("sewer_sealant");
+    /** Thrown like a snowball: slows what it hits and carries Hole Toxin. Four make an Ash-Snow block. */
+    public static final DeferredItem<com.dorohedoro.hole.hazard.AshSnowball.ItemType> ASH_SNOWBALL = ITEMS.register("ash_snowball",
+            () -> new com.dorohedoro.hole.hazard.AshSnowball.ItemType(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<SewerEchoProbeItem> SEWER_ECHO_PROBE = ITEMS.register("sewer_echo_probe",
+            () -> new SewerEchoProbeItem(new Item.Properties().stacksTo(1).durability(64)));
+    /** Recovered from smoke-stained machinery and abandoned laboratories; furnace processing yields usable residue. */
+    public static final DeferredItem<Item> SMOKE_SOAKED_FILTER = ITEMS.registerSimpleItem("smoke_soaked_filter");
+    public static final DeferredItem<Item> SMOKE_RESIDUE = ITEMS.registerSimpleItem("smoke_residue");
+    public static final DeferredItem<Item> SMOKE_CONDENSER = ITEMS.registerSimpleItem("smoke_condenser");
+    public static final DeferredItem<Item> SMOKE_CONDUIT = ITEMS.registerSimpleItem("smoke_conduit");
+    public static final DeferredItem<Item> PRESERVED_SMOKE_CONDUIT = ITEMS.registerSimpleItem("preserved_smoke_conduit");
+    public static final DeferredItem<Item> DOOR_ACTIVATION_TOOL = ITEMS.registerSimpleItem("door_activation_tool", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> DOOR_LINKING_KEY = ITEMS.registerSimpleItem("door_linking_key", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> DEVIL_SIGIL = ITEMS.registerSimpleItem("devil_sigil", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> RITUAL_TOOL = ITEMS.registerSimpleItem("ritual_tool", new Item.Properties().stacksTo(1));
+
+
+    /** Finite stored smoke; each colored label identifies the ORIGINAL producer's magic. */
+    public static final DeferredItem<EmptySmokeFlaskItem> EMPTY_SMOKE_FLASK = ITEMS.register("empty_smoke_flask",
+            () -> new EmptySmokeFlaskItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<FilledSmokeFlaskItem> MUSHROOM_SMOKE_FLASK = registerSmokeFlask(MagicType.MUSHROOM);
+    public static final DeferredItem<FilledSmokeFlaskItem> REPTILE_SMOKE_FLASK = registerSmokeFlask(MagicType.REPTILE);
+    public static final DeferredItem<FilledSmokeFlaskItem> DISMEMBERMENT_SMOKE_FLASK = registerSmokeFlask(MagicType.DISMEMBERMENT);
+    public static final DeferredItem<FilledSmokeFlaskItem> HEALING_SMOKE_FLASK = registerSmokeFlask(MagicType.HEALING);
+    public static final DeferredItem<FilledSmokeFlaskItem> CURSE_SMOKE_FLASK = registerSmokeFlask(MagicType.CURSE);
+    public static final DeferredItem<FilledSmokeFlaskItem> PROTECTION_SMOKE_FLASK = registerSmokeFlask(MagicType.PROTECTION);
+    public static final DeferredItem<FilledSmokeFlaskItem> TIME_SMOKE_FLASK = registerSmokeFlask(MagicType.TIME);
+    public static final DeferredItem<FilledSmokeFlaskItem> DESTRUCTION_SMOKE_FLASK = registerSmokeFlask(MagicType.DESTRUCTION);
+    private static DeferredItem<FilledSmokeFlaskItem> registerSmokeFlask(MagicType type) {
+        return ITEMS.register(type.id() + "_smoke_flask",
+                () -> new FilledSmokeFlaskItem(type, new Item.Properties().stacksTo(16)));
+    }
+    public static Item smokeFlask(MagicType type) {
+        return switch (type) {
+            case MUSHROOM -> MUSHROOM_SMOKE_FLASK.get();
+            case REPTILE -> REPTILE_SMOKE_FLASK.get();
+            case DISMEMBERMENT -> DISMEMBERMENT_SMOKE_FLASK.get();
+            case HEALING -> HEALING_SMOKE_FLASK.get();
+            case CURSE -> CURSE_SMOKE_FLASK.get();
+            case PROTECTION -> PROTECTION_SMOKE_FLASK.get();
+            case TIME -> TIME_SMOKE_FLASK.get();
+            case DESTRUCTION -> DESTRUCTION_SMOKE_FLASK.get();
+        };
+    }
+
+    /** Original owner-bound limbs can be surgically reattached using their item provenance. */
+    public static final DeferredItem<com.dorohedoro.hole.item.SeveredLimbItem> SEVERED_LEFT_ARM = ITEMS.register(
+            "severed_left_arm", () -> new com.dorohedoro.hole.item.SeveredLimbItem(
+                com.dorohedoro.hole.magic.OtherMagicMechanics.LEFT_ARM, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.dorohedoro.hole.item.SeveredLimbItem> SEVERED_RIGHT_ARM = ITEMS.register(
+            "severed_right_arm", () -> new com.dorohedoro.hole.item.SeveredLimbItem(
+                com.dorohedoro.hole.magic.OtherMagicMechanics.RIGHT_ARM, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.dorohedoro.hole.item.SeveredLimbItem> SEVERED_LEFT_LEG = ITEMS.register(
+            "severed_left_leg", () -> new com.dorohedoro.hole.item.SeveredLimbItem(
+                com.dorohedoro.hole.magic.OtherMagicMechanics.LEFT_LEG, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.dorohedoro.hole.item.SeveredLimbItem> SEVERED_RIGHT_LEG = ITEMS.register(
+            "severed_right_leg", () -> new com.dorohedoro.hole.item.SeveredLimbItem(
+                com.dorohedoro.hole.magic.OtherMagicMechanics.RIGHT_LEG, new Item.Properties().stacksTo(1)));
+    /** Consumable instruments for a Human or other non-Healing field surgeon. */
+    public static final DeferredItem<com.dorohedoro.hole.item.SurgicalReattachmentKitItem> SURGICAL_REATTACHMENT_KIT = ITEMS.register(
+            "surgical_reattachment_kit", () -> new com.dorohedoro.hole.item.SurgicalReattachmentKitItem(
+                new Item.Properties().stacksTo(16)));
+
+    /** Cooked limbs are food only. No owner token survives normal vanilla cooking,
+     * so cooked parts can never be used for reattachment. */
+    public static final DeferredItem<Item> COOKED_LEFT_ARM = cookedLimb("cooked_left_arm");
+    public static final DeferredItem<Item> COOKED_RIGHT_ARM = cookedLimb("cooked_right_arm");
+    public static final DeferredItem<Item> COOKED_LEFT_LEG = cookedLimb("cooked_left_leg");
+    public static final DeferredItem<Item> COOKED_RIGHT_LEG = cookedLimb("cooked_right_leg");
+    private static DeferredItem<Item> cookedLimb(String id) {
+        return ITEMS.registerSimpleItem(id, new Item.Properties().stacksTo(16)
+            .food(new FoodProperties.Builder().nutrition(6).saturationModifier(.65F).build()));
+    }
+
+    public static Item severedLimb(int limb) {
+        return switch (limb) {
+            case 1 -> SEVERED_LEFT_ARM.get();
+            case 2 -> SEVERED_RIGHT_ARM.get();
+            case 4 -> SEVERED_LEFT_LEG.get();
+            case 8 -> SEVERED_RIGHT_LEG.get();
+            default -> throw new IllegalArgumentException("Not a severable limb: " + limb);
+        };
+    }
+
+    /** Testing utilities, Creative-only: real 1.21.1 NeoForge eggs linked to the corresponding mob types.
+     * Use NeoForge's deferred egg rather than resolving entity types during static registration. */
+    public static final DeferredItem<DeferredSpawnEggItem> SEWER_ROACH_SPAWN_EGG = ITEMS.register(
+            "sewer_roach_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.SEWER_ROACH, 0x453023, 0xBC8350, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> SCRAP_RAT_SPAWN_EGG = ITEMS.register(
+            "scrap_rat_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.SCRAP_RAT, 0x786B64, 0xD69AA5, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> SEWER_LEECH_SPAWN_EGG = ITEMS.register(
+            "sewer_leech_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.SEWER_LEECH, 0x54283B, 0xD58B9B, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> GLOW_MOTH_SPAWN_EGG = ITEMS.register(
+            "glow_moth_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.GLOW_MOTH, 0x829982, 0xEDF4C5, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> SLUDGE_CRAWLER_SPAWN_EGG = ITEMS.register(
+            "sludge_crawler_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.SLUDGE_CRAWLER, 0x435443, 0xB1B96F, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> RUST_EATER_BEETLE_SPAWN_EGG = ITEMS.register(
+            "rust_eater_beetle_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.RUST_EATER_BEETLE, 0x654B3B, 0xCB905A, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> CAVERN_BURROWER_SPAWN_EGG = ITEMS.register(
+            "cavern_burrower_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.CAVERN_BURROWER, 0x4D5353, 0xA98A66, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> CROSS_EYES_SPAWN_EGG = ITEMS.register(
+            "cross_eyes_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.CROSS_EYES, 0x2A2B30, 0xB3241F, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> MILITIA_SPAWN_EGG = ITEMS.register(
+            "militia_member_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.MILITIA, 0x7A6B55, 0xC9A43A, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> EN_GOON_SPAWN_EGG = ITEMS.register(
+            "en_goon_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.EN_GOON, 0x1F1D22, 0xE3DCCB, new Item.Properties()));
+    /** Shin's claw hammer [CANON: his weapon of choice besides his magic]. */
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> CLAW_HAMMER = ITEMS.register("claw_hammer",
+            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
+                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.9F))));
+    /** A spawn egg for each of the cast, in their own colours. */
+    public static final java.util.Map<com.dorohedoro.hole.entity.CastEntity.Who, DeferredItem<DeferredSpawnEggItem>> CAST_EGGS =
+            new java.util.EnumMap<>(com.dorohedoro.hole.entity.CastEntity.Who.class);
+    private static final int[][] CAST_EGG_COLOURS = {
+            {0x3A3236, 0xB3261E}, {0x1D1D22, 0xE8D27A}, {0x653C98, 0x1E1C22}, {0x1F1F22, 0x7C4FA8}, {0x4F5B33, 0xB52A22},
+            {0xE6E2DA, 0xB8722E}, {0xE7A3B5, 0xA82A2A}, {0x3D5FAE, 0xE8E2D0}, {0x5E5A42, 0xCBB994}, {0xE6DFCF, 0x8C1F1F},
+            {0xA08A62, 0xA8282C}, {0x2E2622, 0xE6E4DE}, {0x3D5A80, 0xD9CFB8}, {0x3D3A3E, 0x1A1716}, {0x9D9FA6, 0xB3302A}};
+
+    static {
+        for (com.dorohedoro.hole.entity.CastEntity.Who who : com.dorohedoro.hole.entity.CastEntity.Who.values()) {
+            int[] c = CAST_EGG_COLOURS[who.ordinal()];
+            CAST_EGGS.put(who, ITEMS.register(who.id + "_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.CAST.get(who), c[0], c[1], new Item.Properties())));
+        }
+    }
+
+    public static final DeferredItem<DeferredSpawnEggItem> SPORE_CRAWLER_SPAWN_EGG = ITEMS.register(
+            "spore_crawler_spawn_egg", () -> new DeferredSpawnEggItem(
+                    ModEntities.SPORE_CRAWLER, 0x534364, 0xADC681, new Item.Properties()));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("hole", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.dorohedoro.hole"))
             .icon(() -> new ItemStack(SCRAP_METAL.get()))
+            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> {
+                // The records, each one, in place of a blank record.
+                if (item.get() == MILITIA_RECORD.get()) {
+                    for (int n = 1; n <= com.dorohedoro.hole.militia.MilitiaRecords.COUNT; n++)
+                        output.accept(com.dorohedoro.hole.militia.MilitiaRecords.stack(n));
+                } else output.accept(item.get());
+            }))
+            .build());
+
+    /** Dedicated, searchable testing tab. Eggs are also present under The Hole and vanilla Spawn Eggs. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATURES_TAB = TABS.register("creatures", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.dorohedoro.creatures"))
+            .icon(() -> new ItemStack(SEWER_ROACH_SPAWN_EGG.get()))
             .displayItems((parameters, output) -> {
-                ITEMS.getEntries().forEach(item -> output.accept(item.get()));
-                // One bottle per Smoke Door look; the plain entry above is the custom look.
-                for (com.dorohedoro.hole.door.SmokeStyle style : com.dorohedoro.hole.door.SmokeStyle.values()) {
-                    if (style != com.dorohedoro.hole.door.SmokeStyle.CUSTOM) {
-                        output.accept(com.dorohedoro.hole.door.DoorItems.DoorSmoke.styled(style));
-                    }
-                }
+                output.accept(SEWER_ROACH_SPAWN_EGG.get());
+                output.accept(SCRAP_RAT_SPAWN_EGG.get());
+                output.accept(SEWER_LEECH_SPAWN_EGG.get());
+                output.accept(GLOW_MOTH_SPAWN_EGG.get());
+                output.accept(SLUDGE_CRAWLER_SPAWN_EGG.get());
+                output.accept(RUST_EATER_BEETLE_SPAWN_EGG.get());
+                output.accept(CAVERN_BURROWER_SPAWN_EGG.get());
+                output.accept(SPORE_CRAWLER_SPAWN_EGG.get());
+                output.accept(MILITIA_SPAWN_EGG.get());
             })
             .build());
+
+    /** Also expose Dorohedoro creatures in the vanilla Spawn Eggs tab for easy testing. */
+    private static void addToVanillaSpawnEggs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() != CreativeModeTabs.SPAWN_EGGS) return;
+        addEggIfMissing(event, SEWER_ROACH_SPAWN_EGG.get());
+        addEggIfMissing(event, SCRAP_RAT_SPAWN_EGG.get());
+        addEggIfMissing(event, SEWER_LEECH_SPAWN_EGG.get());
+        addEggIfMissing(event, GLOW_MOTH_SPAWN_EGG.get());
+        addEggIfMissing(event, SLUDGE_CRAWLER_SPAWN_EGG.get());
+        addEggIfMissing(event, RUST_EATER_BEETLE_SPAWN_EGG.get());
+        addEggIfMissing(event, CAVERN_BURROWER_SPAWN_EGG.get());
+        addEggIfMissing(event, SPORE_CRAWLER_SPAWN_EGG.get());
+        addEggIfMissing(event, MILITIA_SPAWN_EGG.get());
+    }
+
+    /** Avoid duplicate items if another tab-population hook has already added the egg. */
+    private static void addEggIfMissing(BuildCreativeModeTabContentsEvent event, Item egg) {
+        if (event.getParentEntries().stream().noneMatch(stack -> stack.is(egg))) {
+            event.accept(egg);
+        }
+    }
 
     private ModItems() {}
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         TABS.register(modBus);
+        modBus.addListener(ModItems::addToVanillaSpawnEggs);
     }
 }

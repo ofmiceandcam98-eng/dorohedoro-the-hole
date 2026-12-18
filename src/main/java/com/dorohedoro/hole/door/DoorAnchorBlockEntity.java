@@ -69,7 +69,7 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
     /** Direction a traveller walks to pass through. The portal's normal is the opposite. */
     public abstract Direction facing();
 
-    /** Centre of the portal plane, on the far face of the opening. */
+    /** Centre of the portal plane, just inside the far face of the opening (see DoorGeometry.SET_BACK). */
     public abstract Vec3 apertureCenter();
 
     public abstract double apertureWidth();

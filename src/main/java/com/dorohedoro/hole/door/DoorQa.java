@@ -48,9 +48,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * <p>{@code fresh} builds a Nether Door in the Hole, attunes it, and walks through every server-side rule: locking,
  * opening both ends, portal geometry, safe closing with someone in the doorway, real entity crossing, removal,
  * re-pairing without duplicates, loot, and a door started from the Nether side. Linking is asynchronous, so each link is
- * awaited and the server's worst tick time while it ran is recorded. Then it builds and tests an Artificial Door (Hole to
- * Sorcerers' World), a Devil Gate (Hole to Hell), a Smoke Door and an En Family Door. It leaves one Nether pair open
- * and one Artificial Door linked, and saves.
+ * awaited and the server's worst tick time while it ran is recorded. Then {@link RealmDoorQa} tests the realm doors
+ * (Sorcerers' Door and Hell Door from the Hole, the Devil Church's door, an old frame gate turning into doors). It leaves
+ * one Nether pair open and the realm doors linked, and saves.
  * {@code restart} then reloads that world and checks the open pair survived. Results go to {@code doorqa/report-<phase>.json}.
  *
  * <p>This does not exercise rendering or a real client's movement; those need the graphical client test.
@@ -305,7 +305,7 @@ public final class DoorQa {
             });
             after("pair open before the other doors", DimensionalDoorBlockEntity.SWING_TICKS + 2, () -> {
                 checkOpenPair("pair open before shutdown");
-                GateQa.artificial(this);
+                RealmDoorQa.start(this);
             });
         }
 
@@ -315,6 +315,7 @@ public final class DoorQa {
             DoorLinks links = DoorLinks.get(server);
             report.addProperty("links_after_restart", links.size());
             doorA = new BlockPos(24, 0, 24);
+            overworld.getChunk(24 >> 4, 24 >> 4);
             doorA = new BlockPos(24, overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 24, 24), 24);
             // The fresh run placed the door on a pad at the heightmap; search a short column for it.
             for (int y = doorA.getY() - 6; y <= doorA.getY() + 2; y++) {
@@ -342,7 +343,7 @@ public final class DoorQa {
             after("close after restart", 4 + DimensionalDoorBlockEntity.SWING_TICKS * 2 + 4, () -> {
                 check("restored pair closes cleanly", phaseOf(overworld, doorA) == DimensionalDoorBlockEntity.Phase.CLOSED
                         && countPortals(overworld, doorA) == 0 && countPortals(nether, doorB) == 0, "");
-                GateQa.restart(this);
+                RealmDoorQa.restart(this);
             });
         }
 
@@ -362,7 +363,7 @@ public final class DoorQa {
             BlockState sa = overworld.getBlockState(doorA), sb = nether.getBlockState(doorB);
             Vec3 ca = DoorGeometry.apertureCenter(doorA, sa.getValue(DoorBlock.FACING), sa.getValue(DoorBlock.HINGE));
             Vec3 cb = DoorGeometry.apertureCenter(doorB, sb.getValue(DoorBlock.FACING), sb.getValue(DoorBlock.HINGE));
-            check(label + ": portal sits in the door's far face", portalA.getOriginPos().distanceTo(ca) < 1e-6, portalA.getOriginPos() + " vs " + ca);
+            check(label + ": portal sits just inside the door's far face", portalA.getOriginPos().distanceTo(ca) < 1e-6, portalA.getOriginPos() + " vs " + ca);
             check(label + ": portal maps aperture to aperture", portalA.transformPoint(ca).distanceTo(cb) < 1e-6
                     && portalB.transformPoint(cb).distanceTo(ca) < 1e-6, portalA.transformPoint(ca) + " vs " + cb);
             Vec3 facingA = Vec3.atLowerCornerOf(sa.getValue(DoorBlock.FACING).getNormal());
@@ -381,6 +382,7 @@ public final class DoorQa {
         private BlockPos buildTestDoor(ServerLevel level, BlockPos near, Direction facing, DoorHingeSide hinge) {
             BlockPos lower;
             if (near.getY() == 0) {
+                level.getChunk(near.getX() >> 4, near.getZ() >> 4); // An unloaded chunk's heightmap reads as the world's bottom.
                 int y = level.dimensionType().hasCeiling() ? 70 : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ());
                 lower = new BlockPos(near.getX(), y, near.getZ());
             } else {

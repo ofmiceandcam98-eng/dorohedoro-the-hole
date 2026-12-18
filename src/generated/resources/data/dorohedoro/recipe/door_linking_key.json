@@ -2,20 +2,20 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "G": {
-      "item": "minecraft:gold_ingot"
+    "I": {
+      "item": "minecraft:iron_ingot"
     },
-    "N": {
-      "item": "minecraft:gold_nugget"
+    "R": {
+      "item": "minecraft:redstone"
     },
     "S": {
-      "item": "dorohedoro:smoke_residue"
+      "item": "minecraft:stick"
     }
   },
   "pattern": [
-    "GN",
-    " N",
-    " S"
+    " II",
+    " RI",
+    "S  "
   ],
   "result": {
     "count": 1,
