@@ -36,7 +36,7 @@ The Hole's people fight with whatever the junk heaps give them; the four are [AU
 | --- | --- | --- | --- | --- |
 | Rusted Pipe | `dorohedoro:rusted_pipe` | 2 scrap metal over a stick, in a column | 5, 1.2 | Stone's durability (131), mended with scrap metal. A sword for enchanting |
 | Combat Knife | `dorohedoro:combat_knife` | Iron ingot, leather, stick, in a column | 4, 2.4 | Iron tier (250 uses), mended with iron. Fastest of the four |
-| Pipe Wrench | `dorohedoro:pipe_wrench` | `I I` / ` I ` / ` S `: three iron ingots round the jaw, a stick | 6, 1.0 | Iron tier. Its machinery use (the seed's "machinery interactions") is not built yet |
+| Pipe Wrench | `dorohedoro:pipe_wrench` | `I I` / ` I ` / ` S `: three iron ingots round the jaw, a stick | 6, 1.0 | Iron tier. Turns machines to face another way (below, "the pipe wrench on machines") |
 | Industrial Hatchet | `dorohedoro:industrial_hatchet` | `MI` / `MS`: scrap metal and an iron ingot for the head, scrap metal and a stick below | 7, 1.2 | An iron axe in all but damage (the iron axe hits for 9 at 0.9): chops, strips, takes axe enchantments |
 
 ## Phase 5: gear against the Hole (2026-12-04)
@@ -77,12 +77,78 @@ Recipes (`ModRecipes.tiered`) follow vanilla's progression:
 - netherite: never crafted. The diamond one is upgraded at a smithing table with a netherite upgrade template and a
   netherite ingot.
 
-Applied so far: the frying pan. Still to move onto the pattern: the combat knife, pipe wrench, industrial hatchet,
-militia spear, claw hammer and rusted pipe.
+Applied to the frying pan, the combat knife, the pipe wrench, the industrial hatchet, the claw hammer, the militia spear
+and the twin knives (born in five tiers). Not applied: the rusted pipe. It is scrap metal on stone's numbers, and whether
+it should head a "pipe" family is the owner's call.
+
+Checked headless by the server QA (`bash tools/qa-world.sh 12345 6`, `qa/ItemsQa`). For every family:
+- each crafted tier laid out through the real recipe manager;
+- the netherite upgrade by the smithing recipe;
+- every tier's hit, speed, uses and fire resistance;
+- the hatchets chop at their tier's speed and strip;
+- every spear tier counts as arms for the militia's orders.
+
+Checked in the real client by `-Pqa_mode=tiers` (65 of 65): every crafted tier of all six families laid out in a real
+crafting table, every netherite one upgraded at a real smithing table, every tier's numbers, no recipe for the iron
+spear, the hatchets' chopping. Evidence: `docs/evidence/phase5/tiers/tier-recipes-contact-sheet.png`.
+
+`-Pqa_mode=kit` has a militia member walk past the camera in profile with each spear tier. All five pass, holding the
+tier's spear with a limb swing of 0.77 to 0.88. In the mid-stride shots the legs swing opposite each other and stay
+attached, the boots stay on their shadow, and every tier is carried as the iron one is. Evidence:
+`docs/evidence/phase5/kit/spear-walk-every-tier-midstride.png` and `walk-<tier>.png`.
+
+| Family | Original (bare ID) | Recipe for the other tiers | Hits, wooden to netherite, at attacks per second |
+| --- | --- | --- | --- |
+| Combat Knife | iron, `combat_knife` | `I` / `I` / `L`: two of the material, a leather grip (a sword's two) | 2 to 6 at 2.4 |
+| Pipe Wrench | iron, `pipe_wrench` | `I I` / ` I ` / ` S `, as the iron one | 4 to 8 at 1.0 |
+| Industrial Hatchet | iron, `industrial_hatchet` | `II` / `IS`: an axe's three on a stick | 5 to 9 at 1.2 (an axe) |
+| Claw Hammer | iron, `claw_hammer` | `III` / ` S `: a head of three on a stick, iron included (it had no recipe before) | 5 to 9 at 1.1 |
+| Militia Spear | iron, `militia_spear` | `  I` / ` I ` / `S  `: two along a stick; the iron one is never crafted (the militia carry and sell it) | 5 to 9 at 1.2 |
+| Twin Knives | iron, `twin_knives` | Two of the tier's combat knives and a leather, shapeless | 2 to 6 at 1.8, and 1.4 times that with the off hand empty |
+
+The iron combat knife (`I` / `L` / `S`, one ingot) and iron hatchet (`MI` / `MS`, one ingot and scrap) keep the recipes
+the quest book quotes. They undercut vanilla's iron sword and axe; the other tiers do not. Moving the iron ones onto the
+new shapes would mean changing the quest text, so that is left to the owner.
+
+Until the tier art is approved, every tier wears its iron sprite (the twin knives the combat knife's).
+
+## Phase 5: the pipe wrench on machines (2026-12-18)
+
+Used on a machine, the pipe wrench turns it to face the next way (clockwise, then up, then down), or back while
+sneaking, for one point of wear. The machines are `#dorohedoro:wrenchable`: pistons and sticky pistons, observers,
+dispensers, droppers, hoppers, repeaters, comparators, furnaces, smokers, blast furnaces, barrels, lightning rods, end
+rods and chains. Vanilla has no survival tool for this, so a misplaced piston otherwise has to be broken and set down
+again. The turn comes before the machine's own use, so a wrench at a dispenser turns it rather than opening it. A hopper
+never faces up. An extended piston is not turned ("It won't turn while the piston is pushed out"). Nothing turns where
+the player may not build (adventure mode, spawn protection). Every tier of wrench does this. [AU]
+
+Checked headless (`ItemsQa`), by a fake player in survival:
+- a piston turned forward, then back while sneaking, wearing the wrench two points;
+- an extended piston refused;
+- a hopper turned five times through its five facings, never up;
+- a repeater and a chain turned;
+- in adventure mode, nothing turns;
+- plain stone left to its own use, with no wear.
+
+In the real client, `-Pqa_mode=kit` turns a dispenser to the east and back while sneaking (wear 1, then 2), and its
+screen never opens. Evidence: `docs/evidence/phase5/kit/wrench-turns-dispenser-and-back.png`.
+
+## Phase 5: twin knives (2026-12-18)
+
+A matched pair, one knife for each hand: two of a tier's combat knives and a leather, shapeless, in every tier
+(netherite by smithing). With the off hand empty the second knife lands with the first: each hit does 1.4 times as much.
+With anything in the off hand (a shield, a torch, food) they are one knife. A gray line under the name says so: "Off
+hand empty: the second knife strikes too". Slower than a lone knife (1.8 a second against 2.4), so over time the pair is
+a little ahead of a sword, for giving up the shield. [AU; Caiman's knives are CANON, these are no one's]
+
+Checked headless (`ItemsQa`): a hit of 4 gains 1.6 with the off hand empty, nothing with a shield, and a lone combat
+knife gains nothing. In the real client, `-Pqa_mode=kit` hits a still iron golem: it loses 5.6 with the off hand empty
+and 4.0 with a shield in it, and the tooltip reads as above. Evidence: `docs/evidence/phase5/kit/twins-*.png`.
 
 ## Phase 5: the frying pan (2026-12-16)
 
-Checked in game by `-Pqa_mode=pan` (15 of 15 passed, twice running). The checks:
+Checked in game by `-Pqa_mode=pan` (15 of 15 passed, twice on 2026-12-16 and again on 2026-12-18 after the merge of
+hell-integration). The checks:
 - each crafted tier laid out in a real crafting table;
 - the netherite upgrade in a real smithing table;
 - every tier's hit, speed, uses and fire resistance;
@@ -99,3 +165,32 @@ Evidence: `docs/evidence/phase5/pan/`. Art: `tools/art/author_frying_pan.py`.
 | Netherite Frying Pan | `dorohedoro:netherite_frying_pan` | The diamond pan, a netherite upgrade template and a netherite ingot, at a smithing table | The same; hits for 7, 2031 uses, does not burn |
 
 [AU]: gyoza at the Hungry Bug are fried in a pan, which is [CANON]; this pan is not a particular character's.
+
+## Phase 5: the smoke detector (2026-12-18)
+
+The crafting seed's "copper, redstone, glass; detect smoke residues". The Hole's people dread the sorcerers who come
+through the doors to practice on them [CANON]; the detector is their junk-heap answer [AU]. It is a copper box under a
+grate, a block a third of a block high. Once a second it looks for anyone within 15 blocks who carries smoke:
+- a sorcerer player with smoke left in them, read through the smoke engine (`SmokeEngine.innate` and the player's
+  smoke state, which it only reads);
+- anything in `#dorohedoro:smoke_carriers`: the En Family's goons, and the cast who use magic (everyone but Jonson).
+
+It gives a redstone signal that grows as the nearest one comes closer: 15 beside it, one less a block, 0 at 15 blocks
+or farther. A spent sorcerer, with no smoke left, is not sensed. While it senses, the lamp under the grate lights (light
+level 7), and it clicks like a copper bulb when it starts and stops. Its tooltip: "Gives a redstone signal near anyone
+carrying smoke".
+
+| Item | ID | Recipe | What it does |
+| --- | --- | --- | --- |
+| Smoke Detector | `dorohedoro:smoke_detector` | `GGG` / `CRC` / `CCC`: 3 glass, 5 copper ingots, a redstone (as vanilla's daylight detector is glass over quartz in wood) | A redstone signal near anyone carrying smoke, stronger the closer they are. Mined with a pickaxe; drops itself |
+
+Its model is vanilla's own textures (cut copper, a copper grate, a redstone lamp off and on), awaiting the owner's look.
+
+Checked headless (`ItemsQa`):
+- a human carries no smoke, a sorcerer with 50 does, a spent one does not;
+- with nobody near, the signal is 0; an En goon five blocks off gives 10 and lights a lamp beside the detector; at
+  sixteen blocks, 0.
+
+In the real client, `-Pqa_mode=kit` puts the detector beside a lamp: alone, signal 0 and the lamp dark; an En goon six
+blocks off, signal 9 and the lamp lit; the goon gone, 0 and dark again. Evidence: `docs/evidence/phase5/kit/detector-*.png`.
+`-Pqa_mode=kit` passed 15 of 15, twice running.
