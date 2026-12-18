@@ -36,7 +36,7 @@ final class WalkClientQa {
     static {
         String only = System.getProperty("dorohedoro.clientqa.walk", "");
         List<String> all = new ArrayList<>(List.of("sewer_roach", "scrap_rat", "sewer_leech", "glow_moth", "sludge_crawler",
-                "rust_eater_beetle", "cavern_burrower", "spore_crawler", "cross_eyes", "militia_member", "en_goon"));
+                "rust_eater_beetle", "cavern_burrower", "spore_crawler", "cross_eyes", "militia_member", "en_goon", "turkey_doll"));
         for (CastEntity.Who who : CastEntity.Who.values()) all.add(who.id);
         for (String id : all) if (only.isBlank() || List.of(only.split(",")).contains(id)) IDS.add(id);
     }
