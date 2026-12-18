@@ -150,7 +150,7 @@ public final class HoleQa {
             census(chunks, area, plan);
             checkFluids(chunks);
             checkStairFlights(chunks);
-            checkCityMaterials(chunks, area, expectedFeet);
+            checkCityMaterials(chunks, area, expectedFeet, plan);
             if (plan.settings.sewerUnderworld()) checkSewerUnderworld(plan);
             // Phase 3: verify the separately registered, full dimensions actually load and produce surface chunks.
             checkRealm(RealmBiomes.SORCERERS_WORLD);
@@ -743,6 +743,13 @@ public final class HoleQa {
             return blocks;
         }
 
+        private static String lotTypeAt(CityPlan plan, int x, int z) {
+            for (Lot lot : plan.superblock(plan.xIndex(x), plan.zIndex(z)).lots()) {
+                if (lot.rect().contains(x, z)) return lot.type().name();
+            }
+            return "STREET";
+        }
+
         private static int columnIndex(Rect area, int x, int z) {
             return (x - area.x0()) * area.depth() + (z - area.z0());
         }
@@ -934,7 +941,7 @@ public final class HoleQa {
          * not an ore vein piercing a road. Use the same lot/street surface offsets
          * as generation rather than the old hard-coded world Y=64.
          */
-        private void checkCityMaterials(Map<ChunkPos, LevelChunk> chunks, Rect area, int[] expectedFeet) {
+        private void checkCityMaterials(Map<ChunkPos, LevelChunk> chunks, Rect area, int[] expectedFeet, CityPlan plan) {
             int ore = 0;
             int rock = 0;
             int oreBelow78 = 0;
@@ -947,6 +954,9 @@ public final class HoleQa {
             Map<String, Integer> rockBlocks = new TreeMap<>();
             JsonArray oreSamples = new JsonArray();
             JsonArray rockSamples = new JsonArray();
+            // Where each offending block stands (lot type, or STREET outside every lot), so a failure names its source.
+            Map<String, Integer> oreWhere = new TreeMap<>();
+            Map<String, Integer> rockWhere = new TreeMap<>();
             for (LevelChunk chunk : chunks.values()) {
                 ChunkPos pos = chunk.getPos();
                 for (int x = pos.getMinBlockX(); x <= pos.getMaxBlockX(); x++) {
@@ -961,7 +971,9 @@ public final class HoleQa {
                             boolean isRock = !isOre && state.is(BlockTags.BASE_STONE_OVERWORLD);
                             if (!isOre && !isRock) continue;
                             String name = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+                            String where = lotTypeAt(plan, x, z) + " " + name;
                             if (isOre) {
+                                oreWhere.merge(where, 1, Integer::sum);
                                 ore++;
                                 oreBlocks.merge(name, 1, Integer::sum);
                                 if (y < 78) oreBelow78++;
@@ -969,6 +981,7 @@ public final class HoleQa {
                                 else oreAbove95++;
                                 if (oreSamples.size() < 25) oreSamples.add(x + "," + y + "," + z + " " + name);
                             } else {
+                                rockWhere.merge(where, 1, Integer::sum);
                                 rock++;
                                 rockBlocks.merge(name, 1, Integer::sum);
                                 if (y < 78) rockBelow78++;
@@ -993,6 +1006,12 @@ public final class HoleQa {
             rockBlocks.forEach(rocksByBlock::addProperty);
             materials.add("ore_blocks", oresByBlock);
             materials.add("rock_blocks", rocksByBlock);
+            JsonObject oreByLot = new JsonObject();
+            oreWhere.forEach(oreByLot::addProperty);
+            JsonObject rockByLot = new JsonObject();
+            rockWhere.forEach(rockByLot::addProperty);
+            materials.add("ore_by_lot_type", oreByLot);
+            materials.add("rock_by_lot_type", rockByLot);
             materials.add("ore_samples", oreSamples);
             materials.add("rock_samples", rockSamples);
             report.add("city_material_diagnostics", materials);
