@@ -239,12 +239,26 @@ public final class SorcererTownQa {
         var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var refusedTag = net.minecraft.tags.TagKey.create(Registries.STRUCTURE,
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "not_in_sorcerers_world"));
+        int rings = 1;
         for (var holder : structures.getTagOrEmpty(refusedTag)) {
+            // findNearestMapStructure counts its radius in rings of the searched structure's own placement grid, not in
+            // chunks. Passing the survey's half-width in chunks (102) asked for ~3,500 chunks in every direction, one
+            // region-file probe (StructureCheck.tryLoadFromStorage) per placement cell, for a village that is never
+            // there: the server sat in that loop for many minutes and the report was never written. Search exactly
+            // the surveyed square instead.
+            int ringsHere = 1;
+            for (StructurePlacement p : level.getChunkSource().getGeneratorState().getPlacementsForStructure(holder)) {
+                if (p instanceof RandomSpreadStructurePlacement r) {
+                    ringsHere = Math.max(ringsHere, net.minecraft.util.Mth.positiveCeilDiv(cells * spacing / 2, r.spacing()));
+                }
+            }
+            rings = Math.max(rings, ringsHere);
             var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
-                    net.minecraft.core.HolderSet.direct(holder), BlockPos.ZERO, (cells * spacing) / 2, false);
+                    net.minecraft.core.HolderSet.direct(holder), BlockPos.ZERO, ringsHere, false);
             if (found != null) villages++;
         }
-        check.check("sw_no_vanilla_villages", villages == 0, villages + " refused structure type(s) found near the origin");
+        check.check("sw_no_vanilla_villages", villages == 0, villages + " refused structure type(s) found within "
+                + (cells * spacing / 2) + " chunks of the origin (" + rings + " placement ring(s))");
         double area = Math.pow(cells * spacing * 16.0, 2);
         JsonObject survey = new JsonObject();
         survey.addProperty("placement_cells", seen.size());
