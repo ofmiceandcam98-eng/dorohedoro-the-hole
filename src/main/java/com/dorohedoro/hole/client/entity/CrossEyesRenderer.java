@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
  * never copied) with the gang's marks over it. As in the series, the members are ordinary people marked by a red cross
  * tattooed over each eye; the overlay also adds a red scarf, the cross painted on the back and a red armband.
  */
-public final class CrossEyesRenderer extends HumanoidMobRenderer<CrossEyesEntity, PlayerModel<CrossEyesEntity>> {
+public final class CrossEyesRenderer extends HumanoidMobRenderer<CrossEyesEntity, FighterPlayerModel<CrossEyesEntity>> {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "cross_eyes"), "main");
     private static final ResourceLocation OVERLAY =
@@ -34,7 +34,7 @@ public final class CrossEyesRenderer extends HumanoidMobRenderer<CrossEyesEntity
     }
 
     public CrossEyesRenderer(EntityRendererProvider.Context context) {
-        super(context, new PlayerModel<>(context.bakeLayer(LAYER), false), 0.5F);
+        super(context, new FighterPlayerModel<>(context.bakeLayer(LAYER), false), 0.5F);
         addLayer(new GangLayer(this));
     }
 
@@ -49,8 +49,8 @@ public final class CrossEyesRenderer extends HumanoidMobRenderer<CrossEyesEntity
     }
 
     /** Draws the gang's overlay over the skin, on the same posed model, the way vanilla layers a villager's outfit. */
-    private static final class GangLayer extends RenderLayer<CrossEyesEntity, PlayerModel<CrossEyesEntity>> {
-        GangLayer(RenderLayerParent<CrossEyesEntity, PlayerModel<CrossEyesEntity>> parent) {
+    private static final class GangLayer extends RenderLayer<CrossEyesEntity, FighterPlayerModel<CrossEyesEntity>> {
+        GangLayer(RenderLayerParent<CrossEyesEntity, FighterPlayerModel<CrossEyesEntity>> parent) {
             super(parent);
         }
 

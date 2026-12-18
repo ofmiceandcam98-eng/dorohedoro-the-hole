@@ -1,12 +1,17 @@
 package com.dorohedoro.hole.entity;
 
-import com.dorohedoro.hole.magic.OtherMagicMechanics;
+import com.dorohedoro.hole.entity.fight.FightAnim;
+import com.dorohedoro.hole.entity.fight.FightGoal;
+import com.dorohedoro.hole.entity.fight.FightStyle;
+import com.dorohedoro.hole.entity.fight.Fighter;
+import com.dorohedoro.hole.entity.fight.Gait;
+import com.dorohedoro.hole.entity.fight.Move;
+import com.dorohedoro.hole.magic.SmokeVisuals;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -14,7 +19,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -34,7 +38,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -46,7 +49,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -55,19 +57,19 @@ import net.minecraft.world.phys.Vec3;
  * ({@code client/entity/CastParts}, made with the skins by {@code tools/ui/gen-cast.mjs}).
  * <ul>
  *   <li><b>The family</b> [CANON people]: mortal, tough, and they fight together, with the goons, when one of them is
- *       struck. Each fights with their canon magic: En's mushrooms, Shin's cuts that take limbs and leave you alive,
- *       Noi's healing, Fujita's (weak) destruction, Turkey's dolls; Ebisu just swings.</li>
+ *       struck: each in their own way, with their own weapon, and with their canon magic ({@link CastMagic}).</li>
  *   <li><b>Devils</b> [CANON: completely invulnerable]: nothing but the void or a command hurts them. Struck, they answer
- *       with their canon magic (Haru's aging, GuraGura's gravity, Moroku's speed of light, Duston's transformation,
- *       Beelzebub's masks) and lose interest after a while. Chidaruma does not fight at all: he flicks the pest away.
- *       </li>
- *   <li><b>Kikurage</b> [CANON: En's pet and partner, whose magic raises the dead]: follows En and mends the family's
- *       wounds.</li>
+ *       with their fists and their canon magic and lose interest after a while. Chidaruma does not fight at all: he
+ *       flicks the pest away.</li>
+ *   <li><b>Kikurage</b> [CANON: En's pet and partner, whose magic raises the dead]: follows En, mends the family's
+ *       wounds and raises its dead.</li>
  * </ul>
+ * They fight as players do ({@link FightGoal}): a guard, combinations of blows that are wound up and land when the arm
+ * arrives, circling between them, and casts whose smoke leaves the fingertips or the mouth. Each has their own walk.
  * They never spawn naturally: the landmarks place them, spawn eggs make more. What they say is original, written in
  * their canon manner [RECON] (Duston's "nyaa" is canon; Moroku never speaks).
  */
-public final class CastEntity extends PathfinderMob {
+public final class CastEntity extends PathfinderMob implements Fighter {
     public enum Kind { FAMILY, DEVIL, PET }
 
     /** Every character: id (the entity type's path and skin name), name, kind, size, health, damage, speed, parts. */
@@ -131,15 +133,30 @@ public final class CastEntity extends PathfinderMob {
             "Nagaiki", "Mayonaka"};
 
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(CastEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> FIGHT = SynchedEntityData.defineId(CastEntity.class, EntityDataSerializers.INT);
 
     public final Who who;
+    private final FightAnim fight;
     private int lineIndex;
     private int angerTicks;
     private int magicCooldown;
+    /** Ticks until the next spell; until the next mending (Noi, Kikurage); until Kikurage can raise the dead again. */
+    int castCooldown, healCooldown, reviveCooldown;
+    /** En, touched: his next cast is the cloud. */
+    int berserk;
+    /** GuraGura's lifted target, and the ticks until it comes down. */
+    @Nullable LivingEntity slamTarget;
+    int slamTicks;
+    /** Kikurage: the family member it is about to raise, and when. */
+    @Nullable private CompoundTag revive;
+    @Nullable private EntityType<?> reviveType;
+    private int reviveTicks;
 
     public CastEntity(EntityType<? extends PathfinderMob> type, Level level, Who who) {
         super(type, level);
         this.who = who;
+        // [CANON] Moroku moves at the speed of light: his blows come in less than half the time.
+        this.fight = new FightAnim(this, FIGHT, who == Who.MOROKU ? 0.55F : 1.0F);
         addGoals();
         if (getNavigation() instanceof GroundPathNavigation nav) nav.setCanOpenDoors(who.kind == Kind.FAMILY);
         xpReward = 0;
@@ -161,6 +178,13 @@ public final class CastEntity extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(LOOK, 0);
+        FightAnim.define(builder, FIGHT);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (fight != null) fight.synced(key);
     }
 
     /** Which of the lesser Devils' six looks (0 for everyone else). */
@@ -180,7 +204,7 @@ public final class CastEntity extends PathfinderMob {
 
     private void addGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        if (who != Who.CHIDARUMA && who != Who.KIKURAGE) goalSelector.addGoal(1, new MeleeAttackGoal(this, who.devil() ? 1.2D : 1.15D, true));
+        if (who != Who.CHIDARUMA && who != Who.KIKURAGE) goalSelector.addGoal(1, new FightGoal<>(this, who.devil() ? 1.2D : 1.15D));
         if (who.kind == Kind.FAMILY) goalSelector.addGoal(2, new OpenDoorGoal(this, true));
         if (who == Who.KIKURAGE) goalSelector.addGoal(3, new FollowEnGoal());
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.9D));
@@ -202,8 +226,8 @@ public final class CastEntity extends PathfinderMob {
             setCustomName(Component.literal(who.display));
         }
         if (who == Who.SHIN) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(com.dorohedoro.hole.registry.ModItems.CLAW_HAMMER.get()));
-        if (who == Who.EN) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.RED_MUSHROOM));
-        if (who == Who.TURKEY) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.COOKED_CHICKEN));
+        // [CANON] Turkey's cooking knife, and Haru's from the Store's kitchen. En carries nothing: he is the weapon.
+        if (who == Who.TURKEY || who == Who.HARU) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(com.dorohedoro.hole.registry.ModItems.COMBAT_KNIFE.get()));
         for (EquipmentSlot slot : EquipmentSlot.values()) setDropChance(slot, 0.0F);
         // Their masks [CANON], worn: the model already shows them, so the helmet slot only carries the item. The family
         // drop theirs when they fall, intact.
@@ -250,15 +274,38 @@ public final class CastEntity extends PathfinderMob {
             if (attacker != null && !level().isClientSide && !(attacker instanceof Player p && (p.isCreative() || p.isSpectator()))) provoked(attacker);
             return false;
         }
+        if (who == Who.SHIN && source.is(DamageTypeTags.IS_PROJECTILE) && isAggressive() && random.nextFloat() < 0.6F
+                && level() instanceof ServerLevel sl && source.getDirectEntity() != null) {
+            // [CANON] His smoke halts bullets in the air and shatters them.
+            CastMagic.stopsShot(sl, this, source.getDirectEntity().position());
+            source.getDirectEntity().discard();
+            return false;
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && attacker != null && who.kind != Kind.DEVIL && who != Who.JONSON && !level().isClientSide) rally(attacker);
+        if (hurt && attacker != null && !level().isClientSide) {
+            // [CANON] Touch En and he goes berserk.
+            if (who == Who.EN && source.getDirectEntity() == attacker && distanceTo(attacker) < 4) {
+                berserk = 1;
+                castCooldown = 0;
+            }
+            // [CANON] Frighten Kikurage and its collar fires.
+            if (who == Who.KIKURAGE && magicCooldown == 0 && !fight.busy()) {
+                magicCooldown = 200;
+                fight.start(Move.BLADES, attacker);
+            }
+        }
         return hurt;
     }
 
     private void provoked(LivingEntity attacker) {
         if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getEyeY() + 0.4, getZ(), 2, 0.3, 0.2, 0.3, 0);
         if (who == Who.CHIDARUMA) {
-            flick(attacker);
+            if (magicCooldown == 0 && !fight.busy()) {
+                magicCooldown = 60;
+                getLookControl().setLookAt(attacker);
+                fight.start(Move.FLICK, attacker);
+            }
             return;
         }
         angerTicks = 300;
@@ -266,14 +313,13 @@ public final class CastEntity extends PathfinderMob {
     }
 
     /** Chidaruma flicks the pest away: high into the air, then gently down (it was a prank, not a fight). */
-    private void flick(LivingEntity target) {
-        if (magicCooldown > 0) return;
-        magicCooldown = 60;
-        Vec3 away = target.position().subtract(position()).multiply(1, 0, 1).normalize().scale(2.2);
-        target.setDeltaMovement(away.x, 2.4, away.z);
+    void flick(@Nullable LivingEntity target) {
+        if (target == null || !target.isAlive() || distanceTo(target) > 6) return;
+        Vec3 away = target.position().subtract(position()).multiply(1, 0, 1).normalize().scale(1.0);
+        target.setDeltaMovement(away.x, 1.4, away.z);
         target.hurtMarked = true;
         target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 260, 0));
-        swing(InteractionHand.MAIN_HAND);
+        if (level() instanceof ServerLevel sl) SmokeVisuals.puff(sl, target.position().add(0, 1, 0), 6);
         if (target instanceof Player p) p.displayClientMessage(Component.literal("Chidaruma flicks you away without getting up."), true);
     }
 
@@ -290,66 +336,72 @@ public final class CastEntity extends PathfinderMob {
     // ---------------------------------------------------------------------------------------------------------------
 
     @Override
-    public boolean doHurtTarget(Entity target) {
-        swing(InteractionHand.MAIN_HAND);
-        boolean hit = super.doHurtTarget(target);
-        if (hit && target instanceof LivingEntity le && level() instanceof ServerLevel sl) magic(sl, le);
-        return hit;
+    public FightAnim fight() {
+        return fight;
     }
 
-    private void magic(ServerLevel sl, LivingEntity t) {
-        Player p = t instanceof Player pl ? pl : null;
+    @Override
+    public FightStyle fightStyle() {
+        return switch (who) {
+            case EN, FUJITA, MOROKU, BEELZEBUB -> FightStyle.FISTS;
+            case SHIN -> FightStyle.SHIN;
+            case NOI -> FightStyle.NOI;
+            case EBISU -> FightStyle.SCYTHES;
+            case TURKEY, HARU -> FightStyle.KNIFE;
+            case DUSTON -> FightStyle.BRAWLER;
+            case GURAGURA, DEVIL -> FightStyle.CLAWS;
+            case JONSON -> FightStyle.BITE;
+            case KIKURAGE, CHIDARUMA -> FightStyle.NONE;
+        };
+    }
+
+    @Override
+    public Gait gait() {
+        return switch (who) {
+            case EN -> Gait.BOSS;
+            case SHIN -> Gait.LOOSE;
+            case NOI -> Gait.STRIDE;
+            case EBISU -> Gait.SKIP;
+            case FUJITA -> Gait.HUNCHED;
+            case TURKEY -> Gait.WADDLE;
+            default -> who.devil() ? Gait.DEVIL : Gait.PLAIN;
+        };
+    }
+
+    @Override
+    public boolean circles() {
+        return !who.devil() || who == Who.MOROKU;
+    }
+
+    @Override
+    @Nullable
+    public Move magic(LivingEntity target, double distance) {
+        return CastMagic.pick(this, target, distance);
+    }
+
+    /** En and Fujita fight from a distance [CANON: En rarely lifts a hand; Fujita is no fighter]. */
+    @Override
+    public double keepAway() {
+        return who == Who.EN ? 6 : who == Who.FUJITA ? 8 : 0;
+    }
+
+    @Override
+    public void impact(Move move, @Nullable LivingEntity target) {
+        if (move.cast()) {
+            CastMagic.release(this, move, target);
+            return;
+        }
+        if (who == Who.JONSON) swing(InteractionHand.MAIN_HAND);
+        boolean hit = FightGoal.strike(this, target, move);
+        if (!hit || target == null || !(level() instanceof ServerLevel sl)) return;
         switch (who) {
-            case EN -> {
-                // [CANON] En turns people into mushrooms.
-                t.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1));
-                t.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 140, 0));
-                sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.RED_MUSHROOM_BLOCK.defaultBlockState()), t.getX(), t.getEyeY(), t.getZ(), 30, 0.3, 0.3, 0.3, 0.1);
-                say(p, "Mushrooms push up through your skin.");
-            }
             case SHIN -> {
-                // [CANON] Shin's magic cuts living things apart and leaves them alive.
-                if (t instanceof ServerPlayer sp && random.nextFloat() < 0.15F) {
-                    int[] limbs = {OtherMagicMechanics.LEFT_ARM, OtherMagicMechanics.RIGHT_ARM, OtherMagicMechanics.LEFT_LEG, OtherMagicMechanics.RIGHT_LEG};
-                    int limb = limbs[random.nextInt(limbs.length)];
-                    if ((OtherMagicMechanics.missingLimbs(sp) & limb) == 0) {
-                        OtherMagicMechanics.removeLimb(sp, limb);
-                        say(p, "Shin's cut goes clean through. You're still alive. He meant that.");
-                    }
-                }
+                if (move == Move.PALM) CastMagic.shinCuts(sl, this, target);
             }
-            case NOI -> t.push(getLookAngle().x * 1.2, 0.35, getLookAngle().z * 1.2);
-            case FUJITA -> {
-                // [CANON] Destruction magic, and not much of it.
-                sl.explode(this, t.getX(), t.getY() + 0.5, t.getZ(), 1.0F, Level.ExplosionInteraction.NONE);
+            case NOI -> {
+                if (move == Move.CHOP) sl.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 16, 0.3, 0.4, 0.3, 0.3);
             }
-            case TURKEY -> {
-                // [CANON] Living dolls of the people she hunts.
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 2));
-                say(p, "Somewhere, a doll of you is being trussed up.");
-            }
-            case HARU -> {
-                // [CANON] Aging magic.
-                t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400, 1));
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 400, 1));
-                t.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 400, 1));
-                say(p, "Your joints ache. You feel decades older.");
-            }
-            case DUSTON -> {
-                // [CANON] Transformation magic, top level.
-                t.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
-                t.addEffect(new MobEffectInstance(MobEffects.HUNGER, 300, 2));
-                say(p, "Your body twists into something else for a moment, nyaa.");
-            }
-            case GURAGURA -> {
-                // [CANON] Gravity magic: it lets go of you, then remembers.
-                t.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 30, 3));
-                say(p, "Gravity lets go of you.");
-            }
-            case BEELZEBUB -> {
-                t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0));
-                say(p, "Something like a mask closes over your eyes.");
-            }
+            case MOROKU -> sl.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + 1, target.getZ(), 4, 0.3, 0.4, 0.3, 0.05);
             default -> { }
         }
     }
@@ -369,8 +421,59 @@ public final class CastEntity extends PathfinderMob {
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide) SmokeVisuals.forget(getUUID());
+        super.remove(reason);
+    }
+
+    /** [CANON] Kikurage raises the family's dead: a member who falls near it gets up again. */
+    @Override
+    public void die(DamageSource source) {
+        if (who.kind == Kind.FAMILY && level() instanceof ServerLevel sl && !isRemoved()) {
+            for (CastEntity k : sl.getEntitiesOfClass(CastEntity.class, getBoundingBox().inflate(16), c -> c.who == Who.KIKURAGE && c.isAlive() && c.reviveCooldown == 0)) {
+                setDropChance(EquipmentSlot.HEAD, 0.0F);
+                CompoundTag tag = new CompoundTag();
+                saveWithoutId(tag);
+                k.revive = tag;
+                k.reviveType = getType();
+                k.reviveTicks = 60;
+                k.reviveCooldown = 2400;
+                k.getNavigation().moveTo(getX(), getY(), getZ(), 1.2D);
+                break;
+            }
+        }
+        super.die(source);
+    }
+
+    private void raise(ServerLevel sl) {
+        CompoundTag tag = revive;
+        EntityType<?> type = reviveType;
+        revive = null;
+        reviveType = null;
+        if (tag == null || type == null || !(type.create(sl) instanceof CastEntity back)) return;
+        tag.remove("UUID");
+        tag.remove("DeathTime");
+        tag.remove("HurtTime");
+        tag.remove("active_effects");
+        back.load(tag);
+        back.setHealth(back.getMaxHealth());
+        back.deathTime = 0;
+        sl.addFreshEntity(back);
+        SmokeVisuals.whiteBreath(sl, CastMagic.source(this, Move.CAST_MOUTH), back.position().add(0, 1, 0));
+        sl.playSound(null, back.getX(), back.getY(), back.getZ(), net.minecraft.sounds.SoundEvents.TOTEM_USE, net.minecraft.sounds.SoundSource.NEUTRAL, 0.6F, 1.2F);
+        for (Player p : sl.getEntitiesOfClass(Player.class, back.getBoundingBox().inflate(24)))
+            p.displayClientMessage(Component.literal("Kikurage breathes white smoke over " + back.getName().getString() + ", who gets up again."), true);
+    }
+
+    @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        FightGoal.tickFighter(this);
+        Move now = fight.move();
+        if (now.cast() && fight.age() < fight.impactTick(now)) CastMagic.windUp(this, now);
+        if (castCooldown > 0) castCooldown--;
+        if (healCooldown > 0) healCooldown--;
+        if (reviveCooldown > 0) reviveCooldown--;
         if (magicCooldown > 0) magicCooldown--;
         if (angerTicks > 0 && --angerTicks == 0) setTarget(null);
         LivingEntity target = getTarget();
@@ -384,15 +487,33 @@ public final class CastEntity extends PathfinderMob {
                 sl.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.5, getZ(), 12, 0.3, 0.8, 0.3, 0.02);
             }
         }
-        // [CANON] Noi heals: herself in a fight, and the family's and goons' wounds when it is over.
-        if ((who == Who.NOI || who == Who.KIKURAGE) && tickCount % 40 == 0 && level() instanceof ServerLevel sl) {
-            if (who == Who.NOI && getHealth() < getMaxHealth()) heal(3);
-            for (PathfinderMob m : level().getEntitiesOfClass(PathfinderMob.class, getBoundingBox().inflate(10),
-                    m -> m != this && m.getHealth() < m.getMaxHealth() && (m instanceof EnGoonEntity || m instanceof CastEntity c && c.who.kind == Kind.FAMILY))) {
-                m.heal(4);
-                sl.sendParticles(ParticleTypes.HEART, m.getX(), m.getEyeY() + 0.3, m.getZ(), 2, 0.3, 0.2, 0.3, 0);
+        // [CANON] Noi's own wounds close by themselves, no smoke needed.
+        if (who == Who.NOI && tickCount % 40 == 0 && getHealth() < getMaxHealth()) heal(3);
+        // [CANON] Noi mends the family's and the goons' wounds with smoke from her mouth; Kikurage with its white smoke.
+        if ((who == Who.NOI || who == Who.KIKURAGE) && healCooldown == 0 && tickCount % 10 == 0 && !fight.busy()) {
+            LivingEntity ally = CastMagic.woundedAlly(this, 10, who == Who.NOI ? 0.7F : 0.85F);
+            if (ally != null && hasLineOfSight(ally)) {
+                getLookControl().setLookAt(ally);
+                fight.start(Move.CAST_MOUTH, ally);
+                healCooldown = 40;
             }
         }
+        if (who == Who.GURAGURA && slamTarget != null && --slamTicks <= 0) {
+            if (level() instanceof ServerLevel sl) CastMagic.slam(sl, this, slamTarget);
+            slamTarget = null;
+        }
+        if (who == Who.KIKURAGE && revive != null && --reviveTicks <= 0 && level() instanceof ServerLevel sl) raise(sl);
+        // [CANON] Jonson has wings under his shell: he closes a gap in one flying leap.
+        if (who == Who.JONSON && target != null && onGround() && magicCooldown == 0 && !fight.busy()) {
+            double d = distanceTo(target);
+            if (d > 4 && d < 10) {
+                Vec3 dir = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+                setDeltaMovement(dir.x * 1.1, 0.55, dir.z * 1.1);
+                playSound(net.minecraft.sounds.SoundEvents.PHANTOM_FLAP, 1.0F, 0.6F);
+                magicCooldown = 100;
+            }
+        }
+        SmokeVisuals.tick(this);
     }
 
     /** Kikurage keeps close to En. */

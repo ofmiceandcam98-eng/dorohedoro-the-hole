@@ -149,6 +149,10 @@ public final class ClientQa {
             MilitiaClientQa.brawl(mc, t, true);
             return;
         }
+        if (MODE.equals("fights") || MODE.startsWith("fights:")) {
+            FightClientQa.script(mc, t);
+            return;
+        }
         if ("brawl".equals(MODE)) {
             MilitiaClientQa.brawl(mc, t);
             return;
@@ -219,6 +223,10 @@ public final class ClientQa {
         }
         if (MODE.equals("hole") || MODE.startsWith("hole:")) {
             HoleClientQa.script(mc, t);
+            return;
+        }
+        if ("walk".equals(MODE)) {
+            WalkClientQa.script(mc, t);
             return;
         }
         if ("doors".equals(MODE)) {

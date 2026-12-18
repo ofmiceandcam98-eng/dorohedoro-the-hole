@@ -1,5 +1,11 @@
 package com.dorohedoro.hole.entity;
 
+import com.dorohedoro.hole.entity.fight.FightAnim;
+import com.dorohedoro.hole.entity.fight.FightGoal;
+import com.dorohedoro.hole.entity.fight.FightStyle;
+import com.dorohedoro.hole.entity.fight.Fighter;
+import com.dorohedoro.hole.entity.fight.Gait;
+import com.dorohedoro.hole.entity.fight.Move;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +27,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -43,7 +48,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
  * keep to a few blocks round their post, look at whoever comes near, answer when spoken to (use), and fight back
  * together when one of them is struck. They never spawn naturally: the estate places them, a spawn egg makes more.
  */
-public final class EnGoonEntity extends PathfinderMob {
+public final class EnGoonEntity extends PathfinderMob implements Fighter {
     /** What a goon does. The skin is {@code textures/entity/en_goon/<id>_<face>.png}. */
     public enum Role {
         GUARD("guard"), STEWARD("steward"), DOORMAN("doorman");
@@ -79,9 +84,19 @@ public final class EnGoonEntity extends PathfinderMob {
                 .add(Attributes.FOLLOW_RANGE, 24.0D);
     }
 
+    private static final EntityDataAccessor<Integer> FIGHT = SynchedEntityData.defineId(EnGoonEntity.class, EntityDataSerializers.INT);
+    private final FightAnim fight = new FightAnim(this, FIGHT, 1.0F);
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (fight != null) fight.synced(key);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        FightAnim.define(builder, FIGHT);
         builder.define(ROLE, Role.GUARD.id);
         builder.define(FACE, 0);
     }
@@ -105,7 +120,7 @@ public final class EnGoonEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.15D, false));
+        goalSelector.addGoal(1, new FightGoal<>(this, 1.15D));
         goalSelector.addGoal(2, new OpenDoorGoal(this, true));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.9D));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.55D) {
@@ -199,5 +214,35 @@ public final class EnGoonEntity extends PathfinderMob {
         entityData.set(ROLE, Role.byId(tag.getString("Role")).id);
         entityData.set(FACE, tag.getInt("Face"));
         if (tag.contains("Post")) restrictTo(BlockPos.of(tag.getLong("Post")), tag.getInt("PostRadius"));
+    }
+
+    // Fighting (entity.fight) -----------------------------------------------------------------------------------------
+
+    @Override
+    public FightAnim fight() {
+        return fight;
+    }
+
+    @Override
+    public FightStyle fightStyle() {
+        net.minecraft.world.item.ItemStack held = getMainHandItem();
+        if (held.isEmpty()) return FightStyle.FISTS;
+        return held.getItem() instanceof net.minecraft.world.item.AxeItem ? FightStyle.AXE : FightStyle.BLADE;
+    }
+
+    @Override
+    public Gait gait() {
+        return Gait.PLAIN;
+    }
+
+    @Override
+    public void impact(Move move, @Nullable LivingEntity target) {
+        FightGoal.strike(this, target, move);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        FightGoal.tickFighter(this);
     }
 }

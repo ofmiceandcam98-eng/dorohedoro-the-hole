@@ -30,6 +30,7 @@ public final class HoleEntityRenderers {
         event.registerEntityRenderer(ModEntities.CROSS_EYES.get(), CrossEyesRenderer::new);
         event.registerEntityRenderer(ModEntities.MILITIA.get(), MilitiaRenderer::new);
         event.registerEntityRenderer(ModEntities.EN_GOON.get(), EnGoonRenderer::new);
+        event.registerEntityRenderer(ModEntities.TURKEY_DOLL.get(), TurkeyDollRenderer::new);
         ModEntities.CAST.forEach((who, type) -> {
             if (who == com.dorohedoro.hole.entity.CastEntity.Who.KIKURAGE) event.registerEntityRenderer(type.get(), KikurageRenderer::new);
             else if (who == com.dorohedoro.hole.entity.CastEntity.Who.JONSON) event.registerEntityRenderer(type.get(), JonsonRenderer::new);

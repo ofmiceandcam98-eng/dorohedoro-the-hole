@@ -58,11 +58,14 @@ public final class MushroomSpellVisuals {
                                int phase, int index, boolean focused, long castTick, int mastery) {
         if (phase != 2 || !world.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return;
         ServerPlayer caster = world.getServer().getPlayerList().getPlayer(casterId);
-        if (caster == null || caster.level() != world) return;
+        // En himself [CANON] grows them too: a cast character in this world, never a player elsewhere.
+        if (caster == null ? !(world.getEntity(casterId) instanceof com.dorohedoro.hole.entity.CastEntity) : caster.level() != world) return;
         // Prevent invisible block placement on unobserved dimensions and extreme spam.
         if (BATCHES.size() >= MAX_BATCHES) return;
         BlockPos foot = BlockPos.containing(impact.add(0, -0.96, 0));
-        List<Placed> small = smallCluster(world, foot, focused, index, castTick);
+        // Smoke that lands at a tall target's head still grows at its feet: down to the first floor below.
+        for (int down = 0; down < 3 && world.isEmptyBlock(foot) && world.isEmptyBlock(foot.below()); down++) foot = foot.below();
+        List<Placed> small = smallCluster(world, foot, focused, index, castTick, caster == null);
         boolean permanentSmall = mastery >= 300;
         long smallExpiry = world.getGameTime() + (mastery >= 150 ? 2400 : 600);
         schedule(world, casterId, small, smallExpiry, permanentSmall);
@@ -99,8 +102,12 @@ public final class MushroomSpellVisuals {
         BATCHES.addLast(new Batch(world, casterId, blocks, world.getGameTime(), expires, permanent));
     }
 
+    /**
+     * {@code onFlesh}: En's own smoke [CANON] sprouts mushrooms out of whatever it touches, in daylight too, so his
+     * need only firm ground under them, not shade.
+     */
     private static List<Placed> smallCluster(ServerLevel world, BlockPos foot, boolean focused,
-                                             int index, long castTick) {
+                                             int index, long castTick, boolean onFlesh) {
         List<Placed> placements = new ArrayList<>();
         int count = focused ? 5 : 3;
         for (int i = 0; i < count; i++) {
@@ -111,7 +118,8 @@ public final class MushroomSpellVisuals {
             BlockState mushroom = ((i + index) % 2 == 0 ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM).defaultBlockState();
             // Vanilla support/light rules; mushrooms naturally break if support
             // is subsequently lost, and can be harvested and bone-mealed.
-            if (mushroom.canSurvive(world, pos)) placements.add(new Placed(pos, mushroom, i));
+            if (onFlesh ? world.getBlockState(pos.below()).isFaceSturdy(world, pos.below(), Direction.UP) : mushroom.canSurvive(world, pos))
+                placements.add(new Placed(pos, mushroom, i));
         }
         return placements;
     }
@@ -195,16 +203,18 @@ public final class MushroomSpellVisuals {
                     !batch.world().isEmptyBlock(pos) ||
                     !batch.world().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) continue;
                 ServerPlayer owner = batch.world().getServer().getPlayerList().getPlayer(batch.casterId());
-                if (owner == null || !owner.mayUseItemAt(pos, Direction.UP,
+                boolean npc = owner == null && batch.world().getEntity(batch.casterId()) instanceof com.dorohedoro.hole.entity.CastEntity;
+                if (!npc && (owner == null || !owner.mayUseItemAt(pos, Direction.UP,
                         new ItemStack(step.state().getBlock()))
-                        || !com.dorohedoro.hole.world.BlockProtection.mayPlace(owner, batch.world(), pos)) continue;
+                        || !com.dorohedoro.hole.world.BlockProtection.mayPlace(owner, batch.world(), pos))) continue;
                 // Avoid encasing a moving player or mob during staged growth.
                 if (!(step.state().is(Blocks.BROWN_MUSHROOM) || step.state().is(Blocks.RED_MUSHROOM))
                     && !batch.world().getEntitiesOfClass(LivingEntity.class, new AABB(pos),
                         LivingEntity::isAlive).isEmpty()) continue;
                 // Normal vanilla small mushrooms must still be supportable.
                 if ((step.state().is(Blocks.RED_MUSHROOM) || step.state().is(Blocks.BROWN_MUSHROOM))
-                    && !step.state().canSurvive(batch.world(), pos)) continue;
+                    && !(npc ? batch.world().getBlockState(pos.below()).isFaceSturdy(batch.world(), pos.below(), Direction.UP)
+                            : step.state().canSurvive(batch.world(), pos))) continue;
                 MushroomGrowthSavedData data = null;
                 if (!batch.permanent()) {
                     data = MushroomGrowthSavedData.get(batch.world());
