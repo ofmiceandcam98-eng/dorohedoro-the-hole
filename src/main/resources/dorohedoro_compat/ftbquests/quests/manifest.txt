@@ -7,5 +7,6 @@ chapters/dorohedoro_hard_living.snbt
 chapters/dorohedoro_militia.snbt
 chapters/dorohedoro_landmarks.snbt
 chapters/dorohedoro_creature_parts.snbt
+chapters/dorohedoro_militia_restoration.snbt
 lang/en_us.snbt
 data.snbt

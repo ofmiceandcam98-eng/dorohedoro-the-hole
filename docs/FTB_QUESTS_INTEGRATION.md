@@ -24,7 +24,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **62 quests in 8 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+- **70 quests in 9 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
   - Welcome to the Hole (7)
   - Under the Streets (8)
   - Doors Between Worlds (8)
@@ -36,6 +36,8 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     Store, Hell's Prison, the Devils' Hall, and a lake of Blood
   - Creature Parts (8): Scrap Rats, Rust Eaters, Sludge Crawlers, Cavern Burrowers, Spore Crawlers, Oil Shale, Sewer
     Sealant and Galvanized Plating
+  - Restoring the Militia (8): hear the orders, file a record, help with an order, recruit, and the four restoration
+    stages
 - **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Four quests are marked optional:
   "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), and the two Cross-Eyes quests.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
@@ -64,6 +66,11 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   | `doors/traveled_by_door` | The player crosses through any door |
   | `realms/returned_from_hell` | The player walks back through a Devil Gate alive (dying and respawning does not count) |
   | `realms/entered_sorcerers_world`, `realms/entered_hell` | Vanilla `changed_dimension` trigger |
+  | `militia/orders_heard` | A militia member reads the orders out to the player (`MilitiaOrders.tell`) |
+  | `militia/record_filed` | The player files a Militia Record the world hasn't filed yet |
+  | `militia/contributed` | An open order takes something from the player: goods handed over, a Cross-Eyes or monster kill, a recruit |
+  | `militia/recruited` | The player recruits a resident (`Militia.recruit`) |
+  | `militia/stage_1` to `stage_4` | The world's militia reaches that stage. Every player online gets it, and anyone logging in later gets every stage reached so far |
   | `realms/hydra_forest`, `realms/hell_horns`, `hole/undercity` | Vanilla `location` trigger with the biome |
 
   They have no display, so they never show a toast or an advancement tab. FTB's advancement task re-checks them every

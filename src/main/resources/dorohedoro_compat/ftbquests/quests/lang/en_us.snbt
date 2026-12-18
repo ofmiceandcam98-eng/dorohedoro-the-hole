@@ -7,6 +7,7 @@
 	chapter.0D0E0B0E06000000.title: "The Old Militia"
 	chapter.0D0E0B0E07000000.title: "Towns and Landmarks"
 	chapter.0D0E0B0E08000000.title: "Creature Parts"
+	chapter.0D0E0B0E09000000.title: "Restoring the Militia"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -358,6 +359,62 @@
 	quest.0D0E0B0E084D0000.quest_desc: ["Four Zinc Ingots, four Iron Ingots and a Sewer Sealant make four Galvanized Plating, a sturdy metal building block."]
 	quest.0D0E0B0E084D0000.quest_subtitle: "Zinc, iron and sealant"
 	quest.0D0E0B0E084D0000.title: "Galvanized Plating"
+	quest.0D0E0B0E09500000.quest_desc: [
+		"The Hole Militia is rebuilding, one stage at a time. Each stage has three orders, shared by the whole world, and everyone's deeds count toward them."
+		""
+		"Sneak and use an empty hand on a militia member to hear the current orders. The Factions tab of your character record (press B) lists them too."
+	]
+	quest.0D0E0B0E09500000.quest_subtitle: "The whole world shares them"
+	quest.0D0E0B0E09500000.title: "Hear the Orders"
+	quest.0D0E0B0E09510000.quest_desc: [
+		"Sneak and use a Militia Record on a militia member to file it. Each of the eight records can be filed once in a world."
+		""
+		"The very first order is the old Charter."
+	]
+	quest.0D0E0B0E09510000.quest_subtitle: "The old papers go home"
+	quest.0D0E0B0E09510000.title: "File a Record"
+	quest.0D0E0B0E09520000.quest_desc: [
+		"Sneak and use goods on a militia member to hand them over: Iron Ingots or Scrap Metal as supplies, a spear, sword or axe as arms, and filling food. Killing Cross-Eyes, and monsters in the Hole, counts too."
+		""
+		"Only what an open order still needs is taken. If the militia dislikes you too much, it takes nothing."
+	]
+	quest.0D0E0B0E09520000.quest_subtitle: "Supplies, arms, food and fighting"
+	quest.0D0E0B0E09520000.title: "Do Your Part"
+	quest.0D0E0B0E09530000.quest_desc: [
+		"Sneak and use a Militia Spear on an adult villager with no job, or a nitwit. They join the militia as a volunteer, and the spear goes with them."
+		""
+		"The militia must think well of you first."
+	]
+	quest.0D0E0B0E09530000.quest_subtitle: "A spear and a volunteer"
+	quest.0D0E0B0E09530000.title: "Recruiter"
+	quest.0D0E0B0E09540000.quest_desc: [
+		"The first orders: bring the militia the old Charter, kill 5 Cross-Eyes and recruit 2 residents."
+		""
+		"The old militia's survivors gather again, and Reformists and the Old Guard join the patrols."
+	]
+	quest.0D0E0B0E09540000.quest_subtitle: "Stage 1 of 4"
+	quest.0D0E0B0E09540000.title: "Regrouping"
+	quest.0D0E0B0E09550000.quest_desc: [
+		"Hand over 32 Iron Ingots or Scrap Metal, kill 20 monsters in the Hole and recruit 4 more residents."
+		""
+		"Captains lead the patrols, and the patrols come more often."
+	]
+	quest.0D0E0B0E09550000.quest_subtitle: "Stage 2 of 4"
+	quest.0D0E0B0E09550000.title: "Organized"
+	quest.0D0E0B0E09560000.quest_desc: [
+		"Hand in 5 of the old militia's 8 records, hand over 48 food and kill 15 Cross-Eyes."
+		""
+		"The militia is what it once was. Larger patrols walk the streets."
+	]
+	quest.0D0E0B0E09560000.quest_subtitle: "Stage 3 of 4"
+	quest.0D0E0B0E09560000.title: "Restored"
+	quest.0D0E0B0E09570000.quest_desc: [
+		"The last orders: recruit 6 residents, hand over 8 weapons and hand in all 8 records."
+		""
+		"The militia's patrols are everywhere."
+	]
+	quest.0D0E0B0E09570000.quest_subtitle: "Stage 4 of 4"
+	quest.0D0E0B0E09570000.title: "Mobilized"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
@@ -379,4 +436,12 @@
 	task.0D0E0B0E07421000.title: "Enter the Store"
 	task.0D0E0B0E07431000.title: "Enter Hell's Prison"
 	task.0D0E0B0E07441000.title: "Enter the Devils' Hall"
+	task.0D0E0B0E09501000.title: "Hear the militia's orders"
+	task.0D0E0B0E09511000.title: "File a Militia Record"
+	task.0D0E0B0E09521000.title: "Help with an order"
+	task.0D0E0B0E09531000.title: "Recruit a resident"
+	task.0D0E0B0E09541000.title: "The militia is regrouping"
+	task.0D0E0B0E09551000.title: "The militia is organized"
+	task.0D0E0B0E09561000.title: "The militia is restored"
+	task.0D0E0B0E09571000.title: "The militia is mobilized"
 }
