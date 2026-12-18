@@ -1,0 +1,214 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_glands_and_claws"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "dorohedoro:sludge_gland"
+	}
+	id: "0D0E0B0E0D000000"
+	order_index: 12
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E020A0000"]
+			icon: {
+				id: "dorohedoro:leech_mucus"
+			}
+			id: "0D0E0B0E0D780000"
+			rewards: [
+				{
+					id: "0D0E0B0E0D782000"
+					item: {
+						count: 3
+						id: "minecraft:paper"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E0D781000"
+					item: {
+						count: 1
+						id: "dorohedoro:leech_mucus"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0D780000"]
+			icon: {
+				id: "dorohedoro:leech_sucker"
+			}
+			id: "0D0E0B0E0D790000"
+			rewards: [
+				{
+					id: "0D0E0B0E0D792000"
+					type: "xp"
+					xp: 40
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E0D791000"
+					item: {
+						count: 1
+						id: "dorohedoro:leech_sucker"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E08480000"]
+			icon: {
+				id: "dorohedoro:sludge_gland"
+			}
+			id: "0D0E0B0E0D7A0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0D7A2000"
+					item: {
+						count: 4
+						id: "minecraft:clay_ball"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E0D7A1000"
+					item: {
+						count: 1
+						id: "dorohedoro:sludge_gland"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E08470000"]
+			icon: {
+				id: "dorohedoro:corrosive_gland"
+			}
+			id: "0D0E0B0E0D7B0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0D7B2000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0D7B1000"
+					item: {
+						count: 1
+						id: "dorohedoro:corrosive_gland"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E08490000"]
+			icon: {
+				id: "dorohedoro:burrower_claw"
+			}
+			id: "0D0E0B0E0D7C0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0D7C2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0D7C1000"
+					item: {
+						count: 1
+						id: "dorohedoro:burrower_claw"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E084A0000"]
+			icon: {
+				id: "dorohedoro:spore_sac"
+			}
+			id: "0D0E0B0E0D7D0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0D7D2000"
+					item: {
+						count: 4
+						id: "minecraft:wheat_seeds"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E0D7D1000"
+					item: {
+						count: 1
+						id: "dorohedoro:spore_sac"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E020B0000"]
+			icon: {
+				id: "dorohedoro:roach_antenna"
+			}
+			id: "0D0E0B0E0D7E0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0D7E2000"
+					item: {
+						count: 3
+						id: "minecraft:redstone"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E0D7E1000"
+					item: {
+						count: 1
+						id: "dorohedoro:roach_antenna"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+	]
+}

@@ -39,7 +39,7 @@ const hasData = (id, folder) => {
   return DATA_ROOTS.some(r => fs.existsSync(path.join(r, ns, folder, p + '.json')));
 };
 
-const checks = { item: 0, entity: 0, advancement: 0, biome: 0, structure: 0, dependency: 0 };
+const checks = { item: 0, potion: 0, entity: 0, advancement: 0, biome: 0, structure: 0, dependency: 0 };
 let failures = 0;
 const fail = msg => { console.log('  FAIL ' + msg); failures++; };
 
@@ -75,6 +75,11 @@ for (const file of fs.readdirSync(path.join(BOOK, 'chapters'))) {
   for (const m of text.matchAll(/\bstructure: "([^"]+)"/g)) {
     checks.structure++;
     if (!hasData(m[1], 'worldgen/structure')) fail(where(`structure ${m[1]} not found`));
+  }
+  // Potion contents in an item's components: a vanilla potion type, which has an item.minecraft.potion.effect.* name.
+  for (const m of text.matchAll(/\bpotion: "minecraft:([a-z_]+)"/g)) {
+    checks.potion++;
+    if (!vanillaLang['item.minecraft.potion.effect.' + m[1]]) fail(where(`potion minecraft:${m[1]} not found`));
   }
   const block = text.match(/dependencies: \[([^\]]*)\]/g) || [];
   for (const b of block) for (const m of b.matchAll(/"(0D0E0B0E[0-9A-F]{8})"/g)) deps.push([m[1], file]);

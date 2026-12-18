@@ -3,7 +3,8 @@
 // Quest numbers are the `n` and `q` values in gen-quests.mjs. A spec with a third number, c:q:t, checks task t of that
 // quest instead: done when the task has progress (or its quest is complete). Use it for a quest whose task is earned but
 // whose prerequisites the test never finishes: FTB's flexible mode keeps the task's progress and completes the quest
-// only once its prerequisites are done. Exits 1 if any expectation fails.
+// only once its prerequisites are done. In the second list, c:q:t means the task has no progress. Exits 1 if any
+// expectation fails.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -40,6 +41,9 @@ for (const spec of doneArg.split(',').filter(Boolean)) {
   if (spec.split(':').length === 3) report(progressed.has(taskId(spec)) || completed.has(id(spec)), `task ${spec} (${taskId(spec)}) done`);
   else report(completed.has(id(spec)), `quest ${spec} (${id(spec)}) completed`);
 }
-for (const spec of notDoneArg.split(',').filter(Boolean)) report(!completed.has(id(spec)), `quest ${spec} (${id(spec)}) not completed`);
+for (const spec of notDoneArg.split(',').filter(Boolean)) {
+  if (spec.split(':').length === 3) report(!progressed.has(taskId(spec)) && !completed.has(id(spec)), `task ${spec} (${taskId(spec)}) not done`);
+  else report(!completed.has(id(spec)), `quest ${spec} (${id(spec)}) not completed`);
+}
 console.log(`  ${[...completed].filter(k => k.startsWith('0D0E0B0E') && k.endsWith('0000')).length} Dorohedoro quests completed in total`);
 process.exit(failures ? 1 : 0);

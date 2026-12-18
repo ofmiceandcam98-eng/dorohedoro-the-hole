@@ -41,4 +41,7 @@ echo "errors: $(grep -ac '/ERROR\]' "$dir/client.log")  exceptions: $(grep -acE 
 # Mansion (never visited), Sewer Sealant (never held). Limestone (given) but not Lime Powder.
 # Into Hell, the Hell Wastes and the Store are checked by task (c:q:t): the test reaches Hell by teleport, never opening
 # a Devil Gate (4:30-4:32), so those quests keep their task progress and wait for their prerequisites, as in play.
-node tools/ftbquests/check-progress.mjs "$dir/saves/clientqa-8675309" "1:1,1:2,1:4,3:20,3:21,3:22,3:23,3:24,3:25,3:26,5:40,5:46,6:50,7:60,4:33:0,7:63:0,7:66:0,8:70,8:75,10:94" "3:27,4:36,5:41,6:51,7:62,8:76,10:95"
+# Also by task, for the same reason: Leech Mucus and Sludge Glands (given), the Awkward Potion (given) and the Hole
+# Snowfields (stood on). Not: the Strength, Slowness and Splash Harming tasks, which are the same potion item as the
+# Awkward one with another potion_contents, and Leech Suckers (never held).
+node tools/ftbquests/check-progress.mjs "$dir/saves/clientqa-8675309" "1:1,1:2,1:4,3:20,3:21,3:22,3:23,3:24,3:25,3:26,5:40,5:46,6:50,7:60,4:33:0,7:63:0,7:66:0,8:70,8:75,10:94,12:110:0,13:120:0,13:122:0,14:130:0" "3:27,4:36,5:41,6:51,7:62,8:76,10:95,13:121:0,14:131:0,14:132:0,14:137:0"

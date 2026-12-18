@@ -38,6 +38,9 @@ const kill = (id, count) => ({ type: 'kill', id, count });
 const biome = (id, title) => ({ type: 'biome', id, title });
 const structure = (id, title) => ({ type: 'structure', id, title });
 const give = (id, count = 1) => ({ type: 'item', id, count });
+// A potion of one vanilla type, matched on its potion_contents component (FTB's fuzzy match: the held potion must carry
+// the same component value; other components are ignored).
+const potion = (id, title) => ({ type: 'item', id: 'minecraft:potion', count: 1, components: { 'minecraft:potion_contents': { potion: id } }, match: 'fuzzy', title });
 const xp = amount => ({ type: 'xp', amount });
 const levels = amount => ({ type: 'xp_levels', amount });
 
@@ -506,6 +509,119 @@ const CHAPTERS = [
         tasks: [biome('dorohedoro:hole_outskirts', 'Visit the Hole Outskirts')], rewards: [give('minecraft:wheat_seeds', 6)] },
     ],
   },
+  {
+    // The Hole's broad climate provinces (worldgen/HoleRegions42; docs/PASS42_HOLE_REGIONS_CITY_IDENTITY_HANDOFF.md)
+    // and the rare cold industrial district (docs/BIOMES_COLD_AND_DISTRICTS_PASS17.md).
+    n: 12, file: 'dorohedoro_frontier', icon: 'minecraft:spruce_log',
+    title: 'The Frontier',
+    quests: [
+      { q: 110, x: 0, y: -3, deps: [100], icon: 'minecraft:snow_block',
+        title: 'Hole Snowfields', subtitle: 'Grimy snow and slag',
+        desc: ['Gray slag and dirty snow, with thin, abandoned housing and warehouses along exposed streets.',
+          '', 'Snow that falls in the Hole carries ash. Wear a helmet or a Respirator under open sky.'],
+        tasks: [biome('dorohedoro:hole_snowfields', 'Visit the Hole Snowfields')], rewards: [give('minecraft:leather_boots', 1)] },
+      { q: 111, x: 0, y: -1, deps: [100], icon: 'minecraft:spruce_log',
+        title: 'Hole Dead Taiga', subtitle: 'Real timber, barely alive',
+        desc: ['Sickly podzol and leafless spruce around damaged nurseries and greenhouses. In a city with almost no trees, this is where to cut real logs.'],
+        tasks: [biome('dorohedoro:hole_dead_taiga', 'Visit the Hole Dead Taiga')], rewards: [give('minecraft:spruce_sapling', 2)] },
+      { q: 112, x: 0, y: 1, deps: [100], icon: 'minecraft:sand',
+        title: 'Hole Dust Basin', subtitle: 'Sand and salvage',
+        desc: ['Sand-choked, condemned housing among scrap heaps and old depots. Dig the sand for glass, and pick over the salvage.'],
+        tasks: [biome('dorohedoro:hole_dust_basin', 'Visit the Hole Dust Basin')], rewards: [xp(40)] },
+      { q: 113, x: 0, y: 3, deps: [100], icon: 'minecraft:red_sand',
+        title: 'Hole Iron Badlands', subtitle: 'Red dust and heavy industry',
+        desc: ['Red dust and rust-colored ground around yards and heavy factories. Red sand and terracotta make good building stock.'],
+        tasks: [biome('dorohedoro:hole_iron_badlands', 'Visit the Hole Iron Badlands')], rewards: [xp(40)] },
+      { q: 114, x: 2, y: 0, deps: [111, 112], icon: 'minecraft:cobblestone',
+        title: 'Hole Mountain Rim', subtitle: 'Stone above the city',
+        desc: ['Stone escarpments rise above the streets, with warehouses facing the mines and defended service posts. Good ground for quarrying and for a mine.'],
+        tasks: [biome('dorohedoro:hole_mountain_rim', 'Visit the Hole Mountain Rim')], rewards: [give('minecraft:iron_ingot', 2)] },
+      { q: 115, x: 2, y: -3, deps: [110], optional: true, icon: 'minecraft:blue_ice',
+        title: 'Hole Frozen Foundries', subtitle: 'Optional: rare, and cold',
+        desc: ['Now and then a foundry district lies under snow, in cold fog, with gray-green water. Not every stretch of the city has one.'],
+        tasks: [biome('dorohedoro:hole_frostbitten_industrial', 'Visit the Hole Frozen Foundries')], rewards: [xp(80)] },
+    ],
+  },
+  {
+    // Each creature's main drop (loot_table/entities) and what it is for (ModRecipes, item/HoleBrewing).
+    n: 13, file: 'dorohedoro_glands_and_claws', icon: 'dorohedoro:sludge_gland',
+    title: 'Glands and Claws',
+    quests: [
+      { q: 120, x: 0, y: 0, shape: 'gear', deps: [10], icon: 'dorohedoro:leech_mucus',
+        title: 'Sewer Leeches', subtitle: 'Mucus for salves',
+        desc: ['Sewer Leeches cling to the wet edges of the sewers, and the waterfront has more of them. A bite slows you for a moment.',
+          '', 'They drop Leech Mucus and sometimes a Leech Sucker. Two Leech Mucus, Paper and a Honey Bottle make a Medical Salve.'],
+        tasks: [item('dorohedoro:leech_mucus', 2)], rewards: [give('minecraft:paper', 3)] },
+      { q: 121, x: 2, y: 0, deps: [120], icon: 'dorohedoro:leech_sucker',
+        title: 'Leech Suckers', subtitle: 'Slime from the sewers',
+        desc: ['Two Leech Suckers and a Leech Mucus make a Slime Ball. A sucker also turns Sewer Sealant back into Slime Balls.'],
+        tasks: [item('dorohedoro:leech_sucker', 2)], rewards: [xp(40)] },
+      { q: 122, x: 0, y: 2, deps: [72], icon: 'dorohedoro:sludge_gland',
+        title: 'Sludge Glands', subtitle: 'More slime',
+        desc: ['Every Sludge Crawler drops a Sludge Gland or two. Two glands and a Clay Ball make two Slime Balls.',
+          '', 'In a brewing stand, from an Awkward Potion, a gland brews Slowness.'],
+        tasks: [item('dorohedoro:sludge_gland', 2)], rewards: [give('minecraft:clay_ball', 4)] },
+      { q: 123, x: 2, y: 2, deps: [71], icon: 'dorohedoro:corrosive_gland',
+        title: 'Corrosive Glands', subtitle: 'Rust off, iron out',
+        desc: ['Every Rust Eater Beetle drops a Corrosive Gland or two. A gland eats the rust off two Scrap Metal and leaves three Iron Nuggets.',
+          '', 'It brews Harming.'],
+        tasks: [item('dorohedoro:corrosive_gland', 1)], rewards: [xp(50)] },
+      { q: 124, x: 4, y: 2, deps: [73], icon: 'dorohedoro:burrower_claw',
+        title: 'Burrower Claws', subtitle: 'A cheaper pickaxe',
+        desc: ['Every Cavern Burrower drops a claw or two. A Burrower Claw, two Iron Ingots and two Sticks make an Iron Pickaxe: one ingot less than the usual recipe.',
+          '', 'It brews Strength.'],
+        tasks: [item('dorohedoro:burrower_claw', 1)], rewards: [xp(60)] },
+      { q: 125, x: 6, y: 2, deps: [74], icon: 'dorohedoro:spore_sac',
+        title: 'Spore Sacs', subtitle: 'Bone meal and poison',
+        desc: ['Every Spore Crawler drops a Spore Sac or two. Each sac crafts into two Bone Meal.',
+          '', 'It brews Poison, and with Leech Mucus and a Fungal Membrane it makes Antidote Poultices.'],
+        tasks: [item('dorohedoro:spore_sac', 2)], rewards: [give('minecraft:wheat_seeds', 4)] },
+      { q: 126, x: 4, y: 0, deps: [11], icon: 'dorohedoro:roach_antenna',
+        title: 'Roach Antennae', subtitle: 'Feelers for a probe',
+        desc: ['Sewer Roaches sometimes drop an antenna. Two antennae, Redstone, a Copper Ingot, Iron Nuggets and a Stick make a Sewer Echo Probe.'],
+        tasks: [item('dorohedoro:roach_antenna', 2)], rewards: [give('minecraft:redstone', 3)] },
+    ],
+  },
+  {
+    // Brewing mixes in item/HoleBrewing: each part on an Awkward Potion gives one vanilla potion.
+    n: 14, file: 'dorohedoro_hole_brews', icon: 'minecraft:brewing_stand',
+    title: 'Hole Brews',
+    quests: [
+      { q: 130, x: 0, y: 0, shape: 'gear', deps: [16],
+        title: 'Awkward Potions', subtitle: 'The base for every brew',
+        desc: ['Nether Wart in a brewing stand turns Water Bottles into Awkward Potions. Every Hole brew starts from one.',
+          '', 'Wart turns up in some laboratory and smoke-parlor chests, and it grows on soul sand. Blaze Powder fuels the stand.'],
+        tasks: [potion('minecraft:awkward', 'Awkward Potion')], rewards: [give('minecraft:glass_bottle', 3)] },
+      { q: 131, x: 2, y: -3, deps: [130, 124],
+        title: 'Strength', subtitle: 'From a Burrower Claw',
+        desc: ['Brew a Burrower Claw into an Awkward Potion.'],
+        tasks: [potion('minecraft:strength', 'Potion of Strength')], rewards: [xp(60)] },
+      { q: 132, x: 2, y: -1, deps: [130, 122],
+        title: 'Slowness', subtitle: 'From a Sludge Gland',
+        desc: ['Brew a Sludge Gland into an Awkward Potion.'],
+        tasks: [potion('minecraft:slowness', 'Potion of Slowness')], rewards: [xp(50)] },
+      { q: 133, x: 2, y: 1, deps: [130, 125],
+        title: 'Poison', subtitle: 'From a Spore Sac',
+        desc: ['Brew a Spore Sac into an Awkward Potion.'],
+        tasks: [potion('minecraft:poison', 'Potion of Poison')], rewards: [xp(50)] },
+      { q: 134, x: 2, y: 3, deps: [130, 123],
+        title: 'Harming', subtitle: 'From a Corrosive Gland',
+        desc: ['Brew a Corrosive Gland into an Awkward Potion.'],
+        tasks: [potion('minecraft:harming', 'Potion of Harming')], rewards: [xp(60)] },
+      { q: 135, x: 4, y: -2, deps: [130, 74],
+        title: 'Slow Falling', subtitle: 'From a Fungal Membrane',
+        desc: ['Brew a Fungal Membrane into an Awkward Potion.'],
+        tasks: [potion('minecraft:slow_falling', 'Potion of Slow Falling')], rewards: [xp(60)] },
+      { q: 136, x: 4, y: 0, deps: [130, 71],
+        title: 'The Turtle Master', subtitle: 'From a Metallic Carapace',
+        desc: ['Brew a Metallic Carapace into an Awkward Potion. It slows you, and it makes you very hard to hurt.'],
+        tasks: [potion('minecraft:turtle_master', 'Potion of the Turtle Master')], rewards: [xp(80)] },
+      { q: 137, x: 4, y: 2, deps: [134, 97], optional: true, icon: 'minecraft:gunpowder',
+        title: 'Splash Harming', subtitle: 'Optional: for throwing',
+        desc: ['Brew Gunpowder into a Potion of Harming to make it a splash potion, for throwing at what you would rather not touch.'],
+        tasks: [{ ...potion('minecraft:harming', 'Splash Potion of Harming'), id: 'minecraft:splash_potion' }], rewards: [levels(2)] },
+    ],
+  },
 ];
 
 // ---- SNBT writer (FTB style: tabs, no commas between entries, typed numbers) ----
@@ -531,7 +647,7 @@ function snbt(value, indent = 0) {
 const D = n => ({ __raw: `${Number(n).toFixed(1)}d` });
 const L = n => ({ __raw: `${n}L` });
 const I = n => ({ __raw: `${n}` });
-const stack = (id, count) => ({ count: I(count), id });
+const stack = (id, count, components) => (components ? { components, count: I(count), id } : { count: I(count), id });
 
 const lang = {};
 const questIndex = new Map();
@@ -542,7 +658,7 @@ function buildTask(ch, q, t, i) {
   if (t.title) lang[`task.${id}.title`] = t.title;
   switch (t.type) {
     case 'item': {
-      const out = t.count > 1 ? { id, type: 'item', item: stack(t.id, 1), count: L(t.count) } : { id, type: 'item', item: stack(t.id, 1) };
+      const out = t.count > 1 ? { id, type: 'item', item: stack(t.id, 1, t.components), count: L(t.count) } : { id, type: 'item', item: stack(t.id, 1, t.components) };
       // FTB 2101.1.x: none | fuzzy | strict. Set for items that carry data components (a Militia Record's number).
       if (t.match) out.match_components = t.match;
       return out;

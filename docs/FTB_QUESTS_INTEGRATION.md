@@ -24,7 +24,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **85 quests in 11 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+- **106 quests in 14 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
   - Welcome to the Hole (7)
   - Under the Streets (8)
   - Doors Between Worlds (8)
@@ -41,9 +41,15 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - Sewer Craft (8): Roach Chitin and Chitin-Reinforced Plating, Moth Silk and the Cavern Glow Tonic, Limestone, Lime
     Powder and Sewer Brickwork, and Industrial Gunpowder
   - Districts of the Hole (7): the Tenements, Market Quarter, Foundries, Canalside, Burial Ground, Hole Wastes and
-    Outskirts. The seven Hole biomes with no English name yet are left out until they have one
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Four quests are marked optional:
-  "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), and the two Cross-Eyes quests.
+    Outskirts
+  - The Frontier (6): the Hole's climate provinces outside the city core (Snowfields, Dead Taiga, Dust Basin, Iron
+    Badlands, Mountain Rim) and the rare Frozen Foundries
+  - Glands and Claws (7): Leech Mucus and Suckers, Sludge and Corrosive Glands, Burrower Claws, Spore Sacs and Roach
+    Antennae, each with what it makes
+  - Hole Brews (8): the Awkward Potion, then the six vanilla potions the creature parts brew, and a splash potion
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Six quests are marked optional:
+  "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), the two Cross-Eyes quests, the rare Frozen
+  Foundries and the Splash Harming potion.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.
@@ -91,6 +97,10 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     `minecraft:mineshaft`, so the checker matters.
 - **Items with data:** a Militia Record carries its number in `custom_data`. Its task sets `match_components: "none"`
   so any of the eight records counts.
+- **Potions:** every potion is the same item, `minecraft:potion`, told apart by its `potion_contents` component. A
+  potion task carries that component and sets `match_components: "fuzzy"`: the held potion must have the same
+  `potion_contents`, and other components are ignored. The checker confirms each potion type exists. The client test
+  gives an Awkward Potion and checks that it completes the Awkward task and no other potion's.
 
 ### Installing the book
 

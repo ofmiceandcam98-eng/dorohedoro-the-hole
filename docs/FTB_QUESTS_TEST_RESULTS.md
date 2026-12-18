@@ -65,6 +65,20 @@ The owner's listed versions (FTB Quests 2101.1.27), `bash tools/ftb-client.sh`. 
 The militia markers: `./gradlew runQaClient -Pqa_mode=restoration`, 21 of 21, including `quest_markers_earned`
 (all eight markers by stage 4).
 
+## Run D: the book at 106 quests (2026-12-18)
+
+Same versions and script as Run C, with three new chapters. Every CLIENTQA check passes, and 35 of 35 progress
+expectations.
+- **Frontier:** the test stands the player on the Hole Snowfields (`frontier_on_hole_snowfields`), and the task
+  (12:110) is done.
+  - On seed 8675309, the nearest Snowfields column is the spawn town itself (4596, 818). FTB Chunks' minimap shows the
+    new "Hole Snowfields" name there.
+- **Glands and Claws:** Leech Mucus and Sludge Glands complete their tasks (13:120, 13:122). Leech Suckers, never held,
+  do not (13:121).
+- **Hole Brews:** an Awkward Potion completes its task (14:130). The Strength, Slowness and Splash Harming tasks
+  (14:131, 14:132, 14:137) stay at zero. All three are potions too, so this shows the `potion_contents` match works.
+- **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings as Run C, and nothing else.
+
 ## Problems found and fixed during testing
 
 - **Door far ends often had nowhere to go:** "No safe unoccupied location found" in forests and over water. Fixed in

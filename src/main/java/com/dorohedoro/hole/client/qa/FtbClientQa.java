@@ -71,7 +71,7 @@ final class FtbClientQa {
     private static final int CLAIMS = ULTIMINE + 300;
     private static final int DOOR = CLAIMS + 140;
     private static final int LANDMARKS = DOOR + 520;
-    private static final int PROGRESS = LANDMARKS + 940;
+    private static final int PROGRESS = LANDMARKS + 1240;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -114,9 +114,14 @@ final class FtbClientQa {
                     // Hard Living and the Old Militia; the record carries its number, as the real ones do.
                     "scrap_wood 8", "ash_snowball 4", "militia_record[minecraft:custom_data={militia_record:1}] 1",
                     // Creature Parts and Sewer Craft.
-                    "rat_fur 4", "bitumen 2", "limestone 4")) {
+                    "rat_fur 4", "bitumen 2", "limestone 4",
+                    // Glands and Claws.
+                    "leech_mucus 2", "sludge_gland 2")) {
                 command(mc, "give @a dorohedoro:" + give);
             }
+            // Hole Brews: an Awkward Potion completes its own task and no other potion's, since every potion task is
+            // the same item told apart by its potion_contents component.
+            command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1");
         } else if (t == ITEMS + 120) command(mc, "execute as @a run ftbquests open_book");
         else if (t == ITEMS + 200) shot(mc, "ftb-02-book-progress");
         // 3. Ultimine.
@@ -389,8 +394,34 @@ final class FtbClientQa {
                 var biome = player.level().getBiome(player.blockPosition());
                 check("landmark_on_hell_wastes", biome.is(ResourceLocation.fromNamespaceAndPath("dorohedoro", "hell_wastes")),
                         "biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
+                // The Frontier: the Hole's snow province, outside the protected city core.
+                standOnBiome(server, player, Level.OVERWORLD, "hole_snowfields");
+            });
+        } else if (k == 1190) shot(mc, "ftb-12-hole-snowfields");
+        else if (k == 1200) {
+            server(mc, (server, player) -> {
+                var biome = player.level().getBiome(player.blockPosition());
+                check("frontier_on_hole_snowfields", biome.is(ResourceLocation.fromNamespaceAndPath("dorohedoro", "hole_snowfields")),
+                        "biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
             });
         }
+    }
+
+    /** Finds the column of this biome nearest the spawn town and stands the player on its surface. */
+    private static void standOnBiome(MinecraftServer server, ServerPlayer player, ResourceKey<Level> dimension, String name) {
+        ServerLevel level = server.getLevel(dimension);
+        var key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("dorohedoro", name));
+        // From the spawn town: the frontier provinces lie outside the city core around it.
+        var found = level == null ? null : level.findClosestBiome3d(b -> b.is(key), BlockPos.containing(ClientQa.home), 6400, 64, 64);
+        if (found == null) {
+            check("frontier_" + name + "_found", false, "no " + name + " within 6400 blocks of " + player.blockPosition().toShortString());
+            return;
+        }
+        BlockPos at = found.getFirst();
+        level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+        player.teleportTo(level, at.getX() + 0.5, y, at.getZ() + 0.5, 0, 30);
+        log("standing on " + name + " at " + at.getX() + ", " + y + ", " + at.getZ());
     }
 
     /**

@@ -10,6 +10,9 @@
 	chapter.0D0E0B0E09000000.title: "Restoring the Militia"
 	chapter.0D0E0B0E0A000000.title: "Sewer Craft"
 	chapter.0D0E0B0E0B000000.title: "Districts of the Hole"
+	chapter.0D0E0B0E0C000000.title: "The Frontier"
+	chapter.0D0E0B0E0D000000.title: "Glands and Claws"
+	chapter.0D0E0B0E0E000000.title: "Hole Brews"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -470,6 +473,97 @@
 	quest.0D0E0B0E0B6A0000.quest_desc: ["At its edges the city thins into scrubland and yards: compounds with small farms, animal pens and salvage."]
 	quest.0D0E0B0E0B6A0000.quest_subtitle: "Where the city thins out"
 	quest.0D0E0B0E0B6A0000.title: "Hole Outskirts"
+	quest.0D0E0B0E0C6E0000.quest_desc: [
+		"Gray slag and dirty snow, with thin, abandoned housing and warehouses along exposed streets."
+		""
+		"Snow that falls in the Hole carries ash. Wear a helmet or a Respirator under open sky."
+	]
+	quest.0D0E0B0E0C6E0000.quest_subtitle: "Grimy snow and slag"
+	quest.0D0E0B0E0C6E0000.title: "Hole Snowfields"
+	quest.0D0E0B0E0C6F0000.quest_desc: ["Sickly podzol and leafless spruce around damaged nurseries and greenhouses. In a city with almost no trees, this is where to cut real logs."]
+	quest.0D0E0B0E0C6F0000.quest_subtitle: "Real timber, barely alive"
+	quest.0D0E0B0E0C6F0000.title: "Hole Dead Taiga"
+	quest.0D0E0B0E0C700000.quest_desc: ["Sand-choked, condemned housing among scrap heaps and old depots. Dig the sand for glass, and pick over the salvage."]
+	quest.0D0E0B0E0C700000.quest_subtitle: "Sand and salvage"
+	quest.0D0E0B0E0C700000.title: "Hole Dust Basin"
+	quest.0D0E0B0E0C710000.quest_desc: ["Red dust and rust-colored ground around yards and heavy factories. Red sand and terracotta make good building stock."]
+	quest.0D0E0B0E0C710000.quest_subtitle: "Red dust and heavy industry"
+	quest.0D0E0B0E0C710000.title: "Hole Iron Badlands"
+	quest.0D0E0B0E0C720000.quest_desc: ["Stone escarpments rise above the streets, with warehouses facing the mines and defended service posts. Good ground for quarrying and for a mine."]
+	quest.0D0E0B0E0C720000.quest_subtitle: "Stone above the city"
+	quest.0D0E0B0E0C720000.title: "Hole Mountain Rim"
+	quest.0D0E0B0E0C730000.quest_desc: ["Now and then a foundry district lies under snow, in cold fog, with gray-green water. Not every stretch of the city has one."]
+	quest.0D0E0B0E0C730000.quest_subtitle: "Optional: rare, and cold"
+	quest.0D0E0B0E0C730000.title: "Hole Frozen Foundries"
+	quest.0D0E0B0E0D780000.quest_desc: [
+		"Sewer Leeches cling to the wet edges of the sewers, and the waterfront has more of them. A bite slows you for a moment."
+		""
+		"They drop Leech Mucus and sometimes a Leech Sucker. Two Leech Mucus, Paper and a Honey Bottle make a Medical Salve."
+	]
+	quest.0D0E0B0E0D780000.quest_subtitle: "Mucus for salves"
+	quest.0D0E0B0E0D780000.title: "Sewer Leeches"
+	quest.0D0E0B0E0D790000.quest_desc: ["Two Leech Suckers and a Leech Mucus make a Slime Ball. A sucker also turns Sewer Sealant back into Slime Balls."]
+	quest.0D0E0B0E0D790000.quest_subtitle: "Slime from the sewers"
+	quest.0D0E0B0E0D790000.title: "Leech Suckers"
+	quest.0D0E0B0E0D7A0000.quest_desc: [
+		"Every Sludge Crawler drops a Sludge Gland or two. Two glands and a Clay Ball make two Slime Balls."
+		""
+		"In a brewing stand, from an Awkward Potion, a gland brews Slowness."
+	]
+	quest.0D0E0B0E0D7A0000.quest_subtitle: "More slime"
+	quest.0D0E0B0E0D7A0000.title: "Sludge Glands"
+	quest.0D0E0B0E0D7B0000.quest_desc: [
+		"Every Rust Eater Beetle drops a Corrosive Gland or two. A gland eats the rust off two Scrap Metal and leaves three Iron Nuggets."
+		""
+		"It brews Harming."
+	]
+	quest.0D0E0B0E0D7B0000.quest_subtitle: "Rust off, iron out"
+	quest.0D0E0B0E0D7B0000.title: "Corrosive Glands"
+	quest.0D0E0B0E0D7C0000.quest_desc: [
+		"Every Cavern Burrower drops a claw or two. A Burrower Claw, two Iron Ingots and two Sticks make an Iron Pickaxe: one ingot less than the usual recipe."
+		""
+		"It brews Strength."
+	]
+	quest.0D0E0B0E0D7C0000.quest_subtitle: "A cheaper pickaxe"
+	quest.0D0E0B0E0D7C0000.title: "Burrower Claws"
+	quest.0D0E0B0E0D7D0000.quest_desc: [
+		"Every Spore Crawler drops a Spore Sac or two. Each sac crafts into two Bone Meal."
+		""
+		"It brews Poison, and with Leech Mucus and a Fungal Membrane it makes Antidote Poultices."
+	]
+	quest.0D0E0B0E0D7D0000.quest_subtitle: "Bone meal and poison"
+	quest.0D0E0B0E0D7D0000.title: "Spore Sacs"
+	quest.0D0E0B0E0D7E0000.quest_desc: ["Sewer Roaches sometimes drop an antenna. Two antennae, Redstone, a Copper Ingot, Iron Nuggets and a Stick make a Sewer Echo Probe."]
+	quest.0D0E0B0E0D7E0000.quest_subtitle: "Feelers for a probe"
+	quest.0D0E0B0E0D7E0000.title: "Roach Antennae"
+	quest.0D0E0B0E0E820000.quest_desc: [
+		"Nether Wart in a brewing stand turns Water Bottles into Awkward Potions. Every Hole brew starts from one."
+		""
+		"Wart turns up in some laboratory and smoke-parlor chests, and it grows on soul sand. Blaze Powder fuels the stand."
+	]
+	quest.0D0E0B0E0E820000.quest_subtitle: "The base for every brew"
+	quest.0D0E0B0E0E820000.title: "Awkward Potions"
+	quest.0D0E0B0E0E830000.quest_desc: ["Brew a Burrower Claw into an Awkward Potion."]
+	quest.0D0E0B0E0E830000.quest_subtitle: "From a Burrower Claw"
+	quest.0D0E0B0E0E830000.title: "Strength"
+	quest.0D0E0B0E0E840000.quest_desc: ["Brew a Sludge Gland into an Awkward Potion."]
+	quest.0D0E0B0E0E840000.quest_subtitle: "From a Sludge Gland"
+	quest.0D0E0B0E0E840000.title: "Slowness"
+	quest.0D0E0B0E0E850000.quest_desc: ["Brew a Spore Sac into an Awkward Potion."]
+	quest.0D0E0B0E0E850000.quest_subtitle: "From a Spore Sac"
+	quest.0D0E0B0E0E850000.title: "Poison"
+	quest.0D0E0B0E0E860000.quest_desc: ["Brew a Corrosive Gland into an Awkward Potion."]
+	quest.0D0E0B0E0E860000.quest_subtitle: "From a Corrosive Gland"
+	quest.0D0E0B0E0E860000.title: "Harming"
+	quest.0D0E0B0E0E870000.quest_desc: ["Brew a Fungal Membrane into an Awkward Potion."]
+	quest.0D0E0B0E0E870000.quest_subtitle: "From a Fungal Membrane"
+	quest.0D0E0B0E0E870000.title: "Slow Falling"
+	quest.0D0E0B0E0E880000.quest_desc: ["Brew a Metallic Carapace into an Awkward Potion. It slows you, and it makes you very hard to hurt."]
+	quest.0D0E0B0E0E880000.quest_subtitle: "From a Metallic Carapace"
+	quest.0D0E0B0E0E880000.title: "The Turtle Master"
+	quest.0D0E0B0E0E890000.quest_desc: ["Brew Gunpowder into a Potion of Harming to make it a splash potion, for throwing at what you would rather not touch."]
+	quest.0D0E0B0E0E890000.quest_subtitle: "Optional: for throwing"
+	quest.0D0E0B0E0E890000.title: "Splash Harming"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
@@ -506,4 +600,18 @@
 	task.0D0E0B0E0B681000.title: "Visit the Hole Burial Ground"
 	task.0D0E0B0E0B691000.title: "Visit the Hole Wastes"
 	task.0D0E0B0E0B6A1000.title: "Visit the Hole Outskirts"
+	task.0D0E0B0E0C6E1000.title: "Visit the Hole Snowfields"
+	task.0D0E0B0E0C6F1000.title: "Visit the Hole Dead Taiga"
+	task.0D0E0B0E0C701000.title: "Visit the Hole Dust Basin"
+	task.0D0E0B0E0C711000.title: "Visit the Hole Iron Badlands"
+	task.0D0E0B0E0C721000.title: "Visit the Hole Mountain Rim"
+	task.0D0E0B0E0C731000.title: "Visit the Hole Frozen Foundries"
+	task.0D0E0B0E0E821000.title: "Awkward Potion"
+	task.0D0E0B0E0E831000.title: "Potion of Strength"
+	task.0D0E0B0E0E841000.title: "Potion of Slowness"
+	task.0D0E0B0E0E851000.title: "Potion of Poison"
+	task.0D0E0B0E0E861000.title: "Potion of Harming"
+	task.0D0E0B0E0E871000.title: "Potion of Slow Falling"
+	task.0D0E0B0E0E881000.title: "Potion of the Turtle Master"
+	task.0D0E0B0E0E891000.title: "Splash Potion of Harming"
 }
