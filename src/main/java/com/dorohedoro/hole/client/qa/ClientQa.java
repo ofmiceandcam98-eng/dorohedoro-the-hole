@@ -149,6 +149,10 @@ public final class ClientQa {
             MilitiaClientQa.brawl(mc, t, true);
             return;
         }
+        if (MODE.equals("fights") || MODE.startsWith("fights:")) {
+            FightClientQa.script(mc, t);
+            return;
+        }
         if ("brawl".equals(MODE)) {
             MilitiaClientQa.brawl(mc, t);
             return;

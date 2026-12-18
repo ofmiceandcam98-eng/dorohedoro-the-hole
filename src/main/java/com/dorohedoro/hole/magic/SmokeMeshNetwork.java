@@ -92,7 +92,7 @@ public final class SmokeMeshNetwork {
         });
     }
 
-    public static void broadcast(ServerLevel level, ServerPlayer caster, LivingEntity recipient,
+    public static void broadcast(ServerLevel level, LivingEntity caster, LivingEntity recipient,
                                  SmokeSkill skill, Vec3 impact, boolean focused, int mastery) {
         // All eight biological smoke families now have a distinct visual.
         // This packet never authorizes a gameplay cast or terrain mutation.
@@ -117,7 +117,7 @@ public final class SmokeMeshNetwork {
     }
 
     /** The same physical healing animation must appear on every recipient in a group. */
-    public static void broadcastAid(ServerLevel level, ServerPlayer caster,
+    public static void broadcastAid(ServerLevel level, LivingEntity caster,
                                     LivingEntity patient, SmokeSkill skill) {
         if (skill.magic() == com.dorohedoro.hole.character.MagicType.HEALING)
             broadcast(level, caster, patient, skill,

@@ -84,6 +84,9 @@ public final class KikurageRenderer extends MobRenderer<CastEntity, KikurageRend
             legFl.xRot = -s;
             legHr.xRot = -s;
             tail.yRot = Mth.sin(age * 0.4F) * 0.5F;
+            // Frightened, its collar fires [CANON]: it shudders.
+            if (e.fight().move() == com.dorohedoro.hole.entity.fight.Move.BLADES) head.zRot = Mth.sin(age * 3.1F) * 0.25F;
+            else head.zRot = 0F;
             earR.zRot = 38 * Mth.DEG_TO_RAD + Mth.sin(age * 0.1F) * 0.08F + s * 0.2F;
             earL.zRot = -earR.zRot;
         }

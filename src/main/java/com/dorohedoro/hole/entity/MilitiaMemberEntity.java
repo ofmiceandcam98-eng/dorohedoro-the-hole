@@ -1,5 +1,11 @@
 package com.dorohedoro.hole.entity;
 
+import com.dorohedoro.hole.entity.fight.FightAnim;
+import com.dorohedoro.hole.entity.fight.FightGoal;
+import com.dorohedoro.hole.entity.fight.FightStyle;
+import com.dorohedoro.hole.entity.fight.Fighter;
+import com.dorohedoro.hole.entity.fight.Gait;
+import com.dorohedoro.hole.entity.fight.Move;
 import com.dorohedoro.hole.faction.FactionStanding;
 import java.util.EnumSet;
 import java.util.List;
@@ -20,7 +26,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -65,7 +70,7 @@ import net.minecraft.world.item.trading.MerchantOffers;
  * up; if the leader falls, another member takes over. Patrol members leave when no player is near, like other
  * wandering mobs; members made by egg or command, and garrisons at militia posts, stay.
  */
-public final class MilitiaMemberEntity extends PathfinderMob implements Merchant {
+public final class MilitiaMemberEntity extends PathfinderMob implements Merchant, Fighter {
     /** Ranks and wings of the movement. The skin is {@code textures/entity/militia/<id>_<face>.png}. */
     public enum Rank {
         VOLUNTEER("volunteer"), HUNTER("hunter"), OLD_GUARD("old_guard"), REFORMIST("reformist"), CAPTAIN("captain");
@@ -116,9 +121,19 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
                 .add(Attributes.ARMOR, 2.0D);
     }
 
+    private static final EntityDataAccessor<Integer> FIGHT = SynchedEntityData.defineId(MilitiaMemberEntity.class, EntityDataSerializers.INT);
+    private final FightAnim fight = new FightAnim(this, FIGHT, 1.0F);
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (fight != null) fight.synced(key);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        FightAnim.define(builder, FIGHT);
         builder.define(RANK, 0);
         builder.define(FACE, 0);
     }
@@ -146,28 +161,12 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
         return holdingSpear() ? getBoundingBox().inflate(SPEAR_REACH, 0.0, SPEAR_REACH) : super.getAttackBoundingBox();
     }
 
-    /**
-     * The melee attack, but a spearman stops closing once the target is within the spear's reach and stabs from there
-     * (vanilla's goal walks on into the target, and the spear would come out of its back).
-     */
-    private final class SpearAttackGoal extends MeleeAttackGoal {
-        SpearAttackGoal() {
-            super(MilitiaMemberEntity.this, 1.1D, true);
-        }
-
-        @Override
-        public void tick() {
-            super.tick();
-            var target = getTarget();
-            if (target != null && holdingSpear() && isWithinMeleeAttackRange(target)) getNavigation().stop();
-        }
-    }
-
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
-        goalSelector.addGoal(2, new SpearAttackGoal());
+        // A spearman stops closing once the target is within the spear's reach and fights from there.
+        goalSelector.addGoal(2, new FightGoal<>(this, 1.1D));
         goalSelector.addGoal(4, new PatrolGoal());
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6D));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -266,6 +265,7 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        FightGoal.tickFighter(this);
         if (tradingPlayer != null) {
             getNavigation().stop();
             getLookControl().setLookAt(tradingPlayer);
@@ -468,5 +468,27 @@ public final class MilitiaMemberEntity extends PathfinderMob implements Merchant
             }
             return null;
         }
+    }
+
+    // Fighting (entity.fight) -----------------------------------------------------------------------------------------
+
+    @Override
+    public FightAnim fight() {
+        return fight;
+    }
+
+    @Override
+    public FightStyle fightStyle() {
+        return holdingSpear() ? FightStyle.SPEAR : FightStyle.FISTS;
+    }
+
+    @Override
+    public Gait gait() {
+        return Gait.SUIT;
+    }
+
+    @Override
+    public void impact(Move move, @Nullable net.minecraft.world.entity.LivingEntity target) {
+        FightGoal.strike(this, target, move);
     }
 }

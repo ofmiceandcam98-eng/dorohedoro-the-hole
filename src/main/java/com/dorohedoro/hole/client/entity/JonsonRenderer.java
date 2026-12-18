@@ -65,10 +65,24 @@ public final class JonsonRenderer extends MobRenderer<CastEntity, JonsonRenderer
             return root;
         }
 
+        /**
+         * His bite ({@code entity.fight}): he rears back through the wind-up, snaps forward as it lands, and settles;
+         * negative is reared back, 1 full reach.
+         */
+        private static float bite(CastEntity e, float age) {
+            com.dorohedoro.hole.entity.fight.FightAnim f = e.fight();
+            com.dorohedoro.hole.entity.fight.Move m = f.move();
+            if (m.kind != com.dorohedoro.hole.entity.fight.Move.Kind.STRIKE) return 0F;
+            float p = f.progress(Mth.clamp(age - e.tickCount, 0F, 1F)), i = f.impactShare(m), w = Math.max(0.05F, i - 0.1F);
+            if (p < w) return -0.35F * p / w;
+            if (p < i) return Mth.lerp((p - w) / (i - w), -0.35F, 0.9F);
+            return 0.9F * (1F - (p - i) / (1F - i));
+        }
+
         @Override
         public void setupAnim(CastEntity e, float limbSwing, float amount, float age, float yaw, float pitch) {
             head.yRot = yaw * Mth.DEG_TO_RAD * 0.6F;
-            head.xRot = headX + pitch * Mth.DEG_TO_RAD * 0.6F;
+            head.xRot = headX + pitch * Mth.DEG_TO_RAD * 0.6F + Math.max(0F, bite(e, age)) * 0.5F;
             // A heavy, bow-legged waddle: the legs swing, the shell rocks from side to side.
             float walk = limbSwing * 0.5F;
             legR.xRot = Mth.cos(walk) * 0.9F * amount;
@@ -76,7 +90,7 @@ public final class JonsonRenderer extends MobRenderer<CastEntity, JonsonRenderer
             body.zRot = Mth.cos(walk) * 0.06F * amount;
             // The arms never quite hold still, as an insect's don't; they reach when he walks or attacks.
             float twitch = Mth.sin(age * 0.18F) * 0.08F;
-            float reach = attackTime > 0 ? Mth.sin(attackTime * Mth.PI) * 0.6F : 0F;
+            float reach = bite(e, age);
             // The top pair strike forward and up when he attacks.
             armAR.zRot = armARz + twitch;
             armAL.zRot = armALz - twitch;
