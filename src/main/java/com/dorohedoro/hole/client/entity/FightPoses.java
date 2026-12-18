@@ -58,6 +58,15 @@ public final class FightPoses {
         }
     }
 
+    /** The widest a leg swings from upright while walking, in radians: legs about 80 degrees apart. */
+    private static final float MAX_STRIDE = 0.8F;
+
+    /** Minecraft's swing for a small one, easing smoothly toward {@link #MAX_STRIDE} for a large one. */
+    static float walkSwing(float vanilla) {
+        double x = vanilla / MAX_STRIDE;
+        return (float) (MAX_STRIDE * Math.tanh(x));
+    }
+
     private static float seg(float p, float a, float b) {
         return b <= a ? (p >= b ? 1F : 0F) : Mth.clamp((p - a) / (b - a), 0F, 1F);
     }
@@ -76,14 +85,18 @@ public final class FightPoses {
                                                                float headYawDeg, float headPitchDeg, float stride) {
         float partial = Mth.clamp(age - e.tickCount, 0F, 1F);
         Gait g = e.gait();
-        // Shorter steps are quicker steps: the feet cover the same ground each tick, so they never slide.
+        // Shorter steps under a robe are quicker steps, so the feet keep up with the ground.
         float w0 = limbSwing * 0.6662F, w = w0 / stride;
         float amt = Math.min(1F, amount);
-        m.rightLeg.xRot += (Mth.cos(w) * stride - Mth.cos(w0)) * 1.4F * amount;
-        m.leftLeg.xRot += (Mth.cos(w + Mth.PI) * stride - Mth.cos(w0 + Mth.PI)) * 1.4F * amount;
-        // The arms swing opposite the legs, in step with them, scaled from vanilla's swing.
-        m.rightArm.xRot += Mth.cos(w + Mth.PI) * amount * g.arms() - Mth.cos(w0 + Mth.PI) * amount;
-        m.leftArm.xRot += Mth.cos(w) * amount * g.arms() - Mth.cos(w0) * amount;
+        // Minecraft swings the legs 1.4 * amount radians each way, near the splits at a brisk walk. Here the swing eases
+        // toward MAX_STRIDE instead: a slow walk is Minecraft's, a fast one a long stride, never a lunge.
+        float vanilla = 1.4F * amount, swing = walkSwing(vanilla * stride);
+        m.rightLeg.xRot += Mth.cos(w) * swing - Mth.cos(w0) * vanilla;
+        m.leftLeg.xRot += Mth.cos(w + Mth.PI) * swing - Mth.cos(w0 + Mth.PI) * vanilla;
+        // The arms swing opposite the legs, in step with them, scaled from vanilla's swing and eased with the legs.
+        float arms = amount * g.arms() * (vanilla * stride > 1.0E-4F ? swing / (vanilla * stride) : 1F);
+        m.rightArm.xRot += Mth.cos(w + Mth.PI) * arms - Mth.cos(w0 + Mth.PI) * amount;
+        m.leftArm.xRot += Mth.cos(w) * arms - Mth.cos(w0) * amount;
         Pose p = new Pose();
         p.mx = m.rightArm.xRot;
         p.my = m.rightArm.yRot;
