@@ -45,6 +45,26 @@ Completion was read from FTB's own saved team progress (`<world>/ftbquests/<team
   used before the earlier door quests were done, and those two quests completed by themselves once their prerequisites
   were finished. That shows credit for organic play under FTB's flexible progression.
 
+## Run C: the book at 85 quests (2026-12-18)
+
+The owner's listed versions (FTB Quests 2101.1.27), `bash tools/ftb-client.sh`. Every CLIENTQA check passes, and
+27 of 27 progress expectations.
+- **The book:** all 11 chapter files install.
+- **Item quests:** Scrap Wood, Ash-Snow, a numbered Militia Record (5:40, 5:46, 6:50), Scrap Rat Fur and Bitumen (8:70,
+  8:75), and Limestone (10:94) complete from the inventory.
+- **Structure and biome tasks:** the player stands inside a sorcerers' town (17 pieces; on the roads piece), inside the
+  Store (one piece) and on the Hell Wastes. The test checks each spot the way FTB does
+  (`getStructureWithPieceAt`, the biome at the player's feet).
+  - The town quest (7:60) completes.
+  - The Hell quests (4:33, 7:63, 7:66) have their tasks done and wait for the Devil Gate quests the test never does,
+    as flexible mode intends. `check-progress.mjs` checks them by task (`c:q:t`).
+- **Quests that must stay open** (En's Mansion, Sewer Sealant, Lime Powder) stay open.
+- **Log:** the 18 errors are all FTB Chunks "missing entity icon settings" for mobs added since the icon pass. The 2
+  exceptions are JEI mixin warnings with JEI absent.
+
+The militia markers: `./gradlew runQaClient -Pqa_mode=restoration`, 21 of 21, including `quest_markers_earned`
+(all eight markers by stage 4).
+
 ## Problems found and fixed during testing
 
 - **Door far ends often had nowhere to go:** "No safe unoccupied location found" in forests and over water. Fixed in
@@ -56,7 +76,9 @@ Completion was read from FTB's own saved team progress (`<world>/ftbquests/<team
 
 ## Known limits
 
-- Kill tasks only count kills made while the book is loaded (FTB has no kill history). One quest uses one.
+- Kill tasks only count kills made while the book is loaded (FTB has no kill history). Two quests use one.
+- Biome and structure tasks only count while the player stands there. Places visited before the book was installed
+  count once the player goes back.
 - Reward claiming and team sharing are FTB's own features and were not exercised beyond completion: the test is
   singleplayer.
 - Survival Ultimine skips blocks harder than the first one mined. Starting on a stone ore leaves the deepslate part of
