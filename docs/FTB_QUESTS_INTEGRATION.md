@@ -24,7 +24,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **150 quests in 17 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+- **162 quests in 18 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
   - Welcome to the Hole (7)
   - Under the Streets (8)
   - Doors Between Worlds (8)
@@ -56,6 +56,10 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - Getting By (18): vanilla milestones (a bed, stone and iron tools, armor, a shield, lava, diamonds, obsidian,
     enchanting, a bow and a crossbow, fishing, planting, breeding), each with where the Hole supplies it, and the Pipe
     Wrench
+  - Landmarks of the Hole (12): Hungry Bug, the Central Hospital, the Central Department Store, the Neighborhood
+    Council, Kasukabe's manor, a Lake of Refuse, the Torture Square, the militia's ruin, a guard post, a militia post, a
+    Cross-Eye camp, and the Migimaru-Hole gate. These are lots of the city plan, not structures, so FTB's structure
+    task cannot see them; hidden markers stand in
 - **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Seventeen quests are marked
   optional: "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), the two Cross-Eyes quests, the rare
   Frozen Foundries, the Splash Harming potion, the Mushroom Fields, and the whole Masks chapter.
@@ -91,6 +95,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   | `militia/recruited` | The player recruits a resident (`Militia.recruit`) |
   | `militia/stage_1` to `stage_4` | The world's militia reaches that stage. Every player online gets it, and anyone logging in later gets every stage reached so far |
   | `realms/hydra_forest`, `realms/hell_horns`, `hole/undercity` | Vanilla `location` trigger with the biome |
+  | `landmarks/<name>` | The player stands at street level or above on that landmark's lot of the city plan (`worldgen/city/LandmarkVisits`, every two seconds). The names: `hungry_bug`, `hospital`, `department_store`, `neighborhood_council`, `kasukabe_manor`, `lake_of_refuse`, `torture_square`, `militia_ruin`, `guard_post`, `militia_post`, `cross_eyes_camp`, `migimaru_gate`. A lot counts only where the painter really built its landmark, by the same world-version and fit rules the painter uses |
 
   They have no display, so they never show a toast or an advancement tab. FTB's advancement task re-checks them every
   few seconds.

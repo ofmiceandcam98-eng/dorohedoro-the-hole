@@ -16,5 +16,6 @@ chapters/dorohedoro_hole_brews.snbt
 chapters/dorohedoro_masks.snbt
 chapters/dorohedoro_sorcerers_lands.snbt
 chapters/dorohedoro_getting_by.snbt
+chapters/dorohedoro_hole_landmarks.snbt
 lang/en_us.snbt
 data.snbt

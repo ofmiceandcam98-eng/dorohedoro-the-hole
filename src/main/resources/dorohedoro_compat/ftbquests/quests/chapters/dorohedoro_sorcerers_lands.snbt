@@ -61,10 +61,10 @@
 				}
 			]
 			x: 2.0d
-			y: -3.0d
+			y: -2.0d
 		}
 		{
-			dependencies: ["0D0E0B0E10A00000"]
+			dependencies: ["0D0E0B0E10A10000"]
 			icon: {
 				id: "minecraft:spruce_log"
 			}
@@ -86,11 +86,11 @@
 					type: "biome"
 				}
 			]
-			x: 2.0d
-			y: -1.0d
+			x: 4.0d
+			y: -2.0d
 		}
 		{
-			dependencies: ["0D0E0B0E10A00000"]
+			dependencies: ["0D0E0B0E10A20000"]
 			icon: {
 				id: "minecraft:snowball"
 			}
@@ -109,8 +109,8 @@
 					type: "biome"
 				}
 			]
-			x: 2.0d
-			y: 1.0d
+			x: 6.0d
+			y: -2.0d
 		}
 		{
 			dependencies: ["0D0E0B0E10A00000"]
@@ -136,10 +136,10 @@
 				}
 			]
 			x: 2.0d
-			y: 3.0d
+			y: 2.0d
 		}
 		{
-			dependencies: ["0D0E0B0E10A00000"]
+			dependencies: ["0D0E0B0E10A40000"]
 			icon: {
 				id: "minecraft:acacia_log"
 			}
@@ -162,10 +162,10 @@
 				}
 			]
 			x: 4.0d
-			y: -3.0d
+			y: 2.0d
 		}
 		{
-			dependencies: ["0D0E0B0E10A00000"]
+			dependencies: ["0D0E0B0E10A70000"]
 			icon: {
 				id: "minecraft:jungle_log"
 			}
@@ -188,7 +188,7 @@
 				}
 			]
 			x: 4.0d
-			y: -1.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["0D0E0B0E10A00000"]
@@ -210,11 +210,11 @@
 					type: "biome"
 				}
 			]
-			x: 4.0d
-			y: 1.0d
+			x: 2.0d
+			y: 0.0d
 		}
 		{
-			dependencies: ["0D0E0B0E10A00000"]
+			dependencies: ["0D0E0B0E10A40000"]
 			icon: {
 				id: "minecraft:terracotta"
 			}
@@ -234,10 +234,10 @@
 				}
 			]
 			x: 4.0d
-			y: 3.0d
+			y: 4.0d
 		}
 		{
-			dependencies: ["0D0E0B0E10A00000"]
+			dependencies: ["0D0E0B0E10A10000"]
 			icon: {
 				id: "minecraft:cherry_log"
 			}
@@ -259,11 +259,11 @@
 					type: "biome"
 				}
 			]
-			x: 6.0d
-			y: -2.0d
+			x: 4.0d
+			y: -4.0d
 		}
 		{
-			dependencies: ["0D0E0B0E10A00000"]
+			dependencies: ["0D0E0B0E10A30000"]
 			icon: {
 				id: "minecraft:emerald_ore"
 			}
@@ -282,11 +282,11 @@
 					type: "biome"
 				}
 			]
-			x: 6.0d
-			y: 0.0d
+			x: 8.0d
+			y: -2.0d
 		}
 		{
-			dependencies: ["0D0E0B0E10A00000"]
+			dependencies: ["0D0E0B0E10A60000"]
 			icon: {
 				id: "minecraft:red_mushroom_block"
 			}
@@ -307,7 +307,7 @@
 				}
 			]
 			x: 6.0d
-			y: 2.0d
+			y: 0.0d
 		}
 	]
 }

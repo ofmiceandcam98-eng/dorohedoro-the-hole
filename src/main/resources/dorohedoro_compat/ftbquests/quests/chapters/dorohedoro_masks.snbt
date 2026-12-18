@@ -118,10 +118,7 @@
 			y: 1.0d
 		}
 		{
-			dependencies: [
-				"0D0E0B0E0F970000"
-				"0D0E0B0E0F980000"
-			]
+			dependencies: ["0D0E0B0E0F970000"]
 			icon: {
 				id: "dorohedoro:shin_mask"
 			}
@@ -148,10 +145,7 @@
 			y: -1.0d
 		}
 		{
-			dependencies: [
-				"0D0E0B0E0F970000"
-				"0D0E0B0E0F980000"
-			]
+			dependencies: ["0D0E0B0E0F980000"]
 			icon: {
 				id: "dorohedoro:noi_mask"
 			}

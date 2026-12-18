@@ -16,6 +16,7 @@
 	chapter.0D0E0B0E0F000000.title: "Masks"
 	chapter.0D0E0B0E10000000.title: "Across the Sorcerers' World"
 	chapter.0D0E0B0E11000000.title: "Getting By"
+	chapter.0D0E0B0E12000000.title: "Landmarks of the Hole"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -715,6 +716,50 @@
 	quest.0D0E0B0E11C50000.quest_desc: ["Three Iron Ingots and a Stick make a Pipe Wrench. It hits as hard as an iron sword, but swings slower."]
 	quest.0D0E0B0E11C50000.quest_subtitle: "A plumber's weapon"
 	quest.0D0E0B0E11C50000.title: "Pipe Wrench"
+	quest.0D0E0B0E12C80000.quest_desc: [
+		"A narrow, dirty building with meat hung in the window and HUNGRY BUG on the sign over the door. Nikaido cooks gyoza here, and Caiman eats them at the counter."
+		""
+		"It stands on the north side of the plaza at the very middle of the city, around 0, 0."
+	]
+	quest.0D0E0B0E12C80000.quest_subtitle: "Nikaido's gyoza restaurant"
+	quest.0D0E0B0E12C80000.title: "Hungry Bug"
+	quest.0D0E0B0E12C90000.quest_desc: [
+		"Five stories of patched concrete with a huge 病 painted on its end walls. Dr. Vaux runs its Magic Victim Ward, for people hurt or changed by magic."
+		""
+		"The city keeps one landmark in every stretch of about a thousand blocks: a hospital, a department store, a manor, a Torture Square or a Lake of Refuse. Expect to travel."
+	]
+	quest.0D0E0B0E12C90000.quest_subtitle: "The Magic Victim Ward"
+	quest.0D0E0B0E12C90000.title: "Central Hospital"
+	quest.0D0E0B0E12CA0000.quest_desc: ["A tall block that glows amber at night, with broad steps under a deep canopy. The city put it up a few years ago, on land reclaimed from the Lake of Refuse."]
+	quest.0D0E0B0E12CA0000.quest_subtitle: "The city's new building"
+	quest.0D0E0B0E12CA0000.title: "Central Department Store"
+	quest.0D0E0B0E12CB0000.quest_desc: ["The Council keeps the record of the dead who come back as zombies. It runs the funerals and the numbered plates the dead are buried with. It stands next door to a department store."]
+	quest.0D0E0B0E12CB0000.quest_subtitle: "The record of the dead"
+	quest.0D0E0B0E12CB0000.title: "Neighborhood Council"
+	quest.0D0E0B0E12CC0000.quest_desc: ["Kasukabe's old traditional house: wooden walls and posts, sliding doors, and a front door left unlocked. A laboratory is inside."]
+	quest.0D0E0B0E12CC0000.quest_subtitle: "An old traditional house"
+	quest.0D0E0B0E12CC0000.title: "Kasukabe's Manor"
+	quest.0D0E0B0E12CD0000.quest_desc: ["A bowl of dark water ringed by refuse."]
+	quest.0D0E0B0E12CD0000.quest_subtitle: "Dark water and junk"
+	quest.0D0E0B0E12CD0000.title: "Lake of Refuse"
+	quest.0D0E0B0E12CE0000.quest_desc: ["The old militia tortured and killed sorcerers here, in public. Since the militia was wiped out it has been a baseball field."]
+	quest.0D0E0B0E12CE0000.quest_subtitle: "Now a baseball field"
+	quest.0D0E0B0E12CE0000.title: "Torture Square"
+	quest.0D0E0B0E12CF0000.quest_desc: ["Beside a Torture Square stand the burned ruins of the old militia's headquarters. Militia Records survive among them."]
+	quest.0D0E0B0E12CF0000.quest_subtitle: "Its burned headquarters"
+	quest.0D0E0B0E12CF0000.title: "The Militia's Ruin"
+	quest.0D0E0B0E12D00000.quest_desc: ["A walled yard with spears and skulls still at its gate, a sentry box and a two-story post. The neighbors have kept it since the militia fell."]
+	quest.0D0E0B0E12D00000.quest_subtitle: "One of the old militia's posts"
+	quest.0D0E0B0E12D00000.title: "Guard Post"
+	quest.0D0E0B0E12D10000.quest_desc: ["A walled yard under yellow banners, with a barracks and a quartermaster's stall. The rebuilt militia keeps a garrison here."]
+	quest.0D0E0B0E12D10000.quest_subtitle: "The rebuilt militia's garrison"
+	quest.0D0E0B0E12D10000.title: "Militia Post"
+	quest.0D0E0B0E12D20000.quest_desc: ["A walled camp of rusted sheet with the gang's red cross painted by its gate, a fire in the middle and lean-tos along the back wall. The gang turns up the first time someone comes near."]
+	quest.0D0E0B0E12D20000.quest_subtitle: "The gang's red cross"
+	quest.0D0E0B0E12D20000.title: "Cross-Eye Camp"
+	quest.0D0E0B0E12D30000.quest_desc: ["On the city's east side, the way into Migimaru-Hole runs under a row of huge shrine gates with corpses hanging over them. It is rarer than the other landmarks."]
+	quest.0D0E0B0E12D30000.quest_subtitle: "A gate hung with corpses"
+	quest.0D0E0B0E12D30000.title: "Migimaru-Hole"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
@@ -794,4 +839,16 @@
 	task.0D0E0B0E11C21000.title: "Shoot a crossbow"
 	task.0D0E0B0E11C31000.title: "Catch a fish"
 	task.0D0E0B0E11C41000.title: "Breed two animals"
+	task.0D0E0B0E12C81000.title: "Stand at Hungry Bug"
+	task.0D0E0B0E12C91000.title: "Stand at the Central Hospital"
+	task.0D0E0B0E12CA1000.title: "Stand at the Central Department Store"
+	task.0D0E0B0E12CB1000.title: "Stand at the Neighborhood Council"
+	task.0D0E0B0E12CC1000.title: "Stand at Kasukabe's manor"
+	task.0D0E0B0E12CD1000.title: "Stand at a Lake of Refuse"
+	task.0D0E0B0E12CE1000.title: "Stand in the Torture Square"
+	task.0D0E0B0E12CF1000.title: "Stand in the militia's ruin"
+	task.0D0E0B0E12D01000.title: "Stand in a guard post"
+	task.0D0E0B0E12D11000.title: "Stand in a militia post"
+	task.0D0E0B0E12D21000.title: "Stand in a Cross-Eye camp"
+	task.0D0E0B0E12D31000.title: "Stand under the Migimaru-Hole gate"
 }

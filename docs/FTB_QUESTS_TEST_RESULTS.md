@@ -94,6 +94,18 @@ progress expectations.
     reworked afterwards, along with the crossing lines in Masks.
 - **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else.
 
+## Run F: the book at 162 quests (2026-12-18)
+
+Run E plus Landmarks of the Hole, the reworked Sorcerers' World and Masks layouts, and `LandmarkVisits`. Every
+CLIENTQA check passes, and 43 of 43 progress expectations.
+- **Landmark markers:** the test stands the player on Hungry Bug's lot, on the plaza at the world's middle (0, 82, -25).
+  - The hidden marker `landmarks/hungry_bug` is granted (`landmark_hungry_bug_marker`).
+  - The quest (18:200) completes through FTB's advancement task.
+  - The Central Hospital, never visited, stays at zero (18:201).
+- **Layouts:** Across the Sorcerers' World now draws three short chains, and Masks has no crossing lines. The Landmarks
+  chapter's lines crossed, so its layout was reworked afterwards.
+- **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else.
+
 ## Problems found and fixed during testing
 
 - **Door far ends often had nowhere to go:** "No safe unoccupied location found" in forests and over water. Fixed in

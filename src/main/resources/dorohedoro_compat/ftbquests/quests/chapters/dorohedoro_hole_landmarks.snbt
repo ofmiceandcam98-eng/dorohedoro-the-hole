@@ -1,0 +1,329 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_hole_landmarks"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "minecraft:target"
+	}
+	id: "0D0E0B0E12000000"
+	order_index: 17
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E01010000"]
+			icon: {
+				id: "minecraft:target"
+			}
+			id: "0D0E0B0E12C80000"
+			rewards: [
+				{
+					id: "0D0E0B0E12C82000"
+					item: {
+						count: 3
+						id: "dorohedoro:gyoza"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/hungry_bug"
+					criterion: ""
+					id: "0D0E0B0E12C81000"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E12C80000"]
+			icon: {
+				id: "minecraft:red_bed"
+			}
+			id: "0D0E0B0E12C90000"
+			rewards: [
+				{
+					id: "0D0E0B0E12C92000"
+					item: {
+						count: 2
+						id: "dorohedoro:medical_bandage"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/hospital"
+					criterion: ""
+					id: "0D0E0B0E12C91000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E12C80000"]
+			icon: {
+				id: "minecraft:emerald"
+			}
+			id: "0D0E0B0E12CA0000"
+			rewards: [
+				{
+					id: "0D0E0B0E12CA2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/department_store"
+					criterion: ""
+					id: "0D0E0B0E12CA1000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E12CA0000"]
+			icon: {
+				id: "minecraft:paper"
+			}
+			id: "0D0E0B0E12CB0000"
+			rewards: [
+				{
+					id: "0D0E0B0E12CB2000"
+					item: {
+						count: 4
+						id: "minecraft:paper"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/neighborhood_council"
+					criterion: ""
+					id: "0D0E0B0E12CB1000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E12C80000"]
+			icon: {
+				id: "minecraft:bamboo"
+			}
+			id: "0D0E0B0E12CC0000"
+			rewards: [
+				{
+					id: "0D0E0B0E12CC2000"
+					item: {
+						count: 3
+						id: "minecraft:glass_bottle"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/kasukabe_manor"
+					criterion: ""
+					id: "0D0E0B0E12CC1000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E12C80000"]
+			icon: {
+				id: "minecraft:mud"
+			}
+			id: "0D0E0B0E12CD0000"
+			rewards: [
+				{
+					id: "0D0E0B0E12CD2000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/lake_of_refuse"
+					criterion: ""
+					id: "0D0E0B0E12CD1000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E12C80000"]
+			icon: {
+				id: "minecraft:bone_block"
+			}
+			id: "0D0E0B0E12CE0000"
+			rewards: [
+				{
+					id: "0D0E0B0E12CE2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/torture_square"
+					criterion: ""
+					id: "0D0E0B0E12CE1000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 3.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E12CE0000"
+				"0D0E0B0E06320000"
+			]
+			icon: {
+				id: "dorohedoro:militia_record"
+			}
+			id: "0D0E0B0E12CF0000"
+			rewards: [
+				{
+					id: "0D0E0B0E12CF2000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/militia_ruin"
+					criterion: ""
+					id: "0D0E0B0E12CF1000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E12C80000"
+				"0D0E0B0E06320000"
+			]
+			icon: {
+				id: "dorohedoro:militia_spear"
+			}
+			id: "0D0E0B0E12D00000"
+			rewards: [
+				{
+					id: "0D0E0B0E12D02000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/guard_post"
+					criterion: ""
+					id: "0D0E0B0E12D01000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 5.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E12D00000"
+				"0D0E0B0E06340000"
+			]
+			icon: {
+				id: "minecraft:yellow_banner"
+			}
+			id: "0D0E0B0E12D10000"
+			rewards: [
+				{
+					id: "0D0E0B0E12D12000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/militia_post"
+					criterion: ""
+					id: "0D0E0B0E12D11000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["0D0E0B0E12C80000"]
+			icon: {
+				id: "minecraft:campfire"
+			}
+			id: "0D0E0B0E12D20000"
+			rewards: [
+				{
+					id: "0D0E0B0E12D22000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/cross_eyes_camp"
+					criterion: ""
+					id: "0D0E0B0E12D21000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: -3.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E12C90000"
+				"0D0E0B0E12CA0000"
+				"0D0E0B0E12CC0000"
+			]
+			icon: {
+				id: "minecraft:chain"
+			}
+			id: "0D0E0B0E12D30000"
+			rewards: [
+				{
+					id: "0D0E0B0E12D32000"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "dorohedoro:landmarks/migimaru_gate"
+					criterion: ""
+					id: "0D0E0B0E12D31000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+	]
+}

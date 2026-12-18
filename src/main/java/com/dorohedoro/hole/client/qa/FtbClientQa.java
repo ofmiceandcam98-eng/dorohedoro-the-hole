@@ -71,8 +71,8 @@ final class FtbClientQa {
     private static final int CLAIMS = ULTIMINE + 300;
     private static final int DOOR = CLAIMS + 140;
     private static final int LANDMARKS = DOOR + 520;
-    private static final int PAGES = LANDMARKS + 1540;
-    private static final int PROGRESS = PAGES + 260;
+    private static final int PAGES = LANDMARKS + 1840;
+    private static final int PROGRESS = PAGES + 320;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -418,14 +418,45 @@ final class FtbClientQa {
                 var biome = player.level().getBiome(player.blockPosition());
                 check("sorcerers_world_on_plains", player.level().dimension() == SORCERERS_WORLD && biome.is(ResourceLocation.withDefaultNamespace("plains")),
                         player.level().dimension().location() + ", biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
+                // Landmarks of the Hole: Hungry Bug's lot, on the plaza at the world's middle (worldgen/city/Superblock).
+                standOnLot(server, player, com.dorohedoro.hole.worldgen.city.LotType.HUNGRY_BUG);
+            });
+        } else if (k == 1790) shot(mc, "ftb-13b-hungry-bug");
+        else if (k == 1800) {
+            server(mc, (server, player) -> {
+                var holder = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath("dorohedoro", "landmarks/hungry_bug"));
+                check("landmark_hungry_bug_marker", holder != null && player.getAdvancements().getOrStartProgress(holder).isDone(),
+                        holder == null ? "no dorohedoro:landmarks/hungry_bug advancement" : "standing at " + player.blockPosition().toShortString());
             });
         }
     }
 
-    /** Opens the book at chapters 14 to 17 (IDs 0D0E0B0E + chapter + 000000) and takes a picture of each. */
+    /** Stands the player on the roof or ground at the middle of the nearest lot of this type to the world's middle. */
+    private static void standOnLot(MinecraftServer server, ServerPlayer player, com.dorohedoro.hole.worldgen.city.LotType type) {
+        ServerLevel level = server.getLevel(Level.OVERWORLD);
+        if (level == null || !(level.getChunkSource().getGenerator() instanceof com.dorohedoro.hole.worldgen.HoleChunkGenerator generator)) {
+            check("lot_" + type.name().toLowerCase(Locale.ROOT) + "_found", false, "the overworld is not a Hole world");
+            return;
+        }
+        var plan = generator.plan(level);
+        for (int cx = -8; cx <= 8; cx++)
+            for (int cz = -8; cz <= 8; cz++)
+                for (var lot : plan.lotsIn(new net.minecraft.world.level.ChunkPos(cx, cz))) {
+                    if (lot.type() != type) continue;
+                    int x = lot.rect().centerX(), z = lot.rect().centerZ();
+                    level.getChunk(x >> 4, z >> 4);
+                    int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    player.teleportTo(level, x + 0.5, y, z + 0.5, 180, 20);
+                    log("standing on the " + type + " lot at " + x + ", " + y + ", " + z);
+                    return;
+                }
+        check("lot_" + type.name().toLowerCase(Locale.ROOT) + "_found", false, "none within 8 chunks of the world's middle");
+    }
+
+    /** Opens the book at chapters 14 to 18 (IDs 0D0E0B0E + chapter + 000000) and takes a picture of each. */
     private static void pages(Minecraft mc, int k) {
         int page = k / 60, at = k % 60;
-        if (page > 3) return;
+        if (page > 4) return;
         String chapter = String.format(Locale.ROOT, "0D0E0B0E%02X000000", 14 + page);
         if (at == 0) {
             closeScreen(mc);
