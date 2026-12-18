@@ -26,7 +26,7 @@ public final class MilitiaState extends SavedData {
     public static final int MAX_STAGE = 4;
 
     /** What each stage is called, in order. */
-    public static final String[] STAGE_NAMES = {"Scattered", "Regrouping", "Organised", "Restored", "Mobilised"};
+    public static final String[] STAGE_NAMES = {"Scattered", "Regrouping", "Organized", "Restored", "Mobilized"};
 
     private int stage;
     private int support = 10;
