@@ -8,6 +8,7 @@
 	chapter.0D0E0B0E07000000.title: "Towns and Landmarks"
 	chapter.0D0E0B0E08000000.title: "Creature Parts"
 	chapter.0D0E0B0E09000000.title: "Restoring the Militia"
+	chapter.0D0E0B0E0A000000.title: "Sewer Craft"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -415,6 +416,38 @@
 	]
 	quest.0D0E0B0E09570000.quest_subtitle: "Stage 4 of 4"
 	quest.0D0E0B0E09570000.title: "Mobilized"
+	quest.0D0E0B0E0A5A0000.quest_desc: ["Sewer Roaches drop Reinforced Roach Chitin along with their antennae."]
+	quest.0D0E0B0E0A5A0000.quest_subtitle: "Armor plates from the sewers"
+	quest.0D0E0B0E0A5A0000.title: "Roach Chitin"
+	quest.0D0E0B0E0A5B0000.quest_desc: ["Four Reinforced Roach Chitin, four Iron Nuggets and a block of Stone Bricks make four Chitin-Reinforced Plating, a building block."]
+	quest.0D0E0B0E0A5B0000.quest_subtitle: "Chitin over stone"
+	quest.0D0E0B0E0A5B0000.title: "Chitin-Reinforced Plating"
+	quest.0D0E0B0E0A5C0000.quest_desc: [
+		"A Glow Moth that dies drops Luminous Scales, and more often than not Moth Silk too. Two Moth Silk spin into two String."
+		""
+		"Shearing a moth only takes its scales, and it grows them back."
+	]
+	quest.0D0E0B0E0A5C0000.quest_subtitle: "Thread from the dark"
+	quest.0D0E0B0E0A5C0000.title: "Moth Silk"
+	quest.0D0E0B0E0A5D0000.quest_desc: ["Two Luminous Scales, a Honey Bottle and Glow Berries make a Cavern Glow Tonic. Drinking it gives 90 seconds of Night Vision."]
+	quest.0D0E0B0E0A5D0000.quest_subtitle: "See in the dark"
+	quest.0D0E0B0E0A5D0000.title: "Cavern Glow Tonic"
+	quest.0D0E0B0E0A5E0000.quest_desc: ["Limestone forms pockets in the stone and deepslate under the city."]
+	quest.0D0E0B0E0A5E0000.quest_subtitle: "Pale pockets in the stone"
+	quest.0D0E0B0E0A5E0000.title: "Limestone"
+	quest.0D0E0B0E0A5F0000.quest_desc: ["Smelt Limestone into Lime Powder."]
+	quest.0D0E0B0E0A5F0000.quest_subtitle: "Burnt lime for mortar"
+	quest.0D0E0B0E0A5F0000.title: "Lime Powder"
+	quest.0D0E0B0E0A600000.quest_desc: ["Two Lime Powder, two Stone Bricks and a Gravel make four Sewer Brickwork, the brick the city's sewers are built from."]
+	quest.0D0E0B0E0A600000.quest_subtitle: "Build like the city does"
+	quest.0D0E0B0E0A600000.title: "Sewer Brickwork"
+	quest.0D0E0B0E0A610000.quest_desc: [
+		"Two Raw Sulfur, a piece of Charcoal and Redstone make two Gunpowder, no Creepers needed."
+		""
+		"Gunpowder from anywhere counts."
+	]
+	quest.0D0E0B0E0A610000.quest_subtitle: "Sulfur, charcoal and redstone"
+	quest.0D0E0B0E0A610000.title: "Industrial Gunpowder"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"

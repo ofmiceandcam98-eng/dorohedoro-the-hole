@@ -8,5 +8,6 @@ chapters/dorohedoro_militia.snbt
 chapters/dorohedoro_landmarks.snbt
 chapters/dorohedoro_creature_parts.snbt
 chapters/dorohedoro_militia_restoration.snbt
+chapters/dorohedoro_sewer_craft.snbt
 lang/en_us.snbt
 data.snbt

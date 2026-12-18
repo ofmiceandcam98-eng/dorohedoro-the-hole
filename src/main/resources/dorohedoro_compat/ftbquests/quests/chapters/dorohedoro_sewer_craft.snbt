@@ -1,0 +1,246 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_sewer_craft"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "dorohedoro:sewer_brickwork"
+	}
+	id: "0D0E0B0E0A000000"
+	order_index: 9
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E020B0000"]
+			icon: {
+				id: "dorohedoro:reinforced_chitin"
+			}
+			id: "0D0E0B0E0A5A0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0A5A2000"
+					item: {
+						count: 4
+						id: "minecraft:iron_nugget"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E0A5A1000"
+					item: {
+						count: 1
+						id: "dorohedoro:reinforced_chitin"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0A5A0000"]
+			icon: {
+				id: "dorohedoro:chitin_plating"
+			}
+			id: "0D0E0B0E0A5B0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0A5B2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E0A5B1000"
+					item: {
+						count: 1
+						id: "dorohedoro:chitin_plating"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E020D0000"]
+			icon: {
+				id: "dorohedoro:moth_silk"
+			}
+			id: "0D0E0B0E0A5C0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0A5C2000"
+					item: {
+						count: 2
+						id: "minecraft:string"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E0A5C1000"
+					item: {
+						count: 1
+						id: "dorohedoro:moth_silk"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0A5C0000"]
+			icon: {
+				id: "dorohedoro:glow_tonic"
+			}
+			id: "0D0E0B0E0A5D0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0A5D2000"
+					item: {
+						count: 2
+						id: "minecraft:glow_berries"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0A5D1000"
+					item: {
+						count: 1
+						id: "dorohedoro:glow_tonic"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			icon: {
+				id: "dorohedoro:limestone"
+			}
+			id: "0D0E0B0E0A5E0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0A5E2000"
+					item: {
+						count: 2
+						id: "minecraft:coal"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E0A5E1000"
+					item: {
+						count: 1
+						id: "dorohedoro:limestone"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0A5E0000"]
+			icon: {
+				id: "dorohedoro:lime_powder"
+			}
+			id: "0D0E0B0E0A5F0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0A5F2000"
+					type: "xp"
+					xp: 40
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E0A5F1000"
+					item: {
+						count: 1
+						id: "dorohedoro:lime_powder"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0A5F0000"]
+			icon: {
+				id: "dorohedoro:sewer_brickwork"
+			}
+			id: "0D0E0B0E0A600000"
+			rewards: [
+				{
+					id: "0D0E0B0E0A602000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					count: 8L
+					id: "0D0E0B0E0A601000"
+					item: {
+						count: 1
+						id: "dorohedoro:sewer_brickwork"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E01040000"]
+			icon: {
+				id: "minecraft:gunpowder"
+			}
+			id: "0D0E0B0E0A610000"
+			rewards: [
+				{
+					id: "0D0E0B0E0A612000"
+					item: {
+						count: 2
+						id: "minecraft:charcoal"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E0A611000"
+					item: {
+						count: 1
+						id: "minecraft:gunpowder"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 4.0d
+		}
+	]
+}

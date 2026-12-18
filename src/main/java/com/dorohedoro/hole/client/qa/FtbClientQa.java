@@ -113,8 +113,8 @@ final class FtbClientQa {
             for (String give : List.of("scrap_metal 8", "raw_sulfur 4", "rock_salt 4", "smoke_soaked_filter 1", "smoke_residue 3",
                     // Hard Living and the Old Militia; the record carries its number, as the real ones do.
                     "scrap_wood 8", "ash_snowball 4", "militia_record[minecraft:custom_data={militia_record:1}] 1",
-                    // Creature Parts.
-                    "rat_fur 4", "bitumen 2")) {
+                    // Creature Parts and Sewer Craft.
+                    "rat_fur 4", "bitumen 2", "limestone 4")) {
                 command(mc, "give @a dorohedoro:" + give);
             }
         } else if (t == ITEMS + 120) command(mc, "execute as @a run ftbquests open_book");
