@@ -194,3 +194,68 @@ Checked headless (`ItemsQa`):
 In the real client, `-Pqa_mode=kit` puts the detector beside a lamp: alone, signal 0 and the lamp dark; an En goon six
 blocks off, signal 9 and the lamp lit; the goon gone, 0 and dark again. Evidence: `docs/evidence/phase5/kit/detector-*.png`.
 `-Pqa_mode=kit` passed 15 of 15, twice running.
+
+## Phase 5: the smoke still (2026-12-18)
+
+The crafting seed's reagent jar ("glass bottle, clay, cork substitute; recipe component"), smoke refinery and smoke
+canister ("smoke flask, iron, rare reagent; smoke refinery; advanced store/trade magic"). Smoke can be bottled and
+traded [CANON]; the Sorcerers' World's smoke dealers already keep a condensing still behind the counter. These make that
+still a player's [AU]:
+
+- **Smoke Refinery** (`dorohedoro:smoke_refinery`): a copper vessel. Smoke residue goes in by hand, one at a time, up to
+  four. Over heat (a lit campfire, fire, a magma block or lava right beneath it) a full batch refines in 30 seconds,
+  smoking as it works and giving off white smoke once done. A reagent jar draws it off as Refined Smoke. Cold, a full
+  batch waits; it starts once heat is put under it. No screen and no block entity: like the composter, the stage is
+  the block's state. An empty hand shows the stage on the action bar (empty, 1 to 4 of 4, cold, refining, refined), and
+  a comparator reads it (0 empty, 1 to 4 residue, 5 refined). Broken, it gives back the residue inside (only the time
+  over the heat is lost). Mined with a pickaxe.
+- **Reagent Jar** (`dorohedoro:reagent_jar`): draws refined smoke off the refinery. Stacks to 16.
+- **Refined Smoke** (`dorohedoro:refined_smoke`): seals a smoke canister, and its jar comes back from the crafting grid.
+- **Smoke Canister** (`dorohedoro:smoke_canister`, then `dorohedoro:<kind>_smoke_canister` for each of the eight kinds,
+  as the flasks are): a flask holds one charge; a canister holds four. A sorcerer sneaks and uses it to fill it with
+  their own smoke, 25 a charge as a flask takes, through the smoke engine's own bottling (`SmokeEngine.captureSmoke`,
+  unchanged): only their own kind goes into a filled one, never past four, never with less than 25 smoke. Anyone uses it
+  to release a charge: the same sample a flask of that smoke releases (`SmokeEngine.releaseBottledSmoke`, unchanged).
+  The next charge can go as soon as a sorcerer could cast that sample again (its own cooldown, 1.75 to 5 seconds),
+  not after a flask's 5 seconds. Emptied, it stays a canister to fill again. A bar under it shows the charges left, and
+  its tooltip says "Charges: n of 4". It does not stack.
+
+| Item | ID | Recipe | Notes |
+| --- | --- | --- | --- |
+| Reagent Jar | `dorohedoro:reagent_jar` | Shapeless: glass bottle, clay ball, scrap wood (the cork) | Unlocks with smoke residue |
+| Smoke Refinery | `dorohedoro:smoke_refinery` | `CGC` / `CKC` / `IUI`: 4 copper ingots, glass, a smoke condenser, 2 iron ingots, a cauldron | About 13 iron, 6 copper, 2 redstone and a smoke residue in all. Unlocks with a smoke condenser |
+| Refined Smoke | `dorohedoro:refined_smoke` | Four smoke residue refined over heat, drawn off with a reagent jar | Not crafted |
+| Smoke Canister | `dorohedoro:smoke_canister` | ` I ` / `IRI` / `IFI`: 5 iron ingots, refined smoke, an empty smoke flask; the jar comes back | Unlocks with refined smoke |
+
+Progression: smoke residue is scarce (smelted from smoke-soaked filters, rare in loot, three emeralds at a Cross-Eyes
+dealer), so each canister costs four of it, and the refinery itself needs a condenser. Nothing here makes residue,
+emeralds or magic from nothing: a canister only ever holds smoke a sorcerer spent on it. The smoke residue and empty
+flask tooltips now name the refinery and the canister.
+
+Art: until the owner approves new sprites, the jar wears vanilla's glass bottle, refined smoke a potion bottle with its
+liquid untinted (a pale gray), and each canister the flask of its smoke. The refinery's model is vanilla's cauldron shape in
+vanilla's cut copper and copper block textures (with a block's inventory angles, which vanilla's cauldron model lacks), with residue (gray concrete powder) rising inside and the refined
+batch pale (light gray concrete powder). Proposed sprites, and a copper cauldron texture set for the refinery, are in
+the preview sheet `docs/evidence/phase5/still/art-preview.png` (made by `tools/art/author_still.py`), awaiting the
+owner's yes; neither is in the mod's assets yet.
+
+Checked headless (`ItemsQa`, 12 of 12):
+- the three recipes laid out as a player would, and the jar given back by the canister's;
+- four residue by hand over a lit campfire light it and start the batch (a fifth stays in the hand); a jar too soon does
+  nothing; refined (the batch's 30 seconds forced), the comparator reads 5 and a jar draws off refined smoke;
+- over stone a full batch stays cold and unrefined, and lights once a campfire is lit beneath it;
+- broken full, it gives back four residue;
+- a human cannot fill a canister; a healing sorcerer fills it four times (smoke 100 to 0), and a fifth finds it full
+  and spends nothing; a mushroom canister refuses them;
+- released, a charge heals (health 6 to 9), the next waits for Mend Flesh's cooldown, and the last leaves an empty
+  canister; the bar is 13 wide at four charges, 3 at one.
+
+In the real client, `-Pqa_mode=still` (10 of 10, three runs):
+- the three recipes laid out in a real crafting table (`docs/evidence/phase5/still/recipes.png`);
+- in survival, four smoke residue put into a refinery over a lit campfire by right-clicks: it lights and smokes
+  (`04-refinery-refining.png`); 30 seconds later it is refined (`05-refined.png`, white smoke); a reagent jar draws it
+  off as refined smoke and it is empty again (`06-drawn-off.png`);
+- a healing sorcerer sneaks and fills an empty canister four times: a healing canister with four charges, 100 smoke
+  spent (a player regains a little as they go); its tooltip reads "Charges: 4 of 4" and the bar shows under it in the
+  hotbar (`07-canister-filled.png`, `canister-bar-in-hotbar.png`); a charge released heals them, 8 to 12.5, leaving
+  three (`08-canister-released.png`).

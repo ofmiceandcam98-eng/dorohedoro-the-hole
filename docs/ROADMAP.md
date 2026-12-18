@@ -25,12 +25,12 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 1. **Phase 5:** scrap wood, gyoza, the four scavenged weapons, and the respirator, rain cloak and bandage are in
    (2026-12-04). The frying pan is in, in all five tiers, on the shared five-tier pattern (2026-12-16). The combat
    knife, pipe wrench, industrial hatchet, claw hammer and militia spear are on the five tiers. The pipe wrench turns
-   machines. The twin knives (born in five tiers) and the smoke detector are in (2026-12-18). See
+   machines. The twin knives (born in five tiers) and the smoke detector are in (2026-12-18). So is the smoke still:
+   the smoke refinery, the reagent jar, refined smoke and the four-charge smoke canister (2026-12-18). See
    `docs/CRAFTING_RECIPES.md`. Still open:
    - the mask bench and its masks, which belong with Phase 7's sorcerer masks and need art;
-   - the reagent jar, which has nothing to go into until the smoke canister and its refinery exist;
    - the rusted pipe's place on the tiers (the owner's call);
-   - every new tier's art, which waits for the owner's approval.
+   - every new tier's art, and the smoke still's sprites and refinery textures, which wait for the owner's approval.
 2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
    in the militia chapter (they are tracked in the world state, so a quest can read them).
