@@ -24,7 +24,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **78 quests in 10 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+- **85 quests in 11 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
   - Welcome to the Hole (7)
   - Under the Streets (8)
   - Doors Between Worlds (8)
@@ -40,6 +40,8 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     stages
   - Sewer Craft (8): Roach Chitin and Chitin-Reinforced Plating, Moth Silk and the Cavern Glow Tonic, Limestone, Lime
     Powder and Sewer Brickwork, and Industrial Gunpowder
+  - Districts of the Hole (7): the Tenements, Market Quarter, Foundries, Canalside, Burial Ground, Hole Wastes and
+    Outskirts. The seven Hole biomes with no English name yet are left out until they have one
 - **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Four quests are marked optional:
   "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), and the two Cross-Eyes quests.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into

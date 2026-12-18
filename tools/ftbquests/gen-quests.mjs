@@ -470,6 +470,42 @@ const CHAPTERS = [
         tasks: [item('minecraft:gunpowder', 2)], rewards: [give('minecraft:charcoal', 2)] },
     ],
   },
+  {
+    // The city's districts are biomes (HoleBiomeSource; District.java, docs/DISTRICT_IDENTITY_PASS18.md). The seven
+    // biomes without an English name yet (snowfields, badlands and the like) are left out until they have one.
+    n: 11, file: 'dorohedoro_districts', icon: 'minecraft:bricks',
+    title: 'Districts of the Hole',
+    quests: [
+      { q: 100, x: 0, y: 0, shape: 'gear', deps: [1], icon: 'minecraft:red_bed',
+        title: 'Hole Tenements', subtitle: 'Where most people live',
+        desc: ['Crowded housing blocks around shared courtyards. The city changes every hundred blocks or so; walk a little and the district changes with it.'],
+        tasks: [biome('dorohedoro:hole_residential', 'Visit the Hole Tenements')], rewards: [give('minecraft:bread', 3)] },
+      { q: 101, x: 2, y: -3, deps: [100], icon: 'minecraft:barrel',
+        title: 'Hole Market Quarter', subtitle: 'Bazaar courts',
+        desc: ['Dense bazaar courts under awnings, paved with packed mud and brick.'],
+        tasks: [biome('dorohedoro:hole_market', 'Visit the Hole Market Quarter')], rewards: [xp(30)] },
+      { q: 102, x: 2, y: -1, deps: [100], icon: 'minecraft:blast_furnace',
+        title: 'Hole Foundries', subtitle: 'Machine yards and gantries',
+        desc: ['Machine yards, gantries and dark service paving. Rust Eater Beetles and Sludge Crawlers come up onto these streets.'],
+        tasks: [biome('dorohedoro:hole_industrial', 'Visit the Hole Foundries')], rewards: [xp(30)] },
+      { q: 103, x: 2, y: 1, deps: [100], icon: 'minecraft:oak_boat',
+        title: 'Hole Canalside', subtitle: 'Docks and depots',
+        desc: ['Canal depots with dock timbers, water basins and cargo stores. Sludge Crawlers roam here too.'],
+        tasks: [biome('dorohedoro:hole_waterfront', 'Visit the Hole Canalside')], rewards: [give('minecraft:cooked_cod', 3)] },
+      { q: 104, x: 2, y: 3, deps: [100], icon: 'minecraft:skeleton_skull',
+        title: 'Hole Burial Ground', subtitle: 'Stone and graves',
+        desc: ['Burial grounds and stone funerary streets.'],
+        tasks: [biome('dorohedoro:hole_graveyard', 'Visit the Hole Burial Ground')], rewards: [xp(30)] },
+      { q: 105, x: 4, y: -2, deps: [101, 102], icon: 'minecraft:cracked_stone_bricks',
+        title: 'Hole Wastes', subtitle: 'Ruins and broken ground',
+        desc: ['Ruined courts and rough, broken ground. Not to be confused with the Hell Wastes.'],
+        tasks: [biome('dorohedoro:hole_derelict', 'Visit the Hole Wastes')], rewards: [give('minecraft:torch', 8)] },
+      { q: 106, x: 4, y: 2, deps: [103, 104], icon: 'minecraft:hay_block',
+        title: 'Hole Outskirts', subtitle: 'Where the city thins out',
+        desc: ['At its edges the city thins into scrubland and yards: compounds with small farms, animal pens and salvage.'],
+        tasks: [biome('dorohedoro:hole_outskirts', 'Visit the Hole Outskirts')], rewards: [give('minecraft:wheat_seeds', 6)] },
+    ],
+  },
 ];
 
 // ---- SNBT writer (FTB style: tabs, no commas between entries, typed numbers) ----

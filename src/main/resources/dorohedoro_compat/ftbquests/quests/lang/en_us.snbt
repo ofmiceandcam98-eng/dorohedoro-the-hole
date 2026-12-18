@@ -9,6 +9,7 @@
 	chapter.0D0E0B0E08000000.title: "Creature Parts"
 	chapter.0D0E0B0E09000000.title: "Restoring the Militia"
 	chapter.0D0E0B0E0A000000.title: "Sewer Craft"
+	chapter.0D0E0B0E0B000000.title: "Districts of the Hole"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -448,6 +449,27 @@
 	]
 	quest.0D0E0B0E0A610000.quest_subtitle: "Sulfur, charcoal and redstone"
 	quest.0D0E0B0E0A610000.title: "Industrial Gunpowder"
+	quest.0D0E0B0E0B640000.quest_desc: ["Crowded housing blocks around shared courtyards. The city changes every hundred blocks or so; walk a little and the district changes with it."]
+	quest.0D0E0B0E0B640000.quest_subtitle: "Where most people live"
+	quest.0D0E0B0E0B640000.title: "Hole Tenements"
+	quest.0D0E0B0E0B650000.quest_desc: ["Dense bazaar courts under awnings, paved with packed mud and brick."]
+	quest.0D0E0B0E0B650000.quest_subtitle: "Bazaar courts"
+	quest.0D0E0B0E0B650000.title: "Hole Market Quarter"
+	quest.0D0E0B0E0B660000.quest_desc: ["Machine yards, gantries and dark service paving. Rust Eater Beetles and Sludge Crawlers come up onto these streets."]
+	quest.0D0E0B0E0B660000.quest_subtitle: "Machine yards and gantries"
+	quest.0D0E0B0E0B660000.title: "Hole Foundries"
+	quest.0D0E0B0E0B670000.quest_desc: ["Canal depots with dock timbers, water basins and cargo stores. Sludge Crawlers roam here too."]
+	quest.0D0E0B0E0B670000.quest_subtitle: "Docks and depots"
+	quest.0D0E0B0E0B670000.title: "Hole Canalside"
+	quest.0D0E0B0E0B680000.quest_desc: ["Burial grounds and stone funerary streets."]
+	quest.0D0E0B0E0B680000.quest_subtitle: "Stone and graves"
+	quest.0D0E0B0E0B680000.title: "Hole Burial Ground"
+	quest.0D0E0B0E0B690000.quest_desc: ["Ruined courts and rough, broken ground. Not to be confused with the Hell Wastes."]
+	quest.0D0E0B0E0B690000.quest_subtitle: "Ruins and broken ground"
+	quest.0D0E0B0E0B690000.title: "Hole Wastes"
+	quest.0D0E0B0E0B6A0000.quest_desc: ["At its edges the city thins into scrubland and yards: compounds with small farms, animal pens and salvage."]
+	quest.0D0E0B0E0B6A0000.quest_subtitle: "Where the city thins out"
+	quest.0D0E0B0E0B6A0000.title: "Hole Outskirts"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
@@ -477,4 +499,11 @@
 	task.0D0E0B0E09551000.title: "The militia is organized"
 	task.0D0E0B0E09561000.title: "The militia is restored"
 	task.0D0E0B0E09571000.title: "The militia is mobilized"
+	task.0D0E0B0E0B641000.title: "Visit the Hole Tenements"
+	task.0D0E0B0E0B651000.title: "Visit the Hole Market Quarter"
+	task.0D0E0B0E0B661000.title: "Visit the Hole Foundries"
+	task.0D0E0B0E0B671000.title: "Visit the Hole Canalside"
+	task.0D0E0B0E0B681000.title: "Visit the Hole Burial Ground"
+	task.0D0E0B0E0B691000.title: "Visit the Hole Wastes"
+	task.0D0E0B0E0B6A1000.title: "Visit the Hole Outskirts"
 }
