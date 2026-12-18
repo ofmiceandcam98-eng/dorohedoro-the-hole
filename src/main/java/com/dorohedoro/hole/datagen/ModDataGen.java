@@ -148,9 +148,10 @@ public final class ModDataGen {
             tag(itemTag("ingots/brass")).add(ModItems.BRASS_INGOT.get());
             tag(Tags.Items.INGOTS).addTag(itemTag("ingots/zinc")).addTag(itemTag("ingots/brass"));
             // The scavenged weapons take sword enchantments; the hatchet axe ones (and strips logs).
-            tag(ItemTags.SWORDS).add(ModItems.RUSTED_PIPE.get(), ModItems.COMBAT_KNIFE.get(), ModItems.PIPE_WRENCH.get());
-            for (var pan : ModItems.FRYING_PANS.all()) tag(ItemTags.SWORDS).add(pan.get());
-            tag(ItemTags.AXES).add(ModItems.INDUSTRIAL_HATCHET.get());
+            tag(ItemTags.SWORDS).add(ModItems.RUSTED_PIPE.get());
+            for (var family : java.util.List.of(ModItems.COMBAT_KNIVES, ModItems.PIPE_WRENCHES, ModItems.FRYING_PANS, ModItems.CLAW_HAMMERS))
+                for (var item : family.all()) tag(ItemTags.SWORDS).add(item.get());
+            for (var hatchet : ModItems.INDUSTRIAL_HATCHETS.all()) tag(ItemTags.AXES).add(hatchet.get());
             // The respirator and the rain cloak take armour enchantments.
             tag(ItemTags.HEAD_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
             tag(ItemTags.CHEST_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());

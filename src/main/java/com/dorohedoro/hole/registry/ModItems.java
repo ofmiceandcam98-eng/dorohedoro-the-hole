@@ -56,12 +56,17 @@ public final class ModItems {
             () -> net.minecraft.world.item.crafting.Ingredient.of(SCRAP_METAL.get()));
     public static final DeferredItem<SwordItem> RUSTED_PIPE = ITEMS.register("rusted_pipe",
             () -> new SwordItem(SCRAP_TIER, new Item.Properties().attributes(SwordItem.createAttributes(SCRAP_TIER, 3, -2.8F))));
-    public static final DeferredItem<SwordItem> COMBAT_KNIFE = ITEMS.register("combat_knife",
-            () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 1, -1.6F))));
-    public static final DeferredItem<SwordItem> PIPE_WRENCH = ITEMS.register("pipe_wrench",
-            () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 3, -3.0F))));
-    public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = ITEMS.register("industrial_hatchet",
-            () -> new AxeItem(Tiers.IRON, new Item.Properties().attributes(AxeItem.createAttributes(Tiers.IRON, 4.0F, -2.8F))));
+    /** The knife, the wrench and the hatchet in vanilla's five tiers ({@link TieredItems}); the iron ones keep their
+     *  first IDs, so older worlds keep them. Each tier hits one harder than the last, as vanilla's swords do. */
+    public static final TieredItems.Family<SwordItem> COMBAT_KNIVES = TieredItems.register(ITEMS, "combat_knife", TieredItems.Grade.IRON,
+            (tier, props) -> new SwordItem(tier, props.attributes(SwordItem.createAttributes(tier, 1, -1.6F))));
+    public static final TieredItems.Family<SwordItem> PIPE_WRENCHES = TieredItems.register(ITEMS, "pipe_wrench", TieredItems.Grade.IRON,
+            (tier, props) -> new SwordItem(tier, props.attributes(SwordItem.createAttributes(tier, 3, -3.0F))));
+    public static final TieredItems.Family<AxeItem> INDUSTRIAL_HATCHETS = TieredItems.register(ITEMS, "industrial_hatchet", TieredItems.Grade.IRON,
+            (tier, props) -> new AxeItem(tier, props.attributes(AxeItem.createAttributes(tier, 4.0F, -2.8F))));
+    public static final DeferredItem<SwordItem> COMBAT_KNIFE = COMBAT_KNIVES.get(TieredItems.Grade.IRON);
+    public static final DeferredItem<SwordItem> PIPE_WRENCH = PIPE_WRENCHES.get(TieredItems.Grade.IRON);
+    public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = INDUSTRIAL_HATCHETS.get(TieredItems.Grade.IRON);
     /** The frying pan in vanilla's five tiers: fries four of a food over heat in two seconds; the iron one (the bare
      *  ID) hits for 5 at 1.1 a second, one more or less a tier as vanilla's swords climb. */
     public static final TieredItems.Family<com.dorohedoro.hole.item.FryingPanItem> FRYING_PANS = TieredItems.register(ITEMS,
@@ -90,9 +95,11 @@ public final class ModItems {
     public static final DeferredItem<Item> LUMINOUS_SCALE = ITEMS.registerSimpleItem("luminous_scale");
     /** The Militia's spear, a head impaled on it [CANON: the Militia panel]: an iron sword's bite, slower; drawn back and
      *  let go, a longer stab ({@link com.dorohedoro.hole.item.MilitiaSpearItem}). */
-    public static final DeferredItem<Item> MILITIA_SPEAR = ITEMS.register("militia_spear",
-            () -> new com.dorohedoro.hole.item.MilitiaSpearItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
-                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.8F))));
+    public static final TieredItems.Family<com.dorohedoro.hole.item.MilitiaSpearItem> MILITIA_SPEARS = TieredItems.register(ITEMS,
+            "militia_spear", TieredItems.Grade.IRON, (tier, props) -> new com.dorohedoro.hole.item.MilitiaSpearItem(tier,
+                    props.attributes(net.minecraft.world.item.SwordItem.createAttributes(tier, 4, -2.8F))));
+    /** The iron spear, the militia's own: they carry it and sell it, and it is never crafted (the other tiers are). */
+    public static final DeferredItem<com.dorohedoro.hole.item.MilitiaSpearItem> MILITIA_SPEAR = MILITIA_SPEARS.get(TieredItems.Grade.IRON);
     /** One of the old militia's eight records, its number in custom_data ({@link com.dorohedoro.hole.militia.MilitiaRecords}). */
     public static final DeferredItem<Item> MILITIA_RECORD = ITEMS.register("militia_record",
             () -> new com.dorohedoro.hole.item.MilitiaRecordItem(new Item.Properties().stacksTo(16)));
@@ -234,9 +241,10 @@ public final class ModItems {
             "en_goon_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.EN_GOON, 0x1F1D22, 0xE3DCCB, new Item.Properties()));
     /** Shin's claw hammer [CANON: his weapon of choice besides his magic]. */
-    public static final DeferredItem<net.minecraft.world.item.SwordItem> CLAW_HAMMER = ITEMS.register("claw_hammer",
-            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
-                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.9F))));
+    public static final TieredItems.Family<net.minecraft.world.item.SwordItem> CLAW_HAMMERS = TieredItems.register(ITEMS,
+            "claw_hammer", TieredItems.Grade.IRON, (tier, props) -> new net.minecraft.world.item.SwordItem(tier,
+                    props.attributes(net.minecraft.world.item.SwordItem.createAttributes(tier, 4, -2.9F))));
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> CLAW_HAMMER = CLAW_HAMMERS.get(TieredItems.Grade.IRON);
     /** A spawn egg for each of the cast, in their own colours. */
     public static final java.util.Map<com.dorohedoro.hole.entity.CastEntity.Who, DeferredItem<DeferredSpawnEggItem>> CAST_EGGS =
             new java.util.EnumMap<>(com.dorohedoro.hole.entity.CastEntity.Who.class);

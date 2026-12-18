@@ -159,6 +159,8 @@ public final class HoleQa {
             report.add("sorcerer_settlements", SorcererTownQa.run(server, order, this::check));
             // Hole Militia: saved state, and patrols at every stage on Hole streets only.
             report.add("militia", MilitiaQa.run(server, this::check));
+            // The crafting seed's items: five-tier recipes and numbers, smithing, the frying pan's frying.
+            report.add("items", ItemsQa.run(server, this::check));
             if (Boolean.getBoolean(PROPERTY + ".structures")) {
                 report.add("vanilla_structures", StructureQa.run(server, checks));
             }

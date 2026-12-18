@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "minecraft:stone_tool_materials"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    "I",
+    "I",
+    "L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:stone_combat_knife"
+  }
+}

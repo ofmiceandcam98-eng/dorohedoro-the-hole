@@ -136,6 +136,18 @@ final class ModRecipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.INDUSTRIAL_HATCHET.get())
                 .pattern("MI").pattern("MS").define('M', ModItems.SCRAP_METAL.get()).define('I', Items.IRON_INGOT).define('S', Items.STICK)
                 .unlockedBy("has_scrap_metal", has(ModItems.SCRAP_METAL.get())).save(output);
+        // Their other tiers. The iron ones above keep their recipes (the quest book quotes them). The wrench's shape
+        // already takes vanilla's count of material (three, a pickaxe's); the knife and the hatchet would not, so their
+        // other tiers take a sword's two (a blade of two on a leather grip) and an axe's three (a head of three on a
+        // stick), and no tier is had for less than vanilla asks for its own sword or axe.
+        tiered(output, ModItems.COMBAT_KNIVES, RecipeCategory.COMBAT, new String[]{"I", "I", "L"}, false, b -> b.define('L', Items.LEATHER));
+        tiered(output, ModItems.PIPE_WRENCHES, RecipeCategory.COMBAT, new String[]{"I I", " I ", " S "}, false, b -> {});
+        tiered(output, ModItems.INDUSTRIAL_HATCHETS, RecipeCategory.TOOLS, new String[]{"II", "IS"}, false, b -> {});
+        // The claw hammer (Shin's weapon, and anyone's tool): a head of three on a stick, an axe's material, every tier.
+        tiered(output, ModItems.CLAW_HAMMERS, RecipeCategory.COMBAT, new String[]{"III", " S "});
+        // The militia spear: the iron one stays the militia's own (they carry it and sell it), so it is never crafted;
+        // the other tiers are, a sword's two of material along a stick, and netherite by smithing.
+        tiered(output, ModItems.MILITIA_SPEARS, RecipeCategory.COMBAT, new String[]{"  I", " I ", "S  "}, false, b -> {});
         // Gear against the Hole: a respirator of leather, glass eyepieces and a charcoal filter; a rain cloak of wool
         // waxed with honeycomb, leather at the shoulders; bandages of wool and string.
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get())
@@ -309,7 +321,17 @@ final class ModRecipes extends RecipeProvider {
      * crafted: as vanilla's, it is the diamond one at a smithing table with an upgrade template and a netherite ingot.
      */
     private static void tiered(RecipeOutput output, com.dorohedoro.hole.registry.TieredItems.Family<?> family, RecipeCategory category, String[] pattern) {
+        tiered(output, family, category, pattern, true, builder -> {});
+    }
+
+    /**
+     * As above; with {@code craftOriginal} false the original tier keeps the recipe it already had (written out by
+     * hand, and quoted by the quest book), and {@code keys} defines any keys besides {@code I} and {@code S}.
+     */
+    private static void tiered(RecipeOutput output, com.dorohedoro.hole.registry.TieredItems.Family<?> family, RecipeCategory category, String[] pattern,
+                               boolean craftOriginal, java.util.function.Consumer<ShapedRecipeBuilder> keys) {
         for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values()) {
+            if (grade == family.original() && !craftOriginal) continue;
             var item = family.get(grade).get();
             if (grade == com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE) {
                 net.minecraft.data.recipes.SmithingTransformRecipeBuilder.smithing(
@@ -334,7 +356,10 @@ final class ModRecipes extends RecipeProvider {
             };
             var builder = ShapedRecipeBuilder.shaped(category, item);
             for (String row : pattern) builder.pattern(row);
-            builder.define('I', material).define('S', Items.STICK).unlockedBy("has_material", unlock).save(output, id(family.id(grade)));
+            builder.define('I', material);
+            if (String.join("", pattern).indexOf('S') >= 0) builder.define('S', Items.STICK);
+            keys.accept(builder);
+            builder.unlockedBy("has_material", unlock).save(output, id(family.id(grade)));
         }
     }
 

@@ -211,11 +211,11 @@ final class RecipesClientQa {
         }
         if (t >= tiersEnd && t < tiersEnd + 60) {
             // Netherite: the diamond pan upgraded at a real smithing table, as vanilla's tools are.
-            if (t == tiersEnd + 5 && server != null) server.execute(() -> smithing(server));
+            if (t == tiersEnd + 5 && server != null) server.execute(() -> smithing(server, com.dorohedoro.hole.registry.ModItems.FRYING_PANS));
             else if (t == tiersEnd + 40) shot(mc, "pan-01-smithing-netherite_frying_pan");
             else if (t == tiersEnd + 50 && server != null) server.execute(() -> {
                 server.getPlayerList().getPlayers().get(0).closeContainer();
-                tierChecks(server);
+                tierChecks(com.dorohedoro.hole.registry.ModItems.FRYING_PANS, 3F, 1.1);
             });
             return;
         }
@@ -298,7 +298,9 @@ final class RecipesClientQa {
         }
     }
 
-    private static void smithing(MinecraftServer server) {
+    /** Upgrade a family's diamond item at a real smithing table, as vanilla's tools are: template, item, ingot. */
+    private static void smithing(MinecraftServer server, com.dorohedoro.hole.registry.TieredItems.Family<?> family) {
+        String check = "smithing_" + family.id(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE);
         ServerPlayer player = server.getPlayerList().getPlayers().get(0);
         net.minecraft.core.BlockPos table = player.blockPosition().relative(player.getDirection());
         player.serverLevel().setBlock(table, net.minecraft.world.level.block.Blocks.SMITHING_TABLE.defaultBlockState(), 3);
@@ -306,26 +308,27 @@ final class RecipesClientQa {
                 new net.minecraft.world.inventory.SmithingMenu(windowId, inventory, ContainerLevelAccess.create(p.level(), table)),
                 Component.translatable("container.upgrade")));
         if (!(player.containerMenu instanceof net.minecraft.world.inventory.SmithingMenu menu)) {
-            log("FAIL pan_smithing_netherite: no smithing screen");
+            log("FAIL " + check + ": no smithing screen");
             return;
         }
         menu.getSlot(0).set(new ItemStack(net.minecraft.world.item.Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
-        menu.getSlot(1).set(new ItemStack(com.dorohedoro.hole.registry.ModItems.FRYING_PANS.get(com.dorohedoro.hole.registry.TieredItems.Grade.DIAMOND).get()));
+        menu.getSlot(1).set(new ItemStack(family.get(com.dorohedoro.hole.registry.TieredItems.Grade.DIAMOND).get()));
         menu.getSlot(2).set(new ItemStack(net.minecraft.world.item.Items.NETHERITE_INGOT));
         menu.broadcastChanges();
         ItemStack result = menu.getSlot(3).getItem();
-        boolean ok = result.is(com.dorohedoro.hole.registry.ModItems.FRYING_PANS.get(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE).get());
-        log((ok ? "PASS" : "FAIL") + " pan_smithing_netherite: makes " + result);
+        boolean ok = result.is(family.get(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE).get());
+        log((ok ? "PASS" : "FAIL") + " " + check + ": makes " + result);
     }
 
-    /** Every tier's hit, speed, uses and (for netherite) fire resistance, against vanilla's swords' climb. */
-    private static void tierChecks(MinecraftServer server) {
-        float[] hits = {3F, 4F, 5F, 6F, 7F};
-        int[] uses = {59, 131, 250, 1561, 2031};
+    /**
+     * Every tier's hit, speed, uses and (for netherite) fire resistance: the hit climbs one a tier from {@code firstHit}
+     * as vanilla's swords' does, the speed never changes, the uses are the tier's own.
+     */
+    private static void tierChecks(com.dorohedoro.hole.registry.TieredItems.Family<?> family, float firstHit, double expectedSpeed) {
         var grades = com.dorohedoro.hole.registry.TieredItems.Grade.values();
         for (int n = 0; n < grades.length; n++) {
             var grade = grades[n];
-            ItemStack stack = new ItemStack(com.dorohedoro.hole.registry.ModItems.FRYING_PANS.get(grade).get());
+            ItemStack stack = new ItemStack(family.get(grade).get());
             var mods = stack.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
                     net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
             double hit = 1, speed = 4;
@@ -333,12 +336,65 @@ final class RecipesClientQa {
                 if (e.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) hit += e.modifier().amount();
                 if (e.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)) speed += e.modifier().amount();
             }
+            int uses = grade.tier.getUses();
             boolean fire = stack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT);
-            boolean ok = Math.abs(hit - hits[n]) < 0.01 && Math.abs(speed - 1.1) < 0.01 && stack.getMaxDamage() == uses[n]
+            boolean ok = Math.abs(hit - (firstHit + n)) < 0.01 && Math.abs(speed - expectedSpeed) < 0.01 && stack.getMaxDamage() == uses
                     && fire == (grade == com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE);
-            log((ok ? "PASS" : "FAIL") + " pan_tier_" + grade.name().toLowerCase(java.util.Locale.ROOT) + ": hit " + hit + " at "
+            log((ok ? "PASS" : "FAIL") + " tier_" + family.id(grade) + ": hit " + hit + " at "
                     + String.format(java.util.Locale.ROOT, "%.1f", speed) + ", " + stack.getMaxDamage() + " uses, fire-resistant " + fire
-                    + " (expected " + hits[n] + ", " + uses[n] + ") named " + stack.getHoverName().getString());
+                    + " (expected " + (firstHit + n) + " at " + expectedSpeed + ", " + uses + ") named " + stack.getHoverName().getString());
+        }
+    }
+
+    /**
+     * The combat knife, pipe wrench and industrial hatchet in five tiers ({@code -Pqa_mode=tiers}): for each, the four
+     * crafted tiers laid out in a real table (the iron one is the recipe it always had) and the netherite one upgraded
+     * at a real smithing table; then every tier's numbers, and that each hatchet chops at its tier's speed.
+     */
+    private static final java.util.List<com.dorohedoro.hole.registry.TieredItems.Family<?>> WEAPON_FAMILIES =
+            java.util.List.of(com.dorohedoro.hole.registry.ModItems.COMBAT_KNIVES, com.dorohedoro.hole.registry.ModItems.PIPE_WRENCHES,
+                    com.dorohedoro.hole.registry.ModItems.INDUSTRIAL_HATCHETS, com.dorohedoro.hole.registry.ModItems.CLAW_HAMMERS);
+    private static final float[] FIRST_HITS = {2F, 4F, 5F, 5F};
+    private static final double[] SPEEDS = {2.4, 1.0, 1.2, 1.1};
+    private static final com.dorohedoro.hole.registry.TieredItems.Grade[] CRAFTED = {
+            com.dorohedoro.hole.registry.TieredItems.Grade.WOODEN, com.dorohedoro.hole.registry.TieredItems.Grade.STONE,
+            com.dorohedoro.hole.registry.TieredItems.Grade.IRON, com.dorohedoro.hole.registry.TieredItems.Grade.DIAMOND};
+
+    static void tiers(Minecraft mc, int t) {
+        MinecraftServer server = mc.getSingleplayerServer();
+        int perFamily = CRAFTED.length + 1, end = START + WEAPON_FAMILIES.size() * perFamily * STEP;
+        if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
+        else if (t == 40) {
+            closeScreen(mc);
+            command(mc, "gamemode creative @a");
+            command(mc, "time set 6000");
+            command(mc, "gamerule doMobSpawning false");
+            command(mc, "weather clear");
+            mc.options.hideGui = false;
+        } else if (t >= START && t < end && server != null) {
+            int i = (t - START) / STEP, phase = (t - START) % STEP;
+            var family = WEAPON_FAMILIES.get(i / perFamily);
+            int step = i % perFamily;
+            String id = step < CRAFTED.length ? family.id(CRAFTED[step]) : family.id(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE);
+            if (phase == 0) server.execute(() -> {
+                if (step < CRAFTED.length) open(server, id);
+                else smithing(server, family);
+            });
+            else if (phase == 35) shot(mc, "tiers-" + String.format("%02d", i + 1) + "-" + id);
+            else if (phase == 45) server.execute(() -> server.getPlayerList().getPlayers().get(0).closeContainer());
+        } else if (t == end + 5 && server != null) server.execute(() -> {
+            for (int f = 0; f < WEAPON_FAMILIES.size(); f++) tierChecks(WEAPON_FAMILIES.get(f), FIRST_HITS[f], SPEEDS[f]);
+            for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values()) {
+                var hatchet = new ItemStack(com.dorohedoro.hole.registry.ModItems.INDUSTRIAL_HATCHETS.get(grade).get());
+                float chop = hatchet.getDestroySpeed(net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState());
+                boolean ok = Math.abs(chop - grade.tier.getSpeed()) < 0.01 && hatchet.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP);
+                log((ok ? "PASS" : "FAIL") + " chops_" + com.dorohedoro.hole.registry.ModItems.INDUSTRIAL_HATCHETS.id(grade)
+                        + ": oak log speed " + chop + " (the tier's " + grade.tier.getSpeed() + "), strips logs");
+            }
+        });
+        else if (t == end + 20) {
+            log("tiers check complete, quitting");
+            mc.stop();
         }
     }
 

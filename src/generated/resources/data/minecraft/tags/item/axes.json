@@ -1,5 +1,9 @@
 {
   "values": [
-    "dorohedoro:industrial_hatchet"
+    "dorohedoro:wooden_industrial_hatchet",
+    "dorohedoro:stone_industrial_hatchet",
+    "dorohedoro:industrial_hatchet",
+    "dorohedoro:diamond_industrial_hatchet",
+    "dorohedoro:netherite_industrial_hatchet"
   ]
 }

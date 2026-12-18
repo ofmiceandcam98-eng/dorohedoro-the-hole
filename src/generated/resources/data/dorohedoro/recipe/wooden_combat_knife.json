@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "minecraft:planks"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    "I",
+    "I",
+    "L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:wooden_combat_knife"
+  }
+}

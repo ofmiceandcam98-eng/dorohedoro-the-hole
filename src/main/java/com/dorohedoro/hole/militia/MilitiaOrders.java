@@ -220,7 +220,7 @@ public final class MilitiaOrders {
     /** Which order an item can go to: iron and scrap are supplies, weapons are arms, anything filling is food. */
     public static Kind wants(ItemStack stack) {
         if (stack.is(Items.IRON_INGOT) || stack.is(ModItems.SCRAP_METAL.get())) return Kind.SUPPLIES;
-        if (stack.is(ModItems.MILITIA_SPEAR.get()) || stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) return Kind.ARMS;
+        if (stack.getItem() instanceof com.dorohedoro.hole.item.MilitiaSpearItem || stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) return Kind.ARMS;
         var food = stack.get(DataComponents.FOOD);
         if (food != null && food.nutrition() >= 2 && !stack.is(Items.ROTTEN_FLESH) && !stack.is(Items.SPIDER_EYE)
                 && !stack.is(Items.POISONOUS_POTATO)) return Kind.FOOD;

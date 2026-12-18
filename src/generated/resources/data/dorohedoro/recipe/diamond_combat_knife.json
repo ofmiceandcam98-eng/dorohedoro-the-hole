@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "item": "minecraft:diamond"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    "I",
+    "I",
+    "L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:diamond_combat_knife"
+  }
+}

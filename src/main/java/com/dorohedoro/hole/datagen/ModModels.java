@@ -104,10 +104,18 @@ final class ModModels {
             basicItem(ModItems.RAW_GYOZA.get());
             basicItem(ModItems.GYOZA.get());
             handheldItem(ModItems.RUSTED_PIPE.get());
-            handheldItem(ModItems.COMBAT_KNIFE.get());
-            handheldItem(ModItems.PIPE_WRENCH.get());
             for (var pan : ModItems.FRYING_PANS.all()) handheldItem(pan.get());
-            handheldItem(ModItems.INDUSTRIAL_HATCHET.get());
+            // The knife, wrench and hatchet: the iron one is drawn; until the other tiers' art is approved they wear
+            // the iron sprite.
+            // The claw hammer's iron model, and every militia spear's (a 3D spear with poses), are written by hand in
+            // src/main/resources.
+            for (var family : java.util.List.of(ModItems.COMBAT_KNIVES, ModItems.PIPE_WRENCHES, ModItems.INDUSTRIAL_HATCHETS, ModItems.CLAW_HAMMERS))
+                for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values()) {
+                    if (grade == family.original()) {
+                        if (family != ModItems.CLAW_HAMMERS) handheldItem(family.get(grade).get());
+                    } else withExistingParent(family.id(grade), mcLoc("item/handheld"))
+                            .texture("layer0", modLoc("item/" + family.base()));
+                }
             basicItem(ModItems.MEDICAL_BANDAGE.get());
             basicItem(ModItems.MILITIA_RECORD.get());
             basicItem(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
