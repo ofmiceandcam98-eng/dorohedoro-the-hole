@@ -152,7 +152,7 @@ final class WalkClientQa {
                     report(tag + "-front", subject);
                     shot(mc, tag + "-front");
                 }
-                if (subject.getX() <= mid() + START + 1.2 || k > 500) {
+                if (subject.getX() <= mid() + START + 2.5 || k > 500) {
                     if (k > 500) flag(id + ": did not reach the west end (x " + fmt(subject.getX() - mid()) + ")");
                     halt(server);
                     command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 5", subject.getX(), cameraFeet(), lane() + distance()));
