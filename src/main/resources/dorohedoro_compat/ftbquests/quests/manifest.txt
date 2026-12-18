@@ -5,5 +5,7 @@ chapters/dorohedoro_doors.snbt
 chapters/dorohedoro_hell.snbt
 chapters/dorohedoro_hard_living.snbt
 chapters/dorohedoro_militia.snbt
+chapters/dorohedoro_landmarks.snbt
+chapters/dorohedoro_creature_parts.snbt
 lang/en_us.snbt
 data.snbt

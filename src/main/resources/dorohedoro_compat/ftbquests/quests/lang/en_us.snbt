@@ -5,6 +5,8 @@
 	chapter.0D0E0B0E04000000.title: "Hell"
 	chapter.0D0E0B0E05000000.title: "Hard Living"
 	chapter.0D0E0B0E06000000.title: "The Old Militia"
+	chapter.0D0E0B0E07000000.title: "Towns and Landmarks"
+	chapter.0D0E0B0E08000000.title: "Creature Parts"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -250,6 +252,112 @@
 	quest.0D0E0B0E06360000.quest_desc: ["A Cross-Eyes member killed by a player sometimes drops the gang's jacket. Wear it, or keep it as proof."]
 	quest.0D0E0B0E06360000.quest_subtitle: "Optional: a Cross-Eyes Jacket"
 	quest.0D0E0B0E06360000.title: "Trophy Jacket"
+	quest.0D0E0B0E073C0000.quest_desc: [
+		"Sorcerers live in settlements of their own. A city fills a basin, towns sit at its edge, and hamlets lie out in the farmland and woods, hundreds of blocks apart."
+		""
+		"The Sorcerers' World has no ordinary villages or pillager outposts. Walk into any settlement."
+	]
+	quest.0D0E0B0E073C0000.quest_subtitle: "No villages here, only towns"
+	quest.0D0E0B0E073C0000.title: "A Sorcerers' Town"
+	quest.0D0E0B0E073D0000.quest_desc: [
+		"Townsfolk keep shops and workshops: cartographers, leatherworkers, clerics and more. Trade with one."
+		""
+		"Any villager trade counts."
+	]
+	quest.0D0E0B0E073D0000.quest_subtitle: "Trade in town"
+	quest.0D0E0B0E073D0000.title: "Townsfolk"
+	quest.0D0E0B0E073E0000.quest_desc: [
+		"En's Mansion is big enough to hold a city. Inside its outer wall, rings of streets are lined with houses, shops and storage, and the Blue Night festival ground waits with the Black House."
+		""
+		"The walled inner ward holds En's palace, its plaza and its park. Find the mansion."
+	]
+	quest.0D0E0B0E073E0000.quest_subtitle: "The En Family's walled city"
+	quest.0D0E0B0E073E0000.title: "En's Mansion"
+	quest.0D0E0B0E073F0000.quest_desc: [
+		"Most of Hell is waste: Ash Soil over Hell Rock, with nothing growing. The dead fall out of the haze in a slanting rain."
+		""
+		"Walk out into the Hell Wastes."
+	]
+	quest.0D0E0B0E073F0000.quest_subtitle: "Most of Hell looks like this"
+	quest.0D0E0B0E073F0000.title: "Hell Wastes"
+	quest.0D0E0B0E07400000.quest_desc: ["The rain of the dead is heaviest on the Soul Flats."]
+	quest.0D0E0B0E07400000.quest_subtitle: "Where the dead fall thickest"
+	quest.0D0E0B0E07400000.title: "Hell Soul Flats"
+	quest.0D0E0B0E07410000.quest_desc: ["Deep caverns run under Hell. The rain of the dead never reaches them."]
+	quest.0D0E0B0E07410000.quest_subtitle: "Under the wastes"
+	quest.0D0E0B0E07410000.title: "Hell Caverns"
+	quest.0D0E0B0E07420000.quest_desc: [
+		"A plain little shop sits on a mound among the horns. It is a butchery. Store, whom only Devils can see, cuts up Devils who fell from Chidaruma's favor and sells the parts."
+		""
+		"Step inside."
+	]
+	quest.0D0E0B0E07420000.quest_subtitle: "An ordinary shop, almost"
+	quest.0D0E0B0E07420000.title: "The Store"
+	quest.0D0E0B0E07430000.quest_desc: [
+		"A gigantic steel fortress of riveted drums and pipes, with vapor pouring off it. Sorcerers who offend the Devils are sent here."
+		""
+		"Climb the ramp and go in."
+	]
+	quest.0D0E0B0E07430000.quest_subtitle: "Few come back out"
+	quest.0D0E0B0E07430000.title: "Hell's Prison"
+	quest.0D0E0B0E07440000.quest_desc: [
+		"Hell's Devils party in their hall. Haru sings, Chidaruma plays the drums, GuraGura and Duston dance, Moroku tends the bar and Beelzebub works at his mask bench."
+		""
+		"Drop in. Be a good guest."
+	]
+	quest.0D0E0B0E07440000.quest_subtitle: "Where Hell parties"
+	quest.0D0E0B0E07440000.title: "The Devils' Hall"
+	quest.0D0E0B0E07450000.quest_desc: ["Hell has lakes of Blood. An empty bucket fills from them, and a Blood Bucket pours it out again."]
+	quest.0D0E0B0E07450000.quest_subtitle: "It flows like water"
+	quest.0D0E0B0E07450000.title: "A Lake of Blood"
+	quest.0D0E0B0E08460000.quest_desc: [
+		"Scrap Rats scurry through the city and run from you. They drop Scrap Rat Fur and Raw Rat Meat."
+		""
+		"Four Scrap Rat Fur make a block of White Wool, for bandages, beds and rain cloaks."
+	]
+	quest.0D0E0B0E08460000.quest_subtitle: "Fur and meat"
+	quest.0D0E0B0E08460000.title: "Scrap Rats"
+	quest.0D0E0B0E08470000.quest_desc: [
+		"Rust Eater Beetles feed on scrap. A few wander the industrial streets; more live underground."
+		""
+		"In a brewing stand, from an Awkward Potion, a Metallic Carapace brews the Turtle Master and a Corrosive Gland brews Harming."
+	]
+	quest.0D0E0B0E08470000.quest_subtitle: "Beetles that feed on scrap"
+	quest.0D0E0B0E08470000.title: "Rust Eaters"
+	quest.0D0E0B0E08480000.quest_desc: [
+		"Sludge Crawlers ooze through the sewers, the industrial streets and the waterfront. They drop Sludge Glands and Coagulated Tar."
+		""
+		"Tar on a Stick makes four Torches, and tar burns like coal. Smelting Sludge-Ice gives tar too. A Sludge Gland brews Slowness."
+	]
+	quest.0D0E0B0E08480000.quest_subtitle: "Tar for torches"
+	quest.0D0E0B0E08480000.title: "Sludge Crawlers"
+	quest.0D0E0B0E08490000.quest_desc: [
+		"Cavern Burrowers dig through the tunnels under the city. They drop Burrower Claws and Dense Hide."
+		""
+		"One Dense Hide makes two Leather. A Burrower Claw brews Strength."
+	]
+	quest.0D0E0B0E08490000.quest_subtitle: "Hide and claws"
+	quest.0D0E0B0E08490000.title: "Cavern Burrowers"
+	quest.0D0E0B0E084A0000.quest_desc: [
+		"Spore Crawlers poison what they hit. They drop Spore Sacs and Fungal Membranes."
+		""
+		"A Fungal Membrane brews Slow Falling. With a Spore Sac and Leech Mucus it makes Antidote Poultices."
+	]
+	quest.0D0E0B0E084A0000.quest_subtitle: "Poison and its cure"
+	quest.0D0E0B0E084A0000.title: "Spore Crawlers"
+	quest.0D0E0B0E084B0000.quest_desc: ["Oil Shale lies in the stone under the city, with a deepslate version further down. Its chunks smelt into Bitumen."]
+	quest.0D0E0B0E084B0000.quest_subtitle: "Black rock that smelts to pitch"
+	quest.0D0E0B0E084B0000.title: "Oil Shale"
+	quest.0D0E0B0E084C0000.quest_desc: [
+		"Bitumen, Leech Mucus and a Slime Ball make two Sewer Sealant. Bitumen, two Slime Balls and a Clay Ball work too."
+		""
+		"Sealant with a Leech Sucker turns back into two Slime Balls."
+	]
+	quest.0D0E0B0E084C0000.quest_subtitle: "Bitumen and slime"
+	quest.0D0E0B0E084C0000.title: "Sewer Sealant"
+	quest.0D0E0B0E084D0000.quest_desc: ["Four Zinc Ingots, four Iron Ingots and a Sewer Sealant make four Galvanized Plating, a sturdy metal building block."]
+	quest.0D0E0B0E084D0000.quest_subtitle: "Zinc, iron and sealant"
+	quest.0D0E0B0E084D0000.title: "Galvanized Plating"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
@@ -262,4 +370,13 @@
 	task.0D0E0B0E04211000.title: "Enter Hell"
 	task.0D0E0B0E04231000.title: "Reach the Horns"
 	task.0D0E0B0E04241000.title: "Return from Hell through a gate"
+	task.0D0E0B0E073C1000.title: "Enter a sorcerers' settlement"
+	task.0D0E0B0E073D1000.title: "Trade with a villager"
+	task.0D0E0B0E073E1000.title: "Enter En's Mansion"
+	task.0D0E0B0E073F1000.title: "Visit the Hell Wastes"
+	task.0D0E0B0E07401000.title: "Visit the Hell Soul Flats"
+	task.0D0E0B0E07411000.title: "Visit the Hell Caverns"
+	task.0D0E0B0E07421000.title: "Enter the Store"
+	task.0D0E0B0E07431000.title: "Enter Hell's Prison"
+	task.0D0E0B0E07441000.title: "Enter the Devils' Hall"
 }

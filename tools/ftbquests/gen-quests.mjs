@@ -32,6 +32,11 @@ const rewardId = (c, q, i) => PREFIX + hex2(c) + hex2(q) + '2' + i.toString(16).
 const item = (id, count = 1) => ({ type: 'item', id, count });
 const adv = (id, title) => ({ type: 'advancement', id, title });
 const kill = (id, count) => ({ type: 'kill', id, count });
+// FTB re-checks where the player stands every few seconds. A structure task needs the player inside one of the
+// structure's pieces, not just near it. If FTB can't read the structure key, the task silently becomes
+// minecraft:mineshaft, so every structure ID here is checked against data/dorohedoro/worldgen/structure.
+const biome = (id, title) => ({ type: 'biome', id, title });
+const structure = (id, title) => ({ type: 'structure', id, title });
 const give = (id, count = 1) => ({ type: 'item', id, count });
 const xp = amount => ({ type: 'xp', amount });
 const levels = amount => ({ type: 'xp_levels', amount });
@@ -281,6 +286,103 @@ const CHAPTERS = [
         tasks: [item('dorohedoro:cross_eyes_jacket', 1)], rewards: [xp(100)] },
     ],
   },
+  {
+    n: 7, file: 'dorohedoro_landmarks', icon: 'minecraft:filled_map',
+    title: 'Towns and Landmarks',
+    quests: [
+      { q: 60, x: 0, y: -2, shape: 'gear', deps: [26], icon: 'minecraft:bell',
+        title: 'A Sorcerers\' Town', subtitle: 'No villages here, only towns',
+        desc: ['Sorcerers live in settlements of their own. A city fills a basin, towns sit at its edge, and hamlets lie out in the farmland and woods, hundreds of blocks apart.',
+          '', 'The Sorcerers\' World has no ordinary villages or pillager outposts. Walk into any settlement.'],
+        tasks: [structure('dorohedoro:sorcerer_settlement', 'Enter a sorcerers\' settlement')], rewards: [give('minecraft:bread', 4)] },
+      { q: 61, x: 2, y: -3, deps: [60], icon: 'minecraft:emerald',
+        title: 'Townsfolk', subtitle: 'Trade in town',
+        desc: ['Townsfolk keep shops and workshops: cartographers, leatherworkers, clerics and more. Trade with one.',
+          '', 'Any villager trade counts.'],
+        tasks: [adv('minecraft:adventure/trade', 'Trade with a villager')], rewards: [xp(60)] },
+      { q: 62, x: 2, y: -1, deps: [60], shape: 'hexagon', icon: 'minecraft:red_mushroom',
+        title: 'En\'s Mansion', subtitle: 'The En Family\'s walled city',
+        desc: ['En\'s Mansion is big enough to hold a city. Inside its outer wall, rings of streets are lined with houses, shops and storage, and the Blue Night festival ground waits with the Black House.',
+          '', 'The walled inner ward holds En\'s palace, its plaza and its park. Find the mansion.'],
+        tasks: [structure('dorohedoro:en_mansion', 'Enter En\'s Mansion')], rewards: [xp(150)] },
+      { q: 63, x: 0, y: 2, shape: 'gear', deps: [33], icon: 'dorohedoro:ash_soil',
+        title: 'Hell Wastes', subtitle: 'Most of Hell looks like this',
+        desc: ['Most of Hell is waste: Ash Soil over Hell Rock, with nothing growing. The dead fall out of the haze in a slanting rain.',
+          '', 'Walk out into the Hell Wastes.'],
+        tasks: [biome('dorohedoro:hell_wastes', 'Visit the Hell Wastes')], rewards: [give('minecraft:cooked_beef', 3)] },
+      { q: 64, x: 2, y: 3, deps: [63], icon: 'minecraft:soul_sand',
+        title: 'Hell Soul Flats', subtitle: 'Where the dead fall thickest',
+        desc: ['The rain of the dead is heaviest on the Soul Flats.'],
+        tasks: [biome('dorohedoro:hell_soul_flats', 'Visit the Hell Soul Flats')], rewards: [xp(60)] },
+      { q: 65, x: 2, y: 5, deps: [63], icon: 'minecraft:blackstone',
+        title: 'Hell Caverns', subtitle: 'Under the wastes',
+        desc: ['Deep caverns run under Hell. The rain of the dead never reaches them.'],
+        tasks: [biome('dorohedoro:hell_caverns', 'Visit the Hell Caverns')], rewards: [give('minecraft:torch', 12)] },
+      { q: 66, x: 4, y: 1, deps: [63], icon: 'minecraft:bone_block',
+        title: 'The Store', subtitle: 'An ordinary shop, almost',
+        desc: ['A plain little shop sits on a mound among the horns. It is a butchery. Store, whom only Devils can see, cuts up Devils who fell from Chidaruma\'s favor and sells the parts.',
+          '', 'Step inside.'],
+        tasks: [structure('dorohedoro:hell_store', 'Enter the Store')], rewards: [xp(80)] },
+      { q: 67, x: 4, y: 3, deps: [63], icon: 'minecraft:chain',
+        title: 'Hell\'s Prison', subtitle: 'Few come back out',
+        desc: ['A gigantic steel fortress of riveted drums and pipes, with vapor pouring off it. Sorcerers who offend the Devils are sent here.',
+          '', 'Climb the ramp and go in.'],
+        tasks: [structure('dorohedoro:hell_prison', 'Enter Hell\'s Prison')], rewards: [xp(80)] },
+      { q: 68, x: 6, y: 2, deps: [66, 67], shape: 'hexagon', icon: 'minecraft:jukebox',
+        title: 'The Devils\' Hall', subtitle: 'Where Hell parties',
+        desc: ['Hell\'s Devils party in their hall. Haru sings, Chidaruma plays the drums, GuraGura and Duston dance, Moroku tends the bar and Beelzebub works at his mask bench.',
+          '', 'Drop in. Be a good guest.'],
+        tasks: [structure('dorohedoro:hell_party', 'Enter the Devils\' Hall')], rewards: [levels(3)] },
+      { q: 69, x: 2, y: 1, deps: [63], icon: 'dorohedoro:blood_bucket',
+        title: 'A Lake of Blood', subtitle: 'It flows like water',
+        desc: ['Hell has lakes of Blood. An empty bucket fills from them, and a Blood Bucket pours it out again.'],
+        tasks: [item('dorohedoro:blood_bucket', 1)], rewards: [give('minecraft:bucket', 1)] },
+    ],
+  },
+  {
+    n: 8, file: 'dorohedoro_creature_parts', icon: 'dorohedoro:burrower_claw',
+    title: 'Creature Parts',
+    quests: [
+      { q: 70, x: 0, y: 0, shape: 'gear', icon: 'dorohedoro:rat_fur',
+        title: 'Scrap Rats', subtitle: 'Fur and meat',
+        desc: ['Scrap Rats scurry through the city and run from you. They drop Scrap Rat Fur and Raw Rat Meat.',
+          '', 'Four Scrap Rat Fur make a block of White Wool, for bandages, beds and rain cloaks.'],
+        tasks: [item('dorohedoro:rat_fur', 4)], rewards: [give('minecraft:string', 2)] },
+      { q: 71, x: 2, y: -3, deps: [70], icon: 'dorohedoro:metallic_carapace',
+        title: 'Rust Eaters', subtitle: 'Beetles that feed on scrap',
+        desc: ['Rust Eater Beetles feed on scrap. A few wander the industrial streets; more live underground.',
+          '', 'In a brewing stand, from an Awkward Potion, a Metallic Carapace brews the Turtle Master and a Corrosive Gland brews Harming.'],
+        tasks: [item('dorohedoro:metallic_carapace', 1)], rewards: [xp(50)] },
+      { q: 72, x: 2, y: -1, deps: [70], icon: 'dorohedoro:coagulated_tar',
+        title: 'Sludge Crawlers', subtitle: 'Tar for torches',
+        desc: ['Sludge Crawlers ooze through the sewers, the industrial streets and the waterfront. They drop Sludge Glands and Coagulated Tar.',
+          '', 'Tar on a Stick makes four Torches, and tar burns like coal. Smelting Sludge-Ice gives tar too. A Sludge Gland brews Slowness.'],
+        tasks: [item('dorohedoro:coagulated_tar', 2)], rewards: [xp(50)] },
+      { q: 73, x: 2, y: 1, deps: [70], icon: 'dorohedoro:dense_hide',
+        title: 'Cavern Burrowers', subtitle: 'Hide and claws',
+        desc: ['Cavern Burrowers dig through the tunnels under the city. They drop Burrower Claws and Dense Hide.',
+          '', 'One Dense Hide makes two Leather. A Burrower Claw brews Strength.'],
+        tasks: [item('dorohedoro:dense_hide', 1)], rewards: [xp(60)] },
+      { q: 74, x: 2, y: 3, deps: [70], icon: 'dorohedoro:fungal_membrane',
+        title: 'Spore Crawlers', subtitle: 'Poison and its cure',
+        desc: ['Spore Crawlers poison what they hit. They drop Spore Sacs and Fungal Membranes.',
+          '', 'A Fungal Membrane brews Slow Falling. With a Spore Sac and Leech Mucus it makes Antidote Poultices.'],
+        tasks: [item('dorohedoro:fungal_membrane', 1)], rewards: [xp(60)] },
+      { q: 75, x: 0, y: 5, icon: 'dorohedoro:bitumen',
+        title: 'Oil Shale', subtitle: 'Black rock that smelts to pitch',
+        desc: ['Oil Shale lies in the stone under the city, with a deepslate version further down. Its chunks smelt into Bitumen.'],
+        tasks: [item('dorohedoro:bitumen', 2)], rewards: [give('minecraft:coal', 2)] },
+      { q: 76, x: 2, y: 5, deps: [75], icon: 'dorohedoro:sewer_sealant',
+        title: 'Sewer Sealant', subtitle: 'Bitumen and slime',
+        desc: ['Bitumen, Leech Mucus and a Slime Ball make two Sewer Sealant. Bitumen, two Slime Balls and a Clay Ball work too.',
+          '', 'Sealant with a Leech Sucker turns back into two Slime Balls.'],
+        tasks: [item('dorohedoro:sewer_sealant', 2)], rewards: [give('minecraft:slime_ball', 2)] },
+      { q: 77, x: 4, y: 5, deps: [76, 6], icon: 'dorohedoro:galvanized_plating',
+        title: 'Galvanized Plating', subtitle: 'Zinc, iron and sealant',
+        desc: ['Four Zinc Ingots, four Iron Ingots and a Sewer Sealant make four Galvanized Plating, a sturdy metal building block.'],
+        tasks: [item('dorohedoro:galvanized_plating', 4)], rewards: [xp(80)] },
+    ],
+  },
 ];
 
 // ---- SNBT writer (FTB style: tabs, no commas between entries, typed numbers) ----
@@ -324,6 +426,8 @@ function buildTask(ch, q, t, i) {
     }
     case 'advancement': return { id, type: 'advancement', advancement: t.id, criterion: '' };
     case 'kill': return { id, type: 'kill', entity: t.id, value: L(t.count) };
+    case 'biome': return { id, type: 'biome', biome: t.id };
+    case 'structure': return { id, type: 'structure', structure: t.id };
     default: throw new Error(t.type);
   }
 }

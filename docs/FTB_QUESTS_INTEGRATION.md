@@ -24,7 +24,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **44 quests in 6 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+- **62 quests in 8 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
   - Welcome to the Hole (7)
   - Under the Streets (8)
   - Doors Between Worlds (8)
@@ -32,6 +32,10 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - Hard Living (9): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator and
     the rain cloak
   - The Old Militia (5): militia records, the spear, the suit, and the Cross-Eyes
+  - Towns and Landmarks (10): a sorcerers' town, trading, En's Mansion, the Hell Wastes, Soul Flats and Caverns, the
+    Store, Hell's Prison, the Devils' Hall, and a lake of Blood
+  - Creature Parts (8): Scrap Rats, Rust Eaters, Sludge Crawlers, Cavern Burrowers, Spore Crawlers, Oil Shale, Sewer
+    Sealant and Galvanized Plating
 - **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Four quests are marked optional:
   "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), and the two Cross-Eyes quests.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
@@ -39,7 +43,9 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   never hand-edit the SNBT.
 - **Stable IDs:** every object ID starts with `0D0E0B0E`, then chapter, quest and kind. Never renumber a quest that has
   shipped, or players lose progress.
-- **Real IDs only.** Every task and reward uses an item, entity or advancement that exists in this mod or vanilla.
+- **Real IDs only.** Every task and reward uses an item, entity, advancement, biome or structure that exists in this
+  mod or vanilla. `node tools/ftbquests/check-ids.mjs` checks them all offline. It uses this mod's lang and data files
+  and the Minecraft 1.21.1 client jar from the NeoForm cache. Run it after every regeneration.
 - **Rewards are modest:** food, torches, a few iron or copper ingots, saplings, experience. Nothing makes mining or
   trading pointless, and there are no repeatable loops.
 
@@ -67,6 +73,11 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   door is opened and used before the quests leading up to it, and both door quests complete once those are done.
 - **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Two quests use
   a kill task: "Pest Control", 5 Sewer Roaches, and the optional "The Cross-Eyes", 3 Cross-Eyes members.
+- **Biome and structure tasks** count only while the player stands there: FTB checks the biome, or a structure piece,
+  at the player's feet every few seconds. Places visited before the book was installed don't count until the player
+  goes back. A structure task needs the player inside one of the structure's pieces, not just nearby.
+  - FTB 2101.1.27 stores these under `biome` and `structure`. An unreadable structure key silently becomes
+    `minecraft:mineshaft`, so the checker matters.
 - **Items with data:** a Militia Record carries its number in `custom_data`. Its task sets `match_components: "none"`
   so any of the eight records counts.
 
