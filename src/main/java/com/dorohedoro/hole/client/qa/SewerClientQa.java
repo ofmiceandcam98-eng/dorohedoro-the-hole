@@ -131,7 +131,9 @@ final class SewerClientQa {
             frames++;
             lastFrame = walkT;
         }
+        if (walkT > STEER + 20 && walkT < ARRIVE && e != null && Math.abs(e.getX() - (px + 0.5)) < 6) traceFeet(mc, e);
         if (walkT == ARRIVE) {
+            if (e != null) summariseFeet(e, py);
             if (frames == 0) log("FAIL " + type + "_walked_past_camera: it never crossed the camera's view" + (e == null ? " (not found)" : " (at x " + String.format(Locale.ROOT, "%.1f", e.getX()) + ")"));
             server.execute(() -> {
                 for (var m : animals(server.overworld(), type, px, py, pz)) m.getNavigation().stop();
@@ -140,6 +142,7 @@ final class SewerClientQa {
         } else if (walkT == REST) {
             if (e != null) log(String.format(Locale.ROOT, "%s at rest: ground speed %.3f, limb swing speed %.3f", type,
                     Math.hypot(e.getX() - e.xo, e.getZ() - e.zo), e.walkAnimation.speed()));
+            if (e != null) particlesNear(mc, e);
             shot(mc, "sewer-14-" + type + "-standing");
         } else if (walkT == REST + 5) {
             command(mc, "kill @e[type=dorohedoro:" + type + "]");
@@ -147,6 +150,126 @@ final class SewerClientQa {
             walkT = 0;
         }
         return false;
+    }
+
+    private static final List<double[][]> FEET = new ArrayList<>();
+
+    /**
+     * Poses the animal's own model the way its renderer does (LivingEntityRenderer: entity position, 180 - body yaw,
+     * scale -1 -1 1, down 1.501) at four points inside the tick, and records where the bottom face of each leg's lowest
+     * cube lands in the world: x along the walk, then height. QA only.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void traceFeet(Minecraft mc, net.minecraft.world.entity.Mob e) {
+        try {
+            var renderer = mc.getEntityRenderDispatcher().getRenderer(e);
+            if (!(renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer lr)) return;
+            if (!(lr.getModel() instanceof net.minecraft.client.model.HierarchicalModel hm)) return;
+            var cubesField = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.model.geom.ModelPart.class, "cubes");
+            List<String> legs = legNames(hm.root());
+            for (int q = 0; q < 4; q++) {
+                float partial = q / 4.0F;
+                hm.setupAnim(e, e.walkAnimation.position(partial), e.walkAnimation.speed(partial), e.tickCount + partial, 0, 0);
+                double ex = net.minecraft.util.Mth.lerp(partial, e.xo, e.getX()), ey = net.minecraft.util.Mth.lerp(partial, e.yo, e.getY());
+                double ez = net.minecraft.util.Mth.lerp(partial, e.zo, e.getZ());
+                float yaw = net.minecraft.util.Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot);
+                double[][] row = new double[legs.size() + 1][];
+                row[0] = new double[]{ex, ey};
+                for (int i = 0; i < legs.size(); i++) {
+                    var leg = hm.root().getChild(legs.get(i));
+                    var ps = new com.mojang.blaze3d.vertex.PoseStack();
+                    ps.translate(ex, ey, ez);
+                    ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - yaw));
+                    ps.scale(-1.0F, -1.0F, 1.0F);
+                    ps.translate(0.0F, -1.501F, 0.0F);
+                    hm.root().translateAndRotate(ps);
+                    leg.translateAndRotate(ps);
+                    float bx = 0, by = -1e9F, bz = 0;
+                    for (Object cube : (List<?>) cubesField.get(leg)) {
+                        var c = (net.minecraft.client.model.geom.ModelPart.Cube) cube;
+                        if (c.maxY > by) { by = c.maxY; bx = (c.minX + c.maxX) / 2; bz = (c.minZ + c.maxZ) / 2; }
+                    }
+                    var v = ps.last().pose().transformPosition(new org.joml.Vector3f(bx / 16.0F, by / 16.0F, bz / 16.0F));
+                    row[i + 1] = new double[]{v.x(), v.y()};
+                }
+                FEET.add(row);
+            }
+        } catch (Exception ex) {
+            log("foot trace failed: " + ex);
+        }
+    }
+
+    private static List<String> legNames(net.minecraft.client.model.geom.ModelPart root) {
+        List<String> names = new ArrayList<>();
+        for (String n : new String[]{"leg_l_0", "leg_l_1", "leg_l_2", "leg_r_0", "leg_r_1", "leg_r_2", "paw_l_0", "paw_l_1", "paw_r_0", "paw_r_1"}) {
+            if (root.hasChild(n)) names.add(n);
+        }
+        return names;
+    }
+
+    /**
+     * Per leg, in model pixels (1/16 block) against the platform top: the lowest and highest the sole got, and how far
+     * it slid along the walk while planted (within 0.4 px of its lowest), per step, beside the body's travel per step.
+     */
+    private static void summariseFeet(net.minecraft.world.entity.Mob e, int groundY) {
+        if (FEET.isEmpty()) return;
+        List<String> legs = legNames(((net.minecraft.client.model.HierarchicalModel<?>) ((net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?>)
+                Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e)).getModel()).root());
+        String type = e.getType().toShortString();
+        double travel = (FEET.get(FEET.size() - 1)[0][0] - FEET.get(0)[0][0]) * 16;
+        for (int i = 0; i < legs.size(); i++) {
+            double low = 1e9, high = -1e9;
+            for (double[][] row : FEET) { low = Math.min(low, row[i + 1][1]); high = Math.max(high, row[i + 1][1]); }
+            double slid = 0;
+            int steps = 0;
+            boolean down = false;
+            for (int k = 1; k < FEET.size(); k++) {
+                boolean a = FEET.get(k - 1)[i + 1][1] <= low + 0.4 / 16, b = FEET.get(k)[i + 1][1] <= low + 0.4 / 16;
+                if (b && !down) steps++;
+                down = b;
+                if (a && b) slid += Math.abs(FEET.get(k)[i + 1][0] - FEET.get(k - 1)[i + 1][0]) * 16;
+            }
+            log(String.format(Locale.ROOT, "feet %s %s: sole %.2f to %.2f px above the platform; planted %d times, sliding %.2f px per step (body moved %.2f px per step)",
+                    type, legs.get(i), (low - groundY) * 16, (high - groundY) * 16, steps, steps == 0 ? 0 : slid / steps, steps == 0 ? 0 : travel / steps));
+        }
+        FEET.clear();
+    }
+
+    /**
+     * Names every particle within 3 blocks of the animal or the camera, with its tint, so a sprite seen in a standing
+     * shot can be identified (an effect particle carries its effect's colour). QA only: any failure is logged, not thrown.
+     */
+    @SuppressWarnings("unchecked")
+    private static void particlesNear(Minecraft mc, net.minecraft.world.entity.Entity animal) {
+        try {
+            var engine = net.minecraft.client.particle.ParticleEngine.class;
+            var queues = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(engine, "particles");
+            Class<?> particle = net.minecraft.client.particle.Particle.class;
+            var fx = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(particle, "x");
+            var fy = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(particle, "y");
+            var fz = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(particle, "z");
+            var fr = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(particle, "rCol");
+            var fg = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(particle, "gCol");
+            var fb = net.neoforged.fml.util.ObfuscationReflectionHelper.findField(particle, "bCol");
+            var camera = mc.gameRenderer.getMainCamera().getPosition();
+            int seen = 0;
+            for (var queue : ((Map<?, ? extends java.util.Collection<?>>) queues.get(mc.particleEngine)).values()) {
+                for (Object p : queue) {
+                    double x = fx.getDouble(p), y = fy.getDouble(p), z = fz.getDouble(p);
+                    double toAnimal = animal.position().add(0, animal.getBbHeight() / 2, 0).distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
+                    double toCamera = camera.distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
+                    if (toAnimal > 3 && toCamera > 3) continue;
+                    seen++;
+                    log(String.format(Locale.ROOT, "particle %s at %.2f %.2f %.2f (%.2f from the %s, %.2f from the camera), tint %.2f %.2f %.2f",
+                            p.getClass().getSimpleName(), x, y, z, toAnimal, animal.getType().toShortString(), toCamera,
+                            fr.getFloat(p), fg.getFloat(p), fb.getFloat(p)));
+                }
+            }
+            var effects = mc.player == null ? "no player" : mc.player.getActiveEffects().toString();
+            log(String.format(Locale.ROOT, "%d particle(s) near the %s; camera player effects: %s", seen, animal.getType().toShortString(), effects));
+        } catch (Exception ex) {
+            log("particle census failed: " + ex);
+        }
     }
 
     private static List<net.minecraft.world.entity.Mob> animals(net.minecraft.world.level.Level level, String type, int px, int py, int pz) {
