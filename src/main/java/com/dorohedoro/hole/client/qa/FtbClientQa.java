@@ -71,7 +71,8 @@ final class FtbClientQa {
     private static final int CLAIMS = ULTIMINE + 300;
     private static final int DOOR = CLAIMS + 140;
     private static final int LANDMARKS = DOOR + 520;
-    private static final int PROGRESS = LANDMARKS + 1240;
+    private static final int PAGES = LANDMARKS + 1540;
+    private static final int PROGRESS = PAGES + 260;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -116,7 +117,9 @@ final class FtbClientQa {
                     // Creature Parts and Sewer Craft.
                     "rat_fur 4", "bitumen 2", "limestone 4",
                     // Glands and Claws.
-                    "leech_mucus 2", "sludge_gland 2")) {
+                    "leech_mucus 2", "sludge_gland 2",
+                    // A militia uniform, a family mask and a Pipe Wrench.
+                    "militia_volunteer_mask 1", "fujita_mask 1", "pipe_wrench 1")) {
                 command(mc, "give @a dorohedoro:" + give);
             }
             // Hole Brews: an Awkward Potion completes its own task and no other potion's, since every potion task is
@@ -129,7 +132,9 @@ final class FtbClientQa {
         // 4. Claims.
         else if (t >= CLAIMS && t < DOOR) claims(mc, t - CLAIMS);
         else if (t >= DOOR && t < LANDMARKS) door(mc, t - DOOR);
-        else if (t >= LANDMARKS && t < PROGRESS) landmarks(mc, t - LANDMARKS);
+        else if (t >= LANDMARKS && t < PAGES) landmarks(mc, t - LANDMARKS);
+        // 5. The newer chapters, opened one by one for a look at their layout and icons.
+        else if (t >= PAGES && t < PROGRESS) pages(mc, t - PAGES);
         else if (t == PROGRESS) {
             closeScreen(mc);
             server(mc, (server, player) -> log("progress world " + server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize()));
@@ -357,7 +362,8 @@ final class FtbClientQa {
     private static ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> landmark;
 
     /**
-     * The quest book's structure and biome tasks. Each stop waits 300 ticks: generating a town's chunks can stall the
+     * The quest book's structure and biome tasks: a sorcerers' town, the Store, the Hell Wastes, the Hole Snowfields and the
+     * Sorcerers' World Plains. Each stop waits 300 ticks: generating a town's chunks can stall the
      * server for a few seconds while this clock runs on, and FTB re-checks location tasks every few seconds after that.
      */
     private static void landmarks(Minecraft mc, int k) {
@@ -395,7 +401,7 @@ final class FtbClientQa {
                 check("landmark_on_hell_wastes", biome.is(ResourceLocation.fromNamespaceAndPath("dorohedoro", "hell_wastes")),
                         "biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
                 // The Frontier: the Hole's snow province, outside the protected city core.
-                standOnBiome(server, player, Level.OVERWORLD, "hole_snowfields");
+                standOnBiome(server, player, Level.OVERWORLD, "dorohedoro", "hole_snowfields", BlockPos.containing(ClientQa.home));
             });
         } else if (k == 1190) shot(mc, "ftb-12-hole-snowfields");
         else if (k == 1200) {
@@ -403,18 +409,37 @@ final class FtbClientQa {
                 var biome = player.level().getBiome(player.blockPosition());
                 check("frontier_on_hole_snowfields", biome.is(ResourceLocation.fromNamespaceAndPath("dorohedoro", "hole_snowfields")),
                         "biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
+                // Across the Sorcerers' World: vanilla Plains, which only that realm has.
+                standOnBiome(server, player, SORCERERS_WORLD, "minecraft", "plains", BlockPos.ZERO);
+            });
+        } else if (k == 1490) shot(mc, "ftb-13-sorcerers-plains");
+        else if (k == 1500) {
+            server(mc, (server, player) -> {
+                var biome = player.level().getBiome(player.blockPosition());
+                check("sorcerers_world_on_plains", player.level().dimension() == SORCERERS_WORLD && biome.is(ResourceLocation.withDefaultNamespace("plains")),
+                        player.level().dimension().location() + ", biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
             });
         }
     }
 
-    /** Finds the column of this biome nearest the spawn town and stands the player on its surface. */
-    private static void standOnBiome(MinecraftServer server, ServerPlayer player, ResourceKey<Level> dimension, String name) {
+    /** Opens the book at chapters 14 to 17 (IDs 0D0E0B0E + chapter + 000000) and takes a picture of each. */
+    private static void pages(Minecraft mc, int k) {
+        int page = k / 60, at = k % 60;
+        if (page > 3) return;
+        String chapter = String.format(Locale.ROOT, "0D0E0B0E%02X000000", 14 + page);
+        if (at == 0) {
+            closeScreen(mc);
+            command(mc, "execute as @a run ftbquests open_book " + chapter);
+        } else if (at == 50) shot(mc, "ftb-" + (14 + page) + "-chapter-" + chapter);
+    }
+
+    /** Finds the column of this biome nearest {@code from} in the dimension and stands the player on its surface. */
+    private static void standOnBiome(MinecraftServer server, ServerPlayer player, ResourceKey<Level> dimension, String namespace, String name, BlockPos from) {
         ServerLevel level = server.getLevel(dimension);
-        var key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("dorohedoro", name));
-        // From the spawn town: the frontier provinces lie outside the city core around it.
-        var found = level == null ? null : level.findClosestBiome3d(b -> b.is(key), BlockPos.containing(ClientQa.home), 6400, 64, 64);
+        var key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(namespace, name));
+        var found = level == null ? null : level.findClosestBiome3d(b -> b.is(key), from, 6400, 64, 64);
         if (found == null) {
-            check("frontier_" + name + "_found", false, "no " + name + " within 6400 blocks of " + player.blockPosition().toShortString());
+            check("biome_" + name + "_found", false, "no " + namespace + ":" + name + " within 6400 blocks of " + from.toShortString());
             return;
         }
         BlockPos at = found.getFirst();

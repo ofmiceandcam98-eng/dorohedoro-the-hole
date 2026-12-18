@@ -153,5 +153,110 @@
 			x: 6.0d
 			y: 0.0d
 		}
+		{
+			dependencies: ["0D0E0B0E06340000"]
+			icon: {
+				id: "dorohedoro:militia_volunteer_mask"
+			}
+			id: "0D0E0B0E068C0000"
+			rewards: [
+				{
+					id: "0D0E0B0E068C2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E068C1000"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_volunteer_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E068C0000"]
+			icon: {
+				id: "dorohedoro:militia_volunteer_coat"
+			}
+			id: "0D0E0B0E068D0000"
+			rewards: [
+				{
+					id: "0D0E0B0E068D2000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E068D1000"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_volunteer_coat"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E068D0000"]
+			icon: {
+				id: "dorohedoro:militia_captain_mask"
+			}
+			id: "0D0E0B0E068E0000"
+			rewards: [
+				{
+					id: "0D0E0B0E068E2000"
+					type: "xp"
+					xp: 120
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E068E1000"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_captain_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E068E0000"]
+			icon: {
+				id: "dorohedoro:militia_captain_coat"
+			}
+			id: "0D0E0B0E068F0000"
+			rewards: [
+				{
+					id: "0D0E0B0E068F2000"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "0D0E0B0E068F1000"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_captain_coat"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 3.0d
+		}
 	]
 }

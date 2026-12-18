@@ -13,5 +13,8 @@ chapters/dorohedoro_districts.snbt
 chapters/dorohedoro_frontier.snbt
 chapters/dorohedoro_glands_and_claws.snbt
 chapters/dorohedoro_hole_brews.snbt
+chapters/dorohedoro_masks.snbt
+chapters/dorohedoro_sorcerers_lands.snbt
+chapters/dorohedoro_getting_by.snbt
 lang/en_us.snbt
 data.snbt

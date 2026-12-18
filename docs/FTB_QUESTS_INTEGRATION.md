@@ -24,14 +24,15 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **106 quests in 14 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+- **150 quests in 17 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
   - Welcome to the Hole (7)
   - Under the Streets (8)
   - Doors Between Worlds (8)
   - Hell (7)
   - Hard Living (9): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator and
     the rain cloak
-  - The Old Militia (5): militia records, the spear, the suit, and the Cross-Eyes
+  - The Old Militia (9): militia records, the spear, the suit, the Cross-Eyes, and the volunteer's and captain's
+    uniforms that captains sell as the militia comes to like and trust you
   - Towns and Landmarks (10): a sorcerers' town, trading, En's Mansion, the Hell Wastes, Soul Flats and Caverns, the
     Store, Hell's Prison, the Devils' Hall, and a lake of Blood
   - Creature Parts (8): Scrap Rats, Rust Eaters, Sludge Crawlers, Cavern Burrowers, Spore Crawlers, Oil Shale, Sewer
@@ -47,9 +48,17 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - Glands and Claws (7): Leech Mucus and Suckers, Sludge and Corrosive Glands, Burrower Claws, Spore Sacs and Roach
     Antennae, each with what it makes
   - Hole Brews (8): the Awkward Potion, then the six vanilla potions the creature parts brew, and a splash potion
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Six quests are marked optional:
-  "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), the two Cross-Eyes quests, the rare Frozen
-  Foundries and the Splash Harming potion.
+  - Masks (10, all optional): En's goons, the masks En's family drop (Fujita, Ebisu, Turkey, Shin, Noi, En), and the
+    Devils' spare masks in the Devils' Hall chests (Beelzebub, Moroku, Duston)
+  - Across the Sorcerers' World (12): vanilla biomes, which only the Sorcerers' World has: Plains, Forest, Taiga,
+    Snowy Plains, Desert, Savanna, Jungle, Swamp, Badlands, Cherry Grove, Jagged Peaks, and the rare Mushroom Fields.
+    Most reward saplings for the treeless Hole
+  - Getting By (18): vanilla milestones (a bed, stone and iron tools, armor, a shield, lava, diamonds, obsidian,
+    enchanting, a bow and a crossbow, fishing, planting, breeding), each with where the Hole supplies it, and the Pipe
+    Wrench
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Seventeen quests are marked
+  optional: "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), the two Cross-Eyes quests, the rare
+  Frozen Foundries, the Splash Harming potion, the Mushroom Fields, and the whole Masks chapter.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.
@@ -88,8 +97,9 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 - **FTB's flexible mode:** the book uses `progression_mode: "flexible"`. A quest whose prerequisites are unfinished still
   records its task progress. The quest completes on its own as soon as the prerequisites do. The test proves this: the
   door is opened and used before the quests leading up to it, and both door quests complete once those are done.
-- **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Two quests use
-  a kill task: "Pest Control", 5 Sewer Roaches, and the optional "The Cross-Eyes", 3 Cross-Eyes members.
+- **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Three quests use
+  a kill task: "Pest Control", 5 Sewer Roaches, the optional "The Cross-Eyes", 3 Cross-Eyes members, and the optional
+  "En's Goons", 5 En Family Goons.
 - **Biome and structure tasks** count only while the player stands there: FTB checks the biome, or a structure piece,
   at the player's feet every few seconds. Places visited before the book was installed don't count until the player
   goes back. A structure task needs the player inside one of the structure's pieces, not just nearby.

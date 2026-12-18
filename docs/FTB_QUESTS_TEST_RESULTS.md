@@ -79,6 +79,21 @@ expectations.
   (14:131, 14:132, 14:137) stay at zero. All three are potions too, so this shows the `potion_contents` match works.
 - **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings as Run C, and nothing else.
 
+## Run E: the book at 150 quests (2026-12-18)
+
+Same versions and script, with the uniform quests and three more chapters. Every CLIENTQA check passes, and 41 of 41
+progress expectations.
+- **Across the Sorcerers' World:** the test stands the player on vanilla Plains in the Sorcerers' World
+  (`sorcerers_world_on_plains`). Its prerequisite, the Sorcerers' World, is done, so the quest completes (16:160).
+- **Item tasks:** a Volunteer's Suit Helmet, Fujita's Tengu Mask and a Pipe Wrench complete their tasks (6:140, 15:150,
+  17:197). The Volunteer's Suit and Ebisu's mask, never held, do not.
+- **Chapters 14 to 17 open and draw:** the test opens each with `/ftbquests open_book <chapter id>` and takes a picture.
+  - Each potion quest shows its own potion's color.
+  - The masks and uniforms show their own art.
+  - Across the Sorcerers' World drew twelve lines fanned from one quest, some behind other quests. Its layout was
+    reworked afterwards, along with the crossing lines in Masks.
+- **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else.
+
 ## Problems found and fixed during testing
 
 - **Door far ends often had nowhere to go:** "No safe unoccupied location found" in forests and over water. Fixed in

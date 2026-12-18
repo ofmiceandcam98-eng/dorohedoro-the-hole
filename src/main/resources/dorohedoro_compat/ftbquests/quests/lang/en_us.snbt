@@ -13,6 +13,9 @@
 	chapter.0D0E0B0E0C000000.title: "The Frontier"
 	chapter.0D0E0B0E0D000000.title: "Glands and Claws"
 	chapter.0D0E0B0E0E000000.title: "Hole Brews"
+	chapter.0D0E0B0E0F000000.title: "Masks"
+	chapter.0D0E0B0E10000000.title: "Across the Sorcerers' World"
+	chapter.0D0E0B0E11000000.title: "Getting By"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -258,6 +261,22 @@
 	quest.0D0E0B0E06360000.quest_desc: ["A Cross-Eyes member killed by a player sometimes drops the gang's jacket. Wear it, or keep it as proof."]
 	quest.0D0E0B0E06360000.quest_subtitle: "Optional: a Cross-Eyes Jacket"
 	quest.0D0E0B0E06360000.title: "Trophy Jacket"
+	quest.0D0E0B0E068C0000.quest_desc: [
+		"When the militia counts you as Liked, captains sell the Volunteer's Suit Helmet for 3 emeralds."
+		""
+		"Trading with the militia and killing Cross-Eyes raise your standing. Attacking the militia lowers it."
+	]
+	quest.0D0E0B0E068C0000.quest_subtitle: "Once the militia likes you"
+	quest.0D0E0B0E068C0000.title: "Volunteer's Helmet"
+	quest.0D0E0B0E068D0000.quest_desc: ["Captains sell the Volunteer's Suit to those they like, for 5 emeralds."]
+	quest.0D0E0B0E068D0000.quest_subtitle: "The rank and file"
+	quest.0D0E0B0E068D0000.title: "Volunteer's Suit"
+	quest.0D0E0B0E068E0000.quest_desc: ["When the militia counts you as Trusted, captains sell the Captain's Suit Helmet for 8 emeralds."]
+	quest.0D0E0B0E068E0000.quest_subtitle: "Once the militia trusts you"
+	quest.0D0E0B0E068E0000.title: "Captain's Helmet"
+	quest.0D0E0B0E068F0000.quest_desc: ["The Captain's Suit costs a trusted friend 12 emeralds. With the helmet and the trousers, you wear the whole uniform of a militia captain."]
+	quest.0D0E0B0E068F0000.quest_subtitle: "Dressed to lead"
+	quest.0D0E0B0E068F0000.title: "Captain's Suit"
 	quest.0D0E0B0E073C0000.quest_desc: [
 		"Sorcerers live in settlements of their own. A city fills a basin, towns sit at its edge, and hamlets lie out in the farmland and woods, hundreds of blocks apart."
 		""
@@ -564,6 +583,138 @@
 	quest.0D0E0B0E0E890000.quest_desc: ["Brew Gunpowder into a Potion of Harming to make it a splash potion, for throwing at what you would rather not touch."]
 	quest.0D0E0B0E0E890000.quest_subtitle: "Optional: for throwing"
 	quest.0D0E0B0E0E890000.title: "Splash Harming"
+	quest.0D0E0B0E0F960000.quest_desc: [
+		"Everyone in En's family wears a mask, and each drops theirs when they fall. They live in En's Mansion. Strike one, and the family and En's goons nearby join the fight."
+		""
+		"Fujita works in a pair with Ebisu."
+	]
+	quest.0D0E0B0E0F960000.quest_subtitle: "Optional: En's family"
+	quest.0D0E0B0E0F960000.title: "Fujita's Tengu Mask"
+	quest.0D0E0B0E0F970000.quest_desc: ["Ebisu, Fujita's partner, wears a skull mask."]
+	quest.0D0E0B0E0F970000.quest_subtitle: "Optional: Fujita's partner"
+	quest.0D0E0B0E0F970000.title: "Ebisu's Skull Mask"
+	quest.0D0E0B0E0F980000.quest_desc: ["Turkey is one of En's family too, and keeps to the mansion's ground floor."]
+	quest.0D0E0B0E0F980000.quest_subtitle: "Optional: En's family"
+	quest.0D0E0B0E0F980000.title: "Turkey's Mask"
+	quest.0D0E0B0E0F990000.quest_desc: ["Shin and Noi are En's cleaners, the strongest of his family. They keep high up in the mansion."]
+	quest.0D0E0B0E0F990000.quest_subtitle: "Optional: En's cleaner"
+	quest.0D0E0B0E0F990000.title: "Shin's Heart Mask"
+	quest.0D0E0B0E0F9A0000.quest_desc: ["Noi is the bigger and the tougher of the two cleaners."]
+	quest.0D0E0B0E0F9A0000.quest_subtitle: "Optional: Shin's partner"
+	quest.0D0E0B0E0F9A0000.title: "Noi's Mask"
+	quest.0D0E0B0E0F9B0000.quest_desc: ["En runs the family from his mansion."]
+	quest.0D0E0B0E0F9B0000.quest_subtitle: "Optional: the boss himself"
+	quest.0D0E0B0E0F9B0000.title: "En's Mask"
+	quest.0D0E0B0E0F9C0000.quest_desc: ["The Devils don't give up their masks, but the Devils' Hall keeps spares in its chests: Beelzebub's, Moroku's and Duston's."]
+	quest.0D0E0B0E0F9C0000.quest_subtitle: "Optional: a Devil's spare"
+	quest.0D0E0B0E0F9C0000.title: "Beelzebub's Mask"
+	quest.0D0E0B0E0F9D0000.quest_desc: ["A spare of Moroku's wrestling mask turns up in the Devils' Hall chests now and then."]
+	quest.0D0E0B0E0F9D0000.quest_subtitle: "Optional: a Devil's spare"
+	quest.0D0E0B0E0F9D0000.title: "Moroku's Luchador Mask"
+	quest.0D0E0B0E0F9E0000.quest_desc: ["A spare of Duston's hood turns up in the Devils' Hall chests now and then."]
+	quest.0D0E0B0E0F9E0000.quest_subtitle: "Optional: a Devil's spare"
+	quest.0D0E0B0E0F9E0000.title: "Duston's Hood"
+	quest.0D0E0B0E0F9F0000.quest_desc: ["Goons in dark suits and cloth masks guard the estate's gates and the palace, and keep its rooms. They fight back together when one of them is struck, and they don't come back once beaten."]
+	quest.0D0E0B0E0F9F0000.quest_subtitle: "Optional: the mansion's guards"
+	quest.0D0E0B0E0F9F0000.title: "En's Goons"
+	quest.0D0E0B0E10A00000.quest_desc: [
+		"The Sorcerers' World has every kind of country the Hole lacks: grassland, forest, desert, jungle and mountain, under clean air."
+		""
+		"Every sapling you bring home is a tree the Hole doesn't have."
+	]
+	quest.0D0E0B0E10A00000.quest_subtitle: "Open country"
+	quest.0D0E0B0E10A00000.title: "Plains"
+	quest.0D0E0B0E10A10000.quest_desc: ["Oak and birch grow together here."]
+	quest.0D0E0B0E10A10000.quest_subtitle: "Oak and birch"
+	quest.0D0E0B0E10A10000.title: "Forest"
+	quest.0D0E0B0E10A20000.quest_desc: ["Spruce woods, with sweet berry bushes on the ground and wolves and foxes among the trees."]
+	quest.0D0E0B0E10A20000.quest_subtitle: "Spruce and berries"
+	quest.0D0E0B0E10A20000.title: "Taiga"
+	quest.0D0E0B0E10A30000.quest_desc: ["Snow with no ash in it. Polar bears and rabbits live out here."]
+	quest.0D0E0B0E10A30000.quest_subtitle: "Clean snow"
+	quest.0D0E0B0E10A30000.title: "Snowy Plains"
+	quest.0D0E0B0E10A40000.quest_desc: ["Sand, sandstone and cactus. Bring water."]
+	quest.0D0E0B0E10A40000.quest_subtitle: "Sand and cactus"
+	quest.0D0E0B0E10A40000.title: "Desert"
+	quest.0D0E0B0E10A50000.quest_desc: ["Flat-topped acacia trees over dry grass."]
+	quest.0D0E0B0E10A50000.quest_subtitle: "Acacia country"
+	quest.0D0E0B0E10A50000.title: "Savanna"
+	quest.0D0E0B0E10A60000.quest_desc: ["Tall jungle trees hung with cocoa pods, and wild melons on the ground."]
+	quest.0D0E0B0E10A60000.quest_subtitle: "Cocoa and melons"
+	quest.0D0E0B0E10A60000.title: "Jungle"
+	quest.0D0E0B0E10A70000.quest_desc: ["Shallow water and lily pads. At night, slimes come out here."]
+	quest.0D0E0B0E10A70000.quest_subtitle: "Slime country"
+	quest.0D0E0B0E10A70000.title: "Swamp"
+	quest.0D0E0B0E10A80000.quest_desc: ["Bands of colored terracotta, and more gold ore near the surface than anywhere else."]
+	quest.0D0E0B0E10A80000.quest_subtitle: "Colored clay and gold"
+	quest.0D0E0B0E10A80000.title: "Badlands"
+	quest.0D0E0B0E10A90000.quest_desc: ["Cherry trees in bloom on the high meadows."]
+	quest.0D0E0B0E10A90000.quest_subtitle: "Pink blossom"
+	quest.0D0E0B0E10A90000.title: "Cherry Grove"
+	quest.0D0E0B0E10AA0000.quest_desc: ["Snow-capped stone peaks. Emerald ore hides in mountain stone."]
+	quest.0D0E0B0E10AA0000.quest_subtitle: "The high mountains"
+	quest.0D0E0B0E10AA0000.title: "Jagged Peaks"
+	quest.0D0E0B0E10AB0000.quest_desc: ["Rare islands of mycelium and giant mushrooms, where mooshrooms graze and no monsters spawn."]
+	quest.0D0E0B0E10AB0000.quest_subtitle: "Optional: an island far out at sea"
+	quest.0D0E0B0E10AB0000.title: "Mushroom Fields"
+	quest.0D0E0B0E11B40000.quest_desc: [
+		"The streets are dark at night, and monsters come out. A bed lets you sleep through the night and sets where you wake up."
+		""
+		"Four Scrap Rat Fur make a White Wool. Three wool and three planks make a bed."
+	]
+	quest.0D0E0B0E11B40000.quest_subtitle: "Nights are dangerous"
+	quest.0D0E0B0E11B40000.title: "A Bed of Your Own"
+	quest.0D0E0B0E11B50000.quest_desc: ["Iron Ore lies in the stone under the city, as it does anywhere. Smelted Scrap Metal gives iron nuggets, and nine nuggets make an ingot."]
+	quest.0D0E0B0E11B50000.quest_subtitle: "From ore or from scrap"
+	quest.0D0E0B0E11B50000.title: "Iron"
+	quest.0D0E0B0E11B60000.quest_desc: ["An iron pickaxe mines diamonds and gold. A Burrower Claw stands in for one of its three ingots."]
+	quest.0D0E0B0E11B60000.quest_subtitle: "For the deeper ores"
+	quest.0D0E0B0E11B60000.title: "An Iron Pickaxe"
+	quest.0D0E0B0E11B70000.quest_desc: ["Make or buy any piece of iron armor. Militia members of the Old Guard sell iron helmets and chestplates to people they trust."]
+	quest.0D0E0B0E11B70000.quest_subtitle: "Iron on your back"
+	quest.0D0E0B0E11B70000.title: "Armor"
+	quest.0D0E0B0E11B80000.quest_desc: ["Block an arrow or another projectile with a shield. Militia captains and the Old Guard sell shields for 4 emeralds."]
+	quest.0D0E0B0E11B80000.quest_subtitle: "Block an arrow"
+	quest.0D0E0B0E11B80000.title: "Shield"
+	quest.0D0E0B0E11B90000.quest_desc: ["Lava springs leak from the stone under the city. Fill an iron bucket with it: a bucket of lava smelts a hundred items in a furnace."]
+	quest.0D0E0B0E11B90000.quest_subtitle: "Fuel and danger"
+	quest.0D0E0B0E11B90000.title: "Lava"
+	quest.0D0E0B0E11BA0000.quest_desc: ["Diamonds lie deep in the deepslate under the Hole, as they do elsewhere."]
+	quest.0D0E0B0E11BA0000.quest_subtitle: "Deep under the city"
+	quest.0D0E0B0E11BA0000.title: "Diamonds"
+	quest.0D0E0B0E11BB0000.quest_desc: ["Pour water over still lava to make obsidian, and mine it with a diamond pickaxe."]
+	quest.0D0E0B0E11BB0000.quest_subtitle: "Water on lava"
+	quest.0D0E0B0E11BB0000.title: "Obsidian"
+	quest.0D0E0B0E11BC0000.quest_desc: ["Two diamonds, four obsidian and a book make an Enchanting Table. Enchant any item at it."]
+	quest.0D0E0B0E11BC0000.quest_subtitle: "Diamonds, obsidian and a book"
+	quest.0D0E0B0E11BC0000.title: "Enchanting"
+	quest.0D0E0B0E11BD0000.quest_desc: ["Make any piece of diamond armor."]
+	quest.0D0E0B0E11BD0000.quest_subtitle: "The best a Hole dweller can wear"
+	quest.0D0E0B0E11BD0000.title: "Diamond Armor"
+	quest.0D0E0B0E11BE0000.quest_desc: ["The Outskirts have small farms. Plant any seed: wheat makes bread and gyoza wrappers, and carrots and potatoes go into gyoza filling."]
+	quest.0D0E0B0E11BE0000.quest_subtitle: "Food that grows"
+	quest.0D0E0B0E11BE0000.title: "Planting"
+	quest.0D0E0B0E11BF0000.quest_desc: ["Kill any monster. To reach its second stage, the militia needs 20 monsters killed in the Hole."]
+	quest.0D0E0B0E11BF0000.quest_subtitle: "Monsters in the streets"
+	quest.0D0E0B0E11BF0000.title: "First Kill"
+	quest.0D0E0B0E11C00000.quest_desc: ["Dig down through the paving to the stone under the city and make a stone pickaxe: iron ore needs one. Zinc, sulfur and salt come out with any pickaxe."]
+	quest.0D0E0B0E11C00000.quest_subtitle: "Better than wood"
+	quest.0D0E0B0E11C00000.title: "Stone Tools"
+	quest.0D0E0B0E11C10000.quest_desc: ["Shoot an arrow. Militia hunters sell a bow for 2 emeralds and sixteen arrows for 1."]
+	quest.0D0E0B0E11C10000.quest_subtitle: "A bow from the hunters"
+	quest.0D0E0B0E11C10000.title: "Take Aim"
+	quest.0D0E0B0E11C20000.quest_desc: ["Fire a crossbow. Militia hunters who like you sell one for 3 emeralds."]
+	quest.0D0E0B0E11C20000.quest_subtitle: "For friends of the hunters"
+	quest.0D0E0B0E11C20000.title: "Crossbow"
+	quest.0D0E0B0E11C30000.quest_desc: ["Three sticks and two string make a fishing rod. Cast it into any water, the canals of Canalside included, and catch a fish."]
+	quest.0D0E0B0E11C30000.quest_subtitle: "Food from the canals"
+	quest.0D0E0B0E11C30000.title: "Fishing"
+	quest.0D0E0B0E11C40000.quest_desc: ["Cows, sheep, pigs, chickens and rabbits live in the Outskirts. Feed two of a kind to breed them: wheat for cows and sheep, carrots for pigs, seeds for chickens."]
+	quest.0D0E0B0E11C40000.quest_subtitle: "The Outskirts' pens"
+	quest.0D0E0B0E11C40000.title: "Livestock"
+	quest.0D0E0B0E11C50000.quest_desc: ["Three Iron Ingots and a Stick make a Pipe Wrench. It hits as hard as an iron sword, but swings slower."]
+	quest.0D0E0B0E11C50000.quest_subtitle: "A plumber's weapon"
+	quest.0D0E0B0E11C50000.title: "Pipe Wrench"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
@@ -614,4 +765,33 @@
 	task.0D0E0B0E0E871000.title: "Potion of Slow Falling"
 	task.0D0E0B0E0E881000.title: "Potion of the Turtle Master"
 	task.0D0E0B0E0E891000.title: "Splash Potion of Harming"
+	task.0D0E0B0E10A01000.title: "Visit the Plains"
+	task.0D0E0B0E10A11000.title: "Visit the Forest"
+	task.0D0E0B0E10A21000.title: "Visit the Taiga"
+	task.0D0E0B0E10A31000.title: "Visit the Snowy Plains"
+	task.0D0E0B0E10A41000.title: "Visit the Desert"
+	task.0D0E0B0E10A51000.title: "Visit the Savanna"
+	task.0D0E0B0E10A61000.title: "Visit the Jungle"
+	task.0D0E0B0E10A71000.title: "Visit the Swamp"
+	task.0D0E0B0E10A81000.title: "Visit the Badlands"
+	task.0D0E0B0E10A91000.title: "Visit the Cherry Grove"
+	task.0D0E0B0E10AA1000.title: "Visit the Jagged Peaks"
+	task.0D0E0B0E10AB1000.title: "Visit the Mushroom Fields"
+	task.0D0E0B0E11B41000.title: "Sleep in a bed"
+	task.0D0E0B0E11B51000.title: "Smelt an iron ingot"
+	task.0D0E0B0E11B61000.title: "Make an iron pickaxe"
+	task.0D0E0B0E11B71000.title: "Get a piece of iron armor"
+	task.0D0E0B0E11B81000.title: "Block a projectile with a shield"
+	task.0D0E0B0E11B91000.title: "Fill a bucket with lava"
+	task.0D0E0B0E11BA1000.title: "Mine a diamond"
+	task.0D0E0B0E11BB1000.title: "Make obsidian"
+	task.0D0E0B0E11BC1000.title: "Enchant an item"
+	task.0D0E0B0E11BD1000.title: "Get a piece of diamond armor"
+	task.0D0E0B0E11BE1000.title: "Plant a seed"
+	task.0D0E0B0E11BF1000.title: "Kill a monster"
+	task.0D0E0B0E11C01000.title: "Make a stone pickaxe"
+	task.0D0E0B0E11C11000.title: "Shoot an arrow"
+	task.0D0E0B0E11C21000.title: "Shoot a crossbow"
+	task.0D0E0B0E11C31000.title: "Catch a fish"
+	task.0D0E0B0E11C41000.title: "Breed two animals"
 }

@@ -1,0 +1,293 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_masks"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "dorohedoro:shin_mask"
+	}
+	id: "0D0E0B0E0F000000"
+	order_index: 14
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E073E0000"]
+			icon: {
+				id: "dorohedoro:fujita_mask"
+			}
+			id: "0D0E0B0E0F960000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F962000"
+					type: "xp"
+					xp: 100
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					id: "0D0E0B0E0F961000"
+					item: {
+						count: 1
+						id: "dorohedoro:fujita_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E073E0000"]
+			icon: {
+				id: "minecraft:iron_sword"
+			}
+			id: "0D0E0B0E0F9F0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F9F2000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					entity: "dorohedoro:en_goon"
+					id: "0D0E0B0E0F9F1000"
+					type: "kill"
+					value: 5L
+				}
+			]
+			x: 0.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0F960000"]
+			icon: {
+				id: "dorohedoro:ebisu_mask"
+			}
+			id: "0D0E0B0E0F970000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F972000"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0F971000"
+					item: {
+						count: 1
+						id: "dorohedoro:ebisu_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0F960000"]
+			icon: {
+				id: "dorohedoro:turkey_mask"
+			}
+			id: "0D0E0B0E0F980000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F982000"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0F981000"
+					item: {
+						count: 1
+						id: "dorohedoro:turkey_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0F970000"
+				"0D0E0B0E0F980000"
+			]
+			icon: {
+				id: "dorohedoro:shin_mask"
+			}
+			id: "0D0E0B0E0F990000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F992000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0F991000"
+					item: {
+						count: 1
+						id: "dorohedoro:shin_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -1.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0F970000"
+				"0D0E0B0E0F980000"
+			]
+			icon: {
+				id: "dorohedoro:noi_mask"
+			}
+			id: "0D0E0B0E0F9A0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F9A2000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0F9A1000"
+					item: {
+						count: 1
+						id: "dorohedoro:noi_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0F990000"
+				"0D0E0B0E0F9A0000"
+			]
+			icon: {
+				id: "dorohedoro:en_mask"
+			}
+			id: "0D0E0B0E0F9B0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F9B2000"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "0D0E0B0E0F9B1000"
+					item: {
+						count: 1
+						id: "dorohedoro:en_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E07440000"]
+			icon: {
+				id: "dorohedoro:beelzebub_mask"
+			}
+			id: "0D0E0B0E0F9C0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F9C2000"
+					type: "xp"
+					xp: 120
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0F9C1000"
+					item: {
+						count: 1
+						id: "dorohedoro:beelzebub_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E07440000"]
+			icon: {
+				id: "dorohedoro:moroku_mask"
+			}
+			id: "0D0E0B0E0F9D0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F9D2000"
+					type: "xp"
+					xp: 120
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0F9D1000"
+					item: {
+						count: 1
+						id: "dorohedoro:moroku_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E07440000"]
+			icon: {
+				id: "dorohedoro:duston_mask"
+			}
+			id: "0D0E0B0E0F9E0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0F9E2000"
+					type: "xp"
+					xp: 120
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0F9E1000"
+					item: {
+						count: 1
+						id: "dorohedoro:duston_mask"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 4.0d
+		}
+	]
+}

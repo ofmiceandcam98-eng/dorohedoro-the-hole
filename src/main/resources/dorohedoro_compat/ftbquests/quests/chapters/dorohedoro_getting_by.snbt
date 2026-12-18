@@ -1,0 +1,477 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_getting_by"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "minecraft:iron_pickaxe"
+	}
+	id: "0D0E0B0E11000000"
+	order_index: 16
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E01010000"]
+			icon: {
+				id: "minecraft:white_bed"
+			}
+			id: "0D0E0B0E11B40000"
+			rewards: [
+				{
+					id: "0D0E0B0E11B42000"
+					item: {
+						count: 3
+						id: "minecraft:bread"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					advancement: "minecraft:adventure/sleep_in_bed"
+					criterion: ""
+					id: "0D0E0B0E11B41000"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E01020000"]
+			icon: {
+				id: "minecraft:iron_ingot"
+			}
+			id: "0D0E0B0E11B50000"
+			rewards: [
+				{
+					id: "0D0E0B0E11B52000"
+					type: "xp"
+					xp: 40
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/smelt_iron"
+					criterion: ""
+					id: "0D0E0B0E11B51000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B50000"]
+			icon: {
+				id: "minecraft:iron_pickaxe"
+			}
+			id: "0D0E0B0E11B60000"
+			rewards: [
+				{
+					id: "0D0E0B0E11B62000"
+					item: {
+						count: 8
+						id: "minecraft:torch"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/iron_tools"
+					criterion: ""
+					id: "0D0E0B0E11B61000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B50000"]
+			icon: {
+				id: "minecraft:iron_chestplate"
+			}
+			id: "0D0E0B0E11B70000"
+			rewards: [
+				{
+					id: "0D0E0B0E11B72000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/obtain_armor"
+					criterion: ""
+					id: "0D0E0B0E11B71000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B70000"]
+			icon: {
+				id: "minecraft:shield"
+			}
+			id: "0D0E0B0E11B80000"
+			rewards: [
+				{
+					id: "0D0E0B0E11B82000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/deflect_arrow"
+					criterion: ""
+					id: "0D0E0B0E11B81000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B50000"]
+			icon: {
+				id: "minecraft:lava_bucket"
+			}
+			id: "0D0E0B0E11B90000"
+			rewards: [
+				{
+					id: "0D0E0B0E11B92000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/lava_bucket"
+					criterion: ""
+					id: "0D0E0B0E11B91000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B60000"]
+			icon: {
+				id: "minecraft:diamond"
+			}
+			id: "0D0E0B0E11BA0000"
+			rewards: [
+				{
+					id: "0D0E0B0E11BA2000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/mine_diamond"
+					criterion: ""
+					id: "0D0E0B0E11BA1000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B90000"]
+			icon: {
+				id: "minecraft:obsidian"
+			}
+			id: "0D0E0B0E11BB0000"
+			rewards: [
+				{
+					id: "0D0E0B0E11BB2000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/form_obsidian"
+					criterion: ""
+					id: "0D0E0B0E11BB1000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E11BA0000"
+				"0D0E0B0E11BB0000"
+			]
+			icon: {
+				id: "minecraft:enchanting_table"
+			}
+			id: "0D0E0B0E11BC0000"
+			rewards: [
+				{
+					id: "0D0E0B0E11BC2000"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "minecraft:story/enchant_item"
+					criterion: ""
+					id: "0D0E0B0E11BC1000"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11BA0000"]
+			icon: {
+				id: "minecraft:diamond_chestplate"
+			}
+			id: "0D0E0B0E11BD0000"
+			rewards: [
+				{
+					id: "0D0E0B0E11BD2000"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/shiny_gear"
+					criterion: ""
+					id: "0D0E0B0E11BD1000"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B40000"]
+			icon: {
+				id: "minecraft:wheat_seeds"
+			}
+			id: "0D0E0B0E11BE0000"
+			rewards: [
+				{
+					id: "0D0E0B0E11BE2000"
+					item: {
+						count: 3
+						id: "minecraft:potato"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/plant_seed"
+					criterion: ""
+					id: "0D0E0B0E11BE1000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B40000"]
+			icon: {
+				id: "minecraft:iron_sword"
+			}
+			id: "0D0E0B0E11BF0000"
+			rewards: [
+				{
+					id: "0D0E0B0E11BF2000"
+					item: {
+						count: 2
+						id: "minecraft:cooked_beef"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/kill_a_mob"
+					criterion: ""
+					id: "0D0E0B0E11BF1000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E01010000"]
+			icon: {
+				id: "minecraft:stone_pickaxe"
+			}
+			id: "0D0E0B0E11C00000"
+			rewards: [
+				{
+					id: "0D0E0B0E11C02000"
+					item: {
+						count: 4
+						id: "minecraft:torch"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/upgrade_tools"
+					criterion: ""
+					id: "0D0E0B0E11C01000"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11BF0000"]
+			icon: {
+				id: "minecraft:bow"
+			}
+			id: "0D0E0B0E11C10000"
+			rewards: [
+				{
+					id: "0D0E0B0E11C12000"
+					item: {
+						count: 8
+						id: "minecraft:arrow"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/shoot_arrow"
+					criterion: ""
+					id: "0D0E0B0E11C11000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11C10000"]
+			icon: {
+				id: "minecraft:crossbow"
+			}
+			id: "0D0E0B0E11C20000"
+			rewards: [
+				{
+					id: "0D0E0B0E11C22000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/ol_betsy"
+					criterion: ""
+					id: "0D0E0B0E11C21000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B40000"]
+			icon: {
+				id: "minecraft:fishing_rod"
+			}
+			id: "0D0E0B0E11C30000"
+			rewards: [
+				{
+					id: "0D0E0B0E11C32000"
+					item: {
+						count: 2
+						id: "minecraft:string"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/fishy_business"
+					criterion: ""
+					id: "0D0E0B0E11C31000"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11BE0000"]
+			icon: {
+				id: "minecraft:wheat"
+			}
+			id: "0D0E0B0E11C40000"
+			rewards: [
+				{
+					id: "0D0E0B0E11C42000"
+					item: {
+						count: 6
+						id: "minecraft:wheat"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/breed_an_animal"
+					criterion: ""
+					id: "0D0E0B0E11C41000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11B60000"]
+			icon: {
+				id: "dorohedoro:pipe_wrench"
+			}
+			id: "0D0E0B0E11C50000"
+			rewards: [
+				{
+					id: "0D0E0B0E11C52000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E11C51000"
+					item: {
+						count: 1
+						id: "dorohedoro:pipe_wrench"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -1.0d
+		}
+	]
+}
