@@ -557,7 +557,7 @@ public final class CastEntity extends PathfinderMob implements Fighter {
     /** Original lines in each character's canon manner [RECON]. A line starting with '*' is an action. */
     private static String[] lines(Who who) {
         return switch (who) {
-            case EN -> new String[]{"Business, or a favour? Either way it costs you.", "I'm making a film about my youth. You can be an extra. Or fertiliser.",
+            case EN -> new String[]{"Business, or a favor? Either way it costs you.", "I'm making a film about my youth. You can be an extra. Or fertilizer.",
                     "Kneel when you petition. Then talk.", "Everyone in this city is a customer, a friend, or a mushroom.", "Kikurage, don't lick the guests."};
             case SHIN -> new String[]{"Noi, they're staring again.", "I cut people up. They live through it. Mostly they wish they hadn't.",
                     "Seen a man with a lizard's head? Big guy. Bad manners.", "The hammer's for when the magic's too kind.", "Boss says jump, we jump. Then we eat."};
@@ -573,7 +573,7 @@ public final class CastEntity extends PathfinderMob implements Fighter {
                     "*Jonson scuffs a ripped red sneaker on the ground."};
             case KIKURAGE -> new String[]{"*Kikurage pants, tongue out.", "*Kikurage wags its devil tail.", "*Kikurage sniffs you and loses interest."};
             case CHIDARUMA -> new String[]{"...Hm? Oh. A sorcerer. Or not. Whatever.", "I'm bored. Entertain me or go away.", "I made all of this. Mostly I sleep now.",
-                    "The band practises tonight. Haru sings.", "Make a wish? Nah. You'd want something sensible."};
+                    "The band practices tonight. Haru sings.", "Make a wish? Nah. You'd want something sensible."};
             case HARU -> new String[]{"My husband? Somewhere in the Hole, sulking.", "Mind the antlers.", "We play tonight. Chidaruma's on drums. Don't tell him he's off the beat.",
                     "Being a Devil's warmer than it looks. I keep the coats anyway.", "You've got young bones. Want to keep them?"};
             case DUSTON -> new String[]{"Welcome, welcome, nyaa.", "Noi was my best student, nyaa. Well, almost.", "These robes were white once, nyaa.",
