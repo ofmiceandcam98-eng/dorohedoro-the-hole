@@ -77,7 +77,9 @@ near spawn (32.5%, design 30%). Below Y=24 in the 11 by 11 chunks around the cav
 and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
 - On a broad cavern the chamber's edge reaches back to about step 34 of the branch, so the "mined rock" stage between
   the ruined masonry and the cavern is only a few blocks long there.
-- The docs describe cavern version 1; new worlds are at version 5 (`docs/SEWER_CAVERN_TRAVERSAL.md` predates it).
+- `docs/SEWER_CAVERN_TRAVERSAL.md` now has a dated section for versions 2 to 5 (2026-12-19). Its server check,
+  `sewer_cavern_walkable_descent`, had run at version 1 only and so never on new worlds; it now runs from version 1
+  and passes on seeds 42 and 8675309.
 - The same run walks the Sewer Cockroach and Scrap Rat past a low side camera. Both step at a rate tied to ground speed
   (limb swing 4 times ground speed) and stop at rest; the roach uses a tripod gait, the rat a trot. A closer look on
   2026-12-18 found the roach's leg lift on the wrong half of the stride: the three feet swinging forward dipped into the
@@ -104,8 +106,13 @@ and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
   with `/kill`, which drops its loot where the next one walks. It now clears dropped items after each kill.
 - 2026-12-18 reruns found `natural_caves_below_24` site-dependent. Spawn shifts a little between runs, so the "nearest"
   cave branch is sometimes the one heading south to the cavern at 4531,953 (12.3 open blocks per column, PASS) and
-  sometimes the one heading north to 4531,694 (3.6 per column, under the check's 4, FAIL). Not investigated: whether
-  that area is flooded by an aquifer (the check counts air only) or genuinely thin in caves.
+  sometimes the one heading north to 4531,694 (3.6 per column, under the check's 4, FAIL). Investigated 2026-12-19:
+  genuinely thin, not flooded, and not the Hole's doing. A survey of four caverns and two city blocks with no cavern
+  near compared what was generated with what the noise router alone leaves open (density below zero). They agree
+  everywhere: 4531,694 has 2.5 open per column where the noise leaves 1.6, the city block at 4599,700 has 3.1 where
+  it leaves 4.3, and the cavern at 4692,812 has 16.2 where it leaves 17.8. The Hole's cheese caves simply come and go
+  by region, and every cavern is carved. The check now compares the 11x11 chunks round the photographed cavern with
+  the noise (the Hole may fill at most 4 per column) instead of asking for a fixed 4, and the survey stays in the log.
 
 ## History: older checkpoint notes
 

@@ -48,6 +48,8 @@ final class SewerClientQa {
     private static volatile boolean found;
     private static int shotAt = -1, index;
     private static int branchX, branchZ, branchDir, mouthZ;
+    /** Survey sites below Y=24: cavern centers {x, z, distance} nearest spawn, and block middles away from any cavern. */
+    private static final List<int[]> CAVERNS = new ArrayList<>(), CONTROLS = new ArrayList<>();
 
     static void script(Minecraft mc, int t) {
         var server = mc.getSingleplayerServer();
@@ -306,6 +308,7 @@ final class SewerClientQa {
         Line shaftX = null, shaftZ = null, caveX = null, caveZ = null;
         double shaftD = Double.MAX_VALUE, caveD = Double.MAX_VALUE;
         int caves = 0, crossings = 0;
+        List<int[]> caverns = new ArrayList<>();
         for (int i = i0 - 8; i <= i0 + 8; i++) {
             for (int j = j0 - 8; j <= j0 + 8; j++) {
                 Line xl = plan.xLine(i), zl = plan.zLine(j);
@@ -319,6 +322,8 @@ final class SewerClientQa {
                 }
                 if (SewerCaveBranches.branchKind(plan.seed, i, j, frequency) == 0) {
                     caves++;
+                    int way = SewerCaveBranches.branchDirection(plan.seed, xl.index(), zl.index());
+                    caverns.add(new int[]{xl.center() + 12, zl.center() + way * 59, (int) d});
                     if (d < caveD) {
                         caveD = d;
                         caveX = xl;
@@ -328,6 +333,22 @@ final class SewerClientQa {
             }
         }
         log(String.format(Locale.ROOT, "cave-leading branches at %d of %d non-canal crossings near spawn (%.1f%%)", caves, crossings, 100.0 * caves / Math.max(1, crossings)));
+        // For the cave survey: the four caverns nearest spawn, and the two block middles nearest spawn with no cavern
+        // within 64 blocks (ordinary ground under the city, to compare against).
+        caverns.sort(java.util.Comparator.comparingInt(c -> c[2]));
+        CAVERNS.clear();
+        CAVERNS.addAll(caverns.subList(0, Math.min(4, caverns.size())));
+        List<int[]> blocks = new ArrayList<>();
+        for (int i = i0 - 3; i <= i0 + 3; i++) {
+            for (int j = j0 - 3; j <= j0 + 3; j++) {
+                int mx = (plan.xLine(i).center() + plan.xLine(i + 1).center()) / 2, mz = (plan.zLine(j).center() + plan.zLine(j + 1).center()) / 2;
+                if (caverns.stream().anyMatch(c -> Math.hypot(c[0] - mx, c[1] - mz) < 64)) continue;
+                blocks.add(new int[]{mx, mz, (int) Math.hypot(mx - hx, mz - hz)});
+            }
+        }
+        blocks.sort(java.util.Comparator.comparingInt(c -> c[2]));
+        CONTROLS.clear();
+        CONTROLS.addAll(blocks.subList(0, Math.min(2, blocks.size())));
         if (shaftX == null || caveX == null) {
             log("FAIL sewer_sites_found: shaft " + shaftX + ", cave branch " + caveX);
             found = true;
@@ -462,8 +483,96 @@ final class SewerClientQa {
         boolean all = true;
         for (int k = 0; k < 7; k++) all &= counts.get(names[k]) > 0;
         log((all ? "PASS" : "FAIL") + " vanilla_ores_below_24: coal, iron, copper, gold, redstone, lapis and diamond all present (emerald is biome-bound and reported only)");
-        log((air > columns * 4 ? "PASS" : "FAIL") + " natural_caves_below_24: " + air + " open blocks under Y=24 (" + String.format(Locale.ROOT, "%.1f", air / (double) columns) + " per column)");
+        // Natural caves are judged against the noise router, not a fixed count: its cheese caves come and go by region
+        // (on seed 8675309, from 1.6 to 20 open blocks per column between sites 200 blocks apart), so a fixed floor
+        // passed or failed on where the photographed cavern happened to be. What the Hole must not do is fill in the
+        // caves the noise makes. Its galleries, sewers and aquifer barriers take 1 to 3 per column; 4 is the limit.
+        double[] here = cavesAt(level, "cavern " + branchX + "," + mouthZ + " (the one photographed)", branchX, mouthZ, 5);
+        log((here[1] >= here[0] - 4.0 ? "PASS" : "FAIL") + String.format(Locale.ROOT, " natural_caves_below_24: %.1f open blocks per column"
+                + " under Y=24 (air, water, lava) in the 11x11 chunks round the cavern, where the noise alone leaves %.1f; the"
+                + " Hole may fill at most 4", here[1], here[0]));
+        for (int[] c : CAVERNS) {
+            if (c[0] != branchX || c[1] != mouthZ) cavesAt(level, "cavern " + c[0] + "," + c[1] + ", " + c[2] + " from spawn", c[0], c[1], 2);
+        }
+        for (int[] c : CONTROLS) cavesAt(level, "city block " + c[0] + "," + c[1] + " (no cavern within 64), " + c[2] + " from spawn", c[0], c[1], 2);
         ores = counts;
+    }
+
+    /**
+     * What fills the ground under Y=24 around one site, per column, in (2r+1)x(2r+1) chunks: air, water and lava (a
+     * cave flooded by an aquifer is still a cave), with the air split into three depth bands; the commonest solid blocks;
+     * the biomes; the cavern's center column; and what the noise router alone would leave open there. Returns {noise
+     * open, generated open} per column.
+     */
+    private static double[] cavesAt(ServerLevel level, String name, int x, int z, int r) {
+        long air = 0, water = 0, lava = 0, deep = 0, middle = 0, shallow = 0, columns = 0;
+        Map<Block, Long> solid = new java.util.HashMap<>();
+        int ccx = x >> 4, ccz = z >> 4;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                LevelChunk chunk = level.getChunk(ccx + dx, ccz + dz);
+                for (int bx = 0; bx < 16; bx++) {
+                    for (int bz = 0; bz < 16; bz++) {
+                        columns++;
+                        for (int y = level.getMinBuildHeight() + 1; y < 24; y++) {
+                            var state = chunk.getBlockState(new BlockPos(bx, y, bz));
+                            if (state.isAir()) {
+                                air++;
+                                if (y < -32) deep++;
+                                else if (y < 0) middle++;
+                                else shallow++;
+                            } else if (state.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                                water++;
+                            } else if (state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) {
+                                lava++;
+                            } else {
+                                solid.merge(state.getBlock(), 1L, Long::sum);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        double n = Math.max(1, columns);
+        log(String.format(Locale.ROOT, "caves under Y=24 at %s, %dx%d chunks: air %.1f, water %.1f, lava %.1f per column"
+                        + " (air below -32 %.1f, -32 to 0 %.1f, 0 to 24 %.1f)",
+                name, 2 * r + 1, 2 * r + 1, air / n, water / n, lava / n, deep / n, middle / n, shallow / n));
+        StringBuilder fill = new StringBuilder();
+        solid.entrySet().stream().sorted(Map.Entry.<Block, Long>comparingByValue().reversed()).limit(6).forEach(e ->
+                fill.append(fill.length() == 0 ? "" : ", ").append(id(e.getKey()).replace("minecraft:", ""))
+                        .append(String.format(Locale.ROOT, " %.1f", e.getValue() / n)));
+        // The cavern and galleries are painted at fixed depths plus the city's terrain relief at that column.
+        int lift = level.getChunkSource().getGenerator() instanceof HoleChunkGenerator g ? CityTerrain40.offset(g.plan(level), x, z) : 0;
+        StringBuilder core = new StringBuilder();
+        for (int y = -46; y <= -26; y++) core.append(level.getBlockState(new BlockPos(x, y + lift, z)).isAir() ? 'o' : '#');
+        log("  solid per column: " + fill + "; biome at Y=-40 " + biome(level, x, -40, z) + ", at Y=0 " + biome(level, x, 0, z)
+                + ", surface " + biome(level, x, 80, z) + "; relief " + lift + ", column " + x + "," + z + " from Y=" + (-46 + lift)
+                + " to " + (-26 + lift) + " (o air, # solid): " + core);
+        // What the noise router alone would leave open (density below zero), before the city is painted and before
+        // aquifers decide air or fluid: sampled every 4 blocks across and 2 up. Close to the census above means the
+        // ground is as the noise made it; far above it means something filled the caves in.
+        var density = level.getChunkSource().randomState().router().finalDensity();
+        long[] open = new long[3], samples = new long[3];
+        for (int sx = (ccx - r) * 16; sx < (ccx + r + 1) * 16; sx += 4) {
+            for (int sz = (ccz - r) * 16; sz < (ccz + r + 1) * 16; sz += 4) {
+                for (int y = level.getMinBuildHeight() + 1; y < 24; y += 2) {
+                    int band = y < -32 ? 0 : y < 0 ? 1 : 2;
+                    samples[band]++;
+                    if (density.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(sx, y, sz)) < 0) open[band]++;
+                }
+            }
+        }
+        int[] bandHeight = {-32 - (level.getMinBuildHeight() + 1), 32, 24};
+        double[] noise = new double[3];
+        for (int b = 0; b < 3; b++) noise[b] = samples[b] == 0 ? 0 : open[b] / (double) samples[b] * bandHeight[b];
+        log(String.format(Locale.ROOT, "  noise alone leaves open %.1f per column (below -32 %.1f, -32 to 0 %.1f, 0 to 24 %.1f);"
+                        + " generated open (air, water, lava) %.1f", noise[0] + noise[1] + noise[2], noise[0], noise[1], noise[2],
+                (air + water + lava) / n));
+        return new double[]{noise[0] + noise[1] + noise[2], (air + water + lava) / n};
+    }
+
+    private static String biome(ServerLevel level, int x, int y, int z) {
+        return level.getBiome(new BlockPos(x, y, z)).unwrapKey().map(k -> k.location().getPath()).orElse("?");
     }
 
     private static String id(Block block) {
