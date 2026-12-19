@@ -478,6 +478,38 @@ public final class OtherMagicMechanics {
             ? " (treatment needed)" : " (" + Math.max(1, (remaining + 19) / 20) + "s)");
     }
 
+    /** Dispelling [CANON: Chota] lifts a hex. A Risu-style death curse is not a hex, and is left alone. */
+    public static boolean uncurse(LivingEntity target) {
+        CompoundTag data = target.getPersistentData();
+        boolean had = data.getLong(CURSE_UNTIL) > target.level().getGameTime();
+        data.remove(CURSE_UNTIL);
+        data.remove(CURSE_POWER);
+        data.remove(CURSE_CASTER);
+        return had;
+    }
+
+    /** Dispelling ends time fields and takes down condensed smoke barriers within {@code radius}; returns how many. */
+    public static int dispelNear(ServerLevel level, Vec3 at, double radius) {
+        int undone = 0;
+        Iterator<TimeField> fields = FIELDS.iterator();
+        while (fields.hasNext()) {
+            TimeField field = fields.next();
+            if (field.level() == level && field.center().distanceToSqr(at) <= radius * radius) { fields.remove(); undone++; }
+        }
+        BARRIER_STEPS.removeIf(step -> step.level() == level && Vec3.atCenterOf(step.pos()).distanceToSqr(at) <= radius * radius);
+        BlockPos center = BlockPos.containing(at);
+        int r = (int) Math.ceil(radius);
+        BarrierData data = BarrierData.get(level);
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
+            if (Vec3.atCenterOf(pos).distanceToSqr(at) > radius * radius) continue;
+            if (!level.getBlockState(pos).is(ModBlocks.CONDENSED_SMOKE_BARRIER.get())) continue;
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            data.forget(pos.immutable());
+            undone++;
+        }
+        return undone;
+    }
+
     /** Hexes are temporary and nonlethal even on other players. */
     public static void curse(LivingEntity target, ServerPlayer caster, int mastery, int rank) {
         int duration = Math.min(1800, 150 + mastery + rank * 5);

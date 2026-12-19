@@ -138,10 +138,10 @@ public final class SmokeMeshClient {
         Iterator<Cue> it=EVENTS.iterator();
         while(it.hasNext()) {
             Cue c=it.next();
-            int duration=c.skill.magic()==MagicType.DESTRUCTION?32:28;
+            int duration=c.skill.magic().kin()==MagicType.DESTRUCTION?32:28;
             double age=tick-c.start;
             if(age<0||age>duration){it.remove();continue;}
-            MagicType type=c.skill.magic();
+            MagicType type=c.skill.magic().kin();
             // Reptile uses a body-attached model layer. All seven other magic
             // families use these synchronized, ephemeral world meshes.
             if(type==MagicType.REPTILE)continue;

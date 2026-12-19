@@ -128,7 +128,9 @@ public final class ModItems {
     public static final DeferredItem<Item> RITUAL_TOOL = ITEMS.registerSimpleItem("ritual_tool", new Item.Properties().stacksTo(1));
 
 
-    /** Finite stored smoke; each colored label identifies the ORIGINAL producer's magic. */
+    /** Finite stored smoke; each colored label identifies the ORIGINAL producer's magic. One flask per type, in
+     * {@link MagicType} order: the eight originals keep their named fields. */
+    private static final java.util.EnumMap<MagicType, DeferredItem<FilledSmokeFlaskItem>> SMOKE_FLASKS = new java.util.EnumMap<>(MagicType.class);
     public static final DeferredItem<EmptySmokeFlaskItem> EMPTY_SMOKE_FLASK = ITEMS.register("empty_smoke_flask",
             () -> new EmptySmokeFlaskItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<FilledSmokeFlaskItem> MUSHROOM_SMOKE_FLASK = registerSmokeFlask(MagicType.MUSHROOM);
@@ -139,22 +141,24 @@ public final class ModItems {
     public static final DeferredItem<FilledSmokeFlaskItem> PROTECTION_SMOKE_FLASK = registerSmokeFlask(MagicType.PROTECTION);
     public static final DeferredItem<FilledSmokeFlaskItem> TIME_SMOKE_FLASK = registerSmokeFlask(MagicType.TIME);
     public static final DeferredItem<FilledSmokeFlaskItem> DESTRUCTION_SMOKE_FLASK = registerSmokeFlask(MagicType.DESTRUCTION);
+    static {
+        for (MagicType type : MagicType.values()) if (!SMOKE_FLASKS.containsKey(type)) registerSmokeFlask(type);
+    }
     private static DeferredItem<FilledSmokeFlaskItem> registerSmokeFlask(MagicType type) {
-        return ITEMS.register(type.id() + "_smoke_flask",
+        DeferredItem<FilledSmokeFlaskItem> flask = ITEMS.register(type.id() + "_smoke_flask",
                 () -> new FilledSmokeFlaskItem(type, new Item.Properties().stacksTo(16)));
+        SMOKE_FLASKS.put(type, flask);
+        return flask;
     }
     public static Item smokeFlask(MagicType type) {
-        return switch (type) {
-            case MUSHROOM -> MUSHROOM_SMOKE_FLASK.get();
-            case REPTILE -> REPTILE_SMOKE_FLASK.get();
-            case DISMEMBERMENT -> DISMEMBERMENT_SMOKE_FLASK.get();
-            case HEALING -> HEALING_SMOKE_FLASK.get();
-            case CURSE -> CURSE_SMOKE_FLASK.get();
-            case PROTECTION -> PROTECTION_SMOKE_FLASK.get();
-            case TIME -> TIME_SMOKE_FLASK.get();
-            case DESTRUCTION -> DESTRUCTION_SMOKE_FLASK.get();
-        };
+        return SMOKE_FLASKS.get(type).get();
     }
+
+    // Canon magic products (docs/MAGIC_CANON_COVERAGE.md). Their textures are vanilla placeholders until the owner
+    // approves art: see docs/evidence/magic/.
+    /** What Meat pie magic makes of a creature [CANON: Fukuyama]. */
+    public static final DeferredItem<Item> MEAT_PIE = ITEMS.registerSimpleItem("meat_pie",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.6f).build()));
 
     /** Original owner-bound limbs can be surgically reattached using their item provenance. */
     public static final DeferredItem<com.dorohedoro.hole.item.SeveredLimbItem> SEVERED_LEFT_ARM = ITEMS.register(

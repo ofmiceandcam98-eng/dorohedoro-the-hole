@@ -69,11 +69,20 @@ public final class TurkeyDollEntity extends PathfinderMob implements Fighter {
 
     /** Turkey cooks a doll of {@code target}, beside her. */
     static void cook(ServerLevel sl, CastEntity turkey, LivingEntity target) {
+        cookFor(sl, turkey, target);
+    }
+
+    /**
+     * Cooks a doll of {@code target} beside {@code maker}: Turkey, or a player with Living Doll magic. Like Turkey's,
+     * a player's doll can't be called off, and with its quarry gone it goes for whatever is nearest, maker included.
+     */
+    @Nullable
+    public static TurkeyDollEntity cookFor(ServerLevel sl, LivingEntity maker, LivingEntity target) {
         TurkeyDollEntity doll = ModEntities.TURKEY_DOLL.get().create(sl);
-        if (doll == null) return;
-        Vec3 toward = target.position().subtract(turkey.position()).multiply(1, 0, 1);
-        Vec3 at = turkey.position().add(toward.lengthSqr() > 0.01 ? toward.normalize().scale(1.5) : Vec3.ZERO);
-        doll.moveTo(at.x, turkey.getY(), at.z, turkey.getYRot(), 0);
+        if (doll == null) return null;
+        Vec3 toward = target.position().subtract(maker.position()).multiply(1, 0, 1);
+        Vec3 at = maker.position().add(toward.lengthSqr() > 0.01 ? toward.normalize().scale(1.5) : Vec3.ZERO);
+        doll.moveTo(at.x, maker.getY(), at.z, maker.getYRot(), 0);
         doll.quarry = target.getUUID();
         if (target instanceof Player p) doll.entityData.set(PLAYER, Optional.of(p.getUUID()));
         else doll.entityData.set(LIKENESS, BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
@@ -82,10 +91,11 @@ public final class TurkeyDollEntity extends PathfinderMob implements Fighter {
         sl.addFreshEntity(doll);
         sl.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 1.0F, 0.6F);
         crumbs(sl, doll, 12);
+        return doll;
     }
 
     /** Whether a doll is already after {@code target}. */
-    static boolean hunting(LivingEntity target) {
+    public static boolean hunting(LivingEntity target) {
         return !target.level().getEntitiesOfClass(TurkeyDollEntity.class, target.getBoundingBox().inflate(64),
                 d -> target.getUUID().equals(d.quarry)).isEmpty();
     }
