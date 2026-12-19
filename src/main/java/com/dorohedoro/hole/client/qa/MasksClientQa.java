@@ -31,15 +31,17 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * The home-made masks in the real client ({@code -Pqa_mode=masks}): the blank's and the bench's recipes in a crafting
  * table; the bench opened by a right-click, showing the crafting screen under its own name; a heart mask made there from
  * a dyed blank and a mushroom mask from an undyed one, by clicks in the grid as a player makes them; the heart mask put
- * on by using it and seen from the front; and a zombie walking past in the mushroom mask, shot mid-stride (the walk
- * rule: the mask stays on the head through the stride).
+ * on by using it and seen from the front; a zombie walking past in the mushroom mask, shot mid-stride (the walk
+ * rule: the mask stays on the head through the stride); and a gallery of the three masks on standing zombies beside the
+ * bench, face on and from three quarters, for judging their worn art (on heads: an armor stand has only a stick).
  */
 final class MasksClientQa {
     private MasksClientQa() {}
 
     private static final String[] RECIPES = {"mask_blank", "mask_bench"};
     private static final int START = 60, STEP = 50;
-    private static final int BENCH = START + RECIPES.length * STEP, WEAR = BENCH + 140, WALK = WEAR + 80, END = WALK + 110;
+    private static final int BENCH = START + RECIPES.length * STEP, WEAR = BENCH + 140, WALK = WEAR + 80, GALLERY = WALK + 110,
+            END = GALLERY + 90;
     /** Blue, as vanilla's blue dye gives leather. */
     private static final int BLUE = 0x3C44AA;
     private static int bx, by, bz;
@@ -69,7 +71,8 @@ final class MasksClientQa {
             else if (phase == 45) server.execute(() -> server.getPlayerList().getPlayers().get(0).closeContainer());
         } else if (t >= BENCH && t < WEAR) bench(mc, server, t - BENCH);
         else if (t >= WEAR && t < WALK) wear(mc, server, t - WEAR);
-        else if (t >= WALK && t < END) walk(mc, server, t - WALK);
+        else if (t >= WALK && t < GALLERY) walk(mc, server, t - WALK);
+        else if (t >= GALLERY && t < END) gallery(mc, server, t - GALLERY);
         else if (t == END) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             log("masks check complete, quitting");
@@ -189,6 +192,45 @@ final class MasksClientQa {
         }
     }
 
+    /** The three masks on zombies standing still, a blue blank, a heart and a mushroom, with the bench beside them. */
+    private static void gallery(Minecraft mc, MinecraftServer server, int p) {
+        String[] worn = {"dorohedoro:mask_blank\",count:1,components:{\"minecraft:dyed_color\":{rgb:" + BLUE + "}}",
+                "dorohedoro:heart_mask\",count:1", "dorohedoro:mushroom_mask\",count:1"};
+        if (p == 0) {
+            for (int i = 0; i < worn.length; i++)
+                command(mc, String.format(Locale.ROOT, "summon minecraft:zombie %.1f %d %.1f {Rotation:[0f,0f],NoAI:1b,Silent:1b,"
+                        + "PersistenceRequired:1b,IsBaby:0b,ArmorItems:[{},{},{},{id:\"%s}],ArmorDropChances:[0f,0f,0f,0f]}",
+                        bx - 2.5 + 1.5 * i, by + 1, bz - 2.5, worn[i]));
+            BlockPos at = benchPos();
+            command(mc, String.format(Locale.ROOT, "setblock %d %d %d minecraft:air", at.getX(), at.getY(), at.getZ()));
+            // The crafting table the recipe shots stood the player at.
+            command(mc, String.format(Locale.ROOT, "setblock %d %d %d minecraft:air", bx, by + 1, bz - 1));
+            command(mc, String.format(Locale.ROOT, "setblock %d %d %d dorohedoro:mask_bench", bx + 2, by + 1, bz - 3));
+            mc.options.hideGui = true;
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 18", bx + 0.2, by + 2.6, bz + 1.6));
+        } else if (p == 30) {
+            shot(mc, "masks-08-gallery-front");
+            if (server != null) server.execute(() -> {
+                var stands = server.overworld().getEntitiesOfClass(Zombie.class, walkBox());
+                StringBuilder heads = new StringBuilder();
+                int masked = 0;
+                for (var stand : stands) {
+                    ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
+                    if (HomeMadeMasks.MASKS.stream().anyMatch(m -> head.is(m.get()))) masked++;
+                    heads.append(head).append("; ");
+                }
+                log((masked == 3 ? "PASS" : "FAIL") + " mask_gallery: " + stands.size() + " zombies, " + masked + " masked: " + heads);
+            });
+        } else if (p == 40) {
+            command(mc, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 215 22", bx - 3.2, by + 2.7, bz + 0.6));
+        } else if (p == 70) {
+            shot(mc, "masks-09-gallery-three-quarters");
+        } else if (p == 85 && server != null) {
+            server.execute(() -> server.overworld().getEntitiesOfClass(Zombie.class, walkBox()).forEach(Zombie::discard));
+            mc.options.hideGui = false;
+        }
+    }
+
     private static AABB walkBox() {
         return new AABB(bx - 14, by - 1, bz - 5, bx + 14, by + 5, bz + 11);
     }
@@ -216,9 +258,9 @@ final class MasksClientQa {
                 log((ok ? "PASS" : "FAIL") + " mask_walk: wearing the mushroom mask " + wearing + ", limb swing "
                         + String.format(Locale.ROOT, "%.2f", swing) + " at x " + String.format(Locale.ROOT, "%.1f", zombie.getX() - bx));
             }
-        } else if (p == 100) {
-            command(mc, "kill @e[type=minecraft:zombie]");
-            mc.options.hideGui = false;
+        } else if (p == 100 && server != null) {
+            // Taken away rather than killed, so no death puff drifts into the gallery's shots.
+            server.execute(() -> server.overworld().getEntitiesOfClass(Zombie.class, walkBox()).forEach(Zombie::discard));
         }
     }
 }

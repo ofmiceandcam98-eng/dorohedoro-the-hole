@@ -32,8 +32,9 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    `docs/CRAFTING_RECIPES.md`. Still open:
    - the devil training armor, with the Devil Exam;
    - the rusted pipe's place on the tiers (the owner's call);
-   - every new tier's art, the smoke still's sprites and refinery textures, the stew special's sprite, and the masks'
-     and mask bench's art, which wait for the owner's approval.
+   - the pans' sprites (the five pans hold vanilla's shovels meanwhile), every new tier's art, the smoke still's sprites
+     and refinery textures, the stew special's sprite, and the masks' and mask bench's art, which wait for the owner's
+     approval with a preview sheet each under `docs/evidence/phase5/`.
 2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
    in the militia chapter (they are tracked in the world state, so a quest can read them).

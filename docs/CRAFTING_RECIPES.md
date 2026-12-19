@@ -179,7 +179,9 @@ hell-integration). The checks:
 - the hit and Sharpness;
 - the player walking with the pan in hand, front camera, mid-stride: the arms and legs still swing.
 
-Evidence: `docs/evidence/phase5/pan/`. Art: `tools/art/author_frying_pan.py`.
+Evidence: `docs/evidence/phase5/pan/`. Art: `tools/art/author_frying_pan.py`. Until the owner approves the pans'
+sprites, each tier holds vanilla's shovel of its tier (wooden to netherite), the nearest thing vanilla has to a flat pan
+on a handle; the evidence and the art wait together, uncommitted.
 
 | Item | ID | Recipe | What it does |
 | --- | --- | --- | --- |
@@ -345,7 +347,20 @@ None of the three masks is in `#dorohedoro:magic_masks/store` or `#dorohedoro:ma
 gives them nothing.
 
 Art: until the owner approves new art, all three wear vanilla's leather cap (its sprite, and its worn layers, dyed), and
-the bench is a crafting table's front and sides under the cartography table's papered top.
+the bench is a crafting table's front and sides under the cartography table's papered top. The proposed art is drawn
+by `tools/art/author_masks.py` from vanilla's leather (the cap's item grays and laces, the armor layer's grays and
+laces), red dye, the red and brown mushroom blocks, paper and the crafting table, and waits uncommitted with its
+previews (`docs/evidence/phase5/masks/art-preview.png`, drawn; `art-preview-in-game.png`, the real client with the art
+put in for the shots and taken out again):
+- each mask a face plate in leather's grays that dye tints, with an undyed strap round the head at eye level, an iron
+  clasp at the back (the recipe's nugget) and eye holes where every head's eyes are, so the wearer's eyes show;
+- the heart mask painted over in the red dye's reds, an anatomical heart with its aorta and pulmonary trunk (drawn
+  unequal, so they cannot read as horns) [AU, after Shin's];
+- the mushroom mask under a red, spotted cap that covers the crown, with brown gills at the brow [AU, after the En
+  Family's mushrooms];
+- the bench in the crafting table's idiom: its planks, frame, seams and post, masks hanging where it hangs its tools
+  (a plain one and a heart on the front; a paper pattern beside the shears on the side), and a mask blank on paper on
+  the worktop.
 
 Checked headless (`ItemsQa`, 7 of 7):
 - the blank and the bench laid out in a crafting table; the blank dyed there with blue dye (`3c44aa`);
@@ -355,7 +370,8 @@ Checked headless (`ItemsQa`, 7 of 7):
   recipe laid out there by the recipe book;
 - each mask a helmet of 1 armor and 55 durability, dyeable, outside both magic mask tags.
 
-Checked in the real client (`-Pqa_mode=masks`, 9 of 9, first run; shots in `docs/evidence/phase5/masks/`):
+Checked in the real client (`-Pqa_mode=masks`, 9 of 9 on the first run, 10 of 10 since the gallery was added; shots in
+`docs/evidence/phase5/masks/`):
 - both recipes laid out in a crafting table (`recipes.png`);
 - the bench opened by a right-click: the crafting screen titled "Mask Bench";
 - by clicks in its grid, as a player makes them, a blue blank, red dye and an iron ingot show a heart mask; taking it
@@ -364,7 +380,10 @@ Checked in the real client (`-Pqa_mode=masks`, 9 of 9, first run; shots in `docs
   `hotbar.png`);
 - the heart mask put on by using it: on the head, 1 armor (`03-heart-mask-worn.png`);
 - a zombie walking past in the mushroom mask, shot mid-stride: limb swing 0.51, the mask still on its head, legs and
-  arms swinging as vanilla's do (`04-zombie-walk-mid-stride.png`).
+  arms swinging as vanilla's do (`04-zombie-walk-mid-stride.png`);
+- a gallery for judging the worn art: three zombies standing still in a blue blank, a heart mask and a mushroom mask
+  beside the bench, face on and from three quarters (on heads: an armor stand has only a stick, round which a helmet's
+  strap floats).
 
 ## Real-client checks still to run
 
