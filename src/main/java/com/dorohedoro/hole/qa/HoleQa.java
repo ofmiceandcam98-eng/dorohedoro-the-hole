@@ -443,7 +443,11 @@ public final class HoleQa {
                     ? CityTerrain40.offset(plan, branchX, caveZ) : 0;
             BlockPos naturalCave = new BlockPos(branchX, -35 + caveRelief, caveZ);
             sewerCheck(plan, "sewer_selective_cave_destination", naturalCave, level.getBlockState(naturalCave).isAir());
-            if (plan.settings.sewerCavernVersion() == 1) {
+            // Every cavern version from 1 paints this graded descent (SewerCaveBranches: "extended"). The check used to
+            // run at version 1 only, so new worlds (version 5) never ran it. Worlds with macro relief (world detail 24
+            // and up) grade it along CityTerrain40, as the painter does.
+            if (plan.settings.sewerCavernVersion() >= 1) {
+                boolean macroRelief = plan.settings.terrainRelief() && plan.settings.worldDetailVersion() >= 24;
                 boolean descent = true;
                 String failing = "";
                 int previousFloor = Integer.MAX_VALUE;
@@ -451,8 +455,10 @@ public final class HoleQa {
                     int z = cz + dir * step;
                     int offset = plan.settings.terrainRelief()
                             ? CityTerrain40.offset(plan, branchX, z) : 0;
-                    int y = com.dorohedoro.hole.worldgen.city.SewerCavernProfile.entranceFloor(
-                            plan.seed, branchX, cz, dir, step, plan.settings.terrainRelief()) + offset;
+                    int y = (macroRelief
+                            ? com.dorohedoro.hole.worldgen.city.SewerCavernProfile.entranceFloor(plan, branchX, cz, dir, step)
+                            : com.dorohedoro.hole.worldgen.city.SewerCavernProfile.entranceFloor(
+                                    plan.seed, branchX, cz, dir, step, plan.settings.terrainRelief())) + offset;
                     BlockPos p = new BlockPos(branchX, y, z);
                     boolean supported = level.getBlockState(p).isSolid();
                     boolean graded = previousFloor == Integer.MAX_VALUE || Math.abs(y - previousFloor) <= 1;
