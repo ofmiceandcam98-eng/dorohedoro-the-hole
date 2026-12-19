@@ -223,6 +223,10 @@ final class ModRecipes extends RecipeProvider {
                 .requires(ModItems.COOKED_RAT_MEAT.get()).requires(ModItems.ROCK_SALT.get())
                 .requires(Items.BREAD).unlockedBy("has_salt", has(ModItems.ROCK_SALT.get()))
                 .save(output, id("salted_rat_ration"));
+        // The crafting seed's "mushrooms, bowl, spices": vanilla's mushroom stew, salted.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.MUSHROOM_STEW_SPECIAL.get())
+                .requires(Items.MUSHROOM_STEW).requires(ModItems.ROCK_SALT.get())
+                .unlockedBy("has_salt", has(ModItems.ROCK_SALT.get())).save(output, id("mushroom_stew_special"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, Items.WHITE_WOOL)
                 .requires(ModItems.RAT_FUR.get(), 4).unlockedBy("has_rat_fur", has(ModItems.RAT_FUR.get()))
                 .save(output, id("wool_from_rat_fur"));

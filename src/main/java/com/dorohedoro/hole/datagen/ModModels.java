@@ -116,6 +116,8 @@ final class ModModels {
             basicItem(ModItems.GYOZA_FILLING.get());
             basicItem(ModItems.RAW_GYOZA.get());
             basicItem(ModItems.GYOZA.get());
+            // Until its art is approved, the stew special wears vanilla's mushroom stew.
+            withExistingParent("mushroom_stew_special", mcLoc("item/generated")).texture("layer0", mcLoc("item/mushroom_stew"));
             handheldItem(ModItems.RUSTED_PIPE.get());
             for (var pan : ModItems.FRYING_PANS.all()) handheldItem(pan.get());
             // The knife, wrench and hatchet: the iron one is drawn; until the other tiers' art is approved they wear

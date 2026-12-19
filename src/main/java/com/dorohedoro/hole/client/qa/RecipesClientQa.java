@@ -53,10 +53,12 @@ final class RecipesClientQa {
     }
 
     /**
-     * Phase 5 ({@code -Pqa_mode=food}): scrap wood and the gyoza chain. The crafting recipes are laid out in a table and
-     * shot; then the cooking recipes, scrap wood as fuel, the loot that carries them, and a gyoza eaten are checked.
+     * Phase 5 ({@code -Pqa_mode=food}): scrap wood, the gyoza chain and the mushroom stew special. The crafting recipes
+     * are laid out in a table and shot; then the cooking recipes, scrap wood as fuel, the loot that carries them, a
+     * gyoza eaten, and a stew special eaten (the bowl back, eight seconds of Regeneration) are checked.
      */
-    private static final String[] FOOD = {"spruce_planks_from_scrap_wood", "sticks_from_scrap_wood", "gyoza_wrapper", "gyoza_filling", "raw_gyoza"};
+    private static final String[] FOOD = {"spruce_planks_from_scrap_wood", "sticks_from_scrap_wood", "gyoza_wrapper", "gyoza_filling", "raw_gyoza",
+            "mushroom_stew_special"};
 
     static void food(Minecraft mc, int t) {
         MinecraftServer server = mc.getSingleplayerServer();
@@ -78,6 +80,7 @@ final class RecipesClientQa {
             // The five new items in the hotbar.
             command(mc, "clear @a");
             for (String id : new String[]{"scrap_wood", "gyoza_wrapper", "gyoza_filling", "raw_gyoza", "gyoza"}) command(mc, "give @a dorohedoro:" + id + " 8");
+            command(mc, "give @a dorohedoro:mushroom_stew_special 1");
             command(mc, "gamemode survival @a");
         } else if (t == START + FOOD.length * STEP + 40) {
             shot(mc, "food-hotbar");
@@ -96,7 +99,31 @@ final class RecipesClientQa {
                 int food = player.getFoodData().getFoodLevel();
                 log((food > 6 ? "PASS" : "FAIL") + " gyoza_eaten: hunger 6 -> " + food + ", saturation " + player.getFoodData().getSaturationLevel());
             });
-        } else if (t == START + FOOD.length * STEP + 90) {
+        } else if (t == START + FOOD.length * STEP + 80 && server != null) {
+            // The stew special, in the sixth slot: eaten hungry, it hands the bowl back and regenerates.
+            server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.getFoodData().setFoodLevel(6);
+                player.getFoodData().setSaturation(0);
+                player.removeEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+                player.getInventory().selected = 5;
+            });
+        } else if (t == START + FOOD.length * STEP + 85) {
+            mc.options.keyUse.setDown(true);
+        } else if (t == START + FOOD.length * STEP + 125) {
+            mc.options.keyUse.setDown(false);
+            shot(mc, "food-stew-special-eaten");
+            if (server != null) server.execute(() -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                int food = player.getFoodData().getFoodLevel();
+                var regen = player.getEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+                boolean bowl = player.getMainHandItem().is(net.minecraft.world.item.Items.BOWL);
+                boolean ok = food == 14 && regen != null && regen.getAmplifier() == 0 && bowl;
+                log((ok ? "PASS" : "FAIL") + " stew_special_eaten: hunger 6 -> " + food + ", Regeneration "
+                        + (regen == null ? "none" : (regen.getAmplifier() + 1) + " for " + regen.getDuration() + " ticks")
+                        + ", hand " + player.getMainHandItem() + " (expected 14, Regeneration 1, a bowl)");
+            });
+        } else if (t == START + FOOD.length * STEP + 140) {
             log("food check complete, quitting");
             mc.stop();
         }

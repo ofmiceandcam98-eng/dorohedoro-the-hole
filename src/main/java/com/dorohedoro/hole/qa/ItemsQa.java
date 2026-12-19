@@ -40,8 +40,8 @@ import java.util.Locale;
  * through the real recipe manager (laid out as a player would, so a clashing recipe would show), the netherite upgrade
  * at the smithing table's recipe, each tier's numbers against vanilla's climb, the hatchets' chopping, the frying
  * pan's frying by a fake player looking at a real campfire, furnace and stone, the pipe wrench on machines, the twin
- * knives, the smoke detector, and the smoke still: its recipes, the refinery by hand over heat and cold, and the smoke
- * canister filled and released. Set {@code DOROHEDORO_QA_ITEMS=false} to skip.
+ * knives, the smoke detector, the smoke still (its recipes, the refinery by hand over heat and cold, and the smoke
+ * canister filled and released), and the mushroom stew special eaten. Set {@code DOROHEDORO_QA_ITEMS=false} to skip.
  */
 final class ItemsQa {
     private ItemsQa() {}
@@ -78,6 +78,7 @@ final class ItemsQa {
             still(server, check);
             refinery(server, check);
             canister(server, check);
+            stew(server, check);
         } catch (Exception e) {
             Dorohedoro.LOGGER.error("Items QA failed", e);
             check.check("items_qa_ran", false, e.toString());
@@ -553,6 +554,39 @@ final class ItemsQa {
             player.setItemInHand(InteractionHand.MAIN_HAND, beforeHand);
             player.setData(profileKey, profile);
             player.setData(smokeKey, smoke);
+        }
+    }
+
+    /**
+     * The mushroom stew special: crafted from vanilla's stew and rock salt, and eaten by a hungry fake player, which
+     * fills two more hunger than mushroom stew, gives eight seconds of Regeneration and hands the bowl back.
+     */
+    private static void stew(MinecraftServer server, SorcererTownQa.Check check) {
+        craft(server, "mushroom_stew_special", ModItems.MUSHROOM_STEW_SPECIAL.get(), check);
+        ServerLevel level = server.overworld();
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var food = player.getFoodData();
+        int foodBefore = food.getFoodLevel();
+        float saturationBefore = food.getSaturationLevel();
+        try {
+            food.setFoodLevel(4);
+            food.setSaturation(0F);
+            player.removeEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+            ItemStack stew = new ItemStack(ModItems.MUSHROOM_STEW_SPECIAL.get());
+            ItemStack left = stew.finishUsingItem(level, player);
+            var regen = player.getEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+            int ticks = regen == null ? 0 : regen.getDuration();
+            int amp = regen == null ? -1 : regen.getAmplifier();
+            boolean ok = food.getFoodLevel() == 12 && Math.abs(food.getSaturationLevel() - 9.6F) < 0.01F
+                    && ticks == 160 && amp == 0 && left.is(net.minecraft.world.item.Items.BOWL)
+                    && ModItems.MUSHROOM_STEW_SPECIAL.get().getDefaultMaxStackSize() == 1;
+            check.check("stew_special_eaten", ok, "hunger 4 to " + food.getFoodLevel() + ", saturation 0 to " + food.getSaturationLevel()
+                    + ", Regeneration " + (amp + 1) + " for " + ticks + " ticks, left " + left + ", stacks to "
+                    + ModItems.MUSHROOM_STEW_SPECIAL.get().getDefaultMaxStackSize() + " (expected 12, 9.6, 1, 160, a bowl, 1)");
+        } finally {
+            player.removeEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+            food.setFoodLevel(foodBefore);
+            food.setSaturation(saturationBefore);
         }
     }
 

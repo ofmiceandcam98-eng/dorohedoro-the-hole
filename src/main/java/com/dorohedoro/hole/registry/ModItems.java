@@ -46,6 +46,16 @@ public final class ModItems {
     public static final DeferredItem<Item> GYOZA = ITEMS.registerSimpleItem("gyoza",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.75F).fast().build()));
     /**
+     * Mushroom stew special [AU, from the crafting seed: "mushrooms, bowl, spices; special food and minor buff"]: the
+     * Hungry Bug's gyoza is the Hole's dish [CANON]; this is a stall's mushroom stew salted with the Hole's rock salt.
+     * A stew as vanilla's are (the bowl comes back, it does not stack), two more hunger than mushroom stew and eight
+     * seconds of Regeneration, as a suspicious stew of an oxeye daisy gives.
+     */
+    public static final DeferredItem<Item> MUSHROOM_STEW_SPECIAL = ITEMS.registerSimpleItem("mushroom_stew_special",
+            new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.6F)
+                    .usingConvertsTo(net.minecraft.world.item.Items.BOWL)
+                    .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 160, 0), 1.0F).build()));
+    /**
      * Scavenged weapons and tools [AU, in the Hole's spirit: its people fight with whatever the junk heaps give them].
      * Damage counts the fist: a rusted pipe hits for 5 at 1.2 a second, the combat knife for 4 at 2.4, the pipe wrench
      * for 6 at 1.0, the industrial hatchet for 7 at 1.2 and chops like an iron axe. Swords take sword enchantments.

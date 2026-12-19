@@ -259,3 +259,32 @@ In the real client, `-Pqa_mode=still` (10 of 10, three runs):
   spent (a player regains a little as they go); its tooltip reads "Charges: 4 of 4" and the bar shows under it in the
   hotbar (`07-canister-filled.png`, `canister-bar-in-hotbar.png`); a charge released heals them, 8 to 12.5, leaving
   three (`08-canister-released.png`).
+
+## Phase 5: the mushroom stew special (2026-12-18)
+
+The crafting seed's "mushrooms, bowl, spices; special food and minor buff". The Hungry Bug's gyoza is the Hole's dish
+[CANON]; this is a stall's mushroom stew salted with the Hole's rock salt [AU]. A stew as vanilla's are: it does not
+stack, and the bowl comes back once eaten.
+
+| Item | ID | Recipe | What it does |
+| --- | --- | --- | --- |
+| Mushroom Stew Special | `dorohedoro:mushroom_stew_special` | Shapeless: a mushroom stew and a rock salt | 8 hunger, 9.6 saturation (vanilla's stew ratio, 0.6), and Regeneration I for 8 seconds. Unlocks with rock salt |
+
+Against vanilla: mushroom stew is 6 hunger, rabbit stew 10. A suspicious stew of an oxeye daisy gives the same 8
+seconds of Regeneration (read from vanilla's own `Blocks.OXEYE_DAISY`) for the same two mushrooms and a flower, so the
+salt buys two hunger and a sure effect, no more. Rock salt is mined from veins in the Hole's stone and deepslate, about
+Y -8 to 48. Its tooltip: "Salted: regenerates health for eight seconds". Until its art is approved it wears vanilla's
+mushroom stew sprite; the proposed one (vanilla's broth and bowl with a chunk of red mushroom cap and two grains of
+rock salt, made by `tools/art/author_stew.py`) is in `docs/evidence/phase5/stew/art-preview.png`, awaiting the owner.
+
+Checked headless (`ItemsQa`): the recipe laid out as a player would; a fake player at 4 hunger and no saturation eats
+one: hunger 12, saturation 9.6, Regeneration I for 160 ticks, a bowl left; it stacks to 1.
+
+## Real-client checks still to run
+
+The owner is playing, so these wait for a client window (each with `./gradlew runQaClient -Pqa_mode=<mode>`, one at
+a time):
+- the mushroom stew special, in `-Pqa_mode=food` (written and compiled, not yet run): its recipe in a real crafting
+  table (`food-06-mushroom_stew_special`), then eaten in survival at 6 hunger: `stew_special_eaten` expects 14
+  hunger, Regeneration I and a bowl in the hand, and `food-stew-special-eaten` shows the hotbar and effect icon. The
+  mode had 13 checks; it should now pass 14.
