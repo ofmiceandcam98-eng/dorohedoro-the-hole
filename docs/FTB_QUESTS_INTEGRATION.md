@@ -24,9 +24,12 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **162 quests in 18 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
-  - Welcome to the Hole (7)
-  - Under the Streets (8)
+- **176 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+  - Welcome to the Hole (8): includes Bottled Smoke, the Empty Smoke Flask a sorcerer fills with their own smoke for
+    anyone to use once (`item/EmptySmokeFlaskItem`)
+  - Under the Streets (11): the Undercity and its creatures, medicine, and the vanilla cave biomes the city's
+    underground keeps where the rock runs damp, dry or deep (`worldgen/HoleBiomeSource`): the Lush Caves, the Dripstone
+    Caves and the Deep Dark. The Sorcerers' World has them too
   - Doors Between Worlds (8)
   - Hell (7)
   - Hard Living (9): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator and
@@ -50,9 +53,9 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - Hole Brews (8): the Awkward Potion, then the six vanilla potions the creature parts brew, and a splash potion
   - Masks (10, all optional): En's goons, the masks En's family drop (Fujita, Ebisu, Turkey, Shin, Noi, En), and the
     Devils' spare masks in the Devils' Hall chests (Beelzebub, Moroku, Duston)
-  - Across the Sorcerers' World (12): vanilla biomes, which only the Sorcerers' World has: Plains, Forest, Taiga,
-    Snowy Plains, Desert, Savanna, Jungle, Swamp, Badlands, Cherry Grove, Jagged Peaks, and the rare Mushroom Fields.
-    Most reward saplings for the treeless Hole
+  - Across the Sorcerers' World (12): vanilla surface biomes, which only the Sorcerers' World has: Plains, Forest,
+    Taiga, Snowy Plains, Desert, Savanna, Jungle, Swamp, Badlands, Cherry Grove, Jagged Peaks, and the rare Mushroom
+    Fields. Most reward saplings for the treeless Hole
   - Getting By (18): vanilla milestones (a bed, stone and iron tools, armor, a shield, lava, diamonds, obsidian,
     enchanting, a bow and a crossbow, fishing, planting, breeding), each with where the Hole supplies it, and the Pipe
     Wrench
@@ -60,9 +63,17 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     Council, Kasukabe's manor, a Lake of Refuse, the Torture Square, the militia's ruin, a guard post, a militia post, a
     Cross-Eye camp, and the Migimaru-Hole gate. These are lots of the city plan, not structures, so FTB's structure
     task cannot see them; hidden markers stand in
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Seventeen quests are marked
+  - Old Ruins (10): vanilla structures, each with where it generates. In the Hole: mineshafts and trial chambers under
+    most districts, desert pyramids in the Dust Basin, jungle temples, trail ruins and woodland mansions in the Dead
+    Taiga, igloos in the Snowfields, witch huts along the Canalside (the `has_structure` tags in
+    `datagen/ModDataGen`), ancient cities in its Deep Dark, and ocean monuments in its rare open sea, which uses vanilla
+    ocean biomes (`worldgen/city/OceanRegions65`). The Sorcerers' World has all of them. Villages and
+    pillager outposts are refused in the Sorcerers' World and in Hole worlds from world detail version 59, so the book
+    leaves them out
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Twenty-one quests are marked
   optional: "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), the two Cross-Eyes quests, the rare
-  Frozen Foundries, the Splash Harming potion, the Mushroom Fields, and the whole Masks chapter.
+  Frozen Foundries, the Splash Harming potion, the Mushroom Fields, the Deep Dark, the whole Masks chapter, and the
+  woodland mansion, ocean monument and ancient city.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.

@@ -17,6 +17,7 @@
 	chapter.0D0E0B0E10000000.title: "Across the Sorcerers' World"
 	chapter.0D0E0B0E11000000.title: "Getting By"
 	chapter.0D0E0B0E12000000.title: "Landmarks of the Hole"
+	chapter.0D0E0B0E13000000.title: "Old Ruins"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -65,6 +66,13 @@
 	]
 	quest.0D0E0B0E01080000.quest_subtitle: "Optional: for sorcerers"
 	quest.0D0E0B0E01080000.title: "First Technique"
+	quest.0D0E0B0E01090000.quest_desc: [
+		"A Glass Bottle and an Iron Nugget make an Empty Smoke Flask, and En's Mansion keeps some in its chests."
+		""
+		"A sorcerer fills one with 25 of their own smoke. Anyone can uncork the filled flask to use that magic once, and keeps the empty flask. Humans cannot fill one."
+	]
+	quest.0D0E0B0E01090000.quest_subtitle: "A sorcerer's magic, for anyone"
+	quest.0D0E0B0E01090000.title: "Bottled Smoke"
 	quest.0D0E0B0E020A0000.quest_desc: [
 		"Storm drains and sewer grates lead down into brick tunnels, and some long branches open into caverns."
 		""
@@ -101,6 +109,15 @@
 	]
 	quest.0D0E0B0E02110000.quest_subtitle: "Optional: reattach a severed limb"
 	quest.0D0E0B0E02110000.title: "Back in One Piece"
+	quest.0D0E0B0E02AC0000.quest_desc: ["Not every cave under the city is the Undercity. Where the rock runs damp, caves grow moss, azaleas and glow berries, with axolotls in their pools. The Sorcerers' World has them too."]
+	quest.0D0E0B0E02AC0000.quest_subtitle: "Moss underground"
+	quest.0D0E0B0E02AC0000.title: "Lush Caves"
+	quest.0D0E0B0E02AD0000.quest_desc: ["Where the rock runs dry, pointed dripstone hangs from the ceiling and rises from the floor. These caves hold extra copper ore."]
+	quest.0D0E0B0E02AD0000.quest_subtitle: "Stone teeth, and copper"
+	quest.0D0E0B0E02AD0000.title: "Dripstone Caves"
+	quest.0D0E0B0E02AE0000.quest_desc: ["Far below the city, and under the Sorcerers' World's mountains, sculk covers everything. Its sensors hear footsteps, and its shriekers call the Warden."]
+	quest.0D0E0B0E02AE0000.quest_subtitle: "Optional: walk softly"
+	quest.0D0E0B0E02AE0000.title: "The Deep Dark"
 	quest.0D0E0B0E03140000.quest_desc: [
 		"Mining Industrial Debris sometimes turns up a Smoke-Soaked Filter. They are also in apartment, factory and laboratory chests."
 		""
@@ -760,11 +777,44 @@
 	quest.0D0E0B0E12D30000.quest_desc: ["On the city's east side, the way into Migimaru-Hole runs under a row of huge shrine gates with corpses hanging over them. It is rarer than the other landmarks."]
 	quest.0D0E0B0E12D30000.quest_subtitle: "A gate hung with corpses"
 	quest.0D0E0B0E12D30000.title: "Migimaru-Hole"
+	quest.0D0E0B0E13DC0000.quest_desc: ["Abandoned mineshafts run through the stone under the Hole and the Sorcerers' World: rails, cobwebs, and chests in minecarts. Watch for cave spiders."]
+	quest.0D0E0B0E13DC0000.quest_subtitle: "Old tunnels under the city"
+	quest.0D0E0B0E13DC0000.title: "Mineshaft"
+	quest.0D0E0B0E13DD0000.quest_desc: ["Halls of copper and tuff lie deep under most of the Hole's districts. Beat a trial spawner's waves for loot that may include a Trial Key, which opens a vault."]
+	quest.0D0E0B0E13DD0000.quest_subtitle: "Copper halls deep down"
+	quest.0D0E0B0E13DD0000.title: "Trial Chambers"
+	quest.0D0E0B0E13DE0000.quest_desc: ["Sandstone pyramids stand in the Sorcerers' World's deserts and in the Hole's Dust Basin. The treasure room under the floor has a pressure plate wired to TNT."]
+	quest.0D0E0B0E13DE0000.quest_subtitle: "Mind the pressure plate"
+	quest.0D0E0B0E13DE0000.title: "Desert Pyramid"
+	quest.0D0E0B0E13DF0000.quest_desc: ["Mossy stone temples hide in the Sorcerers' World's jungles and in the Hole's Dead Taiga, with arrow traps on tripwires and a lever puzzle."]
+	quest.0D0E0B0E13DF0000.quest_subtitle: "Tripwires and levers"
+	quest.0D0E0B0E13DF0000.title: "Jungle Temple"
+	quest.0D0E0B0E13E00000.quest_desc: ["Witches live in huts on stilts, in the Sorcerers' World's swamps and along the Hole's Canalside."]
+	quest.0D0E0B0E13E00000.quest_subtitle: "A hut on stilts"
+	quest.0D0E0B0E13E00000.title: "Witch Hut"
+	quest.0D0E0B0E13E10000.quest_desc: ["Igloos sit in the snow of the Sorcerers' World and of the Hole Snowfields. Some hide a trapdoor under the carpet, down to a basement."]
+	quest.0D0E0B0E13E10000.quest_subtitle: "Look under the carpet"
+	quest.0D0E0B0E13E10000.title: "Igloo"
+	quest.0D0E0B0E13E20000.quest_desc: ["Half-buried ruins, in the Sorcerers' World's taigas, old-growth birch forests and jungles, and in the Hole's Dead Taiga. Brush their suspicious gravel for pottery sherds."]
+	quest.0D0E0B0E13E20000.quest_subtitle: "Brush the gravel"
+	quest.0D0E0B0E13E20000.title: "Trail Ruins"
+	quest.0D0E0B0E13E30000.quest_desc: ["A huge dark oak mansion full of illagers, deep in the Sorcerers' World's dark forests, or in the Hole's Dead Taiga. Rare and far away."]
+	quest.0D0E0B0E13E30000.quest_subtitle: "Optional: deep in the dark forest"
+	quest.0D0E0B0E13E30000.title: "Woodland Mansion"
+	quest.0D0E0B0E13E40000.quest_desc: ["Guardians defend prismarine monuments in deep ocean: the Sorcerers' World's, and the Hole's rare stretches of open sea. Bring a way to breathe."]
+	quest.0D0E0B0E13E40000.quest_subtitle: "Optional: under the sea"
+	quest.0D0E0B0E13E40000.title: "Ocean Monument"
+	quest.0D0E0B0E13E50000.quest_desc: ["Ancient cities lie in the Deep Dark, far below the Hole's streets and under the Sorcerers' World's mountains. Noise wakes the Warden."]
+	quest.0D0E0B0E13E50000.quest_subtitle: "Optional: keep quiet"
+	quest.0D0E0B0E13E50000.title: "Ancient City"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
 	task.0D0E0B0E02101000.title: "Brew a potion"
 	task.0D0E0B0E02111000.title: "Reattach a limb"
+	task.0D0E0B0E02AC1000.title: "Visit the Lush Caves"
+	task.0D0E0B0E02AD1000.title: "Visit the Dripstone Caves"
+	task.0D0E0B0E02AE1000.title: "Visit the Deep Dark"
 	task.0D0E0B0E03191000.title: "Activate an Artificial Door"
 	task.0D0E0B0E031A1000.title: "Enter the Sorcerers' World"
 	task.0D0E0B0E031B1000.title: "Visit the Hydra Forest"
@@ -851,4 +901,14 @@
 	task.0D0E0B0E12D11000.title: "Stand in a militia post"
 	task.0D0E0B0E12D21000.title: "Stand in a Cross-Eye camp"
 	task.0D0E0B0E12D31000.title: "Stand under the Migimaru-Hole gate"
+	task.0D0E0B0E13DC1000.title: "Enter a mineshaft"
+	task.0D0E0B0E13DD1000.title: "Enter the trial chambers"
+	task.0D0E0B0E13DE1000.title: "Enter a desert pyramid"
+	task.0D0E0B0E13DF1000.title: "Enter a jungle temple"
+	task.0D0E0B0E13E01000.title: "Enter a witch hut"
+	task.0D0E0B0E13E11000.title: "Enter an igloo"
+	task.0D0E0B0E13E21000.title: "Enter trail ruins"
+	task.0D0E0B0E13E31000.title: "Enter a woodland mansion"
+	task.0D0E0B0E13E41000.title: "Enter an ocean monument"
+	task.0D0E0B0E13E51000.title: "Enter an ancient city"
 }

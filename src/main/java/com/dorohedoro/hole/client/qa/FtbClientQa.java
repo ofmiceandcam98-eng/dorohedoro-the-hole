@@ -71,8 +71,8 @@ final class FtbClientQa {
     private static final int CLAIMS = ULTIMINE + 300;
     private static final int DOOR = CLAIMS + 140;
     private static final int LANDMARKS = DOOR + 520;
-    private static final int PAGES = LANDMARKS + 1840;
-    private static final int PROGRESS = PAGES + 320;
+    private static final int PAGES = LANDMARKS + 2740;
+    private static final int PROGRESS = PAGES + 500;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -119,7 +119,7 @@ final class FtbClientQa {
                     // Glands and Claws.
                     "leech_mucus 2", "sludge_gland 2",
                     // A militia uniform, a family mask and a Pipe Wrench.
-                    "militia_volunteer_mask 1", "fujita_mask 1", "pipe_wrench 1")) {
+                    "militia_volunteer_mask 1", "fujita_mask 1", "pipe_wrench 1", "empty_smoke_flask 1")) {
                 command(mc, "give @a dorohedoro:" + give);
             }
             // Hole Brews: an Awkward Potion completes its own task and no other potion's, since every potion task is
@@ -427,8 +427,73 @@ final class FtbClientQa {
                 var holder = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath("dorohedoro", "landmarks/hungry_bug"));
                 check("landmark_hungry_bug_marker", holder != null && player.getAdvancements().getOrStartProgress(holder).isDone(),
                         holder == null ? "no dorohedoro:landmarks/hungry_bug advancement" : "standing at " + player.blockPosition().toShortString());
+                // Old Ruins: a vanilla mineshaft under the Hole (the has_structure tags in datagen/ModDataGen).
+                standInside(server, player, Level.OVERWORLD, "minecraft:mineshaft");
+            });
+        } else if (k == 2090) shot(mc, "ftb-13c-mineshaft");
+        else if (k == 2100) {
+            server(mc, (server, player) -> {
+                insideCheck(player, "ruins_inside_hole_mineshaft");
+                // An ancient city in the Hole's own Deep Dark (HoleBiomeSource puts vanilla cave biomes underground).
+                standInside(server, player, Level.OVERWORLD, "minecraft:ancient_city");
+            });
+        } else if (k == 2390) shot(mc, "ftb-13d-ancient-city");
+        else if (k == 2400) {
+            server(mc, (server, player) -> {
+                insideCheck(player, "ruins_inside_hole_ancient_city");
+                // The city is wider than the Deep Dark it starts in: find the biome itself.
+                standInCave(server, player, "deep_dark");
+            });
+        } else if (k == 2690) shot(mc, "ftb-13e-hole-deep-dark");
+        else if (k == 2700) {
+            server(mc, (server, player) -> {
+                var biome = player.level().getBiome(player.blockPosition());
+                check("deep_dark_under_the_hole", player.level().dimension() == Level.OVERWORLD && biome.is(ResourceLocation.withDefaultNamespace("deep_dark")),
+                        player.blockPosition().toShortString() + ", biome: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
             });
         }
+    }
+
+    /**
+     * Finds the nearest place under the Hole with this vanilla cave biome and stands the player there. The search asks
+     * the biome source, but the player's biome (what FTB and F3 read) goes through vanilla's biome zoom, which mixes in
+     * jittered neighboring cells; at a region's edge the two differ (Run I: the source said deep_dark at the spot,
+     * the player stood in hole_undercity). So this looks around the found spot, up to 32 blocks out and 16 up or down,
+     * for one whose zoomed biome matches, preferring a floor (two air blocks over a solid one). Creative mode takes no
+     * damage inside stone, so a spot in the rock will do.
+     */
+    private static void standInCave(MinecraftServer server, ServerPlayer player, String name) {
+        ServerLevel level = server.getLevel(Level.OVERWORLD);
+        var key = ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(name));
+        var found = level == null ? null : level.findClosestBiome3d(b -> b.is(key), player.blockPosition(), 3200, 32, 8);
+        if (found == null) {
+            check("biome_" + name + "_found", false, "none within 3200 blocks of " + player.blockPosition().toShortString());
+            return;
+        }
+        BlockPos at = found.getFirst();
+        BlockPos inRock = null, floor = null;
+        search:
+        for (int r = 0; r <= 32; r += 4) {
+            for (int dx = -r; dx <= r; dx += 4) {
+                for (int dz = -r; dz <= r; dz += 4) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    for (int dy = -16; dy <= 16; dy++) {
+                        BlockPos feet = at.offset(dx, dy, dz);
+                        if (!level.getBiome(feet).is(key)) continue;
+                        if (inRock == null) inRock = feet;
+                        if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
+                                && level.getBlockState(feet.below()).isSolid()) {
+                            floor = feet;
+                            break search;
+                        }
+                    }
+                }
+            }
+        }
+        BlockPos stand = floor != null ? floor : inRock != null ? inRock : at;
+        player.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0, 30);
+        log("standing in " + name + " at " + stand.toShortString() + " (the source's spot: " + at.toShortString() + ")"
+                + (floor != null ? " on a floor" : inRock != null ? " inside the rock" : ", no zoomed match nearby"));
     }
 
     /** Stands the player on the roof or ground at the middle of the nearest lot of this type to the world's middle. */
@@ -453,15 +518,19 @@ final class FtbClientQa {
         check("lot_" + type.name().toLowerCase(Locale.ROOT) + "_found", false, "none within 8 chunks of the world's middle");
     }
 
-    /** Opens the book at chapters 14 to 18 (IDs 0D0E0B0E + chapter + 000000) and takes a picture of each. */
+    /** The chapters {@link #pages} pictures: the ones added since the first runs. */
+    private static final int[] PAGE_CHAPTERS = {14, 15, 16, 17, 18, 19, 2, 1};
+
+    /** Opens the book at each of {@link #PAGE_CHAPTERS} (IDs 0D0E0B0E + chapter + 000000) and takes a picture. */
     private static void pages(Minecraft mc, int k) {
         int page = k / 60, at = k % 60;
-        if (page > 4) return;
-        String chapter = String.format(Locale.ROOT, "0D0E0B0E%02X000000", 14 + page);
+        if (page >= PAGE_CHAPTERS.length) return;
+        int n = PAGE_CHAPTERS[page];
+        String chapter = String.format(Locale.ROOT, "0D0E0B0E%02X000000", n);
         if (at == 0) {
             closeScreen(mc);
             command(mc, "execute as @a run ftbquests open_book " + chapter);
-        } else if (at == 50) shot(mc, "ftb-" + (14 + page) + "-chapter-" + chapter);
+        } else if (at == 50) shot(mc, "ftb-" + n + "-chapter-" + chapter);
     }
 
     /** Finds the column of this biome nearest {@code from} in the dimension and stands the player on its surface. */
@@ -484,8 +553,10 @@ final class FtbClientQa {
      * Finds the nearest structure of this kind, generates its start chunk and puts the player on a free standing spot
      * inside one of its pieces: two air blocks over a solid one, within the piece's box.
      */
-    private static void standInside(MinecraftServer server, ServerPlayer player, ResourceKey<Level> dimension, String name) {
-        landmark = ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath("dorohedoro", name));
+    private static void standInside(MinecraftServer server, ServerPlayer player, ResourceKey<Level> dimension, String id) {
+        ResourceLocation key = id.contains(":") ? ResourceLocation.parse(id) : ResourceLocation.fromNamespaceAndPath("dorohedoro", id);
+        String name = key.getPath();
+        landmark = ResourceKey.create(Registries.STRUCTURE, key);
         ServerLevel level = server.getLevel(dimension);
         var holder = level == null ? java.util.Optional.<net.minecraft.core.Holder.Reference<net.minecraft.world.level.levelgen.structure.Structure>>empty()
                 : level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(landmark);

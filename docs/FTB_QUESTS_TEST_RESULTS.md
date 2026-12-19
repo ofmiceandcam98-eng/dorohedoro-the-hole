@@ -106,6 +106,28 @@ CLIENTQA check passes, and 43 of 43 progress expectations.
   chapter's lines crossed, so its layout was reworked afterwards.
 - **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else.
 
+## Runs G to I: Old Ruins, the cave biomes and Bottled Smoke (2026-12-18)
+
+Run F plus Old Ruins, three cave biome quests and Bottled Smoke. The test gained stops inside a mineshaft and an
+ancient city under the Hole, then one in the Hole's Deep Dark, and pictures chapters 1 and 2 as well.
+- **Run G (175 quests):** every check passes, and 45 of 45 progress expectations.
+  - The player stands in a vanilla mineshaft under the plaza (0, -47, 47; 235 pieces). The mineshaft task (19:220)
+    completes through FTB.
+  - The minimap there reads **Lush Caves**, and the Lush Caves quest completed. The Hole has vanilla cave biomes
+    underground (`worldgen/HoleBiomeSource`: damp rock lush, dry rock dripstone, deep rock the Deep Dark). The cave
+    quests moved from the Sorcerers' World chapter to Under the Streets, and their text says both worlds.
+- **Run H:** an ancient city stands in the Hole (-267, -42, -272; 92 pieces). The ancient city task (19:229) completes.
+  The Deep Dark biome task did not: the minimap there reads Undercity, because the city is wider than the patch it
+  starts in.
+- **Run I (176 quests):** Bottled Smoke completes from a given Empty Smoke Flask (1:9). Chapters 1, 2 and 16 draw
+  cleanly. One failure, in the test rather than the book:
+  - The search for the Deep Dark asked the biome source, which named the very spot by the ancient city.
+  - The player's biome, which FTB and F3 read, goes through vanilla's biome zoom, and there it read `hole_undercity`.
+  - The search now also requires the zoomed biome to match.
+- **Still owed:** a real-client run of the final state, with the reworked Deep Dark search
+  (`deep_dark_under_the_hole`, 2:174). The owner was playing, so no client could open.
+- **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else, in all three runs.
+
 ## Problems found and fixed during testing
 
 - **Door far ends often had nowhere to go:** "No safe unoccupied location found" in forests and over water. Fixed in

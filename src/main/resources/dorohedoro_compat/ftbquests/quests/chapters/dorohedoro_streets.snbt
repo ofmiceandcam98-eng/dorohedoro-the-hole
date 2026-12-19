@@ -218,5 +218,78 @@
 			x: 8.0d
 			y: 0.0d
 		}
+		{
+			dependencies: ["0D0E0B0E020A0000"]
+			icon: {
+				id: "minecraft:moss_block"
+			}
+			id: "0D0E0B0E02AC0000"
+			rewards: [
+				{
+					id: "0D0E0B0E02AC2000"
+					item: {
+						count: 4
+						id: "minecraft:glow_berries"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:lush_caves"
+					id: "0D0E0B0E02AC1000"
+					type: "biome"
+				}
+			]
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E02AC0000"]
+			icon: {
+				id: "minecraft:pointed_dripstone"
+			}
+			id: "0D0E0B0E02AD0000"
+			rewards: [
+				{
+					id: "0D0E0B0E02AD2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:dripstone_caves"
+					id: "0D0E0B0E02AD1000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E02AD0000"]
+			icon: {
+				id: "minecraft:sculk_shrieker"
+			}
+			id: "0D0E0B0E02AE0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E02AE2000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:deep_dark"
+					id: "0D0E0B0E02AE1000"
+					type: "biome"
+				}
+			]
+			x: 4.0d
+			y: 3.0d
+		}
 	]
 }

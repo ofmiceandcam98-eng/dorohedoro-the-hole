@@ -188,8 +188,8 @@
 					type: "advancement"
 				}
 			]
-			x: 4.0d
-			y: 3.0d
+			x: 2.0d
+			y: 5.0d
 		}
 		{
 			dependencies: [
@@ -215,8 +215,8 @@
 					type: "advancement"
 				}
 			]
-			x: 6.0d
-			y: 3.0d
+			x: 4.0d
+			y: 5.0d
 		}
 		{
 			dependencies: [
@@ -242,8 +242,8 @@
 					type: "advancement"
 				}
 			]
-			x: 4.0d
-			y: 5.0d
+			x: -2.0d
+			y: 2.0d
 		}
 		{
 			dependencies: [
@@ -269,8 +269,8 @@
 					type: "advancement"
 				}
 			]
-			x: 6.0d
-			y: 5.0d
+			x: -4.0d
+			y: 2.0d
 		}
 		{
 			dependencies: ["0D0E0B0E12C80000"]
@@ -293,14 +293,13 @@
 					type: "advancement"
 				}
 			]
-			x: 4.0d
-			y: -3.0d
+			x: -2.0d
+			y: -2.0d
 		}
 		{
 			dependencies: [
 				"0D0E0B0E12C90000"
 				"0D0E0B0E12CA0000"
-				"0D0E0B0E12CC0000"
 			]
 			icon: {
 				id: "minecraft:chain"
@@ -322,8 +321,8 @@
 					type: "advancement"
 				}
 			]
-			x: 6.0d
-			y: 0.0d
+			x: 4.0d
+			y: -3.0d
 		}
 	]
 }
