@@ -396,5 +396,79 @@
 			x: -4.0d
 			y: 0.0d
 		}
+		{
+			dependencies: ["0D0E0B0E020A0000"]
+			icon: {
+				id: "minecraft:infested_stone"
+			}
+			id: "0D0E0B0E02FD0000"
+			rewards: [
+				{
+					id: "0D0E0B0E02FD2000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					entity: "minecraft:silverfish"
+					id: "0D0E0B0E02FD1000"
+					type: "kill"
+					value: 3L
+				}
+			]
+			x: -2.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["0D0E0B0E02F50000"]
+			icon: {
+				id: "minecraft:feather"
+			}
+			id: "0D0E0B0E02FE0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E02FE2000"
+					type: "xp"
+					xp: 40
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/spyglass_at_parrot"
+					criterion: ""
+					id: "0D0E0B0E02FE1000"
+					type: "advancement"
+				}
+			]
+			x: -6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E02EC0000"]
+			icon: {
+				id: "minecraft:sculk_catalyst"
+			}
+			id: "0D0E0B0E02120000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E02122000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/kill_mob_near_sculk_catalyst"
+					criterion: ""
+					id: "0D0E0B0E02121000"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: 3.0d
+		}
 	]
 }

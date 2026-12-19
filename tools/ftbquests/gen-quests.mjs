@@ -89,6 +89,10 @@ const CHAPTERS = [
         desc: ['A Glass Bottle and an Iron Nugget make an Empty Smoke Flask, and En\'s Mansion keeps some in its chests.',
           '', 'A sorcerer fills one with 25 of their own smoke. Anyone can uncork the filled flask to use that magic once, and keeps the empty flask. Humans cannot fill one.'],
         tasks: [item('dorohedoro:empty_smoke_flask', 1)], rewards: [give('minecraft:glass_bottle', 2)] },
+      { q: 3, x: 2, y: -2, deps: [2], icon: 'minecraft:emerald',
+        title: 'Emeralds', subtitle: 'The other currency',
+        desc: ['Emerald ore lies in the stone under every part of the Hole, where most of the world has it only in the mountains. Militia captains and the sorcerers\' town traders take emeralds.'],
+        tasks: [item('minecraft:emerald', 5)], rewards: [xp(50)] },
     ],
   },
   {
@@ -158,6 +162,18 @@ const CHAPTERS = [
         title: 'Spyglass', subtitle: 'A long look down the street',
         desc: ['Two Copper Ingots and an Amethyst Shard make a Spyglass. Copper ore lies under the Hole as it does anywhere.'],
         tasks: [item('minecraft:spyglass', 1)], rewards: [xp(50)] },
+      { q: 253, x: -2, y: -1.5, deps: [10], icon: 'minecraft:infested_stone',
+        title: 'Silverfish', subtitle: 'Stone that bites',
+        desc: ['Some stone under the Hole is infested: it breaks fast and lets out a Silverfish, which calls more out of the walls. Kill them quickly.'],
+        tasks: [kill('minecraft:silverfish', 3)], rewards: [xp(50)] },
+      { q: 254, x: -6, y: 0, deps: [245], optional: true, icon: 'minecraft:feather',
+        title: 'Is It a Bird?', subtitle: 'Optional: look closer',
+        desc: ['Parrots perch in the Sorcerers\' World\'s jungles. Look at one through a Spyglass.'],
+        tasks: [adv('minecraft:adventure/spyglass_at_parrot', 'Look at a parrot through a spyglass')], rewards: [xp(40)] },
+      { q: 18, x: 8, y: 3, deps: [236], optional: true, icon: 'minecraft:sculk_catalyst',
+        title: 'It Spreads', subtitle: 'Optional: feed the sculk',
+        desc: ['A Sculk Catalyst spreads sculk wherever something dies near it. Kill a mob beside one in the Deep Dark.'],
+        tasks: [adv('minecraft:adventure/kill_mob_near_sculk_catalyst', 'Kill a mob near a sculk catalyst')], rewards: [xp(60)] },
     ],
   },
   {
@@ -684,6 +700,14 @@ const CHAPTERS = [
         title: 'Stronger Brews', subtitle: 'Glowstone in the stand',
         desc: ['Glowstone Dust instead makes a potion stronger but shorter. Witches drop it, and one lives in every witch hut along the Canalside.'],
         tasks: [potion('minecraft:strong_strength', 'Potion of Strength II')], rewards: [xp(60)] },
+      { q: 250, x: -2, y: 0, deps: [130], icon: 'minecraft:fermented_spider_eye',
+        title: 'Weakness', subtitle: 'No nether wart needed',
+        desc: ['A Spider Eye, a Brown Mushroom and Sugar make a Fermented Spider Eye. Brew it into a plain Water Bottle for a Potion of Weakness. Spiders hunt the Hole at night, and witches drop sugar.'],
+        tasks: [potion('minecraft:weakness', 'Potion of Weakness')], rewards: [xp(50)] },
+      { q: 251, x: -4, y: 0, deps: [250], optional: true, icon: 'minecraft:golden_apple',
+        title: 'Zombie Doctor', subtitle: 'Optional: a cure',
+        desc: ['Zombie villagers walk the Hole at night with the other zombies. Hit one with a Splash Potion of Weakness, then feed it a Golden Apple, and in a few minutes it is a villager again.'],
+        tasks: [adv('minecraft:story/cure_zombie_villager', 'Cure a zombie villager')], rewards: [levels(3)] },
     ],
   },
   {
@@ -895,6 +919,14 @@ const CHAPTERS = [
         title: 'Tadpole', subtitle: 'From frogspawn',
         desc: ['Frogs live in the Sorcerers\' World\'s swamps. Breed two with Slime Balls for frogspawn, then scoop a tadpole into a Water Bucket.'],
         tasks: [adv('minecraft:husbandry/tadpole_in_a_bucket', 'Catch a tadpole in a bucket')], rewards: [xp(60)] },
+      { q: 255, x: 2, y: 6.5, deps: [199], optional: true, icon: 'minecraft:bee_nest',
+        title: 'Bees, Moved', subtitle: 'Optional: bring them home',
+        desc: ['A bee nest broken with Silk Touch keeps its bees inside. Move one with three bees in it, and you can keep bees anywhere, the Hole included.'],
+        tasks: [adv('minecraft:husbandry/silk_touch_nest', 'Move a nest with three bees')], rewards: [xp(60)] },
+      { q: 252, x: -2, y: 3, deps: [195], optional: true, icon: 'minecraft:trident',
+        title: 'Trident', subtitle: 'Optional: from the drowned',
+        desc: ['Drowned in the Sorcerers\' World\'s rivers and oceans sometimes carry a Trident. Take one, and throw it at something.'],
+        tasks: [adv('minecraft:adventure/throw_trident', 'Throw a trident at something')], rewards: [xp(60)] },
     ],
   },
   {
@@ -1082,8 +1114,19 @@ const I = n => ({ __raw: `${n}` });
 const stack = (id, count, components) => (components ? { components, count: I(count), id } : { count: I(count), id });
 
 const lang = {};
+// Every ID is 16 hex digits: the prefix, then two each for chapter and quest, then the kind. So chapter and quest
+// numbers must fit in two hex digits (1 to 255), each quest number is used once in the whole book, and a quest has at
+// most 16 tasks and 16 rewards (one hex digit). Anything else would make a malformed or clashing ID, so it stops here.
 const questIndex = new Map();
-for (const ch of CHAPTERS) for (const q of ch.quests) questIndex.set(q.q, ch.n);
+for (const ch of CHAPTERS) {
+  if (!Number.isInteger(ch.n) || ch.n < 1 || ch.n > 255) throw new Error('chapter number out of range: ' + ch.n);
+  for (const q of ch.quests) {
+    if (!Number.isInteger(q.q) || q.q < 1 || q.q > 255) throw new Error(`quest number out of range (1-255): ${q.q} in chapter ${ch.n}`);
+    if (questIndex.has(q.q)) throw new Error(`quest number ${q.q} used twice: chapters ${questIndex.get(q.q)} and ${ch.n}`);
+    if (q.tasks.length > 16 || (q.rewards?.length ?? 0) > 16) throw new Error('more than 16 tasks or rewards: quest ' + q.q);
+    questIndex.set(q.q, ch.n);
+  }
+}
 
 function buildTask(ch, q, t, i) {
   const id = taskId(ch.n, q.q, i);

@@ -551,5 +551,55 @@
 			x: 6.0d
 			y: 4.0d
 		}
+		{
+			dependencies: ["0D0E0B0E11C70000"]
+			icon: {
+				id: "minecraft:bee_nest"
+			}
+			id: "0D0E0B0E11FF0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E11FF2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/silk_touch_nest"
+					criterion: ""
+					id: "0D0E0B0E11FF1000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 6.5d
+		}
+		{
+			dependencies: ["0D0E0B0E11C30000"]
+			icon: {
+				id: "minecraft:trident"
+			}
+			id: "0D0E0B0E11FC0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E11FC2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/throw_trident"
+					criterion: ""
+					id: "0D0E0B0E11FC1000"
+					type: "advancement"
+				}
+			]
+			x: -2.0d
+			y: 3.0d
+		}
 	]
 }

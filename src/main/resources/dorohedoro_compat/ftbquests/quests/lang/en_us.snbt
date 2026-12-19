@@ -35,6 +35,9 @@
 	]
 	quest.0D0E0B0E01020000.quest_subtitle: "Industrial Debris is the Hole's first metal"
 	quest.0D0E0B0E01020000.title: "Scrap Is Currency"
+	quest.0D0E0B0E01030000.quest_desc: ["Emerald ore lies in the stone under every part of the Hole, where most of the world has it only in the mountains. Militia captains and the sorcerers' town traders take emeralds."]
+	quest.0D0E0B0E01030000.quest_subtitle: "The other currency"
+	quest.0D0E0B0E01030000.title: "Emeralds"
 	quest.0D0E0B0E01040000.quest_desc: [
 		"Sulfur Ore and Rock Salt Ore are in the stone below the city, with deepslate versions further down."
 		""
@@ -109,6 +112,9 @@
 	]
 	quest.0D0E0B0E02110000.quest_subtitle: "Optional: reattach a severed limb"
 	quest.0D0E0B0E02110000.title: "Back in One Piece"
+	quest.0D0E0B0E02120000.quest_desc: ["A Sculk Catalyst spreads sculk wherever something dies near it. Kill a mob beside one in the Deep Dark."]
+	quest.0D0E0B0E02120000.quest_subtitle: "Optional: feed the sculk"
+	quest.0D0E0B0E02120000.title: "It Spreads"
 	quest.0D0E0B0E02AC0000.quest_desc: ["Not every cave under the city is the Undercity. Where the rock runs damp, caves grow moss, azaleas and glow berries, with axolotls in their pools. The Sorcerers' World has them too."]
 	quest.0D0E0B0E02AC0000.quest_subtitle: "Moss underground"
 	quest.0D0E0B0E02AC0000.title: "Lush Caves"
@@ -130,6 +136,12 @@
 	quest.0D0E0B0E02F50000.quest_desc: ["Two Copper Ingots and an Amethyst Shard make a Spyglass. Copper ore lies under the Hole as it does anywhere."]
 	quest.0D0E0B0E02F50000.quest_subtitle: "A long look down the street"
 	quest.0D0E0B0E02F50000.title: "Spyglass"
+	quest.0D0E0B0E02FD0000.quest_desc: ["Some stone under the Hole is infested: it breaks fast and lets out a Silverfish, which calls more out of the walls. Kill them quickly."]
+	quest.0D0E0B0E02FD0000.quest_subtitle: "Stone that bites"
+	quest.0D0E0B0E02FD0000.title: "Silverfish"
+	quest.0D0E0B0E02FE0000.quest_desc: ["Parrots perch in the Sorcerers' World's jungles. Look at one through a Spyglass."]
+	quest.0D0E0B0E02FE0000.quest_subtitle: "Optional: look closer"
+	quest.0D0E0B0E02FE0000.title: "Is It a Bird?"
 	quest.0D0E0B0E03140000.quest_desc: [
 		"Mining Industrial Debris sometimes turns up a Smoke-Soaked Filter. They are also in apartment, factory and laboratory chests."
 		""
@@ -626,6 +638,12 @@
 	quest.0D0E0B0E0E8B0000.quest_desc: ["Glowstone Dust instead makes a potion stronger but shorter. Witches drop it, and one lives in every witch hut along the Canalside."]
 	quest.0D0E0B0E0E8B0000.quest_subtitle: "Glowstone in the stand"
 	quest.0D0E0B0E0E8B0000.title: "Stronger Brews"
+	quest.0D0E0B0E0EFA0000.quest_desc: ["A Spider Eye, a Brown Mushroom and Sugar make a Fermented Spider Eye. Brew it into a plain Water Bottle for a Potion of Weakness. Spiders hunt the Hole at night, and witches drop sugar."]
+	quest.0D0E0B0E0EFA0000.quest_subtitle: "No nether wart needed"
+	quest.0D0E0B0E0EFA0000.title: "Weakness"
+	quest.0D0E0B0E0EFB0000.quest_desc: ["Zombie villagers walk the Hole at night with the other zombies. Hit one with a Splash Potion of Weakness, then feed it a Golden Apple, and in a few minutes it is a villager again."]
+	quest.0D0E0B0E0EFB0000.quest_subtitle: "Optional: a cure"
+	quest.0D0E0B0E0EFB0000.title: "Zombie Doctor"
 	quest.0D0E0B0E0F960000.quest_desc: [
 		"Everyone in En's family wears a mask, and each drops theirs when they fall. They live in En's Mansion. Strike one, and the family and En's goons nearby join the fight."
 		""
@@ -776,6 +794,12 @@
 	quest.0D0E0B0E11F90000.quest_desc: ["Frogs live in the Sorcerers' World's swamps. Breed two with Slime Balls for frogspawn, then scoop a tadpole into a Water Bucket."]
 	quest.0D0E0B0E11F90000.quest_subtitle: "From frogspawn"
 	quest.0D0E0B0E11F90000.title: "Tadpole"
+	quest.0D0E0B0E11FC0000.quest_desc: ["Drowned in the Sorcerers' World's rivers and oceans sometimes carry a Trident. Take one, and throw it at something."]
+	quest.0D0E0B0E11FC0000.quest_subtitle: "Optional: from the drowned"
+	quest.0D0E0B0E11FC0000.title: "Trident"
+	quest.0D0E0B0E11FF0000.quest_desc: ["A bee nest broken with Silk Touch keeps its bees inside. Move one with three bees in it, and you can keep bees anywhere, the Hole included."]
+	quest.0D0E0B0E11FF0000.quest_subtitle: "Optional: bring them home"
+	quest.0D0E0B0E11FF0000.title: "Bees, Moved"
 	quest.0D0E0B0E12C80000.quest_desc: [
 		"A narrow, dirty building with meat hung in the window and HUNGRY BUG on the sign over the door. Nikaido cooks gyoza here, and Caiman eats them at the counter."
 		""
@@ -891,11 +915,13 @@
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
 	task.0D0E0B0E02101000.title: "Brew a potion"
 	task.0D0E0B0E02111000.title: "Reattach a limb"
+	task.0D0E0B0E02121000.title: "Kill a mob near a sculk catalyst"
 	task.0D0E0B0E02AC1000.title: "Visit the Lush Caves"
 	task.0D0E0B0E02AD1000.title: "Visit the Dripstone Caves"
 	task.0D0E0B0E02AE1000.title: "Visit the Deep Dark"
 	task.0D0E0B0E02EC1000.title: "Sneak past a sculk sensor"
 	task.0D0E0B0E02ED1000.title: "Catch an axolotl in a bucket"
+	task.0D0E0B0E02FE1000.title: "Look at a parrot through a spyglass"
 	task.0D0E0B0E03191000.title: "Activate an Artificial Door"
 	task.0D0E0B0E031A1000.title: "Enter the Sorcerers' World"
 	task.0D0E0B0E031B1000.title: "Visit the Hydra Forest"
@@ -943,6 +969,8 @@
 	task.0D0E0B0E0E891000.title: "Splash Potion of Harming"
 	task.0D0E0B0E0E8A1000.title: "Long Potion of Strength"
 	task.0D0E0B0E0E8B1000.title: "Potion of Strength II"
+	task.0D0E0B0E0EFA1000.title: "Potion of Weakness"
+	task.0D0E0B0E0EFB1000.title: "Cure a zombie villager"
 	task.0D0E0B0E10A01000.title: "Visit the Plains"
 	task.0D0E0B0E10A11000.title: "Visit the Forest"
 	task.0D0E0B0E10A21000.title: "Visit the Taiga"
@@ -978,6 +1006,8 @@
 	task.0D0E0B0E11C61000.title: "Tame an animal"
 	task.0D0E0B0E11C71000.title: "Harvest honey safely"
 	task.0D0E0B0E11F91000.title: "Catch a tadpole in a bucket"
+	task.0D0E0B0E11FC1000.title: "Throw a trident at something"
+	task.0D0E0B0E11FF1000.title: "Move a nest with three bees"
 	task.0D0E0B0E12C81000.title: "Stand at Hungry Bug"
 	task.0D0E0B0E12C91000.title: "Stand at the Central Hospital"
 	task.0D0E0B0E12CA1000.title: "Stand at the Central Department Store"

@@ -150,6 +150,19 @@ The real-client test over every chapter, with the reworked Deep Dark search.
     own list, and still fails a made-up `long_harming`.
 - **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else, in both runs.
 
+## Run L: 209 quests (2026-12-19)
+
+Every CLIENTQA check passes, and 57 of 57 progress expectations.
+- Five Emeralds complete Emeralds (1:3), and a Potion of Weakness completes its task (14:250). The cure (14:251) stays
+  open.
+- Chapters 1, 2, 14, 17 and 19 draw cleanly with their new quests, and Old Ruins' Breeze row has no gap.
+- **Found and fixed before the run:**
+  - IDs carry the quest number in two hex digits, so quest 256 had made a 17-digit ID. Those two quests took free
+    numbers below 256.
+  - The generator now stops on an out-of-range or reused quest number. Both guards were tried: 257 and a duplicated
+    250 each stop it with the quest named.
+- **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else.
+
 ## Problems found and fixed during testing
 
 - **Door far ends often had nowhere to go:** "No safe unoccupied location found" in forests and over water. Fixed in

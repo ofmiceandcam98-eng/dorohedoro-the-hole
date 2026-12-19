@@ -127,6 +127,8 @@ final class FtbClientQa {
             command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1");
         command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:long_strength\"}] 1");
         command(mc, "give @a minecraft:amethyst_shard 4");
+        command(mc, "give @a minecraft:emerald 5");
+        command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:weakness\"}] 1");
         } else if (t == ITEMS + 120) command(mc, "execute as @a run ftbquests open_book");
         else if (t == ITEMS + 200) shot(mc, "ftb-02-book-progress");
         // 3. Ultimine.

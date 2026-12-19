@@ -335,5 +335,62 @@
 			x: 2.0d
 			y: -5.0d
 		}
+		{
+			dependencies: ["0D0E0B0E0E820000"]
+			icon: {
+				id: "minecraft:fermented_spider_eye"
+			}
+			id: "0D0E0B0E0EFA0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0EFA2000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0EFA1000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:weakness"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0EFA0000"]
+			icon: {
+				id: "minecraft:golden_apple"
+			}
+			id: "0D0E0B0E0EFB0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0EFB2000"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/cure_zombie_villager"
+					criterion: ""
+					id: "0D0E0B0E0EFB1000"
+					type: "advancement"
+				}
+			]
+			x: -4.0d
+			y: 0.0d
+		}
 	]
 }

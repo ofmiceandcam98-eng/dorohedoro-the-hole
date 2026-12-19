@@ -24,13 +24,15 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **201 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan was 150 to 200):
-  - Welcome to the Hole (8): includes Bottled Smoke, the Empty Smoke Flask a sorcerer fills with their own smoke for
-    anyone to use once (`item/EmptySmokeFlaskItem`)
-  - Under the Streets (15): the Undercity and its creatures, and medicine. Also the vanilla cave biomes the city's
-    underground keeps where the rock runs damp, dry or deep (`worldgen/HoleBiomeSource`): the Lush Caves, the Dripstone
-    Caves and the Deep Dark, with an axolotl to catch and a sculk sensor to sneak past. The Sorcerers' World has them
-    too. And the amethyst geodes in the Hole's stone, with a spyglass from them
+- **209 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan was 150 to 200):
+  - Welcome to the Hole (9): includes Emeralds (the Hole has emerald ore everywhere, not just in mountains) and
+    Bottled Smoke, the Empty Smoke Flask a sorcerer fills with their own smoke for anyone to use once
+    (`item/EmptySmokeFlaskItem`)
+  - Under the Streets (18): the Undercity and its creatures, medicine, and the silverfish in the Hole's infested stone.
+    Also the vanilla cave biomes the city's underground keeps where the rock runs damp, dry or deep
+    (`worldgen/HoleBiomeSource`): the Lush Caves, the Dripstone Caves and the Deep Dark. There is an axolotl to catch,
+    a sculk sensor to sneak past and a catalyst to feed, and the Sorcerers' World has these caves too. Then the
+    amethyst geodes in the Hole's stone, a spyglass from them, and a parrot to spot
   - Doors Between Worlds (8)
   - Hell (7)
   - Hard Living (10): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator, the
@@ -51,17 +53,18 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     Badlands, Mountain Rim) and the rare Frozen Foundries
   - Glands and Claws (7): Leech Mucus and Suckers, Sludge and Corrosive Glands, Burrower Claws, Spore Sacs and Roach
     Antennae, each with what it makes
-  - Hole Brews (10): the Awkward Potion, then the six vanilla potions the creature parts brew, a splash potion, and
-    longer and stronger brews from redstone and from the glowstone witches drop
+  - Hole Brews (12): the Awkward Potion, then the six vanilla potions the creature parts brew, a splash potion,
+    longer and stronger brews from redstone and from the glowstone witches drop, and Weakness, with the zombie villager
+    cure (the Hole's monster table includes zombie villagers, `datagen/HoleBiomeData`)
   - Masks (10, all optional): En's goons, the masks En's family drop (Fujita, Ebisu, Turkey, Shin, Noi, En), and the
     Devils' spare masks in the Devils' Hall chests (Beelzebub, Moroku, Duston)
   - Across the Sorcerers' World (15): vanilla surface biomes, which only the Sorcerers' World has: Plains, Forest,
     Taiga, Snowy Plains, Desert, Savanna, Jungle, Swamp, Badlands, Cherry Grove, Jagged Peaks, and the rare Mushroom
     Fields. Most reward saplings for the treeless Hole. Then powder snow and a meadow jukebox in the mountains, and an
     armadillo's scute
-  - Getting By (21): vanilla milestones (a bed, stone and iron tools, armor, a shield, lava, diamonds, obsidian,
-    enchanting, a bow and a crossbow, fishing, planting, breeding, taming, honey, a tadpole), each with where the Hole or
-    the Sorcerers' World supplies it, and the Pipe Wrench
+  - Getting By (23): vanilla milestones, each with where the Hole or the Sorcerers' World supplies it: a bed, stone
+    and iron tools, armor, a shield, lava, diamonds, obsidian, enchanting, a bow and a crossbow, fishing, planting,
+    breeding, taming, honey and moving bees, a tadpole and a trident. Also the Pipe Wrench
   - Landmarks of the Hole (12): Hungry Bug, the Central Hospital, the Central Department Store, the Neighborhood
     Council, Kasukabe's manor, a Lake of Refuse, the Torture Square, the militia's ruin, a guard post, a militia post, a
     Cross-Eye camp, and the Migimaru-Hole gate. These are lots of the city plan, not structures, so FTB's structure
@@ -69,13 +72,13 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - Old Ruins (22): vanilla structures, each with where it generates, then what they give. That means a Trial Key and
     a vault, the Breeze, its rods and a wind-charge jump, pottery sherds and a decorated pot, an armor trim, a mansion's
     totem and allay, a monument's sponge, and an ancient city's echo shard. In the Hole: mineshafts and trial chambers
-    under most districts, desert pyramids in the Dust Basin, jungle temples, trail ruins and woodland mansions in the Dead
-    Taiga, igloos in the Snowfields, witch huts along the Canalside (the `has_structure` tags in
+    under most districts, desert pyramids in the Dust Basin, jungle temples, trail ruins and woodland mansions in the
+    Dead Taiga, igloos in the Snowfields, witch huts along the Canalside (the `has_structure` tags in
     `datagen/ModDataGen`), ancient cities in its Deep Dark, and ocean monuments in its rare open sea, which uses vanilla
     ocean biomes (`worldgen/city/OceanRegions65`). The Sorcerers' World has all of them. Villages and
     pillager outposts are refused in the Sorcerers' World and in Hole worlds from world detail version 59, so the book
     leaves them out
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Thirty quests are marked
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Thirty-five quests are marked
   optional:
   - "First Technique" (sorcerers) and "Back in One Piece" (limb reattachment);
   - the two Cross-Eyes quests and the whole Masks chapter;
@@ -83,12 +86,16 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - the Splash Harming potion;
   - the woodland mansion, ocean monument and ancient city, and what each gives (totem, allay, sponge, echo shard);
   - the wind-charge jump and the decorated pot;
-  - powder snow and the meadow jukebox.
+  - powder snow and the meadow jukebox;
+  - the parrot, the sculk catalyst, the zombie villager cure, moving bees and the trident.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.
-- **Stable IDs:** every object ID starts with `0D0E0B0E`, then chapter, quest and kind. Never renumber a quest that has
-  shipped, or players lose progress.
+- **Stable IDs:** every object ID starts with `0D0E0B0E`, then two hex digits each for chapter and quest, then the
+  kind. Never renumber a quest that has shipped, or players lose progress.
+  - Chapter and quest numbers therefore run from 1 to 255. Each quest number is used once in the whole book.
+  - A quest has at most 16 tasks and 16 rewards.
+  - The generator stops on anything else. Quest 256 had briefly made a 17-digit ID.
 - **Real IDs only.** Every task and reward uses an item, entity, advancement, biome or structure that exists in this
   mod or vanilla. `node tools/ftbquests/check-ids.mjs` checks them all offline. It uses this mod's lang and data files
   and the Minecraft 1.21.1 client jar from the NeoForm cache. Run it after every regeneration.
@@ -123,9 +130,9 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 - **FTB's flexible mode:** the book uses `progression_mode: "flexible"`. A quest whose prerequisites are unfinished still
   records its task progress. The quest completes on its own as soon as the prerequisites do. The test proves this: the
   door is opened and used before the quests leading up to it, and both door quests complete once those are done.
-- **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Four quests use
+- **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Five quests use
   a kill task: "Pest Control", 5 Sewer Roaches, the optional "The Cross-Eyes", 3 Cross-Eyes members, the optional
-  "En's Goons", 5 En Family Goons, and "Breeze", one Breeze.
+  "En's Goons", 5 En Family Goons, "Breeze", one Breeze, and "Silverfish", 3 Silverfish.
 - **Biome and structure tasks** count only while the player stands there: FTB checks the biome, or a structure piece,
   at the player's feet every few seconds. Places visited before the book was installed don't count until the player
   goes back. A structure task needs the player inside one of the structure's pieces, not just nearby.
