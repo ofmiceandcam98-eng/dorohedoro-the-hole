@@ -154,11 +154,21 @@ public final class ModItems {
         return SMOKE_FLASKS.get(type).get();
     }
 
-    // Canon magic products (docs/MAGIC_CANON_COVERAGE.md). Their textures are vanilla placeholders until the owner
+    // Canon smoke goods (docs/MAGIC_CANON_COVERAGE.md). Their textures are vanilla placeholders until the owner
     // approves art: see docs/evidence/magic/.
     /** What Meat pie magic makes of a creature [CANON: Fukuyama]. */
     public static final DeferredItem<Item> MEAT_PIE = ITEMS.registerSimpleItem("meat_pie",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.6f).build()));
+    /** Black Powder [CANON]: never crafted; the Cross-Eyes sell it and carry it. */
+    public static final DeferredItem<com.dorohedoro.hole.item.BlackPowderItem> BLACK_POWDER = ITEMS.register("black_powder_packet",
+            () -> new com.dorohedoro.hole.item.BlackPowderItem(true, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    /** Coal dust sold as Black Powder [CANON]: the same name and look; a Smoke Assay tells it apart. */
+    public static final DeferredItem<com.dorohedoro.hole.item.BlackPowderItem> FAKE_BLACK_POWDER = ITEMS.register("coal_dust_packet",
+            () -> new com.dorohedoro.hole.item.BlackPowderItem(false, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeSuppressantItem> SMOKE_SUPPRESSANT = ITEMS.register("smoke_suppressant",
+            () -> new com.dorohedoro.hole.item.SmokeSuppressantItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeAssayItem> SMOKE_ASSAY = ITEMS.register("smoke_assay",
+            () -> new com.dorohedoro.hole.item.SmokeAssayItem(new Item.Properties().stacksTo(1)));
 
     /** Original owner-bound limbs can be surgically reattached using their item provenance. */
     public static final DeferredItem<com.dorohedoro.hole.item.SeveredLimbItem> SEVERED_LEFT_ARM = ITEMS.register(

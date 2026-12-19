@@ -148,12 +148,15 @@ public final class CrossEyesEntity extends Monster implements Merchant, Fighter 
         return result;
     }
 
-    /** A gang member killed by a player may leave the gang's jacket behind. */
+    /** A gang member killed by a player may leave the gang's jacket behind, and now and then a packet of Black Powder. */
     @Override
     protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         if (source.getEntity() instanceof Player && getRandom().nextFloat() < 0.12F) {
             spawnAtLocation(new ItemStack(com.dorohedoro.hole.registry.ModWearables.CROSS_EYES_JACKET.get()));
+        }
+        if (source.getEntity() instanceof Player && getRandom().nextFloat() < 0.03F) {
+            spawnAtLocation(new ItemStack(ModItems.BLACK_POWDER.get()));
         }
     }
 
@@ -236,6 +239,10 @@ public final class CrossEyesEntity extends Monster implements Merchant, Fighter 
                     offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 3), new ItemStack(ModItems.SMOKE_RESIDUE.get()), 4, 0, 0.05F));
                     offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 16), java.util.Optional.of(new ItemCost(Items.GOLD_INGOT, 1)),
                             new ItemStack(ModItems.DEVIL_SIGIL.get()), 1, 0, 0.05F));
+                    // Black Powder [CANON]: the Cross-Eyes' Boss makes it; some days the packet is only coal dust.
+                    boolean coalDust = new java.util.Random(getUUID().getMostSignificantBits() ^ day).nextInt(3) == 0;
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 24), new ItemStack(coalDust
+                            ? ModItems.FAKE_BLACK_POWDER.get() : ModItems.BLACK_POWDER.get()), 2, 0, 0.05F));
                 }
                 case 1 -> { // Fence: takes what was stolen, sells what was stolen.
                     offers.add(new MerchantOffer(new ItemCost(Items.GOLD_NUGGET, 12), new ItemStack(Items.EMERALD), 8, 0, 0.05F));
