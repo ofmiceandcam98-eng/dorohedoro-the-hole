@@ -72,7 +72,7 @@ final class FtbClientQa {
     private static final int DOOR = CLAIMS + 140;
     private static final int LANDMARKS = DOOR + 520;
     private static final int PAGES = LANDMARKS + 2740;
-    private static final int PROGRESS = PAGES + 500;
+    private static final int PROGRESS = PAGES + 560;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -125,6 +125,8 @@ final class FtbClientQa {
             // Hole Brews: an Awkward Potion completes its own task and no other potion's, since every potion task is
             // the same item told apart by its potion_contents component.
             command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1");
+        command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:long_strength\"}] 1");
+        command(mc, "give @a minecraft:amethyst_shard 4");
         } else if (t == ITEMS + 120) command(mc, "execute as @a run ftbquests open_book");
         else if (t == ITEMS + 200) shot(mc, "ftb-02-book-progress");
         // 3. Ultimine.
@@ -519,7 +521,7 @@ final class FtbClientQa {
     }
 
     /** The chapters {@link #pages} pictures: the ones added since the first runs. */
-    private static final int[] PAGE_CHAPTERS = {14, 15, 16, 17, 18, 19, 2, 1};
+    private static final int[] PAGE_CHAPTERS = {14, 15, 16, 17, 18, 19, 2, 1, 5};
 
     /** Opens the book at each of {@link #PAGE_CHAPTERS} (IDs 0D0E0B0E + chapter + 000000) and takes a picture. */
     private static void pages(Minecraft mc, int k) {

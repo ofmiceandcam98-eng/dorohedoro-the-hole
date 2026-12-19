@@ -309,5 +309,79 @@
 			x: 6.0d
 			y: 0.0d
 		}
+		{
+			dependencies: ["0D0E0B0E10AA0000"]
+			icon: {
+				id: "minecraft:leather_boots"
+			}
+			id: "0D0E0B0E10F20000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E10F22000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/walk_on_powder_snow_with_leather_boots"
+					criterion: ""
+					id: "0D0E0B0E10F21000"
+					type: "advancement"
+				}
+			]
+			x: 10.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10AA0000"]
+			icon: {
+				id: "minecraft:jukebox"
+			}
+			id: "0D0E0B0E10F30000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E10F32000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/play_jukebox_in_meadows"
+					criterion: ""
+					id: "0D0E0B0E10F31000"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A50000"]
+			icon: {
+				id: "minecraft:armadillo_scute"
+			}
+			id: "0D0E0B0E10F70000"
+			rewards: [
+				{
+					id: "0D0E0B0E10F72000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/brush_armadillo"
+					criterion: ""
+					id: "0D0E0B0E10F71000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 2.0d
+		}
 	]
 }

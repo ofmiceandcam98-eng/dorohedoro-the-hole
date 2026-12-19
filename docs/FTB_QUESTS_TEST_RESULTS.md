@@ -124,11 +124,31 @@ ancient city under the Hole, then one in the Hole's Deep Dark, and pictures chap
   - The search for the Deep Dark asked the biome source, which named the very spot by the ancient city.
   - The player's biome, which FTB and F3 read, goes through vanilla's biome zoom, and there it read `hole_undercity`.
   - The search now also requires the zoomed biome to match.
-- **Still owed:** a real-client run of the final state. It covers the reworked Deep Dark search
+- **Owed then, done in Run J:** a real-client run of the final state. It covers the reworked Deep Dark search
   (`deep_dark_under_the_hole`, 2:174), and the layouts of the nine quests added afterwards (185 in all: Trial Key,
   vault, Breeze, Breeze Rods, wind-charge jump, pottery sherd, decorated pot, Sneak 100, axolotl). The owner was
   playing, so no client could open. Those nine passed the offline ID checker.
 - **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else, in all three runs.
+
+## Runs J and K: the whole book at 185, then 201 quests (2026-12-19)
+
+The real-client test over every chapter, with the reworked Deep Dark search.
+- **Run J (185 quests):** every CLIENTQA check passes, and 50 of 50 progress expectations. This covers every chapter
+  added since the last full pass.
+  - The search finds the Hole's own Deep Dark by the ancient city, on a floor at -271, -35, -276. The minimap reads
+    Deep Dark there, and the Deep Dark biome task (2:174) completes.
+  - Old Ruins' lines crossed, so that layout was reworked.
+- **Run K (201 quests):** every CLIENTQA check passes, and 54 of 54 progress expectations.
+  - Four Amethyst Shards complete Amethyst (2:244), and the Spyglass stays open.
+  - A Long Potion of Strength completes Longer Brews (14:138). It completes neither the Potion of Strength nor the
+    Potion of Strength II task (14:131, 14:139).
+  - Chapters 1, 2, 5, 14, 15, 16, 17, 18 and 19 draw cleanly. Afterwards, Breeze Rods and the wind-charge jump moved
+    one slot left, to close a gap.
+- **Fixed before Run K:**
+  - a wrong advancement ID: the armadillo one is `adventure/brush_armadillo`, not `husbandry/`;
+  - the ID checker, which refused the real `long_` and `strong_` potion variants. It now checks them against vanilla's
+    own list, and still fails a made-up `long_harming`.
+- **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else, in both runs.
 
 ## Problems found and fixed during testing
 

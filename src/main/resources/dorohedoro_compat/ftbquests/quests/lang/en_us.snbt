@@ -124,6 +124,12 @@
 	quest.0D0E0B0E02ED0000.quest_desc: ["Axolotls live in the Lush Caves' pools and fight what swims near them. Catch one in a Water Bucket."]
 	quest.0D0E0B0E02ED0000.quest_subtitle: "Pink, and on your side"
 	quest.0D0E0B0E02ED0000.title: "Axolotl"
+	quest.0D0E0B0E02F40000.quest_desc: ["Geodes lie in the stone under the Hole: a shell of smooth basalt and calcite with amethyst inside. Break the clusters for shards."]
+	quest.0D0E0B0E02F40000.quest_subtitle: "Geodes in the stone"
+	quest.0D0E0B0E02F40000.title: "Amethyst"
+	quest.0D0E0B0E02F50000.quest_desc: ["Two Copper Ingots and an Amethyst Shard make a Spyglass. Copper ore lies under the Hole as it does anywhere."]
+	quest.0D0E0B0E02F50000.quest_subtitle: "A long look down the street"
+	quest.0D0E0B0E02F50000.title: "Spyglass"
 	quest.0D0E0B0E03140000.quest_desc: [
 		"Mining Industrial Debris sometimes turns up a Smoke-Soaked Filter. They are also in apartment, factory and laboratory chests."
 		""
@@ -256,6 +262,13 @@
 	]
 	quest.0D0E0B0E05300000.quest_subtitle: "Waxed wool against the weather"
 	quest.0D0E0B0E05300000.title: "Rain Cloak"
+	quest.0D0E0B0E05310000.quest_desc: [
+		"In the Hole's cold districts and the Snowfields, floes of Sludge-Ice cover about half of every canal. Like Ash-Snow, it poisons through bare feet."
+		""
+		"It drops only to Silk Touch. A furnace melts it into Coagulated Tar."
+	]
+	quest.0D0E0B0E05310000.quest_subtitle: "Frozen filth"
+	quest.0D0E0B0E05310000.title: "Sludge-Ice"
 	quest.0D0E0B0E06320000.quest_desc: [
 		"The Hole has no police. Years ago its residents raised a militia to fight the sorcerers who came through to practice magic on them. It was wiped out long ago."
 		""
@@ -607,6 +620,12 @@
 	quest.0D0E0B0E0E890000.quest_desc: ["Brew Gunpowder into a Potion of Harming to make it a splash potion, for throwing at what you would rather not touch."]
 	quest.0D0E0B0E0E890000.quest_subtitle: "Optional: for throwing"
 	quest.0D0E0B0E0E890000.title: "Splash Harming"
+	quest.0D0E0B0E0E8A0000.quest_desc: ["Brew Redstone Dust into a potion and it lasts longer. Redstone ore lies under the Hole as it does anywhere."]
+	quest.0D0E0B0E0E8A0000.quest_subtitle: "Redstone in the stand"
+	quest.0D0E0B0E0E8A0000.title: "Longer Brews"
+	quest.0D0E0B0E0E8B0000.quest_desc: ["Glowstone Dust instead makes a potion stronger but shorter. Witches drop it, and one lives in every witch hut along the Canalside."]
+	quest.0D0E0B0E0E8B0000.quest_subtitle: "Glowstone in the stand"
+	quest.0D0E0B0E0E8B0000.title: "Stronger Brews"
 	quest.0D0E0B0E0F960000.quest_desc: [
 		"Everyone in En's family wears a mask, and each drops theirs when they fall. They live in En's Mansion. Strike one, and the family and En's goons nearby join the fight."
 		""
@@ -681,6 +700,15 @@
 	quest.0D0E0B0E10AB0000.quest_desc: ["Rare islands of mycelium and giant mushrooms, where mooshrooms graze and no monsters spawn."]
 	quest.0D0E0B0E10AB0000.quest_subtitle: "Optional: an island far out at sea"
 	quest.0D0E0B0E10AB0000.title: "Mushroom Fields"
+	quest.0D0E0B0E10F20000.quest_desc: ["Powder snow on the mountains' snowy slopes swallows anyone who walks onto it, unless they wear leather boots."]
+	quest.0D0E0B0E10F20000.quest_subtitle: "Optional: powder snow"
+	quest.0D0E0B0E10F20000.title: "Light on Your Feet"
+	quest.0D0E0B0E10F30000.quest_desc: ["Play a music disc in a jukebox in a meadow, high in the Sorcerers' World's mountains. Dungeon chests under the Hole sometimes hold a disc."]
+	quest.0D0E0B0E10F30000.quest_subtitle: "Optional: a meadow concert"
+	quest.0D0E0B0E10F30000.title: "Sound of Music"
+	quest.0D0E0B0E10F70000.quest_desc: ["Armadillos roll up in the Sorcerers' World's savannas and badlands. Brush one for a scute: six make armor for a wolf."]
+	quest.0D0E0B0E10F70000.quest_subtitle: "Brush, don't break"
+	quest.0D0E0B0E10F70000.title: "Armadillo Scute"
 	quest.0D0E0B0E11B40000.quest_desc: [
 		"The streets are dark at night, and monsters come out. A bed lets you sleep through the night and sets where you wake up."
 		""
@@ -739,6 +767,15 @@
 	quest.0D0E0B0E11C50000.quest_desc: ["Three Iron Ingots and a Stick make a Pipe Wrench. It hits as hard as an iron sword, but swings slower."]
 	quest.0D0E0B0E11C50000.quest_subtitle: "A plumber's weapon"
 	quest.0D0E0B0E11C50000.title: "Pipe Wrench"
+	quest.0D0E0B0E11C60000.quest_desc: ["Every witch hut keeps a black cat, even along the Hole's Canalside, and raw cod or salmon tames it. In the Sorcerers' World, wolves take bones and horses take patience."]
+	quest.0D0E0B0E11C60000.quest_subtitle: "Cats, wolves, horses"
+	quest.0D0E0B0E11C60000.title: "A Companion"
+	quest.0D0E0B0E11C70000.quest_desc: ["Bee nests hang from trees in the Sorcerers' World's plains, flower forests and meadows. Light a campfire under one, then fill a Glass Bottle with honey, and the bees stay calm."]
+	quest.0D0E0B0E11C70000.quest_subtitle: "Honey without the stings"
+	quest.0D0E0B0E11C70000.title: "Sweet Smoke"
+	quest.0D0E0B0E11F90000.quest_desc: ["Frogs live in the Sorcerers' World's swamps. Breed two with Slime Balls for frogspawn, then scoop a tadpole into a Water Bucket."]
+	quest.0D0E0B0E11F90000.quest_subtitle: "From frogspawn"
+	quest.0D0E0B0E11F90000.title: "Tadpole"
 	quest.0D0E0B0E12C80000.quest_desc: [
 		"A narrow, dirty building with meat hung in the window and HUNGRY BUG on the sign over the door. Nikaido cooks gyoza here, and Caiman eats them at the counter."
 		""
@@ -834,6 +871,21 @@
 	quest.0D0E0B0E13EE0000.quest_desc: ["Throw a Wind Charge at your feet to launch yourself. Go eight blocks up."]
 	quest.0D0E0B0E13EE0000.quest_subtitle: "Optional: up you go"
 	quest.0D0E0B0E13EE0000.title: "Who Needs Rockets?"
+	quest.0D0E0B0E13EF0000.quest_desc: ["Evokers in woodland mansions drop a Totem of Undying. Hold it, and the next blow that would kill you doesn't."]
+	quest.0D0E0B0E13EF0000.quest_subtitle: "Optional: cheat death"
+	quest.0D0E0B0E13EF0000.title: "Totem of Undying"
+	quest.0D0E0B0E13F00000.quest_desc: ["Elder Guardians guard each ocean monument and drop Wet Sponges. Dry one in a furnace, and it soaks up water again."]
+	quest.0D0E0B0E13F00000.quest_subtitle: "Optional: from the Elder Guardians"
+	quest.0D0E0B0E13F00000.title: "Sponge"
+	quest.0D0E0B0E13F10000.quest_desc: ["Ancient cities' chests hold Echo Shards, found nowhere else. Eight and a Compass make a Recovery Compass, which points to where you last died."]
+	quest.0D0E0B0E13F10000.quest_subtitle: "Optional: only in ancient cities"
+	quest.0D0E0B0E13F10000.title: "Echo Shard"
+	quest.0D0E0B0E13F60000.quest_desc: ["Desert pyramids, jungle temples, trail ruins, trial chamber vaults and other ruins hold Smithing Templates. Use one at a Smithing Table with an ingot or gem to trim a piece of armor."]
+	quest.0D0E0B0E13F60000.quest_subtitle: "Ruins hold the patterns"
+	quest.0D0E0B0E13F60000.title: "Armor Trim"
+	quest.0D0E0B0E13F80000.quest_desc: ["Woodland mansions keep Allays in cages. Free one and hand it an item, and it brings you more of the same."]
+	quest.0D0E0B0E13F80000.quest_subtitle: "Optional: a little helper"
+	quest.0D0E0B0E13F80000.title: "Allay"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
@@ -889,6 +941,8 @@
 	task.0D0E0B0E0E871000.title: "Potion of Slow Falling"
 	task.0D0E0B0E0E881000.title: "Potion of the Turtle Master"
 	task.0D0E0B0E0E891000.title: "Splash Potion of Harming"
+	task.0D0E0B0E0E8A1000.title: "Long Potion of Strength"
+	task.0D0E0B0E0E8B1000.title: "Potion of Strength II"
 	task.0D0E0B0E10A01000.title: "Visit the Plains"
 	task.0D0E0B0E10A11000.title: "Visit the Forest"
 	task.0D0E0B0E10A21000.title: "Visit the Taiga"
@@ -901,6 +955,9 @@
 	task.0D0E0B0E10A91000.title: "Visit the Cherry Grove"
 	task.0D0E0B0E10AA1000.title: "Visit the Jagged Peaks"
 	task.0D0E0B0E10AB1000.title: "Visit the Mushroom Fields"
+	task.0D0E0B0E10F21000.title: "Walk on powder snow"
+	task.0D0E0B0E10F31000.title: "Play a jukebox in a meadow"
+	task.0D0E0B0E10F71000.title: "Brush an armadillo"
 	task.0D0E0B0E11B41000.title: "Sleep in a bed"
 	task.0D0E0B0E11B51000.title: "Smelt an iron ingot"
 	task.0D0E0B0E11B61000.title: "Make an iron pickaxe"
@@ -918,6 +975,9 @@
 	task.0D0E0B0E11C21000.title: "Shoot a crossbow"
 	task.0D0E0B0E11C31000.title: "Catch a fish"
 	task.0D0E0B0E11C41000.title: "Breed two animals"
+	task.0D0E0B0E11C61000.title: "Tame an animal"
+	task.0D0E0B0E11C71000.title: "Harvest honey safely"
+	task.0D0E0B0E11F91000.title: "Catch a tadpole in a bucket"
 	task.0D0E0B0E12C81000.title: "Stand at Hungry Bug"
 	task.0D0E0B0E12C91000.title: "Stand at the Central Hospital"
 	task.0D0E0B0E12CA1000.title: "Stand at the Central Department Store"
@@ -944,4 +1004,6 @@
 	task.0D0E0B0E13EA1000.title: "Brush up a pottery sherd"
 	task.0D0E0B0E13EB1000.title: "Make a pot from four sherds"
 	task.0D0E0B0E13EE1000.title: "Launch yourself 8 blocks up"
+	task.0D0E0B0E13F61000.title: "Trim a piece of armor"
+	task.0D0E0B0E13F81000.title: "Have an allay bring you an item"
 }

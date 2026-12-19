@@ -268,5 +268,35 @@
 			x: 2.0d
 			y: 4.0d
 		}
+		{
+			dependencies: [
+				"0D0E0B0E052E0000"
+				"0D0E0B0E11BC0000"
+			]
+			icon: {
+				id: "dorohedoro:sludge_ice"
+			}
+			id: "0D0E0B0E05310000"
+			rewards: [
+				{
+					id: "0D0E0B0E05312000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E05311000"
+					item: {
+						count: 1
+						id: "dorohedoro:sludge_ice"
+					}
+					type: "item"
+				}
+			]
+			x: -2.0d
+			y: 3.0d
+		}
 	]
 }

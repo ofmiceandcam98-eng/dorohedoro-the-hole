@@ -271,5 +271,69 @@
 			x: 4.0d
 			y: 2.0d
 		}
+		{
+			dependencies: ["0D0E0B0E0E830000"]
+			icon: {
+				id: "minecraft:redstone"
+			}
+			id: "0D0E0B0E0E8A0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E8A2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E8A1000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:long_strength"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0E830000"]
+			icon: {
+				id: "minecraft:glowstone_dust"
+			}
+			id: "0D0E0B0E0E8B0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E8B2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E8B1000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:strong_strength"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -5.0d
+		}
 	]
 }

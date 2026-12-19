@@ -473,5 +473,83 @@
 			x: 6.0d
 			y: -1.0d
 		}
+		{
+			dependencies: ["0D0E0B0E11C30000"]
+			icon: {
+				id: "minecraft:bone"
+			}
+			id: "0D0E0B0E11C60000"
+			rewards: [
+				{
+					id: "0D0E0B0E11C62000"
+					item: {
+						count: 1
+						id: "minecraft:lead"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/tame_an_animal"
+					criterion: ""
+					id: "0D0E0B0E11C61000"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11BE0000"]
+			icon: {
+				id: "minecraft:honey_bottle"
+			}
+			id: "0D0E0B0E11C70000"
+			rewards: [
+				{
+					id: "0D0E0B0E11C72000"
+					item: {
+						count: 3
+						id: "minecraft:glass_bottle"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/safely_harvest_honey"
+					criterion: ""
+					id: "0D0E0B0E11C71000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["0D0E0B0E11C40000"]
+			icon: {
+				id: "minecraft:tadpole_bucket"
+			}
+			id: "0D0E0B0E11F90000"
+			rewards: [
+				{
+					id: "0D0E0B0E11F92000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/tadpole_in_a_bucket"
+					criterion: ""
+					id: "0D0E0B0E11F91000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 4.0d
+		}
 	]
 }

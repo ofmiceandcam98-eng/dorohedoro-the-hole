@@ -206,7 +206,7 @@
 			y: -1.5d
 		}
 		{
-			dependencies: ["0D0E0B0E13DD0000"]
+			dependencies: ["0D0E0B0E13DC0000"]
 			icon: {
 				id: "minecraft:prismarine"
 			}
@@ -226,12 +226,12 @@
 					type: "structure"
 				}
 			]
-			x: 4.0d
-			y: 1.5d
+			x: -2.0d
+			y: -1.5d
 		}
 		{
 			dependencies: [
-				"0D0E0B0E13DD0000"
+				"0D0E0B0E13DC0000"
 				"0D0E0B0E02AE0000"
 			]
 			icon: {
@@ -253,8 +253,8 @@
 					type: "structure"
 				}
 			]
-			x: 4.0d
-			y: 3.0d
+			x: -2.0d
+			y: 1.5d
 		}
 		{
 			dependencies: ["0D0E0B0E13DD0000"]
@@ -307,7 +307,7 @@
 			y: 0.0d
 		}
 		{
-			dependencies: ["0D0E0B0E13E60000"]
+			dependencies: ["0D0E0B0E13DD0000"]
 			icon: {
 				id: "minecraft:wind_charge"
 			}
@@ -327,7 +327,7 @@
 					value: 1L
 				}
 			]
-			x: 6.0d
+			x: 4.0d
 			y: 1.5d
 		}
 		{
@@ -354,7 +354,7 @@
 					type: "item"
 				}
 			]
-			x: 8.0d
+			x: 6.0d
 			y: 1.5d
 		}
 		{
@@ -382,7 +382,7 @@
 					type: "advancement"
 				}
 			]
-			x: 10.0d
+			x: 8.0d
 			y: 1.5d
 		}
 		{
@@ -407,7 +407,7 @@
 				}
 			]
 			x: 4.0d
-			y: 4.5d
+			y: 3.0d
 		}
 		{
 			dependencies: ["0D0E0B0E13EA0000"]
@@ -432,7 +432,137 @@
 				}
 			]
 			x: 6.0d
-			y: 4.5d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E13DE0000"]
+			icon: {
+				id: "minecraft:dune_armor_trim_smithing_template"
+			}
+			id: "0D0E0B0E13F60000"
+			rewards: [
+				{
+					id: "0D0E0B0E13F62000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/trim_with_any_armor_pattern"
+					criterion: ""
+					id: "0D0E0B0E13F61000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: -4.5d
+		}
+		{
+			dependencies: ["0D0E0B0E13E30000"]
+			icon: {
+				id: "minecraft:totem_of_undying"
+			}
+			id: "0D0E0B0E13EF0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E13EF2000"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E13EF1000"
+					item: {
+						count: 1
+						id: "minecraft:totem_of_undying"
+					}
+					type: "item"
+				}
+			]
+			x: 6.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["0D0E0B0E13E30000"]
+			icon: {
+				id: "minecraft:amethyst_shard"
+			}
+			id: "0D0E0B0E13F80000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E13F82000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/allay_deliver_item_to_player"
+					criterion: ""
+					id: "0D0E0B0E13F81000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E13E40000"]
+			icon: {
+				id: "minecraft:sponge"
+			}
+			id: "0D0E0B0E13F00000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E13F02000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E13F01000"
+					item: {
+						count: 1
+						id: "minecraft:sponge"
+					}
+					type: "item"
+				}
+			]
+			x: -4.0d
+			y: -1.5d
+		}
+		{
+			dependencies: ["0D0E0B0E13E50000"]
+			icon: {
+				id: "minecraft:echo_shard"
+			}
+			id: "0D0E0B0E13F10000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E13F12000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E13F11000"
+					item: {
+						count: 1
+						id: "minecraft:echo_shard"
+					}
+					type: "item"
+				}
+			]
+			x: -4.0d
+			y: 1.5d
 		}
 	]
 }

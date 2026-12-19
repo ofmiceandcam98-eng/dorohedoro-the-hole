@@ -24,16 +24,17 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **185 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+- **201 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan was 150 to 200):
   - Welcome to the Hole (8): includes Bottled Smoke, the Empty Smoke Flask a sorcerer fills with their own smoke for
     anyone to use once (`item/EmptySmokeFlaskItem`)
-  - Under the Streets (13): the Undercity and its creatures, medicine, and the vanilla cave biomes the city's
+  - Under the Streets (15): the Undercity and its creatures, and medicine. Also the vanilla cave biomes the city's
     underground keeps where the rock runs damp, dry or deep (`worldgen/HoleBiomeSource`): the Lush Caves, the Dripstone
-    Caves and the Deep Dark, with an axolotl to catch and a sculk sensor to sneak past. The Sorcerers' World has them too
+    Caves and the Deep Dark, with an axolotl to catch and a sculk sensor to sneak past. The Sorcerers' World has them
+    too. And the amethyst geodes in the Hole's stone, with a spyglass from them
   - Doors Between Worlds (8)
   - Hell (7)
-  - Hard Living (9): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator and
-    the rain cloak
+  - Hard Living (10): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator, the
+    rain cloak, and Sludge-Ice, which only Silk Touch lifts
   - The Old Militia (9): militia records, the spear, the suit, the Cross-Eyes, and the volunteer's and captain's
     uniforms that captains sell as the militia comes to like and trust you
   - Towns and Landmarks (10): a sorcerers' town, trading, En's Mansion, the Hell Wastes, Soul Flats and Caverns, the
@@ -50,32 +51,39 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     Badlands, Mountain Rim) and the rare Frozen Foundries
   - Glands and Claws (7): Leech Mucus and Suckers, Sludge and Corrosive Glands, Burrower Claws, Spore Sacs and Roach
     Antennae, each with what it makes
-  - Hole Brews (8): the Awkward Potion, then the six vanilla potions the creature parts brew, and a splash potion
+  - Hole Brews (10): the Awkward Potion, then the six vanilla potions the creature parts brew, a splash potion, and
+    longer and stronger brews from redstone and from the glowstone witches drop
   - Masks (10, all optional): En's goons, the masks En's family drop (Fujita, Ebisu, Turkey, Shin, Noi, En), and the
     Devils' spare masks in the Devils' Hall chests (Beelzebub, Moroku, Duston)
-  - Across the Sorcerers' World (12): vanilla surface biomes, which only the Sorcerers' World has: Plains, Forest,
+  - Across the Sorcerers' World (15): vanilla surface biomes, which only the Sorcerers' World has: Plains, Forest,
     Taiga, Snowy Plains, Desert, Savanna, Jungle, Swamp, Badlands, Cherry Grove, Jagged Peaks, and the rare Mushroom
-    Fields. Most reward saplings for the treeless Hole
-  - Getting By (18): vanilla milestones (a bed, stone and iron tools, armor, a shield, lava, diamonds, obsidian,
-    enchanting, a bow and a crossbow, fishing, planting, breeding), each with where the Hole supplies it, and the Pipe
-    Wrench
+    Fields. Most reward saplings for the treeless Hole. Then powder snow and a meadow jukebox in the mountains, and an
+    armadillo's scute
+  - Getting By (21): vanilla milestones (a bed, stone and iron tools, armor, a shield, lava, diamonds, obsidian,
+    enchanting, a bow and a crossbow, fishing, planting, breeding, taming, honey, a tadpole), each with where the Hole or
+    the Sorcerers' World supplies it, and the Pipe Wrench
   - Landmarks of the Hole (12): Hungry Bug, the Central Hospital, the Central Department Store, the Neighborhood
     Council, Kasukabe's manor, a Lake of Refuse, the Torture Square, the militia's ruin, a guard post, a militia post, a
     Cross-Eye camp, and the Migimaru-Hole gate. These are lots of the city plan, not structures, so FTB's structure
     task cannot see them; hidden markers stand in
-  - Old Ruins (17): vanilla structures, each with where it generates, then what the trial chambers and trail ruins
-    give: a Trial Key and a vault, the Breeze, its rods and a wind-charge jump, and pottery sherds and a decorated pot. In the Hole: mineshafts and trial chambers under
-    most districts, desert pyramids in the Dust Basin, jungle temples, trail ruins and woodland mansions in the Dead
+  - Old Ruins (22): vanilla structures, each with where it generates, then what they give. That means a Trial Key and
+    a vault, the Breeze, its rods and a wind-charge jump, pottery sherds and a decorated pot, an armor trim, a mansion's
+    totem and allay, a monument's sponge, and an ancient city's echo shard. In the Hole: mineshafts and trial chambers
+    under most districts, desert pyramids in the Dust Basin, jungle temples, trail ruins and woodland mansions in the Dead
     Taiga, igloos in the Snowfields, witch huts along the Canalside (the `has_structure` tags in
     `datagen/ModDataGen`), ancient cities in its Deep Dark, and ocean monuments in its rare open sea, which uses vanilla
     ocean biomes (`worldgen/city/OceanRegions65`). The Sorcerers' World has all of them. Villages and
     pillager outposts are refused in the Sorcerers' World and in Hole worlds from world detail version 59, so the book
     leaves them out
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Twenty-four quests are
-  marked optional: "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), the two Cross-Eyes quests,
-  the rare Frozen Foundries, the Splash Harming potion, the Mushroom Fields, the Deep Dark and sneaking past its sculk,
-  the whole Masks chapter, the woodland mansion, ocean monument and ancient city, the wind-charge jump, and the
-  decorated pot.
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Thirty quests are marked
+  optional:
+  - "First Technique" (sorcerers) and "Back in One Piece" (limb reattachment);
+  - the two Cross-Eyes quests and the whole Masks chapter;
+  - the rare Frozen Foundries, the Mushroom Fields, the Deep Dark and sneaking past its sculk;
+  - the Splash Harming potion;
+  - the woodland mansion, ocean monument and ancient city, and what each gives (totem, allay, sponge, echo shard);
+  - the wind-charge jump and the decorated pot;
+  - powder snow and the meadow jukebox.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.
@@ -127,8 +135,10 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   so any of the eight records counts.
 - **Potions:** every potion is the same item, `minecraft:potion`, told apart by its `potion_contents` component. A
   potion task carries that component and sets `match_components: "fuzzy"`: the held potion must have the same
-  `potion_contents`, and other components are ignored. The checker confirms each potion type exists. The client test
-  gives an Awkward Potion and checks that it completes the Awkward task and no other potion's.
+  `potion_contents`, and other components are ignored. The checker confirms each potion type exists. A `long_` or
+  `strong_` variant must be one of vanilla 1.21.1's own, because variants share their base potion's name. The client
+  test gives an Awkward Potion and a Long Potion of Strength. It checks that each completes its own task, and that the
+  Long Potion of Strength does not complete the Potion of Strength II task.
 
 ### Installing the book
 
