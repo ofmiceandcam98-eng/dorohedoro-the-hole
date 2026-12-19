@@ -98,6 +98,7 @@ final class ModModels {
         @Override
         protected void registerModels() {
             basicItem(ModItems.SCRAP_METAL.get());
+            basicItem(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR_ITEM.get());
             basicItem(ModItems.SCRAP_WOOD.get());
             basicItem(ModItems.GYOZA_WRAPPER.get());
             basicItem(ModItems.GYOZA_FILLING.get());

@@ -44,47 +44,92 @@ public final class PortalService {
         }
     }
 
+    /**
+     * The activation tool (or ritual tool) on a complete frame: frame gates are no longer portals, so the frame takes a
+     * realm door in its opening, the rest of the opening is walled with the frame's own stone, and the door links the
+     * first time it is opened, seamlessly, like any realm door.
+     */
     public static void activate(ServerLevel source, BlockPos corePos, PortalKind kind, Player actor) {
-        ResourceKey<Level> targetKey = kind.target(source);
-        if (targetKey == null) { notify(actor, "This door cannot connect from this dimension."); return; }
-        ServerLevel target = source.getServer().getLevel(targetKey);
-        if (target == null) { notify(actor, "Destination realm is not registered. Check Phase 3 first."); return; }
-        if (!(source.getBlockEntity(corePos) instanceof PortalCoreBlockEntity sourceCore)) return;
+        if (kind.target(source) == null) { notify(actor, "This door cannot connect from this dimension."); return; }
+        if (!(source.getBlockEntity(corePos) instanceof PortalCoreBlockEntity)) return;
         Frame frame = findFrame(source, corePos, kind);
         if (frame == null) { notify(actor, "Frame incomplete: check the 4x5 or 5x5 ring and empty doorway."); return; }
-        if (sourceCore.active()) {
-            // Never silently relink an existing gate: that would orphan its other end.
-            notify(actor, "This door is already linked."); return;
+        if (actor instanceof ServerPlayer sp && !permitted(source, frame, sp)) {
+            notify(actor, "This frame stands on protected land."); return;
         }
-        ServerPlayer builder = actor instanceof ServerPlayer sp ? sp : null;
-        BlockPos targetPos = findSafeSite(target, corePos, frame.axis(), kind, builder);
-        if (targetPos == null) {
-            notify(actor, CLAIM_BLOCKED.get() ? "The far side is protected land. No door can open there."
-                    : "No safe unoccupied location found for the return door.");
-            return;
-        }
-        Frame other = new Frame(targetPos, frame.axis(), kind, true);
-        // Final check before modifying either world. A site is only ever cleared of natural ground cover; player blocks,
-        // fluids and anything with contents always make a site unusable.
-        boolean platform = PLATFORM_SITE.get();
-        if (!(platform ? carvable(target, other) : safeSite(target, other)) || !permitted(target, other, builder)) {
-            notify(actor, "The destination is no longer clear."); return;
-        }
-        if (platform) {
-            carve(target, other);
-            buildPlatform(target, other);
-        }
-        buildFrame(target, other);
-        if (!(target.getBlockEntity(targetPos) instanceof PortalCoreBlockEntity targetCore)) {
-            notify(actor, "Failed to create the destination door."); return;
-        }
-        sourceCore.linkTo(targetCore, target.dimension().location());
-        targetCore.linkTo(sourceCore, source.dimension().location());
-        fillInterior(source, frame);
-        fillInterior(target, other);
-        notify(actor, "Linked door activated. The far end is ready for return travel.");
-        if (builder != null) com.dorohedoro.hole.progress.HoleAdvancements.award(builder, kind == PortalKind.ARTIFICIAL
+        if (toDoor(source, frame) == null) { notify(actor, "The doorway is blocked."); return; }
+        notify(actor, "The frame takes a door. Open it to reach the other side.");
+        if (actor instanceof ServerPlayer builder) com.dorohedoro.hole.progress.HoleAdvancements.award(builder, kind == PortalKind.ARTIFICIAL
                 ? com.dorohedoro.hole.progress.HoleAdvancements.ARTIFICIAL_DOOR_OPENED : com.dorohedoro.hole.progress.HoleAdvancements.DEVIL_GATE_OPENED);
+    }
+
+    /**
+     * Turns a frame into a doorway: a realm door of the frame's kind stands in the opening above the core, the rest of
+     * the opening is filled with the frame's stone, and any old portal surface goes. The frame itself stays as masonry.
+     * A door made in a generated (far-end) frame is an exit door and drops nothing. Returns the door's lower half.
+     */
+    @javax.annotation.Nullable
+    static BlockPos toDoor(ServerLevel level, Frame frame) {
+        BlockPos lower = frame.at(frame.kind.coreColumn, 1);
+        // The door faces away from the side you can stand on, so you open it from there.
+        boolean front = validLanding(level, frame.stand(1)) || !validLanding(level, frame.stand(-1));
+        Direction facing = frame.axis == Direction.Axis.X ? (front ? Direction.NORTH : Direction.SOUTH)
+                : (front ? Direction.WEST : Direction.EAST);
+        BlockState wall = (frame.generated ? frame.kind.generatedFrame() : frame.kind.frame()).defaultBlockState();
+        for (int x = 1; x < frame.kind.width - 1; x++) for (int y = 1; y < HEIGHT - 1; y++) {
+            BlockPos at = frame.at(x, y);
+            BlockState here = level.getBlockState(at);
+            if (!here.isAir() && !here.is(ModBlocks.PORTAL_SURFACE.get())) return null;
+        }
+        for (int x = 1; x < frame.kind.width - 1; x++) for (int y = 1; y < HEIGHT - 1; y++) {
+            BlockPos at = frame.at(x, y);
+            boolean doorway = x == frame.kind.coreColumn && y < 3;
+            level.setBlock(at, doorway ? Blocks.AIR.defaultBlockState() : wall, Block.UPDATE_ALL);
+        }
+        RealmDoorBlock block = frame.kind == PortalKind.ARTIFICIAL ? RealmDoors.SORCERERS_DOOR.get() : RealmDoors.HELL_DOOR.get();
+        BlockState door = block.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, facing)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
+                .setValue(com.dorohedoro.hole.door.DimensionalDoorBlock.EXIT, frame.generated);
+        level.setBlock(lower, door, Block.UPDATE_ALL);
+        level.setBlock(lower.above(), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+        return lower;
+    }
+
+    /**
+     * A gate saved before frames became doors. Both ends become doors and stay joined to each other. Called by the
+     * core's ticker; the core is deactivated afterwards, so this runs once.
+     */
+    static void convertSaved(ServerLevel level, BlockPos corePos, PortalCoreBlockEntity core) {
+        PortalKind kind = kindOf(level.getBlockState(corePos));
+        Frame frame = kind == null ? null : findFrame(level, corePos, kind);
+        if (frame == null) { core.deactivate(); return; }
+        BlockPos here = toDoor(level, frame);
+        core.deactivate();
+        if (here == null || core.destination() == null || core.destinationCore() == null) return;
+        ServerLevel far = level.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, core.destination()));
+        if (far == null) return;
+        far.getChunkAt(core.destinationCore());
+        BlockPos there = null;
+        if (far.getBlockEntity(core.destinationCore()) instanceof PortalCoreBlockEntity other && other.active()
+                && core.id().equals(other.linkedId()) && other.id().equals(core.linkedId())) {
+            Frame farFrame = findFrame(far, core.destinationCore(), kind);
+            there = farFrame == null ? null : toDoor(far, farFrame);
+            other.deactivate();
+        }
+        var a = there == null ? null : com.dorohedoro.hole.door.DoorService.end(level, here);
+        var b = there == null ? null : com.dorohedoro.hole.door.DoorService.end(far, there);
+        if (a != null && b != null) com.dorohedoro.hole.door.DoorService.pair(a, b);
+        com.dorohedoro.hole.Dorohedoro.LOGGER.info("Old {} gate at {} {} is a door now{}", kind, level.dimension().location(), corePos,
+                a != null && b != null ? ", joined to " + far.dimension().location() + " " + there : "");
+    }
+
+    @javax.annotation.Nullable
+    static PortalKind kindOf(BlockState state) {
+        if (state.is(ModBlocks.ARTIFICIAL_DOOR_CORE.get()) || state.is(ModBlocks.GENERATED_ARTIFICIAL_CORE.get())) return PortalKind.ARTIFICIAL;
+        if (state.is(ModBlocks.INFERNAL_DOOR_CORE.get()) || state.is(ModBlocks.GENERATED_INFERNAL_CORE.get())) return PortalKind.DEVIL;
+        return null;
     }
 
     /** Strict frame validation, no guesswork about diagonal or mirrored portal geometry. */

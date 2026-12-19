@@ -1,0 +1,27 @@
+{
+  "name": "MpqaOne",
+  "screens_shown_while_walking": [],
+  "events": [
+    {
+      "tick": 1,
+      "kind": "dimension",
+      "detail": "minecraft:overworld at 10, 65, 9"
+    },
+    {
+      "tick": 968,
+      "kind": "screenshot",
+      "detail": "open_seen_by_p1"
+    },
+    {
+      "tick": 988,
+      "kind": "dimension",
+      "detail": "minecraft:the_nether at 1, 65, 4 while walking"
+    },
+    {
+      "tick": 1124,
+      "kind": "screenshot",
+      "detail": "both_in_nether_p1"
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+}

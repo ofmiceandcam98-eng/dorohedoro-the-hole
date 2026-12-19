@@ -1,0 +1,13 @@
+screen -> TitleScreen
+creating world clientqa-8675309 with the default preset
+screen -> LevelLoadingScreen
+screen -> CharacterCreationScreen
+joined world at 4598, 79, 828
+closing CharacterCreationScreen
+screen -> none
+PASS realm_door_recipes_loaded: sorcerers_door true, hell_door true
+PASS sorcerers_door_travels: player in dorohedoro:sorcerers_world at 4598, 64, 829
+PASS far_door_made_at_same_coordinates: 4598, 64, 828 for a door at 4598, 828
+PASS returns_through_the_same_door: player in minecraft:overworld at 4598, 100, 827, original door at 4598, 100, 828
+PASS hell_door_travels: player in dorohedoro:hell at 4600, 74, 826, far door 4600, 74, 825
+realm doors check complete, quitting

@@ -27,6 +27,7 @@ public final class Dorohedoro {
         ModItems.register(modBus);
         com.dorohedoro.hole.registry.ModWearables.register(modBus);
         com.dorohedoro.hole.portal.RealmDoors.register(modBus);
+        com.dorohedoro.hole.registry.ModDoors.register(modBus);
         ModBlockEntities.register(modBus);
         ModWorldgen.register(modBus);
         ModEntities.register(modBus);

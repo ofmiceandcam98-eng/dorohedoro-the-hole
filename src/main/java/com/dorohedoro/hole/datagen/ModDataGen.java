@@ -91,6 +91,11 @@ public final class ModDataGen {
                     ModBlocks.SMOKE_STAINED_CONCRETE.get(), ModBlocks.WATER_DAMAGED_PLASTER.get(), ModBlocks.SOOT_BLACKENED_BRICK.get(), ModBlocks.PATCHWORK_MASONRY.get(), ModBlocks.RUSTED_INDUSTRIAL_SHEET.get(), ModBlocks.SEEPAGE_BRICK.get());
             tag(BlockTags.MINEABLE_WITH_SHOVEL).add(ModBlocks.ASH_SOIL.get(), ModBlocks.ASH_SNOW.get(), ModBlocks.ASH_SNOW_BLOCK.get());
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SLUDGE_ICE.get());
+            // The Nether Door: hard as obsidian, needs a diamond pickaxe, and outlasts withers and the dragon.
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.NEEDS_DIAMOND_TOOL).add(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.WITHER_IMMUNE).add(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.DRAGON_IMMUNE).add(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR.get());
             // Like vanilla ice, snow cannot settle on Sludge-Ice, so the floes stay visible in snowy districts.
             tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(ModBlocks.SLUDGE_ICE.get());
             // Walking through Ash-Snow layers sounds like walking through snow.

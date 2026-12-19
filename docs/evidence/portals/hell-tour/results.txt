@@ -1,0 +1,45 @@
+screen -> TitleScreen
+creating world clientqa-8675309 with the default preset
+screen -> LevelLoadingScreen
+screen -> CharacterCreationScreen
+joined world at 4602, 79, 816
+closing CharacterCreationScreen
+screen -> none
+PASS hell_horns_found: 0, 71, 0
+PASS hell_horns_horn_spires: 2337 spire band blocks within 48 blocks (want 60 or more)
+PASS hell_wastes_found: 32, 72, 32
+PASS hell_wastes_horn_spires: 1565 spire band blocks within 48 blocks (want 0 or more)
+PASS hell_soul-flats_found: 96, 70, 0
+PASS hell_soul-flats_horn_spires: 1360 spire band blocks within 48 blocks (want 0 or more)
+PASS hell_prison_found: corner 32, 69, 256, 257 blocks from 0,0
+PASS hell_prison_built: 564 iron bars, 8 smoke vents, 5 store containers, 9 skulls, entrance door true
+PASS hell_prison_occupied: 6 prisoners in the cells and the pen
+PASS hell_prison_walkable: all 9 rooms reached on foot from the ramp's foot (5342 standing spots)
+PASS hell_store_built: at -336, 70, 176; 6 meat blocks, 4 stock containers, 3 signs
+PASS en_mansion_built: at -1712, 72, 3120; 1443 palace windows, 35 spire finials, 30 gold cross blocks, 138 beds (lower parts and heads), 821 lanterns, En Family Door true (known by the timetable true), Devil Church with its Hell Door true
+PASS en_mansion_city: 92 doors in the city ring, 28 soul lanterns, 797 blue wool (tents and stands), 3 Black House chests, 346 terrace-house roof slabs, spire stair true
+PASS en_mansion_goons: 14 goons in the inner ward (9 guards, 4 stewards, 1 doormen)
+PASS en_mansion_walkable: all 36 places reached on foot from the great gate (44981 standing spots)
+PASS en_family_door_timetable: at 10:00 the player stays; the door says "The door's shut. Next slot: noon (12:00-14:00)."
+PASS en_family_door_travels: at noon, player now in minecraft:overworld at -1619, 69, 3208, far door -1617, 69, 3208
+PASS hell_church_built: at -1634, 72, 3126; 10 gold blocks, 0 glowing fruit, 71 window panes, 1 offerings chest
+PASS hell_church_basement: stair true, broken floor true, vestry chest true, Hell Door true, no gate stone true
+PASS hell_church_door_travels: player now in dorohedoro:hell at -1626, 71, 3150, far Hell Door -1626, 71, 3148, leads back to the Sorcerers' World true
+PASS hell_church_door_returns: player now in dorohedoro:sorcerers_world at -1626, 67, 3146 (church door at -1626, 67, 3148)
+PASS hell_blood_lake_found: -16, 66, 8
+PASS blood_bucket_fills: got 1 dorohedoro:blood_bucket
+PASS blood_bucket_pours: source at -16, 69, 6
+PASS blood_flows_like_water: 7 flowing blood blocks after 3 seconds
+screen -> ReceivingLevelScreen
+screen -> none
+PASS limb_lost: missing limbs 4
+PASS limb_lost_seen_by_client: client mask 4
+PASS limb_stays_on_ground: 1 limb on the ground, in own inventory false
+PASS limb_sewn_back: sewn true, missing 0, limb used true, kit used true
+PASS en_family_home: En 1, Kikurage 1, Shin 1, Noi 1, Ebisu 1, Fujita 1, Turkey 1
+PASS en_family_rallies: Fujita struck, 7 turn on the striker (1 of the family, 6 goons)
+PASS hell_devils_hall_built: at -496, 69, -544; 12 gold blocks, 507 red glass, 6 note blocks, 3 fryers, 4 cakes, 17 masks, 6 signs, 2 party containers
+PASS hell_devils_at_home: Chidaruma 1, Haru 1, Duston 1, Moroku 1, GuraGura 1, Beelzebub 1, 6 lesser Devils (Kurou, Shirai, Shirai, Toga, Meishii, Tarara)
+PASS devils_invulnerable: Kurou struck for 50, took it false, health 200.0 -> 200.0, turned on the striker true
+PASS chidaruma_flicks: took it false, the striker sent up at 2.4 with slow falling true
+hell tour complete, quitting

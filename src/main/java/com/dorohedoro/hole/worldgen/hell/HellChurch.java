@@ -286,7 +286,7 @@ public final class HellChurch {
         p.set(dx - 1, fl + 4, dz, Painter.stair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.EAST, false));
         p.set(dx + 1, fl + 4, dz, Painter.stair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Direction.WEST, false));
         p.set(dx, fl + 4, dz, Blocks.POLISHED_BLACKSTONE_BRICKS);
-        p.door(dx, fl + 1, dz, com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get(), Direction.NORTH, false);
+        p.door(dx, fl + 1, dz, com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get(), Direction.SOUTH, false);
         p.air(dx - 1, fl + 1, dz - 1, dx + 1, fl + 3, dz - 1);
         p.fill(dx - 2, fl + 4, dz, dx - 2, top, dz, Blocks.CHAIN);
         p.fill(dx + 2, fl + 4, dz, dx + 2, top, dz, Blocks.CHAIN);

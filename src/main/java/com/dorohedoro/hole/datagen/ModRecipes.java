@@ -24,6 +24,15 @@ final class ModRecipes extends RecipeProvider {
 
     @Override
     protected void buildRecipes(RecipeOutput output) {
+        // Nether Door. Gameplay adaptation, pending owner approval: obsidian, an iron door and a block of redstone, the
+        // same progression as a vanilla Nether portal. Linking a door also costs one use of flint and steel.
+        ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR_ITEM.get())
+                .pattern("OOO").pattern("ODO").pattern("ORO")
+                .define('O', Items.OBSIDIAN)
+                .define('D', Items.IRON_DOOR)
+                .define('R', Items.REDSTONE_BLOCK)
+                .unlockedBy("has_obsidian", has(Items.OBSIDIAN))
+                .save(output);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.IRON_INGOT)
                 .requires(ModItems.SCRAP_METAL.get(), 9)
                 .unlockedBy("has_scrap", has(ModItems.SCRAP_METAL.get()))

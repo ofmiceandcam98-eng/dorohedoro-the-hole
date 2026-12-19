@@ -37,6 +37,7 @@ final class HellClientQa {
 
     static void script(Minecraft mc, int t) {
         MinecraftServer server = mc.getSingleplayerServer();
+        walkTick(mc);
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("human", ""));
         else if (t == 40) {
             closeScreen(mc);
@@ -315,6 +316,11 @@ final class HellClientQa {
         });
         else if (phase == 760) shot(mc, "en-mansion-from-the-spire");
         else if (phase == 770) swTp(server, mx + 89.5, my + 2, mz + 86.5, -90F, 8F);
+        else if (phase == 780) server.execute(() ->
+            // Link ahead of the walk: the first link generates the far terrain, which can take a few seconds.
+            com.dorohedoro.hole.door.DoorService.attune(server.getLevel(RealmBiomes.SORCERERS_WORLD),
+                    new BlockPos(mx + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_X, my + 1,
+                            mz + com.dorohedoro.hole.worldgen.sorcerer.EnMansion.EN_DOOR_Z), null, false));
         else if (phase == 830) shot(mc, "en-mansion-en-family-door");
         else if (phase == 840) server.execute(() -> {
             // The timetable: at 10:00, between the morning and noon slots, the door stays shut.
@@ -452,10 +458,13 @@ final class HellClientQa {
             player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             player.teleportTo(sw, cx + 8.5, cy - 5, cz + 18.5, 0F, 8F);
         });
+        else if (phase == 272) server.execute(() ->
+            // Link ahead of the walk, as for the En Family Door.
+            com.dorohedoro.hole.door.DoorService.attune(server.getLevel(RealmBiomes.SORCERERS_WORLD), new BlockPos(cx + 8, cy - 5, cz + 22), null, false));
         else if (phase == 330) shot(mc, "hell-church-basement-door");
         else if (phase == 340) server.execute(() ->
             walkThrough(server.getLevel(RealmBiomes.SORCERERS_WORLD), new BlockPos(cx + 8, cy - 5, cz + 22), 0F, server));
-        else if (phase == 380) server.execute(() -> {
+        else if (phase == 392) server.execute(() -> {
             var player = server.getPlayerList().getPlayers().get(0);
             boolean inHell = player.level().dimension().equals(RealmBiomes.HELL);
             farDoor = inHell ? nearDoor((ServerLevel) player.level(), player.blockPosition(), com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get()) : null;
@@ -479,16 +488,49 @@ final class HellClientQa {
     private static BlockPos farDoor;
 
     /** Opens a realm door and steps the player into it, as walking through does: the door's own entityInside runs. */
+    /**
+     * Opens the door the way a hand does (a realm door links the first time; the En Family Door may refuse outside its
+     * slots), stands the player two blocks in front of it on the side it opens from, facing through, and lets
+     * {@link #walkTick} walk them through once the client sees the door open. The doors are seamless: nothing
+     * teleports the player; they walk through the doorway. {@code yaw} is unused: the door's facing decides.
+     */
     private static void walkThrough(ServerLevel level, BlockPos lower, float yaw, MinecraftServer server) {
         var player = server.getPlayerList().getPlayers().get(0);
         var state = level.getBlockState(lower);
-        if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door)) {
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) {
             log("FAIL walk_through_door: no door at " + lower.toShortString() + " in " + level.dimension().location());
             return;
         }
-        door.setOpen(player, level, state, lower, true);
-        player.teleportTo(level, lower.getX() + 0.5, lower.getY(), lower.getZ() + 0.5, yaw, 0F);
-        level.getBlockState(lower).entityInside(level, lower, player);
+        var facing = state.getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+        BlockPos stand = lower.relative(facing.getOpposite(), 2);
+        player.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, facing.toYRot(), 0F);
+        // A pair already open (as the far end is, after crossing) is walked straight into: using it would shut it.
+        if (!state.getValue(net.minecraft.world.level.block.DoorBlock.OPEN)) com.dorohedoro.hole.door.DoorService.use(level, lower, player, false);
+        walkDoor = lower;
+        walkWait = 200;
+        walkLeft = WALK;
+    }
+
+    private static final int WALK = 20;
+
+    private static BlockPos walkDoor;
+    private static int walkWait, walkLeft;
+
+    /** Client side: once the door the player stands at shows open, hold the forward key for a moment. */
+    private static void walkTick(Minecraft mc) {
+        if (walkDoor == null || mc.level == null) return;
+        // Once walking, keep going for the set time even after crossing into the other world.
+        if (walkLeft < WALK) {
+            boolean go = walkLeft-- > 0;
+            mc.options.keyUp.setDown(go);
+            if (!go) walkDoor = null;
+            return;
+        }
+        var st = mc.level.getBlockState(walkDoor);
+        if (st.hasProperty(net.minecraft.world.level.block.DoorBlock.OPEN) && st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN)) {
+            walkLeft--;
+            mc.options.keyUp.setDown(true);
+        } else if (walkWait-- <= 0) walkDoor = null;
     }
 
     /** The lower half of the nearest door of this block within a few blocks. */

@@ -164,7 +164,8 @@ final class ModLoot {
                             && block != ModBlocks.GENERATED_INFERNAL_CORE.get()
                             // Hand-written tables in src/main/resources (the realm doors drop as one item from either half).
                             && block != com.dorohedoro.hole.portal.RealmDoors.SORCERERS_DOOR.get()
-                            && block != com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get()).toList();
+                            && block != com.dorohedoro.hole.portal.RealmDoors.HELL_DOOR.get()
+                            && block != com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR.get()).toList();
         }
     }
 

@@ -47,6 +47,19 @@ public final class PortalCoreBlock extends BaseEntityBlock {
     @Override
     protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }
 
+    /** A gate saved before frames became doors turns into a door the first time its chunk ticks. */
+    @Nullable
+    @Override
+    public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        if (level.isClientSide) return null;
+        return createTickerHelper(type, com.dorohedoro.hole.registry.ModBlockEntities.PORTAL_CORE.get(), (lvl, pos, st, core) -> {
+            if (core.active() && lvl instanceof ServerLevel server && (server.getGameTime() + pos.asLong()) % 20 == 0) {
+                PortalService.convertSaved(server, pos, core);
+            }
+        });
+    }
+
     @Override
     protected void onRemove(BlockState oldState, Level level, BlockPos pos, BlockState newState, boolean moving) {
         if (!oldState.is(newState.getBlock()) && level instanceof ServerLevel server
@@ -63,14 +76,8 @@ public final class PortalCoreBlock extends BaseEntityBlock {
             if (!level.isClientSide && level instanceof ServerLevel serverLevel
                     && level.getBlockEntity(pos) instanceof PortalCoreBlockEntity core
                     && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                if (core.active()) {
-                    player.displayClientMessage(Component.literal("Linked to " + core.destination() + " at "
-                            + core.destinationCore().toShortString()), true);
-                } else if (state.is(kind.generatedCore())) {
-                    player.displayClientMessage(Component.literal("This return endpoint is automatically linked; activate the original frame."), true);
-                } else {
-                    PortalService.useLinkingKey(serverLevel, pos, kind, stack, serverPlayer);
-                }
+                // Frames are doorways now; a realm door links itself the first time it is opened.
+                player.displayClientMessage(Component.literal("Frames take doors now: use the activation tool on the core, then open the door."), true);
             }
             return ItemInteractionResult.SUCCESS;
         }
