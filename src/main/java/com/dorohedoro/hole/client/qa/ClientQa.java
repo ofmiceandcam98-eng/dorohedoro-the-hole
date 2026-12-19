@@ -81,6 +81,7 @@ public final class ClientQa {
             case 1 -> {
                 if (mc.level != null && mc.player != null) {
                     log("joined world at " + mc.player.blockPosition().toShortString());
+                    NamesClientQa.check();
                     home = mc.player.position();
                     stage = 2;
                     ticks = 0;
