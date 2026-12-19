@@ -27,12 +27,13 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    knife, pipe wrench, industrial hatchet, claw hammer and militia spear are on the five tiers. The pipe wrench turns
    machines. The twin knives (born in five tiers) and the smoke detector are in (2026-12-18). So is the smoke still:
    the smoke refinery, the reagent jar, refined smoke and the four-charge smoke canister (2026-12-18), and the mushroom
-   stew special (2026-12-18, seen in the real client 2026-12-19). See
+   stew special (2026-12-18, seen in the real client 2026-12-19). The mask bench and its home-made masks (the mask
+   blank, heart mask and mushroom mask: cosmetic helmets, dyeable, nothing for magic) are in (2026-12-19). See
    `docs/CRAFTING_RECIPES.md`. Still open:
-   - the mask bench and its masks, which belong with Phase 7's sorcerer masks and need art;
+   - the devil training armor, with the Devil Exam;
    - the rusted pipe's place on the tiers (the owner's call);
-   - every new tier's art, the smoke still's sprites and refinery textures, and the stew special's sprite, which wait
-     for the owner's approval.
+   - every new tier's art, the smoke still's sprites and refinery textures, the stew special's sprite, and the masks'
+     and mask bench's art, which wait for the owner's approval.
 2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
    in the militia chapter (they are tracked in the world state, so a quest can read them).

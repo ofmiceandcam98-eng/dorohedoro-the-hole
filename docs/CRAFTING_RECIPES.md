@@ -20,7 +20,7 @@ Where each row of `docs/spec/CRAFTING_AND_ITEMS_SEED.csv` stands:
 | smoke_flask | In as the empty smoke flask and its eight filled kinds (one charge each) |
 | smoke_canister, reagent_jar | In, with the smoke refinery (2026-12-18). A canister is registered for every kind of magic (`ModItems.SMOKE_CANISTERS`), so new kinds get one without a change |
 | smoke_detector | In (2026-12-18) |
-| mask_blank, mushroom_mask, heart_mask | Open, with this crafting work (agreed with the magic system's worker, 2026-12-19): home-made masks, cosmetic as the seed says. The magic system gives a bonus only to masks in `#dorohedoro:magic_masks/store` or `#dorohedoro:magic_masks/devil`; crafted masks stay out of both |
+| mask_blank, mushroom_mask, heart_mask | In, with the mask bench (2026-12-19): home-made masks, cosmetic as the seed says. The magic system gives a bonus only to masks in `#dorohedoro:magic_masks/store` or `#dorohedoro:magic_masks/devil`; these stay out of both |
 | black_powder_packet, smoke_suppressant | With the magic system's worker (2026-12-19): Black Powder [CANON] and its boost and withdrawal; the suppressant clears magic's harm |
 | devil_training_armor | Open, with this crafting work; the Devil Exam itself is not being built |
 | sorcerer_door_anchor | Open: belongs with the doors |
@@ -307,6 +307,64 @@ table (`docs/evidence/phase5/stew/recipe.png`), then the stew picked from the ho
 14 hunger, Regeneration I, and the bowl back in the same slot (`docs/evidence/phase5/stew/eaten-bowl-back-regeneration.png`).
 The first run failed because the check chose the hotbar slot on the server only; the slot is the client's to choose,
 so the check now picks it there, as a player's scroll does.
+
+## Phase 5: home-made masks and the mask bench (2026-12-19)
+
+The crafting seed's mask blank, mushroom mask, heart mask and mask bench, handed to this work by the magic system's
+worker (who rewards only store-bought and Devil-made masks). Canon, from the wiki's Masks page: most sorcerers buy their
+masks in stores; those who cannot afford one make their own from scratch, plain and lame-looking (Shin's first mask was
+one), with no effect on their magic, worn so as not to look like a pariah among other sorcerers; Devils make the special
+ones, Beelzebub best of all (Shin's heart and Noi's masks are his) [CANON]. These are the home-made kind. The cast's own
+masks (Shin's heart, En's muzzle and the rest) stay what they were: the family's drops, never craftable, as the
+design blueprint asks.
+
+- **Mask Blank** (`dorohedoro:mask_blank`): the plain home-made mask itself. Worn as a helmet: 1 armor and a leather
+  cap's 55 durability, mended with leather, enchanted as helmets are. Dyed in a crafting table exactly as leather armor
+  is (vanilla's own dye recipe, through `#minecraft:dyeable`). Tooltip: "A plain home-made mask. Dye it like leather, or
+  make it into another mask at a Mask Bench."
+- **Mask Bench** (`dorohedoro:mask_bench`): a workstation. A right-click opens the crafting table's own three by three
+  screen under the name "Mask Bench", in which only mask bench recipes work: a crafting table never makes a mask, and
+  the bench makes nothing else, not even what the recipe book lays out in it. Its tooltip names what it makes. Mined
+  with an axe; drops itself.
+- **Heart Mask** (`dorohedoro:heart_mask`): home-made, after Shin's heart [AU]. **Mushroom Mask**
+  (`dorohedoro:mushroom_mask`): home-made, after the En Family's mushrooms [AU]. Each keeps the dye (and the wear) of the
+  blank it was made from, under its design, as leather armor keeps its color under its overlay; both can be dyed again.
+  Tooltips: "Home-made, after Shin's heart. Home-made masks do nothing for magic." and the same after the En Family's
+  mushrooms.
+
+| Item | ID | Recipe | Notes |
+| --- | --- | --- | --- |
+| Mask Blank | `dorohedoro:mask_blank` | `PLP` / `LNL`: 2 paper, 3 leather, an iron nugget (the clasp) | A leather cap costs 5 leather for the same 1 armor. Unlocks with leather |
+| Mask Bench | `dorohedoro:mask_bench` | `LL` / `##` / `##`: 2 leather over 4 planks, as the loom is string over planks | Unlocks with a mask blank |
+| Heart Mask | `dorohedoro:heart_mask` | At a mask bench: a mask blank, red dye, an iron ingot (to stiffen the shape) | Bench recipes are not in the recipe book |
+| Mushroom Mask | `dorohedoro:mushroom_mask` | At a mask bench: a mask blank, a red and a brown mushroom, white dye (the spots) | |
+
+The bench recipes are their own type (`dorohedoro:mask_bench`, written as vanilla's shapeless recipes are) and count as
+special to the recipe book, as vanilla's dyeing does, so the crafting screen's book neither lists nor unlocks them.
+None of the three masks is in `#dorohedoro:magic_masks/store` or `#dorohedoro:magic_masks/devil`, so the magic system
+gives them nothing.
+
+Art: until the owner approves new art, all three wear vanilla's leather cap (its sprite, and its worn layers, dyed), and
+the bench is a crafting table's front and sides under the cartography table's papered top.
+
+Checked headless (`ItemsQa`, 7 of 7):
+- the blank and the bench laid out in a crafting table; the blank dyed there with blue dye (`3c44aa`);
+- at a real bench, through its own menu, the blue blank with red dye and an iron ingot shows and gives a heart mask
+  still blue, using up the grid; the same for the mushroom mask;
+- a crafting table makes no heart mask; four planks at the bench make nothing, and neither does the crafting table's
+  recipe laid out there by the recipe book;
+- each mask a helmet of 1 armor and 55 durability, dyeable, outside both magic mask tags.
+
+Checked in the real client (`-Pqa_mode=masks`, 9 of 9, first run; shots in `docs/evidence/phase5/masks/`):
+- both recipes laid out in a crafting table (`recipes.png`);
+- the bench opened by a right-click: the crafting screen titled "Mask Bench";
+- by clicks in its grid, as a player makes them, a blue blank, red dye and an iron ingot show a heart mask; taking it
+  gives a heart mask still blue (`3c44aa`) and uses up the dye and the ingot (`01-bench-heart-mask.png`);
+- an undyed blank, both mushrooms and white dye make an undyed mushroom mask (`02-bench-mushroom-mask.png`,
+  `hotbar.png`);
+- the heart mask put on by using it: on the head, 1 armor (`03-heart-mask-worn.png`);
+- a zombie walking past in the mushroom mask, shot mid-stride: limb swing 0.51, the mask still on its head, legs and
+  arms swinging as vanilla's do (`04-zombie-walk-mid-stride.png`).
 
 ## Real-client checks still to run
 
