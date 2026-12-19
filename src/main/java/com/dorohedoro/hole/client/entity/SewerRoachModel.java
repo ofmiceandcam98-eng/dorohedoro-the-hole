@@ -151,7 +151,7 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
                 .texOffs(24, 48).addBox(-7.8F, 3.45F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(32, 48).addBox(-7.9F, 4.3F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(40, 48).addBox(-7.85F, 6.0F, -1.55F, 1.2F, 0.5F, 3.1F)
-                , PartPose.offset(-4.5F, 19.5F, -6.45F));
+                , PartPose.offset(-4.5F, 17.5F, -6.45F));
         root.addOrReplaceChild("leg_l_1", CubeListBuilder.create()
                 .texOffs(56, 48).addBox(-5.0F, -0.2F, -0.55F, 5.0F, 1.6F, 2.0F)
                 .texOffs(74, 48).addBox(-7.3F, 0.9F, -0.75F, 3.3F, 1.5F, 2.0F)
@@ -161,7 +161,7 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
                 .texOffs(124, 48).addBox(-7.8F, 3.45F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(132, 48).addBox(-7.9F, 4.3F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(140, 48).addBox(-7.85F, 6.0F, -1.55F, 1.2F, 0.5F, 3.1F)
-                , PartPose.offset(-4.5F, 19.5F, -0.45F));
+                , PartPose.offset(-4.5F, 17.5F, -0.45F));
         root.addOrReplaceChild("leg_l_2", CubeListBuilder.create()
                 .texOffs(156, 48).addBox(-5.0F, -0.2F, -0.55F, 5.0F, 1.6F, 2.0F)
                 .texOffs(174, 48).addBox(-7.3F, 0.9F, -0.75F, 3.3F, 1.5F, 2.0F)
@@ -171,7 +171,7 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
                 .texOffs(224, 48).addBox(-7.8F, 3.45F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(232, 48).addBox(-7.9F, 4.3F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(240, 48).addBox(-7.85F, 6.0F, -1.55F, 1.2F, 0.5F, 3.1F)
-                , PartPose.offset(-4.5F, 19.5F, 5.55F));
+                , PartPose.offset(-4.5F, 17.5F, 5.55F));
         root.addOrReplaceChild("leg_r_0", CubeListBuilder.create()
                 .texOffs(256, 48).addBox(0.0F, -0.2F, -0.55F, 5.0F, 1.6F, 2.0F)
                 .texOffs(274, 48).addBox(3.4F, 0.9F, -0.75F, 3.3F, 1.5F, 2.0F)
@@ -181,7 +181,7 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
                 .texOffs(324, 48).addBox(6.8F, 3.45F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(332, 48).addBox(6.9F, 4.3F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(340, 48).addBox(6.55F, 6.0F, -1.55F, 1.2F, 0.5F, 3.1F)
-                , PartPose.offset(4.4F, 19.5F, -6.45F));
+                , PartPose.offset(4.4F, 17.5F, -6.45F));
         root.addOrReplaceChild("leg_r_1", CubeListBuilder.create()
                 .texOffs(356, 48).addBox(0.0F, -0.2F, -0.55F, 5.0F, 1.6F, 2.0F)
                 .texOffs(374, 48).addBox(3.4F, 0.9F, -0.75F, 3.3F, 1.5F, 2.0F)
@@ -191,7 +191,7 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
                 .texOffs(424, 48).addBox(6.8F, 3.45F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(432, 48).addBox(6.9F, 4.3F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(440, 48).addBox(6.55F, 6.0F, -1.55F, 1.2F, 0.5F, 3.1F)
-                , PartPose.offset(4.4F, 19.5F, -0.45F));
+                , PartPose.offset(4.4F, 17.5F, -0.45F));
         root.addOrReplaceChild("leg_r_2", CubeListBuilder.create()
                 .texOffs(456, 48).addBox(0.0F, -0.2F, -0.55F, 5.0F, 1.6F, 2.0F)
                 .texOffs(474, 48).addBox(3.4F, 0.9F, -0.75F, 3.3F, 1.5F, 2.0F)
@@ -201,7 +201,7 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
                 .texOffs(24, 59).addBox(6.8F, 3.45F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(32, 59).addBox(6.9F, 4.3F, -1.05F, 1.0F, 0.47F, 0.85F)
                 .texOffs(40, 59).addBox(6.55F, 6.0F, -1.55F, 1.2F, 0.5F, 3.1F)
-                , PartPose.offset(4.4F, 19.5F, 5.55F));
+                , PartPose.offset(4.4F, 17.5F, 5.55F));
         return LayerDefinition.create(mesh, 512, 256);
     }
 
@@ -229,7 +229,7 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
     /**
      * Strides per limb-swing unit, and the fore-aft sweep. limbSwing grows 4 per block walked, so one half stride carries
      * the body 4 * pi / STEP_RATE = 3.9 px while a planted sole (6.5 px under its hip) sweeps 13 * sin(SWEEP) = 2.8 px
-     * back: feet slip about 1 px a step. A longer sweep would close the 6 px between neighbouring hips enough for the
+     * back: feet slip about 1 px a step. A longer sweep would close the 6 px between neighboring hips enough for the
      * 3.1 px claw pads of antiphase feet to meet when both touch down, so the cadence carries the rest.
      */
     private static final float STEP_RATE = 3.2F, SWEEP = 0.22F, LIFT = 0.30F;
@@ -238,12 +238,13 @@ public final class SewerRoachModel<T extends SewerRoachEntity> extends Hierarchi
      * One leg. {@code side} is +1 for the left legs (reaching along -x), -1 for the right; a positive {@code side * zRot}
      * raises the foot. The foot lifts only while it swings forward (sin > 0, xRot going from back to front) and is down
      * while it pushes back. Leg amplitude reaches full stride at half walking pace and eases to the neutral pose as the
-     * roach stops, so the legs never freeze mid-stride or move while it stands still.
+     * roach stops, so the legs never freeze mid-stride or move while it stands still. The hips sit at y 17.5, on the
+     * body's flank, which puts the lowest claw pad (6.5 px under the hip) on the ground at y 24.
      */
     private static void leg(ModelPart leg, float side, float phase, float limbSwing, float stride, float attack) {
         float lifted = Math.max(0.0F, Mth.sin(limbSwing * STEP_RATE + phase)) * stride;
         leg.zRot = side * (lifted * LIFT - attack * 0.16F);
         leg.xRot = Mth.cos(limbSwing * STEP_RATE + phase) * stride * SWEEP;
-        leg.y = 19.5F - lifted * 0.75F;
+        leg.y = 17.5F - lifted * 0.75F;
     }
 }

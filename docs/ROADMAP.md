@@ -87,10 +87,12 @@ and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
   down to 3.7 px into the floor and planted feet slipping 2.5 to 3.3 px a step; after, never below the rest pose, 0.9 to
   1.2 px clear on the forward swing, 0.9 to 1.2 px of slip a step (the most the 6 px between its hips allows without
   neighboring claw pads meeting). Zoomed frames: `roach-gait-before-frames-3-4.png`, `roach-gait-after-frames-3-4.png`.
-  Not changed, for the owner: the roach's soles sit 2 px into the floor at rest (leg pivot y 19.5; 17.5 keeps the hips
-  on the body's flank); the rat's paw lift peaks when the paw is furthest back (it rises on `sin`, in phase with its
-  swing) instead of halfway through the forward swing, so a paw drags forward along the floor for the second half of
-  every swing. The trace confirms it: its paws never clear the floor (-1.0 to +0.1 px) and slip 2.2 to 2.7 px a step.
+  The roach's soles also sat 2 px into the floor at rest. Its hips (leg pivots) moved from y 19.5 to 17.5, still on the
+  body's flank: the trace now reads +0.02 to +3.2 px with 0.8 px of slip a step, and the walk check shows the planted
+  pads on the floor (`roach-walk-check-hips-before-after.png`, `roach-standing-hips-before-after.png`).
+  Not changed, for the owner of `client/entity`: the rat's paw lift peaks when the paw is furthest back (it rises on
+  `sin`, in phase with its swing) instead of halfway through the forward swing, so a paw drags forward along the floor
+  for the second half of every swing. The trace confirms it: its paws never clear the floor (-1.0 to +0.1 px) and slip 2.2 to 2.7 px a step.
 - The green sprite seen once beside the rat's head was the roach's Reinforced Chitin: the script killed each walker
   with `/kill`, which drops its loot where the next one walks. It now clears dropped items after each kill.
 - 2026-12-18 reruns found `natural_caves_below_24` site-dependent. Spawn shifts a little between runs, so the "nearest"
