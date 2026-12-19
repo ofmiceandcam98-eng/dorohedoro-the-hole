@@ -209,6 +209,10 @@ public final class ClientQa {
             HoleClientQa.script(mc, t);
             return;
         }
+        if ("walk".equals(MODE)) {
+            WalkClientQa.script(mc, t);
+            return;
+        }
         if ("doors".equals(MODE)) {
             DoorsClientQa.script(mc, t);
             return;
