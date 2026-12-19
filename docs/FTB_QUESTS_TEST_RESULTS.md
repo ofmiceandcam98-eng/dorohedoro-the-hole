@@ -124,8 +124,10 @@ ancient city under the Hole, then one in the Hole's Deep Dark, and pictures chap
   - The search for the Deep Dark asked the biome source, which named the very spot by the ancient city.
   - The player's biome, which FTB and F3 read, goes through vanilla's biome zoom, and there it read `hole_undercity`.
   - The search now also requires the zoomed biome to match.
-- **Still owed:** a real-client run of the final state, with the reworked Deep Dark search
-  (`deep_dark_under_the_hole`, 2:174). The owner was playing, so no client could open.
+- **Still owed:** a real-client run of the final state. It covers the reworked Deep Dark search
+  (`deep_dark_under_the_hole`, 2:174), and the layouts of the nine quests added afterwards (185 in all: Trial Key,
+  vault, Breeze, Breeze Rods, wind-charge jump, pottery sherd, decorated pot, Sneak 100, axolotl). The owner was
+  playing, so no client could open. Those nine passed the offline ID checker.
 - **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else, in all three runs.
 
 ## Problems found and fixed during testing

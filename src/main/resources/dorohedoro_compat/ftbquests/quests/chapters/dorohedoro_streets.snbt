@@ -291,5 +291,57 @@
 			x: 4.0d
 			y: 3.0d
 		}
+		{
+			dependencies: ["0D0E0B0E02AE0000"]
+			icon: {
+				id: "minecraft:sculk_sensor"
+			}
+			id: "0D0E0B0E02EC0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E02EC2000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/avoid_vibration"
+					criterion: ""
+					id: "0D0E0B0E02EC1000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E02AC0000"]
+			icon: {
+				id: "minecraft:axolotl_bucket"
+			}
+			id: "0D0E0B0E02ED0000"
+			rewards: [
+				{
+					id: "0D0E0B0E02ED2000"
+					item: {
+						count: 1
+						id: "minecraft:tropical_fish_bucket"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:husbandry/axolotl_in_a_bucket"
+					criterion: ""
+					id: "0D0E0B0E02ED1000"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 4.5d
+		}
 	]
 }

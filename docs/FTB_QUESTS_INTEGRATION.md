@@ -24,12 +24,12 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **176 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
+- **185 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan is 150 to 200):
   - Welcome to the Hole (8): includes Bottled Smoke, the Empty Smoke Flask a sorcerer fills with their own smoke for
     anyone to use once (`item/EmptySmokeFlaskItem`)
-  - Under the Streets (11): the Undercity and its creatures, medicine, and the vanilla cave biomes the city's
+  - Under the Streets (13): the Undercity and its creatures, medicine, and the vanilla cave biomes the city's
     underground keeps where the rock runs damp, dry or deep (`worldgen/HoleBiomeSource`): the Lush Caves, the Dripstone
-    Caves and the Deep Dark. The Sorcerers' World has them too
+    Caves and the Deep Dark, with an axolotl to catch and a sculk sensor to sneak past. The Sorcerers' World has them too
   - Doors Between Worlds (8)
   - Hell (7)
   - Hard Living (9): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator and
@@ -63,17 +63,19 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     Council, Kasukabe's manor, a Lake of Refuse, the Torture Square, the militia's ruin, a guard post, a militia post, a
     Cross-Eye camp, and the Migimaru-Hole gate. These are lots of the city plan, not structures, so FTB's structure
     task cannot see them; hidden markers stand in
-  - Old Ruins (10): vanilla structures, each with where it generates. In the Hole: mineshafts and trial chambers under
+  - Old Ruins (17): vanilla structures, each with where it generates, then what the trial chambers and trail ruins
+    give: a Trial Key and a vault, the Breeze, its rods and a wind-charge jump, and pottery sherds and a decorated pot. In the Hole: mineshafts and trial chambers under
     most districts, desert pyramids in the Dust Basin, jungle temples, trail ruins and woodland mansions in the Dead
     Taiga, igloos in the Snowfields, witch huts along the Canalside (the `has_structure` tags in
     `datagen/ModDataGen`), ancient cities in its Deep Dark, and ocean monuments in its rare open sea, which uses vanilla
     ocean biomes (`worldgen/city/OceanRegions65`). The Sorcerers' World has all of them. Villages and
     pillager outposts are refused in the Sorcerers' World and in Hole worlds from world detail version 59, so the book
     leaves them out
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Twenty-one quests are marked
-  optional: "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), the two Cross-Eyes quests, the rare
-  Frozen Foundries, the Splash Harming potion, the Mushroom Fields, the Deep Dark, the whole Masks chapter, and the
-  woodland mansion, ocean monument and ancient city.
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Twenty-four quests are
+  marked optional: "First Technique" (sorcerers), "Back in One Piece" (limb reattachment), the two Cross-Eyes quests,
+  the rare Frozen Foundries, the Splash Harming potion, the Mushroom Fields, the Deep Dark and sneaking past its sculk,
+  the whole Masks chapter, the woodland mansion, ocean monument and ancient city, the wind-charge jump, and the
+  decorated pot.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.
@@ -113,9 +115,9 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 - **FTB's flexible mode:** the book uses `progression_mode: "flexible"`. A quest whose prerequisites are unfinished still
   records its task progress. The quest completes on its own as soon as the prerequisites do. The test proves this: the
   door is opened and used before the quests leading up to it, and both door quests complete once those are done.
-- **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Three quests use
-  a kill task: "Pest Control", 5 Sewer Roaches, the optional "The Cross-Eyes", 3 Cross-Eyes members, and the optional
-  "En's Goons", 5 En Family Goons.
+- **Kill tasks** only count kills made while the book is loaded. FTB has no history of past kills. Four quests use
+  a kill task: "Pest Control", 5 Sewer Roaches, the optional "The Cross-Eyes", 3 Cross-Eyes members, the optional
+  "En's Goons", 5 En Family Goons, and "Breeze", one Breeze.
 - **Biome and structure tasks** count only while the player stands there: FTB checks the biome, or a structure piece,
   at the player's feet every few seconds. Places visited before the book was installed don't count until the player
   goes back. A structure task needs the player inside one of the structure's pieces, not just nearby.

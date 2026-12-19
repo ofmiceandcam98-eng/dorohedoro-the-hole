@@ -256,5 +256,183 @@
 			x: 4.0d
 			y: 3.0d
 		}
+		{
+			dependencies: ["0D0E0B0E13DD0000"]
+			icon: {
+				id: "minecraft:trial_key"
+			}
+			id: "0D0E0B0E13E60000"
+			rewards: [
+				{
+					id: "0D0E0B0E13E62000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E13E61000"
+					item: {
+						count: 1
+						id: "minecraft:trial_key"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E13E60000"]
+			icon: {
+				id: "minecraft:vault"
+			}
+			id: "0D0E0B0E13E70000"
+			rewards: [
+				{
+					id: "0D0E0B0E13E72000"
+					type: "xp"
+					xp: 100
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/under_lock_and_key"
+					criterion: ""
+					id: "0D0E0B0E13E71000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E13E60000"]
+			icon: {
+				id: "minecraft:wind_charge"
+			}
+			id: "0D0E0B0E13E80000"
+			rewards: [
+				{
+					id: "0D0E0B0E13E82000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					entity: "minecraft:breeze"
+					id: "0D0E0B0E13E81000"
+					type: "kill"
+					value: 1L
+				}
+			]
+			x: 6.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["0D0E0B0E13E80000"]
+			icon: {
+				id: "minecraft:breeze_rod"
+			}
+			id: "0D0E0B0E13E90000"
+			rewards: [
+				{
+					id: "0D0E0B0E13E92000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E13E91000"
+					item: {
+						count: 1
+						id: "minecraft:breeze_rod"
+					}
+					type: "item"
+				}
+			]
+			x: 8.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["0D0E0B0E13E90000"]
+			icon: {
+				id: "minecraft:feather"
+			}
+			id: "0D0E0B0E13EE0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E13EE2000"
+					item: {
+						count: 4
+						id: "minecraft:wind_charge"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/who_needs_rockets"
+					criterion: ""
+					id: "0D0E0B0E13EE1000"
+					type: "advancement"
+				}
+			]
+			x: 10.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["0D0E0B0E13E20000"]
+			icon: {
+				id: "minecraft:archer_pottery_sherd"
+			}
+			id: "0D0E0B0E13EA0000"
+			rewards: [
+				{
+					id: "0D0E0B0E13EA2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/salvage_sherd"
+					criterion: ""
+					id: "0D0E0B0E13EA1000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 4.5d
+		}
+		{
+			dependencies: ["0D0E0B0E13EA0000"]
+			icon: {
+				id: "minecraft:decorated_pot"
+			}
+			id: "0D0E0B0E13EB0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E13EB2000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/craft_decorated_pot_using_only_sherds"
+					criterion: ""
+					id: "0D0E0B0E13EB1000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 4.5d
+		}
 	]
 }
