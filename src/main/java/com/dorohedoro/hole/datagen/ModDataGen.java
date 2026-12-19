@@ -197,8 +197,10 @@ public final class ModDataGen {
          *
          * No artificial ancient city tag: those must remain in vanilla DEEP_DARK so
          * naturally generated sculk shriekers, the Warden and atmosphere stay coherent.
-         * No ocean structure tags: the custom world currently has canals, not actual oceans.
-         * Don't claim those structures are supported until genuine ocean areas exist.
+         * No ocean structure tags either, and none are needed: the Hole's rare open sea
+         * (worldgen/city/OceanRegions65, from Pass 65) uses vanilla ocean biome IDs, whose own
+         * tags already place shipwrecks, ocean ruins and monuments there. The city's canals
+         * are not ocean and must not be tagged as such.
          */
         private void vanillaSurvivalStructures() {
             // Dry and snowy settlements; vanilla villager systems remain intact. From world detail version 59 the Hole
