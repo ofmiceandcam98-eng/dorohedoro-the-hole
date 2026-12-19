@@ -93,6 +93,13 @@ and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
   Not changed, for the owner of `client/entity`: the rat's paw lift peaks when the paw is furthest back (it rises on
   `sin`, in phase with its swing) instead of halfway through the forward swing, so a paw drags forward along the floor
   for the second half of every swing. The trace confirms it: its paws never clear the floor (-1.0 to +0.1 px) and slip 2.2 to 2.7 px a step.
+- 2026-12-19: the walk check (`-Pqa_mode=walk`) has a flier mode. A bat, flying mob or flying animal flies free inside
+  the fence (now 5 blocks tall) while the camera follows it, level with the middle of its model and as far back as the
+  model is wide; its wing parts are traced through the model's own animation instead of its legs. Glow moth, real
+  client: forewings sweep 79 deg and hindwings 64 deg at 4 beats a second, left mirroring right exactly, and they
+  stay still at rest; 0 flagged (`glow-moth-walk-check.png`). Found, for the owner of `client/entity`: the moth rests
+  bat-style, with the top of its 0.45-block hitbox against the block above, but its model stays upright with the
+  folded wings raised, so the wings rise through the block it hangs from (`glow-moth-perch-clipping.png`).
 - The green sprite seen once beside the rat's head was the roach's Reinforced Chitin: the script killed each walker
   with `/kill`, which drops its loot where the next one walks. It now clears dropped items after each kill.
 - 2026-12-18 reruns found `natural_caves_below_24` site-dependent. Spawn shifts a little between runs, so the "nearest"
