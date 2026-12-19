@@ -27,5 +27,12 @@ for (const name of new Set([...Object.keys(a.phases), ...Object.keys(b.phases)])
     + `  ms/chunk ${pa.ms_per_chunk.toFixed(1)} -> ${pb.ms_per_chunk.toFixed(1)}`
     + (diff.length ? `\n${' '.repeat(17)}e.g. ${diff.slice(0, 8).join(' ')}` : ''));
   bad += diff.length;
+  // SoakQa's memo check: every remembered answer against a fresh computation, in the second report's run.
+  const eq = pb.memo_equivalence;
+  if (eq) {
+    console.log(`${' '.repeat(17)}memo check: columns ${eq.columns ?? '-'} mismatches ${eq.column_mismatches ?? '-'}, `
+      + `biome cells ${eq.biome_cells} mismatches ${eq.biome_mismatches}`);
+    bad += (eq.column_mismatches ?? 0) + eq.biome_mismatches;
+  }
 }
 process.exit(bad ? 1 : 0);

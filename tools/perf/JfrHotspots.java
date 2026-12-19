@@ -30,6 +30,10 @@ public final class JfrHotspots {
         Path file = Path.of(args[0]);
         Pattern threads = args.length > 1 ? Pattern.compile(args[1]) : Pattern.compile(".*");
         int top = args.length > 2 ? Integer.parseInt(args[2]) : 30;
+        if (args.length > 4 && args[3].equals("groups")) {
+            groups(file, threads, args[4]);
+            return;
+        }
         if (args.length > 4 && args[3].equals("incl")) {
             inclusive(file, threads, top, Pattern.compile(args[4]));
             return;
@@ -170,6 +174,47 @@ public final class JfrHotspots {
             }
         }
         print("inclusive share, methods matching /" + methods.pattern() + "/", counts, total, top);
+    }
+
+    /**
+     * Share of samples with at least one frame matching each named group, so overlapping methods count once:
+     *   java tools/perf/JfrHotspots.java <file.jfr> <threadRegex> 0 groups "name=regex;name=regex"
+     * Prints one line per group: name, percent, samples, total samples.
+     */
+    private static void groups(Path file, Pattern threads, String spec) throws Exception {
+        List<String> names = new ArrayList<>();
+        List<List<Pattern>> patterns = new ArrayList<>();
+        for (String part : spec.split(";")) {
+            int eq = part.indexOf('=');
+            names.add(part.substring(0, eq));
+            // "a&&b": the sample's stack must have a frame matching each part.
+            List<Pattern> all = new ArrayList<>();
+            for (String p : part.substring(eq + 1).split("&&")) all.add(Pattern.compile(p));
+            patterns.add(all);
+        }
+        long[] hits = new long[names.size()];
+        long total = 0;
+        try (RecordingFile rf = new RecordingFile(file)) {
+            while (rf.hasMoreEvents()) {
+                RecordedEvent e = rf.readEvent();
+                if (!e.getEventType().getName().equals("jdk.ExecutionSample")) continue;
+                RecordedThread t = e.getThread("sampledThread");
+                String tname = t == null || t.getJavaName() == null ? "?" : t.getJavaName();
+                if (!threads.matcher(tname).find()) continue;
+                RecordedStackTrace st = e.getStackTrace();
+                if (st == null) continue;
+                List<String> frames = new ArrayList<>();
+                for (RecordedFrame f : st.getFrames()) frames.add(name(f));
+                if (frames.stream().anyMatch(n -> n.startsWith("jdk.jfr."))) continue;
+                total++;
+                for (int i = 0; i < patterns.size(); i++) {
+                    if (patterns.get(i).stream().allMatch(p -> frames.stream().anyMatch(n -> p.matcher(n).find()))) hits[i]++;
+                }
+            }
+        }
+        for (int i = 0; i < names.size(); i++) {
+            System.out.printf("%s\t%.2f\t%d\t%d%n", names.get(i), total == 0 ? 0 : 100.0 * hits[i] / total, hits[i], total);
+        }
     }
 
     private static String group(String thread) {

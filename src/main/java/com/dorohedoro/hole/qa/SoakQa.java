@@ -6,7 +6,15 @@ import com.dorohedoro.hole.entity.CrossEyesEntity;
 import com.dorohedoro.hole.militia.MilitiaSpawner;
 import com.dorohedoro.hole.militia.MilitiaState;
 import com.dorohedoro.hole.registry.ModEntities;
+import com.dorohedoro.hole.worldgen.GenMemo;
+import com.dorohedoro.hole.worldgen.HellBiomeSource;
+import com.dorohedoro.hole.worldgen.HoleBiomeSource;
+import com.dorohedoro.hole.worldgen.HoleChunkGenerator;
 import com.dorohedoro.hole.worldgen.RealmBiomes;
+import com.dorohedoro.hole.worldgen.city.CityPlan;
+import com.dorohedoro.hole.worldgen.city.ColdDistricts17;
+import com.dorohedoro.hole.worldgen.city.District;
+import com.dorohedoro.hole.worldgen.city.HoleRegions42;
 import com.dorohedoro.hole.worldgen.sorcerer.SettlementTidy;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -15,12 +23,14 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Pair;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.TreeMap;
 import java.util.UUID;
 import jdk.jfr.Configuration;
@@ -28,6 +38,7 @@ import jdk.jfr.Recording;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -50,6 +61,8 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -226,6 +239,128 @@ public final class SoakQa {
     // ---------------------------------------------------------------------------------------------------------------
     // Generation
 
+    /**
+     * Phase 8 proof at the level of single answers: every column and biome cell of a site, computed with worldgen's
+     * memos (GenMemo) off, then on in vanilla's fill order, then on in a shuffled order. Any difference is counted per
+     * function. Only the Hole and Hell remember answers, so other realms are skipped (null).
+     */
+    static final class MemoEquivalence {
+        private static final int FUNCTIONS = 10;
+        private static final String[] NAMES = {"plan.regionAt", "plan.terrainBlendAt", "plan.districtAt",
+                "plan.isColdDistrict", "HoleRegions42.at", "HoleRegions42.atAnywhere", "HoleRegions42.terrainBlend",
+                "HoleRegions42.terrainBlendAnywhere", "District.at", "ColdDistricts17.isCold"};
+
+        static JsonObject check(ServerLevel level, ChunkPos centre, int radius) {
+            BiomeSource biomes = level.getChunkSource().getGenerator().getBiomeSource();
+            if (!(biomes instanceof HoleBiomeSource) && !(biomes instanceof HellBiomeSource)) return null;
+            Climate.Sampler climate = level.getChunkSource().randomState().sampler();
+            CityPlan plan = level.getChunkSource().getGenerator() instanceof HoleChunkGenerator hole ? hole.plan(level) : null;
+            JsonObject out = new JsonObject();
+            try {
+                if (plan != null) columns(out, plan, climate, centre, radius);
+                biomes(out, level, biomes, climate, centre, radius);
+            } finally {
+                GenMemo.off = false;
+            }
+            return out;
+        }
+
+        private static void columns(JsonObject out, CityPlan plan, Climate.Sampler climate, ChunkPos centre, int radius) {
+            int minX = (centre.x - radius) * 16, minZ = (centre.z - radius) * 16, size = (2 * radius + 1) * 16;
+            int n = size * size;
+            long[] fresh = new long[n * FUNCTIONS];
+            long[] got = new long[FUNCTIONS];
+            GenMemo.off = true;
+            for (int i = 0; i < n; i++) column(plan, climate, minX + i / size, minZ + i % size, fresh, i * FUNCTIONS);
+            GenMemo.off = false;
+            long[] mismatches = new long[FUNCTIONS];
+            int[] order = new int[n];
+            for (int i = 0; i < n; i++) order[i] = i;
+            for (int pass = 0; pass < 2; pass++) {
+                if (pass == 1) shuffle(order);
+                for (int i : order) {
+                    column(plan, climate, minX + i / size, minZ + i % size, got, 0);
+                    for (int f = 0; f < FUNCTIONS; f++) if (got[f] != fresh[i * FUNCTIONS + f]) mismatches[f]++;
+                }
+            }
+            out.addProperty("columns", n);
+            JsonObject byFunction = new JsonObject();
+            long total = 0;
+            for (int f = 0; f < FUNCTIONS; f++) {
+                byFunction.addProperty(NAMES[f], mismatches[f]);
+                total += mismatches[f];
+            }
+            out.add("column_mismatches_by_function", byFunction);
+            out.addProperty("column_mismatches", total);
+        }
+
+        private static void column(CityPlan plan, Climate.Sampler climate, int x, int z, long[] dst, int at) {
+            dst[at] = plan.regionAt(x, z).ordinal();
+            dst[at + 1] = Double.doubleToRawLongBits(plan.terrainBlendAt(x, z));
+            dst[at + 2] = plan.districtAt(x, z).ordinal();
+            dst[at + 3] = plan.isColdDistrict(x, z) ? 1 : 0;
+            dst[at + 4] = HoleRegions42.at(climate, x, z).ordinal();
+            dst[at + 5] = HoleRegions42.atAnywhere(climate, x, z).ordinal();
+            dst[at + 6] = Double.doubleToRawLongBits(HoleRegions42.terrainBlend(climate, x, z));
+            dst[at + 7] = Double.doubleToRawLongBits(HoleRegions42.terrainBlendAnywhere(climate, x, z));
+            dst[at + 8] = District.at(climate, x, z).ordinal();
+            dst[at + 9] = ColdDistricts17.isCold(climate, x, z) ? 1 : 0;
+        }
+
+        /** Every biome cell of the site's chunks, full height. */
+        private static void biomes(JsonObject out, ServerLevel level, BiomeSource biomes, Climate.Sampler climate,
+                                   ChunkPos centre, int radius) {
+            int chunks = 2 * radius + 1;
+            int minQX = QuartPos.fromSection(centre.x - radius), minQZ = QuartPos.fromSection(centre.z - radius);
+            int minQY = QuartPos.fromBlock(level.getMinBuildHeight());
+            int height = QuartPos.fromBlock(level.getMaxBuildHeight()) - minQY;
+            int side = chunks * 4;
+            int n = side * side * height;
+            // Vanilla's fill order: chunk by chunk, bottom to top, then x, y, z inside each 4x4x4 section.
+            int[] order = new int[n];
+            int k = 0;
+            for (int cx = 0; cx < chunks; cx++)
+                for (int cz = 0; cz < chunks; cz++)
+                    for (int sy = 0; sy < height; sy += 4)
+                        for (int lx = 0; lx < 4; lx++)
+                            for (int ly = sy; ly < Math.min(sy + 4, height); ly++)
+                                for (int lz = 0; lz < 4; lz++)
+                                    order[k++] = ((cx * 4 + lx) * side + (cz * 4 + lz)) * height + ly;
+            Object[] fresh = new Object[n];
+            GenMemo.off = true;
+            for (int i : order) fresh[i] = biome(biomes, climate, i, side, height, minQX, minQY, minQZ);
+            GenMemo.off = false;
+            long mismatches = 0;
+            for (int pass = 0; pass < 2; pass++) {
+                if (pass == 1) shuffle(order);
+                for (int i : order) if (biome(biomes, climate, i, side, height, minQX, minQY, minQZ) != fresh[i]) mismatches++;
+            }
+            out.addProperty("biome_cells", n);
+            out.addProperty("biome_mismatches", mismatches);
+        }
+
+        private static Holder<Biome> biome(BiomeSource biomes, Climate.Sampler climate, int i, int side, int height,
+                                           int minQX, int minQY, int minQZ) {
+            int qy = i % height;
+            int column = i / height;
+            return biomes.getNoiseBiome(minQX + column / side, minQY + qy, minQZ + column % side, climate);
+        }
+
+        private static void shuffle(int[] order) {
+            Random random = new Random(0x8A5EL);
+            for (int i = order.length - 1; i > 0; i--) {
+                int j = random.nextInt(i + 1);
+                int t = order[i];
+                order[i] = order[j];
+                order[j] = t;
+            }
+        }
+    }
+
+    private static long processCpuNanos() {
+        return ((com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean()).getProcessCpuTime();
+    }
+
     private static final class GenRun {
         private final MinecraftServer server;
 
@@ -239,16 +374,23 @@ public final class SoakQa {
             JsonObject report = new JsonObject();
             report.addProperty("seed", server.overworld().getSeed());
             report.addProperty("radius_chunks", radius);
+            // Off times the same build as it was before worldgen remembered answers, for a like-for-like comparison.
+            boolean memo = Boolean.parseBoolean(System.getProperty("dorohedoro.soak.memo", "true"));
+            report.addProperty("memo", memo);
             JsonObject phases = new JsonObject();
             for (Site site : sites(server, true)) {
                 List<ChunkPos> positions = square(site.centre(), radius);
+                GenMemo.off = !memo;
                 Recording r = record("gen-" + site.name());
+                long cpuStart = processCpuNanos();
                 long start = System.nanoTime();
                 List<ChunkAccess> chunks = new ArrayList<>(positions.size());
                 for (ChunkPos pos : positions) chunks.add(site.level().getChunk(pos.x, pos.z));
                 // In play this runs on the next level tick; it is part of what the player's world becomes.
                 if (site.level().dimension().equals(RealmBiomes.SORCERERS_WORLD)) SettlementTidy.flush(site.level());
                 double seconds = (System.nanoTime() - start) / 1.0e9;
+                double cpuSeconds = (processCpuNanos() - cpuStart) / 1.0e9;
+                GenMemo.off = false;
                 finish(r, dir.resolve("gen-" + site.name() + ".jfr"));
 
                 JsonObject phase = new JsonObject();
@@ -257,6 +399,9 @@ public final class SoakQa {
                 phase.addProperty("chunks", positions.size());
                 phase.addProperty("seconds", seconds);
                 phase.addProperty("ms_per_chunk", seconds * 1000.0 / positions.size());
+                // CPU time of the whole server process: less swayed than wall time by other programs on the machine.
+                phase.addProperty("cpu_seconds", cpuSeconds);
+                phase.addProperty("cpu_ms_per_chunk", cpuSeconds * 1000.0 / positions.size());
                 Map<String, String> hashes = new TreeMap<>();
                 for (int i = 0; i < positions.size(); i++) {
                     ChunkPos pos = positions.get(i);
@@ -266,6 +411,11 @@ public final class SoakQa {
                 JsonObject h = new JsonObject();
                 hashes.forEach(h::addProperty);
                 phase.add("chunk_hashes", h);
+                JsonObject equivalence = MemoEquivalence.check(site.level(), site.centre(), radius);
+                if (equivalence != null) {
+                    phase.add("memo_equivalence", equivalence);
+                    Dorohedoro.LOGGER.info("Soak gen {}: memo equivalence {}", site.name(), equivalence);
+                }
                 phases.add(site.name(), phase);
                 Dorohedoro.LOGGER.info("Soak gen {}: {} chunks in {} s ({} ms/chunk)", site.name(), positions.size(),
                         String.format("%.1f", seconds), String.format("%.1f", seconds * 1000.0 / positions.size()));
