@@ -26,6 +26,8 @@ public final class HellBiomeSource extends BiomeSource {
     private final Holder<Biome> horns;
     private final Holder<Biome> soulFlats;
     private final Holder<Biome> caverns;
+    /** Phase 8: above the caverns a column's biome is the same at every height, so each column is computed once. */
+    private final BiomeColumns<Holder<Biome>> surfaceColumns = new BiomeColumns<>(this::surfaceColumn);
 
     private HellBiomeSource(Holder<Biome> wastes, Holder<Biome> horns, Holder<Biome> soulFlats, Holder<Biome> caverns) {
         this.wastes = wastes;
@@ -49,6 +51,10 @@ public final class HellBiomeSource extends BiomeSource {
         if (QuartPos.toBlock(y) < UNDERGROUND_TOP) {
             return caverns;
         }
+        return surfaceColumns.get(x, z, sampler);
+    }
+
+    private Holder<Biome> surfaceColumn(int x, int z, Climate.Sampler sampler) {
         DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(QuartPos.toBlock(x), 0, QuartPos.toBlock(z));
         double regions = sampler.depth().compute(point);
         if (regions > 0.0) {
