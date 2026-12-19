@@ -163,6 +163,14 @@ Every CLIENTQA check passes, and 57 of 57 progress expectations.
     250 each stop it with the quest named.
 - **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else.
 
+## Run M: 212 quests (2026-12-19)
+
+Every CLIENTQA check passes, and 60 of 60 progress expectations.
+- Four Slime Balls complete Slime (2:213), and two Ender Pearls complete Ender Pearls (17:214). The Monster Room's name
+  tag (2:212) stays open.
+- Under the Streets and Getting By draw cleanly with the new quests.
+- **Log:** the same 18 FTB Chunks icon lines and 2 JEI mixin warnings, and nothing else.
+
 ## Problems found and fixed during testing
 
 - **Door far ends often had nowhere to go:** "No safe unoccupied location found" in forests and over water. Fixed in

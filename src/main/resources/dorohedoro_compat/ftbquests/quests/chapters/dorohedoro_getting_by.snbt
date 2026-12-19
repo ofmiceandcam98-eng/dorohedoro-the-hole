@@ -601,5 +601,32 @@
 			x: -2.0d
 			y: 3.0d
 		}
+		{
+			dependencies: ["0D0E0B0E11BF0000"]
+			icon: {
+				id: "minecraft:ender_pearl"
+			}
+			id: "0D0E0B0E11D60000"
+			rewards: [
+				{
+					id: "0D0E0B0E11D62000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E11D61000"
+					item: {
+						count: 1
+						id: "minecraft:ender_pearl"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: -4.0d
+		}
 	]
 }

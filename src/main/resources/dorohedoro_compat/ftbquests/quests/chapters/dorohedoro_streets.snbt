@@ -470,5 +470,59 @@
 			x: 8.0d
 			y: 3.0d
 		}
+		{
+			dependencies: ["0D0E0B0E020A0000"]
+			icon: {
+				id: "minecraft:mossy_cobblestone"
+			}
+			id: "0D0E0B0E02D40000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E02D42000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E02D41000"
+					item: {
+						count: 1
+						id: "minecraft:name_tag"
+					}
+					type: "item"
+				}
+			]
+			x: -2.0d
+			y: 1.5d
+		}
+		{
+			dependencies: ["0D0E0B0E020A0000"]
+			icon: {
+				id: "minecraft:slime_ball"
+			}
+			id: "0D0E0B0E02D50000"
+			rewards: [
+				{
+					id: "0D0E0B0E02D52000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E02D51000"
+					item: {
+						count: 1
+						id: "minecraft:slime_ball"
+					}
+					type: "item"
+				}
+			]
+			x: -2.0d
+			y: 3.0d
+		}
 	]
 }

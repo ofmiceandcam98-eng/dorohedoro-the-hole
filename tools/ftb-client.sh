@@ -50,6 +50,7 @@ echo "errors: $(grep -ac '/ERROR\]' "$dir/client.log")  exceptions: $(grep -acE 
 # Also: the mineshaft and ancient city tasks (stood inside each under the Hole), and the Lush Caves and Deep Dark biome
 # tasks (seed 8675309's mineshaft under the plaza runs through Lush Caves; the test then finds the Deep Dark), and
 # Bottled Smoke (an Empty Smoke Flask, given), Amethyst (4 shards, given) and Longer Brews (a Long Potion of Strength,
-# given), Emeralds (5, given) and Weakness (a Potion of Weakness, given). Not: the trial chambers, the Dripstone Caves,
+# given), Emeralds (5, given), Weakness (a Potion of Weakness, given), Slime (4 balls, given) and Ender Pearls (2,
+# given). Not: the Monster Room's name tag, the trial chambers, the Dripstone Caves,
 # the Spyglass, Stronger Brews or the zombie villager cure.
-node tools/ftbquests/check-progress.mjs "$dir/saves/clientqa-8675309" "1:1,1:2,1:4,3:20,3:21,3:22,3:23,3:24,3:25,3:26,5:40,5:46,6:50,7:60,4:33:0,7:63:0,7:66:0,8:70,8:75,10:94,12:110:0,13:120:0,13:122:0,14:130:0,16:160,6:140:0,15:150:0,17:197:0,18:200,19:220:0,19:229:0,2:172:0,2:174:0,1:9,2:244:0,14:138:0,1:3,14:250:0" "3:27,4:36,5:41,6:51,7:62,8:76,10:95,13:121:0,14:131:0,14:132:0,14:137:0,15:151:0,6:141:0,18:201:0,19:221:0,2:173:0,2:245:0,14:139:0,14:251:0"
+node tools/ftbquests/check-progress.mjs "$dir/saves/clientqa-8675309" "1:1,1:2,1:4,3:20,3:21,3:22,3:23,3:24,3:25,3:26,5:40,5:46,6:50,7:60,4:33:0,7:63:0,7:66:0,8:70,8:75,10:94,12:110:0,13:120:0,13:122:0,14:130:0,16:160,6:140:0,15:150:0,17:197:0,18:200,19:220:0,19:229:0,2:172:0,2:174:0,1:9,2:244:0,14:138:0,1:3,14:250:0,2:213:0,17:214:0" "3:27,4:36,5:41,6:51,7:62,8:76,10:95,13:121:0,14:131:0,14:132:0,14:137:0,15:151:0,6:141:0,18:201:0,19:221:0,2:173:0,2:245:0,14:139:0,14:251:0,2:212:0"

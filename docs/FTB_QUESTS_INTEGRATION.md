@@ -24,15 +24,16 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **209 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan was 150 to 200):
+- **212 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan was 150 to 200):
   - Welcome to the Hole (9): includes Emeralds (the Hole has emerald ore everywhere, not just in mountains) and
     Bottled Smoke, the Empty Smoke Flask a sorcerer fills with their own smoke for anyone to use once
     (`item/EmptySmokeFlaskItem`)
-  - Under the Streets (18): the Undercity and its creatures, medicine, and the silverfish in the Hole's infested stone.
-    Also the vanilla cave biomes the city's underground keeps where the rock runs damp, dry or deep
-    (`worldgen/HoleBiomeSource`): the Lush Caves, the Dripstone Caves and the Deep Dark. There is an axolotl to catch,
-    a sculk sensor to sneak past and a catalyst to feed, and the Sorcerers' World has these caves too. Then the
-    amethyst geodes in the Hole's stone, a spyglass from them, and a parrot to spot
+  - Under the Streets (20): the Undercity and its creatures, medicine, the silverfish in the Hole's infested stone, the
+    slimes that come up from below y 40, and the monster rooms in its stone. Also the vanilla cave biomes the city's
+    underground keeps where the rock runs damp, dry or deep (`worldgen/HoleBiomeSource`): the Lush Caves, the
+    Dripstone Caves and the Deep Dark. There is an axolotl to catch, a sculk sensor to sneak past and a catalyst to
+    feed, and the Sorcerers' World has these caves too. Then the amethyst geodes in the Hole's stone, a spyglass from
+    them, and a parrot to spot
   - Doors Between Worlds (8)
   - Hell (7)
   - Hard Living (10): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator, the
@@ -62,9 +63,9 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     Taiga, Snowy Plains, Desert, Savanna, Jungle, Swamp, Badlands, Cherry Grove, Jagged Peaks, and the rare Mushroom
     Fields. Most reward saplings for the treeless Hole. Then powder snow and a meadow jukebox in the mountains, and an
     armadillo's scute
-  - Getting By (23): vanilla milestones, each with where the Hole or the Sorcerers' World supplies it: a bed, stone
-    and iron tools, armor, a shield, lava, diamonds, obsidian, enchanting, a bow and a crossbow, fishing, planting,
-    breeding, taming, honey and moving bees, a tadpole and a trident. Also the Pipe Wrench
+  - Getting By (24): vanilla milestones, each with where the Hole or the Sorcerers' World supplies it: a bed, stone
+    and iron tools, armor, a shield, lava, diamonds, obsidian, enchanting, a bow and a crossbow, ender pearls, fishing,
+    planting, breeding, taming, honey and moving bees, a tadpole and a trident. Also the Pipe Wrench
   - Landmarks of the Hole (12): Hungry Bug, the Central Hospital, the Central Department Store, the Neighborhood
     Council, Kasukabe's manor, a Lake of Refuse, the Torture Square, the militia's ruin, a guard post, a militia post, a
     Cross-Eye camp, and the Migimaru-Hole gate. These are lots of the city plan, not structures, so FTB's structure
@@ -78,7 +79,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     ocean biomes (`worldgen/city/OceanRegions65`). The Sorcerers' World has all of them. Villages and
     pillager outposts are refused in the Sorcerers' World and in Hole worlds from world detail version 59, so the book
     leaves them out
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Thirty-five quests are marked
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Thirty-six quests are marked
   optional:
   - "First Technique" (sorcerers) and "Back in One Piece" (limb reattachment);
   - the two Cross-Eyes quests and the whole Masks chapter;
@@ -87,7 +88,8 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - the woodland mansion, ocean monument and ancient city, and what each gives (totem, allay, sponge, echo shard);
   - the wind-charge jump and the decorated pot;
   - powder snow and the meadow jukebox;
-  - the parrot, the sculk catalyst, the zombie villager cure, moving bees and the trident.
+  - the parrot, the sculk catalyst, the zombie villager cure, moving bees and the trident;
+  - the Monster Room's name tag.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.
