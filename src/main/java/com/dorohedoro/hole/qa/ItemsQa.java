@@ -41,7 +41,7 @@ import java.util.Locale;
  * at the smithing table's recipe, each tier's numbers against vanilla's climb, the hatchets' chopping, the frying
  * pan's frying by a fake player looking at a real campfire, furnace and stone, the pipe wrench on machines, the twin
  * knives, the smoke detector, the smoke still (its recipes, the refinery by hand over heat and cold, and the smoke
- * canister filled and released), and the mushroom stew special eaten. Set {@code DOROHEDORO_QA_ITEMS=false} to skip.
+ * canister filled and released), the mushroom stew special eaten, and the home-made masks and their bench. Set {@code DOROHEDORO_QA_ITEMS=false} to skip.
  */
 final class ItemsQa {
     private ItemsQa() {}
@@ -79,6 +79,7 @@ final class ItemsQa {
             refinery(server, check);
             canister(server, check);
             stew(server, check);
+            masks(server, check);
         } catch (Exception e) {
             Dorohedoro.LOGGER.error("Items QA failed", e);
             check.check("items_qa_ran", false, e.toString());
@@ -588,6 +589,109 @@ final class ItemsQa {
             food.setFoodLevel(foodBefore);
             food.setSaturation(saturationBefore);
         }
+    }
+
+    /**
+     * The home-made masks: the blank and the bench crafted at a table, the blank dyed there as leather is; at a real
+     * bench, through its own menu, the dyed blank made into a heart mask and a mushroom mask that keep its dye and use
+     * up what went in; a crafting table makes neither, and the bench makes nothing else, not even what the recipe book
+     * lays out in it; worn as a helmet with a leather cap's protection, outside the magic system's mask tags.
+     */
+    private static void masks(MinecraftServer server, SorcererTownQa.Check check) {
+        Item blankItem = com.dorohedoro.hole.mask.HomeMadeMasks.MASK_BLANK.get();
+        Item heartItem = com.dorohedoro.hole.mask.HomeMadeMasks.HEART_MASK.get();
+        Item mushroomItem = com.dorohedoro.hole.mask.HomeMadeMasks.MUSHROOM_MASK.get();
+        craft(server, "mask_blank", blankItem, check);
+        craft(server, "mask_bench", com.dorohedoro.hole.registry.ModBlocks.MASK_BENCH.get().asItem(), check);
+
+        ServerLevel level = server.overworld();
+        List<ItemStack> dyeGrid = new ArrayList<>();
+        for (int n = 0; n < 9; n++) dyeGrid.add(ItemStack.EMPTY);
+        dyeGrid.set(0, new ItemStack(blankItem));
+        dyeGrid.set(1, new ItemStack(Items.BLUE_DYE));
+        CraftingInput dyeing = CraftingInput.of(3, 3, dyeGrid);
+        ItemStack dyed = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, dyeing, level)
+                .map(h -> h.value().assemble(dyeing, level.registryAccess())).orElse(ItemStack.EMPTY);
+        var color = dyed.get(DataComponents.DYED_COLOR);
+        check.check("mask_blank_dyed_like_leather", dyed.is(blankItem) && color != null,
+                "a blank and blue dye in a crafting table make " + dyed + " colored " + (color == null ? "none" : Integer.toHexString(color.rgb()))
+                        + " (expected a mask blank with a dye color)");
+
+        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos at = new BlockPos(spawn.getX() - 9, 300, spawn.getZ() - 12);
+        BlockState before = level.getBlockState(at);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        try {
+            level.setBlock(at, com.dorohedoro.hole.registry.ModBlocks.MASK_BENCH.get().defaultBlockState(), 3);
+            var menu = new com.dorohedoro.hole.mask.MaskBenchMenu(0, player.getInventory(),
+                    net.minecraft.world.inventory.ContainerLevelAccess.create(level, at));
+            String[] results = new String[2];
+            boolean[] ok = new boolean[2];
+            Item[][] inputs = {{Items.RED_DYE, Items.IRON_INGOT}, {Items.RED_MUSHROOM, Items.BROWN_MUSHROOM, Items.WHITE_DYE}};
+            Item[] made = {heartItem, mushroomItem};
+            for (int r = 0; r < 2; r++) {
+                menu.getSlot(1).set(dyed.copy());
+                for (int n = 0; n < inputs[r].length; n++) menu.getSlot(2 + n).set(new ItemStack(inputs[r][n]));
+                ItemStack shown = menu.getSlot(0).getItem().copy();
+                menu.clicked(0, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+                ItemStack taken = menu.getCarried().copy();
+                menu.setCarried(ItemStack.EMPTY);
+                boolean emptied = true;
+                for (int n = 1; n <= 9; n++) emptied &= menu.getSlot(n).getItem().isEmpty();
+                var keptColor = taken.get(DataComponents.DYED_COLOR);
+                ok[r] = shown.is(made[r]) && taken.is(made[r]) && keptColor != null && keptColor.rgb() == color.rgb() && emptied;
+                results[r] = "shows " + shown + ", takes " + taken + " colored " + (keptColor == null ? "none" : Integer.toHexString(keptColor.rgb()))
+                        + ", grid emptied " + emptied;
+            }
+            check.check("mask_bench_makes_a_heart_mask", ok[0], results[0] + " (expected a heart mask keeping the blank's dye, the grid used up)");
+            check.check("mask_bench_makes_a_mushroom_mask", ok[1], results[1] + " (expected a mushroom mask keeping the blank's dye, the grid used up)");
+
+            // Only at the bench, and only masks there.
+            List<ItemStack> heartGrid = new ArrayList<>();
+            for (int n = 0; n < 9; n++) heartGrid.add(ItemStack.EMPTY);
+            heartGrid.set(0, new ItemStack(blankItem));
+            heartGrid.set(1, new ItemStack(Items.RED_DYE));
+            heartGrid.set(2, new ItemStack(Items.IRON_INGOT));
+            boolean tableMakesIt = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(3, 3, heartGrid), level).isPresent();
+            for (int n : new int[]{1, 2, 4, 5}) menu.getSlot(n).set(new ItemStack(Items.OAK_PLANKS));
+            ItemStack planks = menu.getSlot(0).getItem().copy();
+            for (int n = 1; n <= 9; n++) menu.getSlot(n).set(ItemStack.EMPTY);
+            var tableRecipe = server.getRecipeManager().byKey(ResourceLocation.withDefaultNamespace("crafting_table"));
+            ItemStack placed = ItemStack.EMPTY;
+            if (tableRecipe.isPresent()) {
+                menu.beginPlacingRecipe();
+                for (int n : new int[]{1, 2, 4, 5}) menu.getSlot(n).set(new ItemStack(Items.OAK_PLANKS));
+                @SuppressWarnings("unchecked")
+                var holder = (net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>) (Object) tableRecipe.get();
+                menu.finishPlacingRecipe(holder);
+                placed = menu.getSlot(0).getItem().copy();
+                for (int n = 1; n <= 9; n++) menu.getSlot(n).set(ItemStack.EMPTY);
+            }
+            check.check("mask_bench_makes_only_masks", !tableMakesIt && planks.isEmpty() && placed.isEmpty() && tableRecipe.isPresent(),
+                    "a crafting table makes a heart mask " + tableMakesIt + "; four planks at the bench make " + planks
+                            + "; laid out by the recipe book, " + placed + " (expected false, nothing, nothing)");
+        } finally {
+            level.setBlock(at, before, 3);
+        }
+
+        ItemStack worn = new ItemStack(heartItem);
+        var tagStore = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "magic_masks/store"));
+        var tagDevil = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "magic_masks/devil"));
+        boolean helmet = true, outsideTags = true, dyeable = true;
+        StringBuilder worn2 = new StringBuilder();
+        for (var mask : com.dorohedoro.hole.mask.HomeMadeMasks.MASKS) {
+            ItemStack stack = new ItemStack(mask.get());
+            var armor = (net.minecraft.world.item.ArmorItem) mask.get();
+            helmet &= armor.getEquipmentSlot() == net.minecraft.world.entity.EquipmentSlot.HEAD && armor.getDefense() == 1
+                    && stack.getMaxDamage() == new ItemStack(Items.LEATHER_HELMET).getMaxDamage();
+            outsideTags &= !stack.is(tagStore) && !stack.is(tagDevil);
+            dyeable &= stack.is(net.minecraft.tags.ItemTags.DYEABLE);
+            worn2.append(mask.getId().getPath()).append(' ').append(armor.getEquipmentSlot()).append(' ').append(armor.getDefense())
+                    .append('/').append(stack.getMaxDamage()).append("; ");
+        }
+        check.check("masks_worn_as_leather_caps", helmet && outsideTags && dyeable && worn.is(heartItem),
+                worn2 + "outside the magic mask tags " + outsideTags + ", dyeable " + dyeable
+                        + " (expected each a helmet of 1 armor and a leather cap's durability, outside both tags, dyeable)");
     }
 
     /** A fake player's hand used on the top of a block, as the server takes a click. */

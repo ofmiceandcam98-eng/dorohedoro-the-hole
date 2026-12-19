@@ -75,6 +75,12 @@ final class ModModels {
                 refineryParts.part().modelFile(models().getExistingFile(modLoc("block/smoke_refinery_contents" + level))).addModel()
                         .condition(com.dorohedoro.hole.machine.SmokeRefineryBlock.LEVEL, level).end();
             simpleBlockItem(ModBlocks.SMOKE_REFINERY.get(), refinery);
+            // The mask bench, until its art is approved: a crafting table's front and sides (tools on a workbench)
+            // under the cartography table's papered top.
+            var bench = models().cube("mask_bench", mcLoc("block/oak_planks"), mcLoc("block/cartography_table_top"),
+                    mcLoc("block/crafting_table_front"), mcLoc("block/crafting_table_front"), mcLoc("block/crafting_table_side"),
+                    mcLoc("block/crafting_table_side")).texture("particle", mcLoc("block/crafting_table_front"));
+            simpleBlockWithItem(ModBlocks.MASK_BENCH.get(), bench);
             simpleBlockWithItem(ModBlocks.LIMESTONE.get(), cubeAll(ModBlocks.LIMESTONE.get()));
             simpleBlockWithItem(ModBlocks.CHITIN_PLATING.get(), cubeAll(ModBlocks.CHITIN_PLATING.get()));
             simpleBlockWithItem(ModBlocks.GALVANIZED_PLATING.get(), cubeAll(ModBlocks.GALVANIZED_PLATING.get()));
@@ -137,6 +143,10 @@ final class ModModels {
             basicItem(ModItems.MEDICAL_BANDAGE.get());
             basicItem(ModItems.MILITIA_RECORD.get());
             basicItem(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
+            // The home-made masks wear vanilla's leather cap (dyed underneath, its overlay on top) until their art is approved.
+            for (var mask : com.dorohedoro.hole.mask.HomeMadeMasks.MASKS)
+                withExistingParent(mask.getId().getPath(), mcLoc("item/generated"))
+                        .texture("layer0", mcLoc("item/leather_helmet")).texture("layer1", mcLoc("item/leather_helmet_overlay"));
             basicItem(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());
             basicItem(ModItems.RAW_SULFUR.get());
             basicItem(ModItems.ROCK_SALT.get());

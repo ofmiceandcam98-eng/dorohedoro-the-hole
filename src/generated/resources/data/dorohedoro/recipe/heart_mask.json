@@ -1,0 +1,19 @@
+{
+  "type": "dorohedoro:mask_bench",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "dorohedoro:mask_blank"
+    },
+    {
+      "item": "minecraft:red_dye"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:heart_mask"
+  }
+}

@@ -193,6 +193,10 @@ public final class ClientQa {
             RecipesClientQa.kit(mc, t);
             return;
         }
+        if ("masks".equals(MODE)) {
+            MasksClientQa.run(mc, t);
+            return;
+        }
         if ("still".equals(MODE)) {
             RecipesClientQa.still(mc, t);
             return;

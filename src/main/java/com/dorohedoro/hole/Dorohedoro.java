@@ -27,6 +27,7 @@ public final class Dorohedoro {
         ModItems.register(modBus);
         com.dorohedoro.hole.registry.ModComponents.register(modBus);
         com.dorohedoro.hole.registry.ModWearables.register(modBus);
+        com.dorohedoro.hole.mask.HomeMadeMasks.register(modBus);
         com.dorohedoro.hole.portal.RealmDoors.register(modBus);
         ModBlockEntities.register(modBus);
         ModWorldgen.register(modBus);
@@ -51,6 +52,7 @@ public final class Dorohedoro {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             com.dorohedoro.hole.client.HoleAtmosphere.register(modBus);
             com.dorohedoro.hole.client.HazardColors.register(modBus);
+            com.dorohedoro.hole.client.MaskClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeParticleClient.register(modBus);
             com.dorohedoro.hole.client.hell.HellRain.register(modBus);

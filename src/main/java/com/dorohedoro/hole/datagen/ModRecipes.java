@@ -183,6 +183,24 @@ final class ModRecipes extends RecipeProvider {
                 .pattern(" I ").pattern("IRI").pattern("IFI")
                 .define('I', Items.IRON_INGOT).define('R', ModItems.REFINED_SMOKE.get()).define('F', ModItems.EMPTY_SMOKE_FLASK.get())
                 .unlockedBy("has_refined_smoke", has(ModItems.REFINED_SMOKE.get())).save(output, id("smoke_canister"));
+        // Home-made masks [CANON: made from scratch by sorcerers who cannot buy one]: a blank of leather and paper with an
+        // iron nugget for its clasp; the bench, leather over planks as the loom is string over planks; and at the bench
+        // only, the blank made into a heart mask (red dye, an iron ingot to stiffen the shape) or a mushroom mask (both
+        // mushrooms, white dye for the spots).
+        var blank = com.dorohedoro.hole.mask.HomeMadeMasks.MASK_BLANK.get();
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, blank)
+                .pattern("PLP").pattern("LNL").define('P', Items.PAPER).define('L', Items.LEATHER).define('N', Items.IRON_NUGGET)
+                .unlockedBy("has_leather", has(Items.LEATHER)).save(output, id("mask_blank"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.MASK_BENCH.get())
+                .pattern("LL").pattern("##").pattern("##").define('L', Items.LEATHER).define('#', net.minecraft.tags.ItemTags.PLANKS)
+                .unlockedBy("has_mask_blank", has(blank)).save(output, id("mask_bench"));
+        RecipeOutput bench = maskBench(output);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, com.dorohedoro.hole.mask.HomeMadeMasks.HEART_MASK.get())
+                .requires(blank).requires(Items.RED_DYE).requires(Items.IRON_INGOT)
+                .unlockedBy("has_mask_blank", has(blank)).save(bench, id("heart_mask"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, com.dorohedoro.hole.mask.HomeMadeMasks.MUSHROOM_MASK.get())
+                .requires(blank).requires(Items.RED_MUSHROOM).requires(Items.BROWN_MUSHROOM).requires(Items.WHITE_DYE)
+                .unlockedBy("has_mask_blank", has(blank)).save(bench, id("mushroom_mask"));
         // Gear against the Hole: a respirator of leather, glass eyepieces and a charcoal filter; a rain cloak of wool
         // waxed with honeycomb, leather at the shoulders; bandages of wool and string.
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get())
@@ -400,6 +418,28 @@ final class ModRecipes extends RecipeProvider {
             keys.accept(builder);
             builder.unlockedBy("has_material", unlock).save(output, id(family.id(grade)));
         }
+    }
+
+    /**
+     * Saves shapeless recipes as mask bench recipes instead ({@link com.dorohedoro.hole.mask.MaskBenchRecipe}), with no
+     * unlock advancement: the recipe book does not list them.
+     */
+    private static RecipeOutput maskBench(RecipeOutput output) {
+        return new RecipeOutput() {
+            @Override
+            public net.minecraft.advancements.Advancement.Builder advancement() {
+                return output.advancement();
+            }
+
+            @Override
+            public void accept(ResourceLocation id, net.minecraft.world.item.crafting.Recipe<?> recipe,
+                               @org.jetbrains.annotations.Nullable net.minecraft.advancements.AdvancementHolder advancement,
+                               net.neoforged.neoforge.common.conditions.ICondition... conditions) {
+                var shapeless = (net.minecraft.world.item.crafting.ShapelessRecipe) recipe;
+                output.accept(id, new com.dorohedoro.hole.mask.MaskBenchRecipe(shapeless.getGroup(), shapeless.category(),
+                        shapeless.getResultItem(null), shapeless.getIngredients()), null, conditions);
+            }
+        };
     }
 
     private static ResourceLocation id(String path) {

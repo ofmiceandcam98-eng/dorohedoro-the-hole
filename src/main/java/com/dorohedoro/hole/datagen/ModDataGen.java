@@ -93,6 +93,7 @@ public final class ModDataGen {
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SLUDGE_ICE.get());
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SMOKE_DETECTOR.get());
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SMOKE_REFINERY.get());
+            tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.MASK_BENCH.get());
             // Like vanilla ice, snow cannot settle on Sludge-Ice, so the floes stay visible in snowy districts.
             tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(ModBlocks.SLUDGE_ICE.get());
             // Walking through Ash-Snow layers sounds like walking through snow.
@@ -166,6 +167,11 @@ public final class ModDataGen {
             // The respirator and the rain cloak take armour enchantments.
             tag(ItemTags.HEAD_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
             tag(ItemTags.CHEST_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());
+            // The home-made masks: dyed like leather (vanilla's own dye recipe), and enchanted as helmets.
+            for (var mask : com.dorohedoro.hole.mask.HomeMadeMasks.MASKS) {
+                tag(ItemTags.DYEABLE).add(mask.get());
+                tag(ItemTags.HEAD_ARMOR).add(mask.get());
+            }
             // What goes into gyoza filling: any raw meat, and a vegetable or a mushroom.
             tag(GYOZA_MEATS).add(Items.PORKCHOP, Items.BEEF, Items.CHICKEN, Items.MUTTON, Items.RABBIT, ModItems.RAW_RAT_MEAT.get());
             tag(GYOZA_VEGETABLES).add(Items.CARROT, Items.POTATO, Items.BEETROOT, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM);

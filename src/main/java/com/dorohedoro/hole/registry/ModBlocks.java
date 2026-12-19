@@ -196,6 +196,11 @@ public final class ModBlocks {
     public static final DeferredBlock<com.dorohedoro.hole.machine.SmokeRefineryBlock> SMOKE_REFINERY = register("smoke_refinery",
             () -> new com.dorohedoro.hole.machine.SmokeRefineryBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE)
                     .strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion().requiresCorrectToolForDrops()));
+    /** The mask bench, where home-made masks are made ({@link com.dorohedoro.hole.mask.MaskBenchBlock}); a crafting table's wood. */
+    public static final DeferredBlock<com.dorohedoro.hole.mask.MaskBenchBlock> MASK_BENCH = register("mask_bench",
+            () -> new com.dorohedoro.hole.mask.MaskBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                    .instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.BASS).strength(2.5F)
+                    .sound(SoundType.WOOD).ignitedByLava()));
 
     private ModBlocks() {}
 
