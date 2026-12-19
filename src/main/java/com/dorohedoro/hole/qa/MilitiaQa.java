@@ -262,6 +262,54 @@ final class MilitiaQa {
         check.check("killing_militia_costs_standing", s.militia() < -10 && s.residents() == -10 && s.crossEyes() == 4,
                 "militia " + s.militia() + ", residents " + s.residents() + ", Cross-Eyes " + s.crossEyes());
         drops.forEach(Entity::discard);
+        suitTrades(hole, check, at);
+    }
+
+    /**
+     * Every rank's suit can be bought, not only taken off the dead. Hunters, the Old Guard and reformists sell their own
+     * suit: the mask or headgear to friends of the militia, the coat to the trusted, nothing of it to a neutral player.
+     * The captain sells the volunteer's suit to friends and their own to the trusted.
+     */
+    private static void suitTrades(ServerLevel hole, SorcererTownQa.Check check, BlockPos at) {
+        int neutral = 0, liked = com.dorohedoro.hole.entity.MilitiaTrades.LIKED, trusted = com.dorohedoro.hole.entity.MilitiaTrades.TRUSTED;
+        for (MilitiaMemberEntity.Rank rank : MilitiaMemberEntity.Rank.values()) {
+            MilitiaMemberEntity member = com.dorohedoro.hole.registry.ModEntities.MILITIA.get().create(hole);
+            member.moveTo(at.getX() + 0.5, at.getY() + 1, at.getZ() + 4.5);
+            member.setRank(rank);
+            var mask = com.dorohedoro.hole.registry.ModWearables.MASKS.get(rank.id).get();
+            var coat = com.dorohedoro.hole.registry.ModWearables.COATS.get(rank.id).get();
+            StringBuilder detail = new StringBuilder();
+            boolean ok = true;
+            for (int standing : new int[]{neutral, liked, trusted}) {
+                var offers = com.dorohedoro.hole.entity.MilitiaTrades.forPlayer(member, standing);
+                net.minecraft.world.item.trading.MerchantOffer maskOffer = null, coatOffer = null;
+                for (var offer : offers) {
+                    if (offer.getResult().is(mask)) maskOffer = offer;
+                    if (offer.getResult().is(coat)) coatOffer = offer;
+                }
+                // The volunteer's suit is the captain's to sell, so a volunteer sells neither piece; the captain keeps
+                // both pieces of their own for the trusted.
+                boolean sells = rank != MilitiaMemberEntity.Rank.VOLUNTEER;
+                int maskFrom = rank == MilitiaMemberEntity.Rank.CAPTAIN ? trusted : liked;
+                boolean wantMask = sells && standing >= maskFrom, wantCoat = sells && standing >= trusted;
+                ok &= (maskOffer != null) == wantMask && (coatOffer != null) == wantCoat;
+                detail.append("at ").append(standing).append(": mask ")
+                        .append(maskOffer == null ? "-" : maskOffer.getBaseCostA().getCount() + " emeralds")
+                        .append(", coat ").append(coatOffer == null ? "-" : coatOffer.getBaseCostA().getCount() + " emeralds").append("; ");
+            }
+            check.check("militia_" + rank.id + "_suit_for_sale", ok, detail.toString());
+        }
+        // The volunteer's suit comes from captains.
+        MilitiaMemberEntity captain = com.dorohedoro.hole.registry.ModEntities.MILITIA.get().create(hole);
+        captain.setRank(MilitiaMemberEntity.Rank.CAPTAIN);
+        var offers = com.dorohedoro.hole.entity.MilitiaTrades.forPlayer(captain, liked);
+        boolean volunteerMask = false, volunteerCoat = false;
+        for (var offer : offers) {
+            volunteerMask |= offer.getResult().is(com.dorohedoro.hole.registry.ModWearables.MASKS.get("volunteer").get());
+            volunteerCoat |= offer.getResult().is(com.dorohedoro.hole.registry.ModWearables.COATS.get("volunteer").get());
+        }
+        check.check("militia_volunteer_suit_from_captains", volunteerMask && volunteerCoat,
+                "captain to a friend: volunteer mask " + volunteerMask + ", coat " + volunteerCoat);
     }
 
     private static MilitiaState newState(int stage, int support, int strength, int extremism) throws Exception {

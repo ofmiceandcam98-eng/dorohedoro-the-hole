@@ -198,6 +198,10 @@ public final class ClientQa {
             MilitiaClientQa.wearables(mc, t);
             return;
         }
+        if ("suittrades".equals(MODE)) {
+            SuitTradesClientQa.script(mc, t);
+            return;
+        }
         if ("militiapost".equals(MODE)) {
             MilitiaClientQa.militiaPost(mc, t);
             return;
