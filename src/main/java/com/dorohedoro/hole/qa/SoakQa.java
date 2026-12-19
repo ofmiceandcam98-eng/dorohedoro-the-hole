@@ -22,17 +22,21 @@ import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Pair;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.io.BufferedOutputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.zip.GZIPOutputStream;
 import jdk.jfr.Configuration;
 import jdk.jfr.Recording;
 import net.minecraft.core.BlockPos;
@@ -65,6 +69,7 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -408,6 +413,7 @@ public final class SoakQa {
                     hashes.put(pos.x + "," + pos.z, hash(site.level(), chunks.get(i)));
                     dump(dir, site, pos, chunks.get(i));
                 }
+                if (Boolean.getBoolean(PROPERTY + ".blocks")) writeBlocks(dir.resolve("blocks-" + site.name() + ".bin.gz"), positions, chunks);
                 JsonObject h = new JsonObject();
                 hashes.forEach(h::addProperty);
                 phase.add("chunk_hashes", h);
@@ -463,6 +469,43 @@ public final class SoakQa {
         }
 
         /** Every block and block entity of the chunks named by dorohedoro.soak.dump ("hole:x,z;hell:x,z"), for diffing runs. */
+        /**
+         * Every block of the site's chunks, for a block-by-block comparison of two runs (tools/perf/diff-blocks.mjs):
+         * "DHB1", the lowest y, the chunk count, then per chunk its x, z, section count and one palette index per block
+         * (y, then z, then x in each section), then the palette's block states as text.
+         */
+        private static void writeBlocks(Path file, List<ChunkPos> positions, List<ChunkAccess> chunks) throws IOException {
+            Map<BlockState, Integer> palette = new IdentityHashMap<>();
+            List<BlockState> states = new ArrayList<>();
+            try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(
+                    new GZIPOutputStream(Files.newOutputStream(file), 1 << 16), 1 << 16))) {
+                out.writeBytes("DHB1");
+                out.writeInt(chunks.get(0).getMinBuildHeight());
+                out.writeInt(chunks.size());
+                for (int i = 0; i < chunks.size(); i++) {
+                    LevelChunkSection[] sections = chunks.get(i).getSections();
+                    out.writeInt(positions.get(i).x);
+                    out.writeInt(positions.get(i).z);
+                    out.writeInt(sections.length);
+                    for (LevelChunkSection section : sections)
+                        for (int y = 0; y < 16; y++)
+                            for (int z = 0; z < 16; z++)
+                                for (int x = 0; x < 16; x++) {
+                                    BlockState state = section.getBlockState(x, y, z);
+                                    Integer id = palette.get(state);
+                                    if (id == null) {
+                                        id = states.size();
+                                        palette.put(state, id);
+                                        states.add(state);
+                                    }
+                                    out.writeShort(id);
+                                }
+                }
+                out.writeInt(states.size());
+                for (BlockState state : states) out.writeUTF(state.toString());
+            }
+        }
+
         private static void dump(Path dir, Site site, ChunkPos pos, ChunkAccess chunk) throws IOException {
             String wanted = ";" + System.getProperty(PROPERTY + ".dump", "") + ";";
             if (!wanted.contains(";" + site.name() + ":" + pos.x + "," + pos.z + ";")) return;

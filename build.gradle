@@ -128,6 +128,8 @@ neoForge {
             systemProperty 'dorohedoro.soak.dump', project.findProperty('qa_dump') ?: ''
             // false generates with worldgen's Phase 8 memos off: the same build, timed as it was before them.
             systemProperty 'dorohedoro.soak.memo', project.findProperty('qa_memo') ?: 'true'
+            // true also writes every generated block (soak/blocks-<site>.bin.gz) for tools/perf/diff-blocks.mjs.
+            systemProperty 'dorohedoro.soak.blocks', project.findProperty('qa_blocks') ?: 'false'
             systemProperty 'java.awt.headless', 'true'
             // Fewer worldgen workers than cores, so a run leaves the machine usable and runs compare like for like.
             jvmArguments.add("-XX:ActiveProcessorCount=${project.findProperty('qa_cpus') ?: '6'}".toString())
