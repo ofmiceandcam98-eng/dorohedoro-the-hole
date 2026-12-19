@@ -100,17 +100,19 @@ final class RecipesClientQa {
                 log((food > 6 ? "PASS" : "FAIL") + " gyoza_eaten: hunger 6 -> " + food + ", saturation " + player.getFoodData().getSaturationLevel());
             });
         } else if (t == START + FOOD.length * STEP + 80 && server != null) {
-            // The stew special, in the sixth slot: eaten hungry, it hands the bowl back and regenerates.
+            // The stew special, in the sixth slot: eaten hungry, it hands the bowl back and regenerates. The slot is
+            // chosen on the client, as a player's scroll is (the server follows it), not set on the server alone.
+            if (mc.player != null) mc.player.getInventory().selected = 5;
             server.execute(() -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+                player.stopUsingItem();
                 player.getFoodData().setFoodLevel(6);
                 player.getFoodData().setSaturation(0);
                 player.removeEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
-                player.getInventory().selected = 5;
             });
-        } else if (t == START + FOOD.length * STEP + 85) {
+        } else if (t == START + FOOD.length * STEP + 90) {
             mc.options.keyUse.setDown(true);
-        } else if (t == START + FOOD.length * STEP + 125) {
+        } else if (t == START + FOOD.length * STEP + 135) {
             mc.options.keyUse.setDown(false);
             shot(mc, "food-stew-special-eaten");
             if (server != null) server.execute(() -> {
@@ -123,7 +125,7 @@ final class RecipesClientQa {
                         + (regen == null ? "none" : (regen.getAmplifier() + 1) + " for " + regen.getDuration() + " ticks")
                         + ", hand " + player.getMainHandItem() + " (expected 14, Regeneration 1, a bowl)");
             });
-        } else if (t == START + FOOD.length * STEP + 140) {
+        } else if (t == START + FOOD.length * STEP + 150) {
             log("food check complete, quitting");
             mc.stop();
         }
