@@ -499,7 +499,7 @@ final class ItemsQa {
         var smoke = player.getData(smokeKey);
         ItemStack beforeHand = player.getMainHandItem().copy();
         float health = player.getHealth();
-        Item healing = ModItems.HEALING_SMOKE_CANISTER.get();
+        Item healing = ModItems.smokeCanister(com.dorohedoro.hole.character.MagicType.HEALING);
         try {
             player.setData(profileKey, com.dorohedoro.hole.character.CharacterProfile.UNSELECTED);
             player.setShiftKeyDown(true);

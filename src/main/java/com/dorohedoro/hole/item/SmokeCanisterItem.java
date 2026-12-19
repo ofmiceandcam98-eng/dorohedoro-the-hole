@@ -49,6 +49,13 @@ public final class SmokeCanisterItem extends Item {
         return type;
     }
 
+    /** A kind added without its own lang line still reads "<Kind> Smoke Canister" rather than its key. */
+    @Override
+    public Component getName(ItemStack stack) {
+        if (type == null) return super.getName(stack);
+        return Component.translatableWithFallback(getDescriptionId(stack), type.display() + " Smoke Canister");
+    }
+
     /** Charges left: none in an empty canister, a full four in a filled one that does not say. */
     public static int charges(ItemStack stack) {
         if (!(stack.getItem() instanceof SmokeCanisterItem canister) || canister.type == null) return 0;
@@ -90,7 +97,7 @@ public final class SmokeCanisterItem extends Item {
         MagicType own = SmokeEngine.innate(server);
         Component refusal = null;
         if (own == null) refusal = Component.translatable(KEY + "human");
-        else if (type != null && own != type) refusal = Component.translatable(KEY + "other_kind", type.id());
+        else if (type != null && own != type) refusal = Component.translatable(KEY + "other_kind", type.display().toLowerCase(java.util.Locale.ROOT));
         else if (charges(held) >= CHARGES) refusal = Component.translatable(KEY + "full");
         else if (SmokeEngine.state(server).smoke() < FILL) refusal = Component.translatable(KEY + "need_smoke", FILL);
         if (refusal != null) {

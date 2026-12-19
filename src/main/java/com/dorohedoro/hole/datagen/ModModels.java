@@ -166,14 +166,15 @@ final class ModModels {
             basicItem(ModItems.SMOKE_CONDUIT.get());
             basicItem(ModItems.PRESERVED_SMOKE_CONDUIT.get());
             // The reagent jar, refined smoke and the canisters: until their art is approved they wear vanilla's glass
-            // bottle, a potion's bottle with its liquid untinted (a pale gray), and each canister the flask of its smoke.
+            // bottle, a potion's bottle with its liquid untinted (a pale gray), and each canister the flask of its smoke
+            // (its parent is the flask's own model, so a new kind wears whatever its flask does).
             withExistingParent("reagent_jar", mcLoc("item/generated")).texture("layer0", mcLoc("item/glass_bottle"));
             withExistingParent("refined_smoke", mcLoc("item/generated"))
                     .texture("layer0", mcLoc("item/potion_overlay")).texture("layer1", mcLoc("item/potion"));
             withExistingParent("smoke_canister", mcLoc("item/generated")).texture("layer0", modLoc("item/empty_smoke_flask"));
             for (var type : com.dorohedoro.hole.character.MagicType.values())
-                withExistingParent(type.id() + "_smoke_canister", mcLoc("item/generated"))
-                        .texture("layer0", modLoc("item/" + type.id() + "_smoke_flask"));
+                getBuilder(type.id() + "_smoke_canister").parent(
+                        new net.neoforged.neoforge.client.model.generators.ModelFile.UncheckedModelFile(modLoc("item/" + type.id() + "_smoke_flask")));
             basicItem(ModItems.DOOR_ACTIVATION_TOOL.get());
             basicItem(ModItems.DOOR_LINKING_KEY.get());
             basicItem(ModItems.DEVIL_SIGIL.get());

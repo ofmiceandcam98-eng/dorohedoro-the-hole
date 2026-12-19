@@ -732,7 +732,7 @@ final class RecipesClientQa {
         ItemStack held = player.getMainHandItem();
         int left = com.dorohedoro.hole.item.SmokeCanisterItem.charges(held);
         int has = com.dorohedoro.hole.magic.SmokeEngine.state(player).smoke();
-        boolean ok = held.is(com.dorohedoro.hole.registry.ModItems.HEALING_SMOKE_CANISTER.get()) && left == charges && (smoke < 0 || has <= smoke);
+        boolean ok = held.is(com.dorohedoro.hole.registry.ModItems.smokeCanister(com.dorohedoro.hole.character.MagicType.HEALING)) && left == charges && (smoke < 0 || has <= smoke);
         log((ok ? "PASS" : "FAIL") + " " + check + ": " + held + " with " + left + " charges, smoke " + has
                 + " (expected a healing canister, " + charges + (smoke < 0 ? ")" : ", smoke at most " + smoke + ")"));
     }

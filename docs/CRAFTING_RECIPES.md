@@ -18,12 +18,13 @@ Where each row of `docs/spec/CRAFTING_AND_ITEMS_SEED.csv` stands:
 | frying_pan, gyoza | In; the pan on the five tiers (2026-12-16) |
 | mushroom_stew_special | In (2026-12-18) |
 | smoke_flask | In as the empty smoke flask and its eight filled kinds (one charge each) |
-| smoke_canister, reagent_jar | In, with the smoke refinery (2026-12-18) |
+| smoke_canister, reagent_jar | In, with the smoke refinery (2026-12-18). A canister is registered for every kind of magic (`ModItems.SMOKE_CANISTERS`), so new kinds get one without a change |
 | smoke_detector | In (2026-12-18) |
-| mask_blank, mushroom_mask, heart_mask | Open: the mask bench and its masks go with Phase 7's sorcerer masks, and need art |
-| black_powder_packet, smoke_suppressant, devil_training_armor | Open: Black Powder [CANON], a remedy for magic's harm and devilhood belong with the magic system |
+| mask_blank, mushroom_mask, heart_mask | Open, with this crafting work (agreed with the magic system's worker, 2026-12-19): home-made masks, cosmetic as the seed says. The magic system gives a bonus only to masks in `#dorohedoro:magic_masks/store` or `#dorohedoro:magic_masks/devil`; crafted masks stay out of both |
+| black_powder_packet, smoke_suppressant | With the magic system's worker (2026-12-19): Black Powder [CANON] and its boost and withdrawal; the suppressant clears magic's harm |
+| devil_training_armor | Open, with this crafting work; the Devil Exam itself is not being built |
 | sorcerer_door_anchor | Open: belongs with the doors |
-| quest_contract | Open: belongs with the quest book |
+| quest_contract | Not built (2026-12-19): the quest book does not need it. FTB Quests already keeps signatures, progress and rewards, no quest names a contract, and the book must never gate anything. A contract item as gameplay would sit with the militia's orders (`militia/MilitiaOrders`): a design call |
 
 ## Phase 5: scrap wood and gyoza (2026-12-04)
 

@@ -193,29 +193,20 @@ public final class ModItems {
     /** Four charges of one sorcerer's smoke ({@link com.dorohedoro.hole.item.SmokeCanisterItem}); this one is empty. */
     public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> SMOKE_CANISTER = ITEMS.register("smoke_canister",
             () -> new com.dorohedoro.hole.item.SmokeCanisterItem(null, new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> MUSHROOM_SMOKE_CANISTER = registerSmokeCanister(MagicType.MUSHROOM);
-    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> REPTILE_SMOKE_CANISTER = registerSmokeCanister(MagicType.REPTILE);
-    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> DISMEMBERMENT_SMOKE_CANISTER = registerSmokeCanister(MagicType.DISMEMBERMENT);
-    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> HEALING_SMOKE_CANISTER = registerSmokeCanister(MagicType.HEALING);
-    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> CURSE_SMOKE_CANISTER = registerSmokeCanister(MagicType.CURSE);
-    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> PROTECTION_SMOKE_CANISTER = registerSmokeCanister(MagicType.PROTECTION);
-    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> TIME_SMOKE_CANISTER = registerSmokeCanister(MagicType.TIME);
-    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> DESTRUCTION_SMOKE_CANISTER = registerSmokeCanister(MagicType.DESTRUCTION);
-    private static DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> registerSmokeCanister(MagicType type) {
-        return ITEMS.register(type.id() + "_smoke_canister",
-                () -> new com.dorohedoro.hole.item.SmokeCanisterItem(type, new Item.Properties().stacksTo(1)));
+    /**
+     * One filled canister per kind of magic, {@code <kind>_smoke_canister}, registered over {@link MagicType#values()}
+     * so a new kind gets its canister without a change here.
+     */
+    public static final java.util.Map<MagicType, DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem>> SMOKE_CANISTERS = registerSmokeCanisters();
+    private static java.util.Map<MagicType, DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem>> registerSmokeCanisters() {
+        var canisters = new java.util.EnumMap<MagicType, DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem>>(MagicType.class);
+        for (MagicType type : MagicType.values())
+            canisters.put(type, ITEMS.register(type.id() + "_smoke_canister",
+                    () -> new com.dorohedoro.hole.item.SmokeCanisterItem(type, new Item.Properties().stacksTo(1))));
+        return java.util.Collections.unmodifiableMap(canisters);
     }
     public static Item smokeCanister(MagicType type) {
-        return switch (type) {
-            case MUSHROOM -> MUSHROOM_SMOKE_CANISTER.get();
-            case REPTILE -> REPTILE_SMOKE_CANISTER.get();
-            case DISMEMBERMENT -> DISMEMBERMENT_SMOKE_CANISTER.get();
-            case HEALING -> HEALING_SMOKE_CANISTER.get();
-            case CURSE -> CURSE_SMOKE_CANISTER.get();
-            case PROTECTION -> PROTECTION_SMOKE_CANISTER.get();
-            case TIME -> TIME_SMOKE_CANISTER.get();
-            case DESTRUCTION -> DESTRUCTION_SMOKE_CANISTER.get();
-        };
+        return SMOKE_CANISTERS.get(type).get();
     }
 
     /** Original owner-bound limbs can be surgically reattached using their item provenance. */
