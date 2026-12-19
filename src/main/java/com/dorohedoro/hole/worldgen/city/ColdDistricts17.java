@@ -10,12 +10,18 @@ import net.minecraft.world.level.levelgen.DensityFunction;
  */
 public final class ColdDistricts17 {
     public static final int SAFE_START_RADIUS_CELLS = 9;
+    /** Remembered answers per district cell (Phase 8): the same answer, without resampling the climate per column. */
+    private static final ClimateCells<Boolean> CELLS = new ClimateCells<>(12, ColdDistricts17::coldCell);
     private ColdDistricts17() {}
 
     public static boolean isCold(Climate.Sampler climate, int x, int z) {
         int cx = District.cellOf(x);
         int cz = District.cellOf(z);
         if (Math.max(Math.abs(cx), Math.abs(cz)) <= SAFE_START_RADIUS_CELLS) return false;
+        return CELLS.get(climate, cx, cz);
+    }
+
+    private static Boolean coldCell(Climate.Sampler climate, int cx, int cz) {
         District district = District.ofCell(climate, cx, cz);
         if (district != District.INDUSTRIAL && district != District.OUTSKIRTS) return false;
         int centerX = cx * District.CELL_SIZE + District.CELL_SIZE / 2;
