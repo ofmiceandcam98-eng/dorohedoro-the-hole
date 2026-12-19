@@ -125,7 +125,11 @@ final class ModModels {
             // Until its art is approved, the stew special wears vanilla's mushroom stew.
             withExistingParent("mushroom_stew_special", mcLoc("item/generated")).texture("layer0", mcLoc("item/mushroom_stew"));
             handheldItem(ModItems.RUSTED_PIPE.get());
-            for (var pan : ModItems.FRYING_PANS.all()) handheldItem(pan.get());
+            // Until the pans' art is approved (tools/art/author_frying_pan.py), each tier holds vanilla's shovel of its
+            // tier: the nearest thing vanilla has to a flat pan on a handle.
+            for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values())
+                withExistingParent(ModItems.FRYING_PANS.id(grade), mcLoc("item/handheld"))
+                        .texture("layer0", mcLoc("item/" + grade.prefix + "shovel"));
             // The knife, wrench and hatchet: the iron one is drawn; until the other tiers' art is approved they wear
             // the iron sprite.
             // The claw hammer's iron model, and every militia spear's (a 3D spear with poses), are written by hand in
