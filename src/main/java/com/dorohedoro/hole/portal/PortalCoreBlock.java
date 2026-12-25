@@ -72,15 +72,6 @@ public final class PortalCoreBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
             BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (stack.is(ModItems.DOOR_LINKING_KEY.get())) {
-            if (!level.isClientSide && level instanceof ServerLevel serverLevel
-                    && level.getBlockEntity(pos) instanceof PortalCoreBlockEntity core
-                    && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                // Frames are doorways now; a realm door links itself the first time it is opened.
-                player.displayClientMessage(Component.literal("Frames take doors now: use the activation tool on the core, then open the door."), true);
-            }
-            return ItemInteractionResult.SUCCESS;
-        }
         boolean correctTool = stack.is(kind == PortalKind.ARTIFICIAL ? ModItems.DOOR_ACTIVATION_TOOL.get() : ModItems.RITUAL_TOOL.get());
         if (!correctTool) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (state.is(kind.generatedCore())) {

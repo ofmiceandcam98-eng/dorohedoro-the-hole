@@ -324,7 +324,7 @@ public final class ClientQa {
     private static final int WALL_LIFT = 14;
 
     private static final String[] ITEMS = {"scrap_metal", "smoke_residue", "smoke_condenser", "smoke_conduit",
-            "door_activation_tool", "door_linking_key", "devil_sigil", "ritual_tool", "raw_sulfur", "rock_salt",
+            "door_activation_tool", "devil_sigil", "ritual_tool", "raw_sulfur", "rock_salt",
             "reinforced_chitin", "roach_antenna", "rat_fur", "raw_rat_meat", "cooked_rat_meat", "salted_rat_ration",
             "sewer_echo_probe", "medical_salve", "luminous_scale", "moth_silk", "glow_tonic", "zinc_ingot", "brass_ingot",
             "bitumen", "sludge_gland", "spore_sac", "antidote_poultice", "empty_smoke_flask", "healing_smoke_flask",

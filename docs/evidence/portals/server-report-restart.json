@@ -3,7 +3,7 @@
   "immersive_portals_loaded": true,
   "links_after_restart": 6,
   "failures": 0,
-  "checks_total": 16,
+  "checks_total": 20,
   "checks": [
     {
       "name": "door still present after restart",
@@ -21,9 +21,9 @@
       "detail": "OPEN / OPEN"
     },
     {
-      "name": "open pair restored after restart: one portal on each side",
+      "name": "open pair restored after restart: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "open pair restored after restart: portal sits just inside the door\u0027s far face",
@@ -33,7 +33,7 @@
     {
       "name": "open pair restored after restart: portal maps aperture to aperture",
       "passed": true,
-      "detail": "(1.40625, 66.0, 4.1875) vs (1.40625, 66.0, 4.1875)"
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
     },
     {
       "name": "open pair restored after restart: portal faces the approaching player",
@@ -44,6 +44,26 @@
       "name": "open pair restored after restart: walking in continues out of the exit",
       "passed": true,
       "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "open pair restored after restart: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{32,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{26,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "open pair restored after restart: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "open pair restored after restart: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "open pair restored after restart: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
     },
     {
       "name": "open pair restored after restart: round trip returns to the start",

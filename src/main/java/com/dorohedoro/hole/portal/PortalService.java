@@ -378,60 +378,6 @@ public final class PortalService {
         }
     }
 
-    /**
-     * The Door Linking Key joins two doors the player built themselves, one in the Hole and one in the realm, instead of
-     * letting activation generate a far end. The first unlinked door it touches is remembered on the key; the second, in
-     * the other world and of the same kind, is linked to it. Both frames must be complete, and the second door must be
-     * somewhere the player may build. Touching the remembered door again makes the key forget it.
-     */
-    static void useLinkingKey(ServerLevel level, BlockPos corePos, PortalKind kind, net.minecraft.world.item.ItemStack key,
-            ServerPlayer player) {
-        var data = key.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        net.minecraft.nbt.CompoundTag tag = data == null ? null : data.copyTag();
-        if (tag == null || !tag.contains("DoorDimension")) {
-            if (findFrame(level, corePos, kind) == null) { keyMessage(player, "incomplete"); return; }
-            net.minecraft.nbt.CompoundTag remembered = new net.minecraft.nbt.CompoundTag();
-            remembered.putString("DoorDimension", level.dimension().location().toString());
-            remembered.putLong("DoorCore", corePos.asLong());
-            remembered.putString("DoorKind", kind.name());
-            key.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(remembered));
-            keyMessage(player, "remembered");
-            return;
-        }
-        ResourceKey<Level> otherKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("DoorDimension")));
-        BlockPos otherPos = BlockPos.of(tag.getLong("DoorCore"));
-        if (otherKey.equals(level.dimension()) && otherPos.equals(corePos)) {
-            key.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-            keyMessage(player, "forgot");
-            return;
-        }
-        if (!otherKey.equals(kind.target(level))) { keyMessage(player, "same_world"); return; }
-        if (!kind.name().equals(tag.getString("DoorKind"))) { keyMessage(player, "wrong_kind"); return; }
-        ServerLevel other = level.getServer().getLevel(otherKey);
-        if (other == null) { keyMessage(player, "gone"); return; }
-        other.getChunkAt(otherPos);
-        if (!(other.getBlockEntity(otherPos) instanceof PortalCoreBlockEntity otherCore) || !other.getBlockState(otherPos).is(kind.core())) {
-            key.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-            keyMessage(player, "gone");
-            return;
-        }
-        if (otherCore.active()) { keyMessage(player, "already_linked"); return; }
-        Frame here = findFrame(level, corePos, kind), there = findFrame(other, otherPos, kind);
-        if (here == null || there == null || here.generated() || there.generated()) { keyMessage(player, "incomplete"); return; }
-        if (!(level.getBlockEntity(corePos) instanceof PortalCoreBlockEntity core)) return;
-        core.linkTo(otherCore, other.dimension().location());
-        otherCore.linkTo(core, level.dimension().location());
-        fillInterior(level, here);
-        fillInterior(other, there);
-        key.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        keyMessage(player, "linked");
-        com.dorohedoro.hole.progress.HoleAdvancements.award(player, com.dorohedoro.hole.progress.HoleAdvancements.DOORS_LINKED);
-    }
-
-    private static void keyMessage(ServerPlayer player, String key) {
-        player.displayClientMessage(Component.translatable("message.dorohedoro.door_key." + key), true);
-    }
-
     /** Yaw that faces from a door's core out through the landing cell, so a player steps out looking away from it. */
     static float facingAway(BlockPos core, BlockPos landing) {
         int dx = Integer.signum(landing.getX() - core.getX()), dz = Integer.signum(landing.getZ() - core.getZ());

@@ -50,7 +50,7 @@ public class DoorPortal extends Portal {
             return true; // The server re-checks every crossing the client reports.
         }
         DoorAnchorBlockEntity door = door();
-        return door != null && door.isPassable() && getUUID().equals(door.portalId());
+        return door != null && door.isPassable() && door.ownsPortal(getUUID());
     }
 
     @Override
@@ -63,7 +63,7 @@ public class DoorPortal extends Portal {
         super.tick();
         if (!level().isClientSide() && !isRemoved() && tickCount % VALIDATE_INTERVAL == 0) {
             DoorAnchorBlockEntity door = door();
-            boolean ours = door != null && getUUID().equals(door.portalId()) && door.linkId() != null;
+            boolean ours = door != null && door.ownsPortal(getUUID()) && door.linkId() != null;
             if (!ours && (anchor == null || level().isLoaded(anchor))) {
                 discard();
             }

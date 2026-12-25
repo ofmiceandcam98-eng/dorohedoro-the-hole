@@ -117,13 +117,14 @@ final class DoorPlacement {
         Direction side = facing.getClockWise();
         Direction back = facing.getOpposite(); // Arrival side of the exit door.
         for (int w = -2; w <= 2; w++) {
-            for (int d = -1; d <= 5; d++) {
+            for (int d = -3; d <= 5; d++) {
                 for (int h = -1; h <= 3; h++) {
                     BlockPos pos = lower.relative(side, w).relative(back, d).above(h);
-                    boolean lane = Math.abs(w) <= 1 && d >= 0 && d <= 4;
+                    // d < 0 is behind the door: doors are walked through from both sides, so it gets room too.
+                    boolean lane = Math.abs(w) <= 1 && d >= -2 && d <= 4;
                     boolean doorway = lane && d <= 1 && h >= 0 && h <= 2;
                     boolean landing = lane && d >= 2 && h >= 0 && h <= 2;
-                    boolean floor = Math.abs(w) <= 1 && d >= -1 && d <= 4 && h == -1;
+                    boolean floor = Math.abs(w) <= 1 && d >= -3 && d <= 4 && h == -1;
                     BlockState here = level.getBlockState(pos);
                     if (doorway || (landing && (here.canBeReplaced() || !here.getFluidState().isEmpty()))) {
                         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
@@ -154,10 +155,11 @@ final class DoorPlacement {
         if (!level.getWorldBorder().isWithinBounds(lower)) {
             return false;
         }
-        BlockPos arrival = lower.relative(facing.getOpposite());
+        BlockPos arrival = lower.relative(facing.getOpposite()), behind = lower.relative(facing);
         return isOpen(level, lower) && isOpen(level, lower.above()) && isOpen(level, arrival) && isOpen(level, arrival.above())
-                && isFloor(level, lower.below()) && isFloor(level, arrival.below())
-                && noLavaAround(level, lower) && noLavaAround(level, arrival);
+                && isOpen(level, behind) && isOpen(level, behind.above())
+                && isFloor(level, lower.below()) && isFloor(level, arrival.below()) && isFloor(level, behind.below())
+                && noLavaAround(level, lower) && noLavaAround(level, arrival) && noLavaAround(level, behind);
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {

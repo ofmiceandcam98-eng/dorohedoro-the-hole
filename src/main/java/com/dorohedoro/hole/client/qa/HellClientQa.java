@@ -526,6 +526,10 @@ final class HellClientQa {
             if (!go) walkDoor = null;
             return;
         }
+        // Before walking: not while a screen is up (a dimension change shows one) or before the player stands at the door: input is ignored then.
+        if (mc.screen != null || mc.player == null || mc.player.blockPosition().distSqr(walkDoor) > 16) {
+            return;
+        }
         var st = mc.level.getBlockState(walkDoor);
         if (st.hasProperty(net.minecraft.world.level.block.DoorBlock.OPEN) && st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN)) {
             walkLeft--;

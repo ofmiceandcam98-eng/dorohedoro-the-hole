@@ -414,16 +414,36 @@ public final class DoorService {
         b.level().playSound(null, b.pos(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
-    /** Spawns {@code self}'s portal toward {@code other}, or keeps the existing one if it still matches. */
+    /**
+     * Spawns {@code self}'s portals toward {@code other}, or keeps the existing ones if they still match. The front
+     * portal is walked into from the side the door opens from. The back portal sits in the same plane facing the other
+     * way, with the same mapping, so walking in from behind lets you out behind the far door; it exists only while both
+     * doors have room behind them, so nobody arrives inside a wall.
+     */
     private static void ensurePortal(End self, End other) {
+        ensurePortal(self, other, false);
+        if (roomBehind(self) && roomBehind(other)) {
+            ensurePortal(self, other, true);
+        } else {
+            removeBackPortal(self.level(), self.anchor());
+        }
+    }
+
+    /** Room to stand right behind the door. */
+    static boolean roomBehind(End end) {
+        return walkable(end.level(), end.pos().relative(end.facing()));
+    }
+
+    private static void ensurePortal(End self, End other, boolean back) {
         DQuaternion rotation = DoorGeometry.rotationBetween(self.facing(), other.facing());
         boolean identity = rotation.rotate(new Vec3(1, 0, 0)).distanceToSqr(new Vec3(1, 0, 0)) < 1.0E-9;
-        UUID id = self.anchor().portalId();
+        Direction faces = back ? self.facing() : self.facing().getOpposite();
+        UUID id = back ? self.anchor().backPortalId() : self.anchor().portalId();
         if (id != null && self.level().getEntity(id) instanceof DoorPortal existing && !existing.isRemoved()) {
             boolean matches = existing.getOriginPos().distanceToSqr(self.aperture()) < 1.0E-9
                     && existing.getDestPos().distanceToSqr(other.aperture()) < 1.0E-9
                     && existing.getDestDim().equals(other.level().dimension())
-                    && existing.getNormal().distanceToSqr(Vec3.atLowerCornerOf(self.facing().getOpposite().getNormal())) < 1.0E-9;
+                    && existing.getNormal().distanceToSqr(Vec3.atLowerCornerOf(faces.getNormal())) < 1.0E-9;
             if (matches) {
                 return;
             }
@@ -434,7 +454,8 @@ public final class DoorService {
             throw new IllegalStateException("Door portal entity type failed to create an entity");
         }
         portal.setOriginPos(self.aperture());
-        portal.setOrientationAndSize(DoorGeometry.axisW(self.facing()), DoorGeometry.axisH(),
+        Vec3 axisW = DoorGeometry.axisW(self.facing());
+        portal.setOrientationAndSize(back ? axisW.scale(-1) : axisW, DoorGeometry.axisH(),
                 self.anchor().apertureWidth(), self.anchor().apertureHeight());
         portal.setDestinationDimension(other.level().dimension());
         portal.setDestination(other.aperture());
@@ -445,7 +466,11 @@ public final class DoorService {
             Dorohedoro.LOGGER.warn("Door portal at {} in {} was refused by the level", self.pos(), self.level().dimension().location());
             return;
         }
-        self.anchor().setPortalId(portal.getUUID());
+        if (back) {
+            self.anchor().setBackPortalId(portal.getUUID());
+        } else {
+            self.anchor().setPortalId(portal.getUUID());
+        }
     }
 
     private static void beginClose(End end) {
@@ -634,6 +659,17 @@ public final class DoorService {
         }
         if (id != null) {
             anchor.setPortalId(null);
+        }
+        removeBackPortal(level, anchor);
+    }
+
+    private static void removeBackPortal(ServerLevel level, DoorAnchorBlockEntity anchor) {
+        UUID id = anchor.backPortalId();
+        if (id != null && level.getEntity(id) instanceof DoorPortal portal) {
+            portal.discard();
+        }
+        if (id != null) {
+            anchor.setBackPortalId(null);
         }
     }
 

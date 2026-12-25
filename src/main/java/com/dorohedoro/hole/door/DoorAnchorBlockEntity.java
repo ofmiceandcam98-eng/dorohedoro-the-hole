@@ -54,6 +54,8 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
     private @Nullable UUID owner;
     private boolean locked;
     private @Nullable UUID portalId;
+    /** The portal facing the back of the door, when both doors of the pair have room behind them. */
+    private @Nullable UUID backPortalId;
     private long closeRequestedAt = -1;
     /** Game time a temporary door dissolves at, or -1 for a door that stands until broken. */
     private long expiresAt = -1;
@@ -111,6 +113,15 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
 
     public @Nullable UUID portalId() {
         return portalId;
+    }
+
+    public @Nullable UUID backPortalId() {
+        return backPortalId;
+    }
+
+    /** True if {@code id} is this door's front or back portal. */
+    public boolean ownsPortal(UUID id) {
+        return id.equals(portalId) || id.equals(backPortalId);
     }
 
     public long expiresAt() {
@@ -178,6 +189,11 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    void setBackPortalId(@Nullable UUID backPortalId) {
+        this.backPortalId = backPortalId;
+        setChanged();
+    }
+
     void requestClose(boolean request) {
         closeRequestedAt = request ? (level == null ? 0 : level.getGameTime()) : -1;
         setChanged();
@@ -208,6 +224,9 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
         if (portalId != null) {
             tag.putUUID("portal", portalId);
         }
+        if (backPortalId != null) {
+            tag.putUUID("backPortal", backPortalId);
+        }
         tag.putLong("closeRequestedAt", closeRequestedAt);
         tag.putLong("expiresAt", expiresAt);
     }
@@ -223,6 +242,7 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
         if (tag.contains("closeRequestedAt")) {
             owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
             portalId = tag.hasUUID("portal") ? tag.getUUID("portal") : null;
+            backPortalId = tag.hasUUID("backPortal") ? tag.getUUID("backPortal") : null;
             closeRequestedAt = tag.getLong("closeRequestedAt");
             expiresAt = tag.contains("expiresAt") ? tag.getLong("expiresAt") : -1;
         }

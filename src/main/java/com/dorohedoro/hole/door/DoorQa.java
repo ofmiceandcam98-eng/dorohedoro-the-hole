@@ -355,8 +355,8 @@ public final class DoorQa {
                     pa + " / " + pb);
             DoorPortal portalA = portal(overworld, doorA);
             DoorPortal portalB = portal(nether, doorB);
-            check(label + ": one portal on each side", portalA != null && portalB != null
-                    && countPortals(overworld, doorA) == 1 && countPortals(nether, doorB) == 1, countPortals(overworld, doorA) + " / " + countPortals(nether, doorB));
+            check(label + ": a front and a back portal on each side", portalA != null && portalB != null
+                    && countPortals(overworld, doorA) == 2 && countPortals(nether, doorB) == 2, countPortals(overworld, doorA) + " / " + countPortals(nether, doorB));
             if (portalA == null || portalB == null) {
                 return;
             }
@@ -371,6 +371,18 @@ public final class DoorQa {
             Vec3 walk = portalA.transformLocalVec(facingA);
             Vec3 arrival = Vec3.atLowerCornerOf(sb.getValue(DoorBlock.FACING).getOpposite().getNormal());
             check(label + ": walking in continues out of the exit", walk.distanceTo(arrival) < 1e-6, walk + " vs " + arrival);
+            DimensionalDoorBlockEntity da = be(overworld, doorA), db = be(nether, doorB);
+            DoorPortal backA = da.backPortalId() != null && overworld.getEntity(da.backPortalId()) instanceof DoorPortal p ? p : null;
+            DoorPortal backB = db.backPortalId() != null && nether.getEntity(db.backPortalId()) instanceof DoorPortal p ? p : null;
+            check(label + ": both doors can be entered from behind too", backA != null && backB != null, backA + " / " + backB);
+            if (backA != null && backB != null) {
+                Vec3 facingB = Vec3.atLowerCornerOf(sb.getValue(DoorBlock.FACING).getNormal());
+                check(label + ": the back portal faces someone behind the door", backA.getNormal().distanceTo(facingA) < 1e-6, backA.getNormal().toString());
+                Vec3 backWalk = backA.transformLocalVec(facingA.scale(-1));
+                check(label + ": walking in from behind continues out behind the far door", backWalk.distanceTo(facingB) < 1e-6, backWalk + " vs " + facingB);
+                check(label + ": the back portals map aperture to aperture", backA.transformPoint(ca).distanceTo(cb) < 1e-6
+                        && backB.transformPoint(cb).distanceTo(ca) < 1e-6, "");
+            }
             check(label + ": round trip returns to the start", portalB.transformPoint(portalA.transformPoint(ca.add(0.2, 0.3, 0))).distanceTo(ca.add(0.2, 0.3, 0)) < 1e-6, "");
             check(label + ": portals lead to each other's dimension", portalA.getDestDim().equals(Level.NETHER) && portalB.getDestDim().equals(Level.OVERWORLD), "");
             check(label + ": no cross-door block interaction", !portalA.isInteractable() && !portalB.isInteractable(), "");
