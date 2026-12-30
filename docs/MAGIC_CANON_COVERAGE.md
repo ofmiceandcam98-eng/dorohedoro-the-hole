@@ -157,3 +157,18 @@ Each new family goes through the existing engine:
 
 New families start with three techniques (ranks 1, 3 and 6), as the first 24 did. Each has at least one use outside
 combat. Technique icons and flask sprites wear existing art until the owner approves new art.
+
+## 4. What landed
+
+Built on `claude/swarm-canon-magic-3e27d2`. Each new family is a `MagicType` a sorcerer can be born with (Fate weights 1
+or 2, against 3 to 12 for the first eight), learned and cast through the same engine, Smoke Ledger and loadouts. A new
+family borrows one of the first eight (its "kin") for its smoke meshes, sounds, cast pattern and, for now, its icons, and
+adds its own particle material at the target (`magic/canon/CanonVisuals`).
+
+**Evidence.** `./gradlew runQaClient -Pqa_mode=canonmagic` (`client/qa/CanonMagicClientQa`) makes the player a sorcerer of
+each type in turn, equips the technique and casts it through `SmokeEngine.cast`, as the cast key does, at a target set up
+for it, then checks the effect. The log line for row X is `CLIENTQA PASS canon_<technique>`. Screenshots are in
+`docs/evidence/magic/`. Server QA: `bash tools/qa-world.sh`.
+
+| Row | Status now | Techniques (rank 1, 3, 6) | Evidence |
+|---|---|---|---|

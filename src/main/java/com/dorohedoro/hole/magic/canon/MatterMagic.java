@@ -224,7 +224,7 @@ final class MatterMagic {
                     ItemStack gear = p.getItemBySlot(slot);
                     if (gear.isDamaged()) { mend(gear, .25, c.focused()); n++; }
                 }
-                if (n == 0) return c.fail("Nothing you carry is worn.");
+                if (n == 0) return c.fail("Nothing you wear or hold is worn.");
                 CanonVisuals.restore(level, p.position().add(0, 1, 0));
             }
             // SABOTAGE
