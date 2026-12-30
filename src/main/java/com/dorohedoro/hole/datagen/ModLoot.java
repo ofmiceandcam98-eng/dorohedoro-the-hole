@@ -55,6 +55,10 @@ final class ModLoot {
         @Override
         protected void generate() {
             dropSelf(ModBlocks.RUSTED_PLATING.get());
+            dropSelf(ModBlocks.SMOKE_DETECTOR.get());
+            // The residue inside comes out on its own when it is broken (SmokeRefineryBlock.onRemove).
+            dropSelf(ModBlocks.SMOKE_REFINERY.get());
+            dropSelf(ModBlocks.MASK_BENCH.get());
             dropSelf(ModBlocks.HELL_ROCK.get());
             dropSelf(ModBlocks.ASH_SOIL.get());
             dropSelf(ModBlocks.SEWER_BRICKWORK.get());

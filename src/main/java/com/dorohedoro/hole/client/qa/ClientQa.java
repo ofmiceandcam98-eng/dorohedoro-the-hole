@@ -182,6 +182,26 @@ public final class ClientQa {
             RecipesClientQa.tools(mc, t);
             return;
         }
+        if ("tiers".equals(MODE)) {
+            RecipesClientQa.tiers(mc, t);
+            return;
+        }
+        if ("pan".equals(MODE)) {
+            RecipesClientQa.pan(mc, t);
+            return;
+        }
+        if ("kit".equals(MODE)) {
+            RecipesClientQa.kit(mc, t);
+            return;
+        }
+        if ("masks".equals(MODE)) {
+            MasksClientQa.run(mc, t);
+            return;
+        }
+        if ("still".equals(MODE)) {
+            RecipesClientQa.still(mc, t);
+            return;
+        }
         if ("food".equals(MODE)) {
             RecipesClientQa.food(mc, t);
             return;

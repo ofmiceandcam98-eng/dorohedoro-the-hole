@@ -40,7 +40,7 @@ public final class Militia {
      */
     private static void recruitInteract(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
         if (!(event.getTarget() instanceof net.minecraft.world.entity.npc.Villager villager)) return;
-        if (!event.getEntity().isShiftKeyDown() || !event.getItemStack().is(com.dorohedoro.hole.registry.ModItems.MILITIA_SPEAR.get())) return;
+        if (!event.getEntity().isShiftKeyDown() || !(event.getItemStack().getItem() instanceof com.dorohedoro.hole.item.MilitiaSpearItem)) return;
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
         if (event.getEntity() instanceof ServerPlayer player) recruit(player, villager, event.getItemStack());

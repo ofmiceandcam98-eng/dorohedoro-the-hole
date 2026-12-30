@@ -19,11 +19,14 @@ public final class MilitiaSpearPose {
     public static final ResourceLocation POSE = ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "spear_pose");
 
     public static void register(IEventBus modBus) {
-        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() ->
-                ItemProperties.register(ModItems.MILITIA_SPEAR.get(), POSE, (stack, level, entity, seed) -> {
+        // Every tier of the spear, so each one's model turns the same way.
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
+            for (var spear : ModItems.MILITIA_SPEARS.all())
+                ItemProperties.register(spear.get(), POSE, (stack, level, entity, seed) -> {
                     if (entity == null) return 0.0F;
                     if (entity.isUsingItem() && entity.getUseItem() == stack) return 1.0F;
                     return entity instanceof Mob mob && mob.isAggressive() ? 0.5F : 0.0F;
-                })));
+                });
+        }));
     }
 }

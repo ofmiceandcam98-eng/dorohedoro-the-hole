@@ -136,9 +136,76 @@ final class ModRecipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.PIPE_WRENCH.get())
                 .pattern("I I").pattern(" I ").pattern(" S ").define('I', Items.IRON_INGOT).define('S', Items.STICK)
                 .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(output);
+        // The frying pan in five tiers: four of the tier's material beaten into the pan, a stick for the handle.
+        tiered(output, ModItems.FRYING_PANS, RecipeCategory.TOOLS, new String[]{"II ", "IIS"});
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.INDUSTRIAL_HATCHET.get())
                 .pattern("MI").pattern("MS").define('M', ModItems.SCRAP_METAL.get()).define('I', Items.IRON_INGOT).define('S', Items.STICK)
                 .unlockedBy("has_scrap_metal", has(ModItems.SCRAP_METAL.get())).save(output);
+        // Their other tiers. The iron ones above keep their recipes (the quest book quotes them). The wrench's shape
+        // already takes vanilla's count of material (three, a pickaxe's); the knife and the hatchet would not, so their
+        // other tiers take a sword's two (a blade of two on a leather grip) and an axe's three (a head of three on a
+        // stick), and no tier is had for less than vanilla asks for its own sword or axe.
+        tiered(output, ModItems.COMBAT_KNIVES, RecipeCategory.COMBAT, new String[]{"I", "I", "L"}, false, b -> b.define('L', Items.LEATHER));
+        tiered(output, ModItems.PIPE_WRENCHES, RecipeCategory.COMBAT, new String[]{"I I", " I ", " S "}, false, b -> {});
+        tiered(output, ModItems.INDUSTRIAL_HATCHETS, RecipeCategory.TOOLS, new String[]{"II", "IS"}, false, b -> {});
+        // Twin knives: two of a tier's combat knives and a leather strap, shapeless; netherite only by smithing.
+        for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values()) {
+            if (grade == com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE) continue;
+            var knife = ModItems.COMBAT_KNIVES.get(grade).get();
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, ModItems.TWIN_KNIVES.get(grade).get())
+                    .requires(knife, 2).requires(Items.LEATHER)
+                    .unlockedBy("has_knife", has(knife)).save(output, id(ModItems.TWIN_KNIVES.id(grade)));
+        }
+        net.minecraft.data.recipes.SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                        Ingredient.of(ModItems.TWIN_KNIVES.get(com.dorohedoro.hole.registry.TieredItems.Grade.DIAMOND).get()),
+                        Ingredient.of(Items.NETHERITE_INGOT), RecipeCategory.COMBAT,
+                        ModItems.TWIN_KNIVES.get(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE).get())
+                .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                .save(output, id(ModItems.TWIN_KNIVES.id(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE) + "_smithing"));
+        // The claw hammer (Shin's weapon, and anyone's tool): a head of three on a stick, an axe's material, every tier.
+        tiered(output, ModItems.CLAW_HAMMERS, RecipeCategory.COMBAT, new String[]{"III", " S "});
+        // The militia spear: the iron one stays the militia's own (they carry it and sell it), so it is never crafted;
+        // the other tiers are, a sword's two of material along a stick, and netherite by smithing.
+        tiered(output, ModItems.MILITIA_SPEARS, RecipeCategory.COMBAT, new String[]{"  I", " I ", "S  "}, false, b -> {});
+        // The smoke detector: glass over a redstone lamp in a copper box (the seed's copper, redstone and glass), as
+        // vanilla's daylight detector is glass over quartz in wood.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.SMOKE_DETECTOR.get())
+                .pattern("GGG").pattern("CRC").pattern("CCC")
+                .define('G', Items.GLASS).define('C', Items.COPPER_INGOT).define('R', Items.REDSTONE)
+                .unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT)).save(output);
+        // The smoke still: a reagent jar (the seed's glass bottle and clay, scrap wood for the cork); the refinery, a
+        // copper still over a cauldron around a smoke condenser; and the canister, iron round a flask, sealed with
+        // refined smoke (whose jar comes back).
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BREWING, ModItems.REAGENT_JAR.get())
+                .requires(Items.GLASS_BOTTLE).requires(Items.CLAY_BALL).requires(ModItems.SCRAP_WOOD.get())
+                .unlockedBy("has_smoke_residue", has(ModItems.SMOKE_RESIDUE.get())).save(output, id("reagent_jar"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.BREWING, ModBlocks.SMOKE_REFINERY.get())
+                .pattern("CGC").pattern("CKC").pattern("IUI")
+                .define('C', Items.COPPER_INGOT).define('G', Items.GLASS).define('K', ModItems.SMOKE_CONDENSER.get())
+                .define('I', Items.IRON_INGOT).define('U', Items.CAULDRON)
+                .unlockedBy("has_smoke_condenser", has(ModItems.SMOKE_CONDENSER.get())).save(output, id("smoke_refinery"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SMOKE_CANISTER.get())
+                .pattern(" I ").pattern("IRI").pattern("IFI")
+                .define('I', Items.IRON_INGOT).define('R', ModItems.REFINED_SMOKE.get()).define('F', ModItems.EMPTY_SMOKE_FLASK.get())
+                .unlockedBy("has_refined_smoke", has(ModItems.REFINED_SMOKE.get())).save(output, id("smoke_canister"));
+        // Home-made masks [CANON: made from scratch by sorcerers who cannot buy one]: a blank of leather and paper with an
+        // iron nugget for its clasp; the bench, leather over planks as the loom is string over planks; and at the bench
+        // only, the blank made into a heart mask (red dye, an iron ingot to stiffen the shape) or a mushroom mask (both
+        // mushrooms, white dye for the spots).
+        var blank = com.dorohedoro.hole.mask.HomeMadeMasks.MASK_BLANK.get();
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, blank)
+                .pattern("PLP").pattern("LNL").define('P', Items.PAPER).define('L', Items.LEATHER).define('N', Items.IRON_NUGGET)
+                .unlockedBy("has_leather", has(Items.LEATHER)).save(output, id("mask_blank"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.MASK_BENCH.get())
+                .pattern("LL").pattern("##").pattern("##").define('L', Items.LEATHER).define('#', net.minecraft.tags.ItemTags.PLANKS)
+                .unlockedBy("has_mask_blank", has(blank)).save(output, id("mask_bench"));
+        RecipeOutput bench = maskBench(output);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, com.dorohedoro.hole.mask.HomeMadeMasks.HEART_MASK.get())
+                .requires(blank).requires(Items.RED_DYE).requires(Items.IRON_INGOT)
+                .unlockedBy("has_mask_blank", has(blank)).save(bench, id("heart_mask"));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, com.dorohedoro.hole.mask.HomeMadeMasks.MUSHROOM_MASK.get())
+                .requires(blank).requires(Items.RED_MUSHROOM).requires(Items.BROWN_MUSHROOM).requires(Items.WHITE_DYE)
+                .unlockedBy("has_mask_blank", has(blank)).save(bench, id("mushroom_mask"));
         // Gear against the Hole: a respirator of leather, glass eyepieces and a charcoal filter; a rain cloak of wool
         // waxed with honeycomb, leather at the shoulders; bandages of wool and string.
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get())
@@ -179,6 +246,10 @@ final class ModRecipes extends RecipeProvider {
                 .requires(ModItems.COOKED_RAT_MEAT.get()).requires(ModItems.ROCK_SALT.get())
                 .requires(Items.BREAD).unlockedBy("has_salt", has(ModItems.ROCK_SALT.get()))
                 .save(output, id("salted_rat_ration"));
+        // The crafting seed's "mushrooms, bowl, spices": vanilla's mushroom stew, salted.
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.MUSHROOM_STEW_SPECIAL.get())
+                .requires(Items.MUSHROOM_STEW).requires(ModItems.ROCK_SALT.get())
+                .unlockedBy("has_salt", has(ModItems.ROCK_SALT.get())).save(output, id("mushroom_stew_special"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, Items.WHITE_WOOL)
                 .requires(ModItems.RAT_FUR.get(), 4).unlockedBy("has_rat_fur", has(ModItems.RAT_FUR.get()))
                 .save(output, id("wool_from_rat_fur"));
@@ -304,6 +375,76 @@ final class ModRecipes extends RecipeProvider {
                 .unlockedBy("has_right_leg", has(ModItems.SEVERED_RIGHT_LEG.get())).save(output, id("cooked_right_leg_from_smoking"));
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.SEVERED_RIGHT_LEG.get()), RecipeCategory.FOOD, ModItems.COOKED_RIGHT_LEG.get(), 0.35F, 600)
                 .unlockedBy("has_right_leg", has(ModItems.SEVERED_RIGHT_LEG.get())).save(output, id("cooked_right_leg_from_campfire"));
+    }
+
+    /**
+     * A five-tier family by vanilla's progression: the pattern's {@code I} is the tier's material (any planks, which
+     * scrap wood makes; the stone tool materials; iron ingots; diamonds) and {@code S} a stick. Netherite is never
+     * crafted: as vanilla's, it is the diamond one at a smithing table with an upgrade template and a netherite ingot.
+     */
+    private static void tiered(RecipeOutput output, com.dorohedoro.hole.registry.TieredItems.Family<?> family, RecipeCategory category, String[] pattern) {
+        tiered(output, family, category, pattern, true, builder -> {});
+    }
+
+    /**
+     * As above; with {@code craftOriginal} false the original tier keeps the recipe it already had (written out by
+     * hand, and quoted by the quest book), and {@code keys} defines any keys besides {@code I} and {@code S}.
+     */
+    private static void tiered(RecipeOutput output, com.dorohedoro.hole.registry.TieredItems.Family<?> family, RecipeCategory category, String[] pattern,
+                               boolean craftOriginal, java.util.function.Consumer<ShapedRecipeBuilder> keys) {
+        for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values()) {
+            if (grade == family.original() && !craftOriginal) continue;
+            var item = family.get(grade).get();
+            if (grade == com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE) {
+                net.minecraft.data.recipes.SmithingTransformRecipeBuilder.smithing(
+                                Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                                Ingredient.of(family.get(com.dorohedoro.hole.registry.TieredItems.Grade.DIAMOND).get()),
+                                Ingredient.of(Items.NETHERITE_INGOT), category, item)
+                        .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+                        .save(output, id(family.id(grade) + "_smithing"));
+                continue;
+            }
+            Ingredient material = switch (grade) {
+                case WOODEN -> Ingredient.of(net.minecraft.tags.ItemTags.PLANKS);
+                case STONE -> Ingredient.of(net.minecraft.tags.ItemTags.STONE_TOOL_MATERIALS);
+                case IRON -> Ingredient.of(Items.IRON_INGOT);
+                default -> Ingredient.of(Items.DIAMOND);
+            };
+            var unlock = switch (grade) {
+                case WOODEN -> has(net.minecraft.tags.ItemTags.PLANKS);
+                case STONE -> has(net.minecraft.tags.ItemTags.STONE_TOOL_MATERIALS);
+                case IRON -> has(Items.IRON_INGOT);
+                default -> has(Items.DIAMOND);
+            };
+            var builder = ShapedRecipeBuilder.shaped(category, item);
+            for (String row : pattern) builder.pattern(row);
+            builder.define('I', material);
+            if (String.join("", pattern).indexOf('S') >= 0) builder.define('S', Items.STICK);
+            keys.accept(builder);
+            builder.unlockedBy("has_material", unlock).save(output, id(family.id(grade)));
+        }
+    }
+
+    /**
+     * Saves shapeless recipes as mask bench recipes instead ({@link com.dorohedoro.hole.mask.MaskBenchRecipe}), with no
+     * unlock advancement: the recipe book does not list them.
+     */
+    private static RecipeOutput maskBench(RecipeOutput output) {
+        return new RecipeOutput() {
+            @Override
+            public net.minecraft.advancements.Advancement.Builder advancement() {
+                return output.advancement();
+            }
+
+            @Override
+            public void accept(ResourceLocation id, net.minecraft.world.item.crafting.Recipe<?> recipe,
+                               @org.jetbrains.annotations.Nullable net.minecraft.advancements.AdvancementHolder advancement,
+                               net.neoforged.neoforge.common.conditions.ICondition... conditions) {
+                var shapeless = (net.minecraft.world.item.crafting.ShapelessRecipe) recipe;
+                output.accept(id, new com.dorohedoro.hole.mask.MaskBenchRecipe(shapeless.getGroup(), shapeless.category(),
+                        shapeless.getResultItem(null), shapeless.getIngredients()), null, conditions);
+            }
+        };
     }
 
     private static ResourceLocation id(String path) {

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": {
+      "item": "dorohedoro:empty_smoke_flask"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "dorohedoro:refined_smoke"
+    }
+  },
+  "pattern": [
+    " I ",
+    "IRI",
+    "IFI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:smoke_canister"
+  }
+}

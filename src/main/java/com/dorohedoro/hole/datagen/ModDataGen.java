@@ -96,10 +96,22 @@ public final class ModDataGen {
             tag(BlockTags.NEEDS_DIAMOND_TOOL).add(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR.get());
             tag(BlockTags.WITHER_IMMUNE).add(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR.get());
             tag(BlockTags.DRAGON_IMMUNE).add(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SMOKE_DETECTOR.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.SMOKE_REFINERY.get());
+            tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.MASK_BENCH.get());
             // Like vanilla ice, snow cannot settle on Sludge-Ice, so the floes stay visible in snowy districts.
             tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(ModBlocks.SLUDGE_ICE.get());
             // Walking through Ash-Snow layers sounds like walking through snow.
             tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.ASH_SNOW.get());
+            // What the pipe wrench can turn: machines with a facing (or an axis) and no second half to tear apart.
+            tag(com.dorohedoro.hole.item.PipeWrenchItem.WRENCHABLE).add(net.minecraft.world.level.block.Blocks.PISTON,
+                    net.minecraft.world.level.block.Blocks.STICKY_PISTON, net.minecraft.world.level.block.Blocks.OBSERVER,
+                    net.minecraft.world.level.block.Blocks.DISPENSER, net.minecraft.world.level.block.Blocks.DROPPER,
+                    net.minecraft.world.level.block.Blocks.HOPPER, net.minecraft.world.level.block.Blocks.REPEATER,
+                    net.minecraft.world.level.block.Blocks.COMPARATOR, net.minecraft.world.level.block.Blocks.FURNACE,
+                    net.minecraft.world.level.block.Blocks.SMOKER, net.minecraft.world.level.block.Blocks.BLAST_FURNACE,
+                    net.minecraft.world.level.block.Blocks.BARREL, net.minecraft.world.level.block.Blocks.LIGHTNING_ROD,
+                    net.minecraft.world.level.block.Blocks.END_ROD, net.minecraft.world.level.block.Blocks.CHAIN);
 
             // Convention ore tags. FTB Ultimine treats everything under c:ores/* as one vein by default, so a vein that
             // crosses from stone into deepslate is mined in one go, and other mods (JEI, EMI, ore finders) see these
@@ -153,11 +165,18 @@ public final class ModDataGen {
             tag(itemTag("ingots/brass")).add(ModItems.BRASS_INGOT.get());
             tag(Tags.Items.INGOTS).addTag(itemTag("ingots/zinc")).addTag(itemTag("ingots/brass"));
             // The scavenged weapons take sword enchantments; the hatchet axe ones (and strips logs).
-            tag(ItemTags.SWORDS).add(ModItems.RUSTED_PIPE.get(), ModItems.COMBAT_KNIFE.get(), ModItems.PIPE_WRENCH.get());
-            tag(ItemTags.AXES).add(ModItems.INDUSTRIAL_HATCHET.get());
+            tag(ItemTags.SWORDS).add(ModItems.RUSTED_PIPE.get());
+            for (var family : java.util.List.of(ModItems.COMBAT_KNIVES, ModItems.PIPE_WRENCHES, ModItems.FRYING_PANS, ModItems.CLAW_HAMMERS, ModItems.TWIN_KNIVES))
+                for (var item : family.all()) tag(ItemTags.SWORDS).add(item.get());
+            for (var hatchet : ModItems.INDUSTRIAL_HATCHETS.all()) tag(ItemTags.AXES).add(hatchet.get());
             // The respirator and the rain cloak take armour enchantments.
             tag(ItemTags.HEAD_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
             tag(ItemTags.CHEST_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());
+            // The home-made masks: dyed like leather (vanilla's own dye recipe), and enchanted as helmets.
+            for (var mask : com.dorohedoro.hole.mask.HomeMadeMasks.MASKS) {
+                tag(ItemTags.DYEABLE).add(mask.get());
+                tag(ItemTags.HEAD_ARMOR).add(mask.get());
+            }
             // What goes into gyoza filling: any raw meat, and a vegetable or a mushroom.
             tag(GYOZA_MEATS).add(Items.PORKCHOP, Items.BEEF, Items.CHICKEN, Items.MUTTON, Items.RABBIT, ModItems.RAW_RAT_MEAT.get());
             tag(GYOZA_VEGETABLES).add(Items.CARROT, Items.POTATO, Items.BEETROOT, Items.BROWN_MUSHROOM, Items.RED_MUSHROOM);

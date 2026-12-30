@@ -186,6 +186,22 @@ public final class ModBlocks {
             ignored -> new com.dorohedoro.hole.world.HungCorpseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
                     .strength(0.5F).sound(SoundType.WOOL).noCollission().noOcclusion()));
 
+    /** The smoke detector: a redstone signal near anyone carrying smoke ({@link com.dorohedoro.hole.machine.SmokeDetectorBlock}). */
+    public static final DeferredBlock<com.dorohedoro.hole.machine.SmokeDetectorBlock> SMOKE_DETECTOR = register("smoke_detector",
+            () -> new com.dorohedoro.hole.machine.SmokeDetectorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE)
+                    .strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion()
+                    .lightLevel(state -> state.getValue(com.dorohedoro.hole.machine.SmokeDetectorBlock.POWER) > 0 ? 7 : 0)));
+
+    /** The smoke refinery: refines smoke residue over heat ({@link com.dorohedoro.hole.machine.SmokeRefineryBlock}). */
+    public static final DeferredBlock<com.dorohedoro.hole.machine.SmokeRefineryBlock> SMOKE_REFINERY = register("smoke_refinery",
+            () -> new com.dorohedoro.hole.machine.SmokeRefineryBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE)
+                    .strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion().requiresCorrectToolForDrops()));
+    /** The mask bench, where home-made masks are made ({@link com.dorohedoro.hole.mask.MaskBenchBlock}); a crafting table's wood. */
+    public static final DeferredBlock<com.dorohedoro.hole.mask.MaskBenchBlock> MASK_BENCH = register("mask_bench",
+            () -> new com.dorohedoro.hole.mask.MaskBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                    .instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.BASS).strength(2.5F)
+                    .sound(SoundType.WOOD).ignitedByLava()));
+
     private ModBlocks() {}
 
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> block) {

@@ -12,7 +12,7 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 | 2.5 | Sewer–cave hybrid | **client_verified** (2026-12-16, `-Pqa_mode=sewers`, seed 8675309): street kiosk and shaft, brick street sewer, junction, a cave-leading branch through lined, ruined and mined stages into a carved cavern joined to a vanilla lush cave; every vanilla ore and open natural caves below Y=24 around it. Evidence in `docs/evidence/sewers-2.5/` (see below) |
 | 3 | Sorcerers' World and Hell generation | Hell: **client_verified**. Sorcerers' World: vanilla Overworld terrain, never rains, its own cities, towns, hamlets and capitals in place of villages (16 building types, including the community-built Exchange). **server_verified** on two seeds, seen in the client. World seeds drive both realms |
 | 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). **En Family Door: planned** |
-| 5 | Resources, crafting, wood sources, gyoza | **Three batches client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel), the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug), the scavenged weapons (rusted pipe, combat knife, pipe wrench, industrial hatchet; 17 of 17 in game), and gear against the Hole (respirator, rain cloak, medical bandage; 19 of 19). See `docs/CRAFTING_RECIPES.md`. Open: the rest of the crafting seed (`docs/spec/CRAFTING_AND_ITEMS_SEED.csv`) |
+| 5 | Resources, crafting, wood sources, gyoza | **Three batches client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel), the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug), the scavenged weapons (rusted pipe, combat knife, pipe wrench, industrial hatchet; 17 of 17 in game), and gear against the Hole (respirator, rain cloak, medical bandage; 19 of 19). See `docs/CRAFTING_RECIPES.md`. Since then (2026-12-16 to 12-18): five tiers for the pan and the four weapons, the twin knives, the pipe wrench on machines, the smoke detector, the smoke still (refinery, reagent jar, smoke canister) and the mushroom stew special. Open: the seed items that belong with the magic system, the doors or the quest book (listed item by item at the top of `docs/CRAFTING_RECIPES.md`), and the new art awaiting the owner |
 | 6 | Structures, NPCs, trading, environment | **Mostly client_verified:** Cross-Eyes headquarters (gang of 6 to 8); the Hole Militia (5 ranks, patrols that grow with the restoration stage, headquarters with garrisons of 6 to 8); faction standing for residents, the Cross-Eyes and the militia, with opposed gains; trades that differ by rank and dealer role; faction clothing drops; a Factions tab in the menu. The militia's own content is **client_verified** (2026-12-04): world-shared orders that raise the restoration stage through play (three per stage, `-Pqa_mode=restoration`, 20 of 20), eight historical records read as books, the ruined original headquarters (`-Pqa_mode=hole:MILITIA_RUIN`, three ruins toured), and recruitment of jobless villagers with a militia spear. See `docs/PASS71_HANDOFF.md` §21 |
 | 7 | Combat, magic, masks, hostile sorcerers | **In progress** through the queued magic system. The cast, goons, Cross-Eyes and militia fight like players and the cast use their canon magic (**client_verified**, `-Pqa_mode=fights`, `docs/CAST_COMBAT_AND_MAGIC.md`). Open: sorcerer masks, hostile sorcerers, rare powers, smoke equipment, magic types beyond the first six |
 | 8 | Optimization and full survival testing | **Planned** |
@@ -23,8 +23,18 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 ## Open items, in rough order of size
 
 1. **Phase 5:** scrap wood, gyoza, the four scavenged weapons, and the respirator, rain cloak and bandage are in
-   (2026-12-04). Still open: the rest of the crafting seed (twin knives, the frying pan, the mask bench, the reagent
-   jar, the smoke detector), and the pipe wrench's machinery use.
+   (2026-12-04). The frying pan is in, in all five tiers, on the shared five-tier pattern (2026-12-16). The combat
+   knife, pipe wrench, industrial hatchet, claw hammer and militia spear are on the five tiers. The pipe wrench turns
+   machines. The twin knives (born in five tiers) and the smoke detector are in (2026-12-18). So is the smoke still:
+   the smoke refinery, the reagent jar, refined smoke and the four-charge smoke canister (2026-12-18), and the mushroom
+   stew special (2026-12-18, seen in the real client 2026-12-19). The mask bench and its home-made masks (the mask
+   blank, heart mask and mushroom mask: cosmetic helmets, dyeable, nothing for magic) are in (2026-12-19). See
+   `docs/CRAFTING_RECIPES.md`. Still open:
+   - the devil training armor, with the Devil Exam;
+   - the rusted pipe's place on the tiers (the owner's call);
+   - the pans' sprites (the five pans hold vanilla's shovels meanwhile), every new tier's art, the smoke still's sprites
+     and refinery textures, the stew special's sprite, and the masks' and mask bench's art, which wait for the owner's
+     approval with a preview sheet each under `docs/evidence/phase5/`.
 2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
    in the militia chapter (they are tracked in the world state, so a quest can read them).

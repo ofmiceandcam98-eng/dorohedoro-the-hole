@@ -31,6 +31,8 @@
     "dorohedoro:rusted_industrial_sheet",
     "dorohedoro:seepage_brick",
     "dorohedoro:sludge_ice",
-    "dorohedoro:nether_door"
+    "dorohedoro:nether_door",
+    "dorohedoro:smoke_detector",
+    "dorohedoro:smoke_refinery"
   ]
 }

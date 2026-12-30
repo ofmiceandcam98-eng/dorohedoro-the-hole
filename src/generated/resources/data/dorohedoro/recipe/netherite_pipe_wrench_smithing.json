@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "base": {
+    "item": "dorohedoro:diamond_pipe_wrench"
+  },
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:netherite_pipe_wrench"
+  },
+  "template": {
+    "item": "minecraft:netherite_upgrade_smithing_template"
+  }
+}

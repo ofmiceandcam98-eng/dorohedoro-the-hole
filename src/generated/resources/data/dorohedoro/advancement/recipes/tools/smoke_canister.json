@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_refined_smoke": {
+      "conditions": {
+        "items": [
+          {
+            "items": "dorohedoro:refined_smoke"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "dorohedoro:smoke_canister"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_refined_smoke"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "dorohedoro:smoke_canister"
+    ]
+  }
+}
