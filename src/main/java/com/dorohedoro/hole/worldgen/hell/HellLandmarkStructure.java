@@ -52,7 +52,9 @@ public final class HellLandmarkStructure extends Structure {
          */
         EN_MANSION("en_mansion", com.dorohedoro.hole.worldgen.sorcerer.EnMansion.CITY,
                 com.dorohedoro.hole.worldgen.sorcerer.EnMansion::paint, true, com.dorohedoro.hole.worldgen.sorcerer.EnMansion.HEIGHT + 2, 36,
-                com.dorohedoro.hole.worldgen.sorcerer.EnMansion.ORIGIN_OFFSET);
+                com.dorohedoro.hole.worldgen.sorcerer.EnMansion.ORIGIN_OFFSET),
+        /** The Devil Exam grounds: the yard, the bats' roost and a tall Devil Church. */
+        EXAM("exam", HellExamGrounds.SIZE, HellExamGrounds::paint, false, HellExamGrounds.HEIGHT, 24, 0);
 
         public final String id;
         public final int size;
@@ -89,6 +91,7 @@ public final class HellLandmarkStructure extends Structure {
     public static final ResourceKey<Structure> PARTY_KEY = key("hell_party");
     public static final ResourceKey<Structure> CHURCH_KEY = key("hell_church");
     public static final ResourceKey<Structure> EN_MANSION_KEY = key("en_mansion");
+    public static final ResourceKey<Structure> EXAM_KEY = key("hell_exam");
 
     private static ResourceKey<Structure> key(String name) {
         return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, name));
@@ -135,12 +138,13 @@ public final class HellLandmarkStructure extends Structure {
 
     /**
      * Hell's landmarks in order of precedence, with their placements: these mirror {@code structure_set/hell_*.json}.
-     * Vanilla allows one exclusion zone per set, so a later landmark (the Store, then the Devils' Hall) gives way here
-     * to any earlier one whose possible start would bring the two within {@link #CLEARANCE} blocks of each other.
+     * Vanilla allows one exclusion zone per set, so a later landmark (the Store, then the Devils' Hall, then the exam
+     * grounds) gives way here to any earlier one whose possible start would bring the two within {@link #CLEARANCE}
+     * blocks of each other. A new landmark goes last, so the ones before it stay where every older version put them.
      */
-    private static final Landmark[] PRECEDENCE = {Landmark.PRISON, Landmark.STORE, Landmark.PARTY};
+    private static final Landmark[] PRECEDENCE = {Landmark.PRISON, Landmark.STORE, Landmark.PARTY, Landmark.EXAM};
     private static final RandomSpreadStructurePlacement[] PLACEMENTS = {
-            spread(40, 18, 66601234), spread(36, 16, 66601777), spread(40, 18, 66609413)};
+            spread(40, 18, 66601234), spread(36, 16, 66601777), spread(40, 18, 66609413), spread(44, 20, 66612021)};
     private static final int CLEARANCE = 12;
 
     private static RandomSpreadStructurePlacement spread(int spacing, int separation, int salt) {

@@ -61,6 +61,15 @@ public final class WorldSink implements Painter.Sink {
     }
 
     @Override
+    public void bat(BlockPos beam) {
+        var bat = com.dorohedoro.hole.devil.DevilContent.GIANT_BAT.get().create(level.getLevel());
+        if (bat == null) return;
+        bat.finalizeSpawn(level, level.getCurrentDifficultyAt(beam), MobSpawnType.STRUCTURE, null);
+        bat.home(beam);
+        level.addFreshEntityWithPassengers(bat);
+    }
+
+    @Override
     public boolean inside(BlockPos pos) {
         return clip.isInside(pos);
     }

@@ -33,6 +33,7 @@ public final class Dorohedoro {
         ModBlockEntities.register(modBus);
         ModWorldgen.register(modBus);
         ModEntities.register(modBus);
+        com.dorohedoro.hole.devil.DevilContent.register(modBus);
         com.dorohedoro.hole.registry.ModSmokeParticles.register(modBus);
         com.dorohedoro.hole.worldgen.hell.HellParticles.register(modBus);
         com.dorohedoro.hole.worldgen.hell.HellStructures.register(modBus);
@@ -64,6 +65,7 @@ public final class Dorohedoro {
             com.dorohedoro.hole.client.magic.SmokeMeshClient.register(modBus);
             com.dorohedoro.hole.client.magic.SeveredLimbClient.register();
             com.dorohedoro.hole.client.entity.HoleEntityRenderers.register(modBus);
+            com.dorohedoro.hole.client.devil.DevilClient.register(modBus);
         }
     }
 }

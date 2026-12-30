@@ -58,6 +58,9 @@ public final class Painter {
         /** One of the cast ({@code who}: an id of {@code CastEntity.Who}) posted here, keeping within {@code radius}. */
         default void cast(BlockPos pos, String who, int radius) {}
 
+        /** A giant bat hanging from the beam at {@code beam} (the Devil Exam's roost). Ignored outside real painting. */
+        default void bat(BlockPos beam) {}
+
         /** A block entity's data for the block already set at {@code pos} ({@code tag} holds its id, not its position). */
         default void blockEntity(BlockPos pos, net.minecraft.nbt.CompoundTag tag) {}
 

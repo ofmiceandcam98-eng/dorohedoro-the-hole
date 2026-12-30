@@ -96,6 +96,12 @@ final class ModLoot {
                                                     .Builder.properties().hasProperty(com.dorohedoro.hole.world.HungCorpseBlock.KIND,
                                                             com.dorohedoro.hole.world.HungCorpseBlock.Kind.STRUNG_BOTTOM))),
                             LootItem.lootTableItem(Items.ROTTEN_FLESH).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))))));
+            // A church fruit torn off its stalk: only a ripe one is worth having.
+            Block fruit = com.dorohedoro.hole.devil.DevilContent.CHURCH_FRUIT_BLOCK.get();
+            add(fruit, LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(com.dorohedoro.hole.devil.DevilContent.CHURCH_FRUIT.get()))
+                    .when(net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition.hasBlockStateProperties(fruit)
+                            .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder.properties()
+                                    .hasProperty(com.dorohedoro.hole.devil.ChurchFruitBlock.AGE, com.dorohedoro.hole.devil.ChurchFruitBlock.RIPE)))));
             dropSelf(ModBlocks.SMOKE_STAINED_CONCRETE.get());
             dropSelf(ModBlocks.WATER_DAMAGED_PLASTER.get());
             dropSelf(ModBlocks.SOOT_BLACKENED_BRICK.get());

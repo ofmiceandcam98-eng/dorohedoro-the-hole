@@ -172,6 +172,11 @@ public final class ModDataGen {
             // The respirator and the rain cloak take armour enchantments.
             tag(ItemTags.HEAD_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
             tag(ItemTags.CHEST_ARMOR).add(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());
+            // The Devil Training Armor, a set of its own.
+            tag(ItemTags.HEAD_ARMOR).add(com.dorohedoro.hole.devil.DevilContent.HELMET.get());
+            tag(ItemTags.CHEST_ARMOR).add(com.dorohedoro.hole.devil.DevilContent.CHESTPLATE.get());
+            tag(ItemTags.LEG_ARMOR).add(com.dorohedoro.hole.devil.DevilContent.LEGGINGS.get());
+            tag(ItemTags.FOOT_ARMOR).add(com.dorohedoro.hole.devil.DevilContent.BOOTS.get());
             // The home-made masks: dyed like leather (vanilla's own dye recipe), and enchanted as helmets.
             for (var mask : com.dorohedoro.hole.mask.HomeMadeMasks.MASKS) {
                 tag(ItemTags.DYEABLE).add(mask.get());
