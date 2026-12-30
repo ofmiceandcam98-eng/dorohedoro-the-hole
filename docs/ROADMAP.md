@@ -1,4 +1,17 @@
-# Roadmap (status as of BETA 0.6, 2026-12-04)
+# Roadmap (status as of the swarm merge, 2026-12-30)
+
+`hell-integration` now holds every finished branch: seamless doors, the quest book, canon magic, the crafting seed with
+its approved art, the sewers QA fixes, the walk checks and the performance pass. The jar's version is still BETA 0.7.1.
+
+**The owner's decisions (2026-12-30):**
+- Approved: the art previews (magic items and flasks, five-tier tools and pans, twin knives, masks and mask bench, smoke
+  still, stew special), all wired in, and the reed beds of world_detail_version 61.
+- The new city walls (world_detail_version 62) are to be redone in a rough block that ore and blob features cannot
+  replace, not polished andesite and tuff. The preset stays at 61 until then.
+- The rusted pipe stays a single scrap weapon, the one exception to the five tiers.
+- The frying pan shakes slightly while it fries.
+- The Hole's villagers become townsfolk, drawn from vanilla's villager skins. Preview first, before any texture is committed.
+- The Devil Exam is to be built. Its test without magic lasts 10 in-game days.
 
 The current handoffs are `docs/HANDOFF_NEXT_ASSISTANT.md` (start here) and `docs/PASS71_HANDOFF.md` (§18 to §21 cover the
 militia, headquarters, clothing, doors and the militia's restoration). Older checkpoint notes are under History at the end of this file.
@@ -11,13 +24,13 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 | 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 61: v57 adds militia headquarters, v58 the Cross-Eyes headquarters, v60 the militia's ruined original headquarters beside the Torture Square, v61 sugar cane reed beds on the river banks; older worlds keep their own version. Continuing |
 | 2.5 | Sewer–cave hybrid | **client_verified** (2026-12-16, `-Pqa_mode=sewers`, seed 8675309): street kiosk and shaft, brick street sewer, junction, a cave-leading branch through lined, ruined and mined stages into a carved cavern joined to a vanilla lush cave; every vanilla ore and open natural caves below Y=24 around it. Evidence in `docs/evidence/sewers-2.5/` (see below) |
 | 3 | Sorcerers' World and Hell generation | Hell: **client_verified**. Sorcerers' World: vanilla Overworld terrain, never rains, its own cities, towns, hamlets and capitals in place of villages (16 building types, including the community-built Exchange). **server_verified** on two seeds, seen in the client. World seeds drive both realms |
-| 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). **En Family Door: planned** |
-| 5 | Resources, crafting, wood sources, gyoza | **Three batches client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel), the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug), the scavenged weapons (rusted pipe, combat knife, pipe wrench, industrial hatchet; 17 of 17 in game), and gear against the Hole (respirator, rain cloak, medical bandage; 19 of 19). See `docs/CRAFTING_RECIPES.md`. Since then (2026-12-16 to 12-18): five tiers for the pan and the four weapons, the twin knives, the pipe wrench on machines, the smoke detector, the smoke still (refinery, reagent jar, smoke canister) and the mushroom stew special. Open: the seed items that belong with the magic system, the doors or the quest book (listed item by item at the top of `docs/CRAFTING_RECIPES.md`), and the new art awaiting the owner |
+| 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). The seamless doors on Immersive Portals (a required mod) replaced the Nether-style ones and include the **En Family Door**. Open: the goons barring that door to a player they are fighting |
+| 5 | Resources, crafting, wood sources, gyoza | **Three batches client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel), the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug), the scavenged weapons (rusted pipe, combat knife, pipe wrench, industrial hatchet; 17 of 17 in game), and gear against the Hole (respirator, rain cloak, medical bandage; 19 of 19). See `docs/CRAFTING_RECIPES.md`. Since then (2026-12-16 to 12-18): five tiers for the pan and the four weapons, the twin knives, the pipe wrench on machines, the smoke detector, the smoke still (refinery, reagent jar, smoke canister) and the mushroom stew special. Their art was approved and wired in on 2026-12-30. Open: the seed items that belong with the magic system, the doors or the quest book (listed item by item at the top of `docs/CRAFTING_RECIPES.md`) |
 | 6 | Structures, NPCs, trading, environment | **Mostly client_verified:** Cross-Eyes headquarters (gang of 6 to 8); the Hole Militia (5 ranks, patrols that grow with the restoration stage, headquarters with garrisons of 6 to 8); faction standing for residents, the Cross-Eyes and the militia, with opposed gains; trades that differ by rank and dealer role; faction clothing drops; a Factions tab in the menu. The militia's own content is **client_verified** (2026-12-04): world-shared orders that raise the restoration stage through play (three per stage, `-Pqa_mode=restoration`, 20 of 20), eight historical records read as books, the ruined original headquarters (`-Pqa_mode=hole:MILITIA_RUIN`, three ruins toured), and recruitment of jobless villagers with a militia spear. See `docs/PASS71_HANDOFF.md` §21 |
-| 7 | Combat, magic, masks, hostile sorcerers | **In progress** through the queued magic system. The cast, goons, Cross-Eyes and militia fight like players and the cast use their canon magic (**client_verified**, `-Pqa_mode=fights`, `docs/CAST_COMBAT_AND_MAGIC.md`). Open: sorcerer masks, hostile sorcerers, rare powers, smoke equipment, magic types beyond the first six |
-| 8 | Optimization and full survival testing | **Planned** |
+| 7 | Combat, magic, masks, hostile sorcerers | **In progress** through the queued magic system. The cast, goons, Cross-Eyes and militia fight like players and the cast use their canon magic (**client_verified**, `-Pqa_mode=fights`, `docs/CAST_COMBAT_AND_MAGIC.md`). 37 more canon magic types are in, three techniques each (45 types in all, `docs/MAGIC_CANON_COVERAGE.md`): **build_verified**, not yet run in the client. Open: the Devil Exam, the personality test for all 45 types, masks that help magic, hostile sorcerers, rare powers |
+| 8 | Optimization and full survival testing | **In progress**: the generation pass is done (`docs/PERFORMANCE_PHASE8.md`). Open: client frame time while exploring, two worlds in one session, the survival run |
 | Deferred | Ash-Snow, Sludge-Ice, environmental poisoning, faction and villager overhaul | **Implemented and client_verified** (Pass 78, `docs/PASS78_DEFERRED_FEATURES.md`) |
-| Deferred | FTB Quests integration | First batch (30 quests, 4 chapters) **client_verified**. Open: grow to about 150 to 200 quests in 15 chapters, including the militia restoration |
+| Deferred | FTB Quests integration | 215 quests. Open: chapters for Hell, the Devil Exam and the new magic |
 | Queued | Complete magic system. Expands Phase 7 | In progress |
 
 ## Open items, in rough order of size
@@ -31,16 +44,14 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    blank, heart mask and mushroom mask: cosmetic helmets, dyeable, nothing for magic) are in (2026-12-19). See
    `docs/CRAFTING_RECIPES.md`. Still open:
    - the devil training armor, with the Devil Exam;
-   - the rusted pipe's place on the tiers (the owner's call);
-   - the pans' sprites (the five pans hold vanilla's shovels meanwhile), every new tier's art, the smoke still's sprites
-     and refinery textures, the stew special's sprite, and the masks' and mask bench's art, which wait for the owner's
-     approval with a preview sheet each under `docs/evidence/phase5/`.
-2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
+   - the pan's shake while it fries.
+2. **Phase 7 / magic system:** the Devil Exam, the personality test for all 45 types, client checks of the 37 new types,
+   masks that help magic, hostile sorcerers and rare powers.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
    in the militia chapter (they are tracked in the world state, so a quest can read them).
-4. **The quest book:** from 30 to about 150 to 200 quests.
-5. **The En Family Door.**
-6. **Phase 8:** optimization and a full survival playthrough.
+4. **The quest book:** 215 quests; chapters for Hell, the Devil Exam and the new magic are still to come.
+5. **The En Family Door:** in, with the seamless doors; the goons do not bar it yet.
+6. **Phase 8:** the client checks and a full survival playthrough.
 7. **Checks still owed:** done (2026-12-16). Phase 2.5 is client_verified. `multiple_districts` was a test-map-size
    artifact (districts are 128-block cells) and now counts the lots within 384 blocks of the test map.
    `resource_sugar_cane` found a real gap: river channels (sewer_cavern_version 5) had dropped the reed beds, the only
@@ -52,8 +63,9 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    problem: the concrete palette (`HoleKit.concrete()`) weathers walls with raw andesite and tuff, which the vanilla ore
    and blob features vein after the city is painted (seed 12345: 2,318 rock and 17 ore blocks, all in tenement, shop and
    apartment lots). world_detail_version 62 draws polished andesite and tuff instead; at 62 the whole server QA passes
-   on all three seeds (0 failures). **The preset stays at 61 until the owner approves the look**
-   (`docs/evidence/city-v62/tenement-gallery-v61-v62.png`: the polished blocks read as framed panels rather than grime).
+   on all three seeds (0 failures). **The preset stays at 61:** on 2026-12-30 the owner
+   chose a rougher block instead (`docs/evidence/city-v62/tenement-gallery-v61-v62.png`: the polished blocks read as
+   framed panels rather than grime).
 
 ## Queued: complete magic system
 
