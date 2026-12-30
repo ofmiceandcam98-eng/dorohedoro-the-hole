@@ -172,7 +172,8 @@ public final class CanonMagic {
 
     static boolean after(Mob mob, LivingEntity who) {
         return mob.getTarget() == who || mob.getLastHurtByMob() == who
-                || mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == who;
+                || mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)
+                        && mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == who;
     }
 
     /** Point a mob at a new target, brain and all. */

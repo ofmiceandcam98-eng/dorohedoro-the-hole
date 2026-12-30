@@ -242,6 +242,10 @@ public final class ClientQa {
             WalkClientQa.script(mc, t);
             return;
         }
+        if ("canonmagic".equals(MODE)) {
+            CanonMagicClientQa.script(mc, t);
+            return;
+        }
         if ("doors".equals(MODE)) {
             DoorsClientQa.script(mc, t);
             return;
