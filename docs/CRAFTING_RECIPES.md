@@ -22,7 +22,7 @@ Where each row of `docs/spec/CRAFTING_AND_ITEMS_SEED.csv` stands:
 | smoke_detector | In (2026-12-18) |
 | mask_blank, mushroom_mask, heart_mask | In, with the mask bench (2026-12-19): home-made masks, cosmetic as the seed says. The magic system gives a bonus only to masks in `#dorohedoro:magic_masks/store` or `#dorohedoro:magic_masks/devil`; these stay out of both |
 | black_powder_packet, smoke_suppressant | With the magic system's worker (2026-12-19): Black Powder [CANON] and its boost and withdrawal; the suppressant clears magic's harm |
-| devil_training_armor | Open, with this crafting work; the Devil Exam itself is not being built |
+| devil_training_armor | In, as four pieces, with the Devil Exam (`docs/DEVIL_EXAM.md`). Duston lends the first suit; a lost piece is smithed from a Devil Sigil, the iron piece and a netherite scrap |
 | sorcerer_door_anchor | Open: belongs with the doors |
 | quest_contract | Not built (2026-12-19): the quest book does not need it. FTB Quests already keeps signatures, progress and rewards, no quest names a contract, and the book must never gate anything. A contract item as gameplay would sit with the militia's orders (`militia/MilitiaOrders`): a design call |
 
