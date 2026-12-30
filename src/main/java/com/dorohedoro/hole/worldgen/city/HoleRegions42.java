@@ -16,6 +16,9 @@ public final class HoleRegions42 {
     public enum Region { CITY, SNOWFIELDS, DEAD_TAIGA, DUST_BASIN, IRON_BADLANDS, MOUNTAIN_RIM }
     private static final int CELL = 512;
     public static final int CORE_RADIUS = 1536;
+    /** Remembered provinces per 512-block cell (Phase 8): the same answer, without resampling the climate per column. */
+    private static final ClimateCells<Region> CELLS = new ClimateCells<>(10, HoleRegions42::computeRegionInCell);
+    private static final ClimateCells<Region> CELLS_ANYWHERE = new ClimateCells<>(10, HoleRegions42::computeRegionInCellAnywhere);
     private HoleRegions42() {}
 
     private static int warpedX(int x, int z) {
@@ -49,6 +52,10 @@ public final class HoleRegions42 {
     /** Climate-only mountain relief, including at the origin in new worlds.
      * Prior versions' seed-independent relief hashing remains untouched. */
     private static Region regionInCellAnywhere(Climate.Sampler climate, int cx, int cz) {
+        return CELLS_ANYWHERE.get(climate, cx, cz);
+    }
+
+    private static Region computeRegionInCellAnywhere(Climate.Sampler climate, int cx, int cz) {
         DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(
                 cx * CELL + CELL / 2, 0, cz * CELL + CELL / 2);
         double temperature = climate.temperature().compute(point);
@@ -108,6 +115,10 @@ public final class HoleRegions42 {
     }
 
     private static Region regionInCell(Climate.Sampler climate, int cx, int cz) {
+        return CELLS.get(climate, cx, cz);
+    }
+
+    private static Region computeRegionInCell(Climate.Sampler climate, int cx, int cz) {
         DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(
                 cx * CELL + CELL / 2, 0, cz * CELL + CELL / 2);
         double temperature = climate.temperature().compute(point);

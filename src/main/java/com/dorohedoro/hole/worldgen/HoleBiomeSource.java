@@ -89,6 +89,9 @@ public final class HoleBiomeSource extends BiomeSource {
     private final Holder<Biome> lushCaves;
     private final Holder<Biome> dripstoneCaves;
     private final Holder<Biome> deepDark;
+    /** Phase 8: a column's answer is the same at every height above the cave line, and below it the cave climate is. */
+    private final BiomeColumns<Holder<Biome>> surfaceColumns = new BiomeColumns<>(this::surfaceColumn);
+    private final BiomeColumns<double[]> caveClimate = new BiomeColumns<>(HoleBiomeSource::caveClimate);
 
     private HoleBiomeSource(Holder<Biome> residential, Holder<Biome> market, Holder<Biome> industrial, Holder<Biome> waterfront,
                             Holder<Biome> derelict, Holder<Biome> graveyard, Holder<Biome> outskirts, Holder<Biome> undercity, Holder<Biome> frostbittenIndustrial, Holder<Biome> lushCaves,
@@ -142,18 +145,25 @@ public final class HoleBiomeSource extends BiomeSource {
 
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
-        int blockX = QuartPos.toBlock(x);
         int blockY = QuartPos.toBlock(y);
-        int blockZ = QuartPos.toBlock(z);
         if (blockY < UNDERGROUND_TOP) {
             // v54 (absent in older saves): open sea keeps its ocean biome down to y 32, the bottom of vanilla's
             // monument check, which otherwise always found cave biomes there and rejected every monument.
             if (frontier.oceanMonumentFloors() && frontier.oceanRegions() && blockY >= OCEAN_FLOOR_BIOME_BOTTOM) {
+                int blockX = QuartPos.toBlock(x);
+                int blockZ = QuartPos.toBlock(z);
                 int depth = OceanRegions65.depthAt(sampler, blockX, blockZ);
                 if (depth > 0) return oceanBiome(depth, blockX, blockZ, sampler);
             }
-            return underground(blockX, blockY, blockZ, sampler);
+            return underground(x, blockY, z, sampler);
         }
+        return surfaceColumns.get(x, z, sampler);
+    }
+
+    /** The biome of a column at or above {@link #UNDERGROUND_TOP}: it reads only x and z. */
+    private Holder<Biome> surfaceColumn(int x, int z, Climate.Sampler sampler) {
+        int blockX = QuartPos.toBlock(x);
+        int blockZ = QuartPos.toBlock(z);
         // Oceans use real vanilla biome identities for native structure and creature generation.
         // This flag is absent/false for old saved generators and is climate-seed-dependent.
         if (frontier.oceanRegions()) {
@@ -206,11 +216,10 @@ public final class HoleBiomeSource extends BiomeSource {
         return test.test(deepDark) || test.test(lushCaves) || test.test(dripstoneCaves) || test.test(undercity);
     }
 
-    private Holder<Biome> underground(int x, int y, int z, Climate.Sampler sampler) {
-        // Rotated and offset so cave biomes do not line up with the districts above them.
-        DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(z + 4099, 0, -x + 7919);
-        double wet = sampler.humidity().compute(point);
-        double warm = sampler.temperature().compute(point);
+    private Holder<Biome> underground(int quartX, int y, int quartZ, Climate.Sampler sampler) {
+        double[] climate = caveClimate.get(quartX, quartZ, sampler);
+        double wet = climate[0];
+        double warm = climate[1];
         if (y < DEEP_DARK_TOP && DeepDarkBuffer63.matches(wet, warm)) {
             return deepDark;
         }
@@ -221,5 +230,16 @@ public final class HoleBiomeSource extends BiomeSource {
             return dripstoneCaves;
         }
         return undercity;
+    }
+
+    /** A column's cave humidity and temperature, the same at every depth. Callers only read the array. */
+    private static double[] caveClimate(int quartX, int quartZ, Climate.Sampler sampler) {
+        int x = QuartPos.toBlock(quartX);
+        int z = QuartPos.toBlock(quartZ);
+        // Rotated and offset so cave biomes do not line up with the districts above them.
+        DensityFunction.SinglePointContext point = new DensityFunction.SinglePointContext(z + 4099, 0, -x + 7919);
+        double wet = sampler.humidity().compute(point);
+        double warm = sampler.temperature().compute(point);
+        return new double[] {wet, warm};
     }
 }

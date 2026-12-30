@@ -53,6 +53,7 @@ public final class CityPlan {
         this.seed = seed;
         this.climate = climate;
         this.settings = settings;
+        ClimateCells.share(climate);
         this.superblocks = CacheBuilder.newBuilder().maximumSize(2048).build(new CacheLoader<>() {
             @Override
             public Superblock load(Long key) {
