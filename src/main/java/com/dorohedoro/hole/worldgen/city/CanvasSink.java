@@ -53,10 +53,13 @@ public final class CanvasSink implements Painter.Sink {
         }
     }
 
-    /** The raw base stone the Hole's palettes use, swapped for a polished block of the same stone (see {@link Canvas#hasOreProofBuildings62}). */
+    /**
+     * The raw base stone the Hole's palettes use, swapped for a rough block no ore, blob or spring feature replaces (see
+     * {@link Canvas#hasOreProofBuildings62}): cobblestone for the worn patches, cobbled deepslate for the rain streaks.
+     */
     private static BlockState oreProof(BlockState state) {
-        if (state.is(Blocks.ANDESITE)) return Blocks.POLISHED_ANDESITE.defaultBlockState();
-        if (state.is(Blocks.TUFF)) return Blocks.POLISHED_TUFF.defaultBlockState();
+        if (state.is(Blocks.ANDESITE)) return Blocks.COBBLESTONE.defaultBlockState();
+        if (state.is(Blocks.TUFF)) return Blocks.COBBLED_DEEPSLATE.defaultBlockState();
         return state;
     }
 
