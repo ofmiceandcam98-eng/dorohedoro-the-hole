@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "dorohedoro:item/pipe_wrench"
+    "layer0": "dorohedoro:item/wooden_pipe_wrench"
   }
 }

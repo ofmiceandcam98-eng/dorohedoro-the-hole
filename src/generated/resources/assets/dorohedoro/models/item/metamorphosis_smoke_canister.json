@@ -1,3 +1,6 @@
 {
-  "parent": "dorohedoro:item/metamorphosis_smoke_flask"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/metamorphosis_smoke_canister"
+  }
 }

@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/leather_helmet",
-    "layer1": "minecraft:item/leather_helmet_overlay"
+    "layer0": "dorohedoro:item/mushroom_mask",
+    "layer1": "dorohedoro:item/mushroom_mask_overlay"
   }
 }

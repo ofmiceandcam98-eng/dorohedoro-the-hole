@@ -35,7 +35,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Shin's, whose mask is a heart [CANON]) or a mushroom mask (after the En Family's mushrooms [CANON]), keeping its dye
  * under the new design as leather armor keeps its color under its overlay [AU].
  *
- * <p>Until their art is approved they wear vanilla's leather cap, sprite and worn layers alike.
+ * <p>Their sprites and worn layers come from {@code tools/art/author_masks.py}, built from vanilla's leather armor.
  */
 public final class HomeMadeMasks {
     private HomeMadeMasks() {}
@@ -65,9 +65,8 @@ public final class HomeMadeMasks {
         Holder<ArmorMaterial> material = MATERIALS.register(id, () -> {
             Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
             for (ArmorItem.Type type : ArmorItem.Type.values()) defense.put(type, type == ArmorItem.Type.HELMET ? 1 : 0);
-            // Placeholder looks: vanilla's leather cap, dyed underneath and its overlay on top, until the masks' own
-            // worn art is approved (then the asset becomes dorohedoro:<id>).
-            ResourceLocation look = ResourceLocation.withDefaultNamespace("leather");
+            // Dyed leather underneath, the strap and painted design on top.
+            ResourceLocation look = ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, id);
             return new ArmorMaterial(defense, 15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER),
                     List.of(new ArmorMaterial.Layer(look, "", true), new ArmorMaterial.Layer(look, "_overlay", false)), 0.0F, 0.0F);
         });

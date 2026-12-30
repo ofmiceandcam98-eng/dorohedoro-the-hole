@@ -75,11 +75,10 @@ final class ModModels {
                 refineryParts.part().modelFile(models().getExistingFile(modLoc("block/smoke_refinery_contents" + level))).addModel()
                         .condition(com.dorohedoro.hole.machine.SmokeRefineryBlock.LEVEL, level).end();
             simpleBlockItem(ModBlocks.SMOKE_REFINERY.get(), refinery);
-            // The mask bench, until its art is approved: a crafting table's front and sides (tools on a workbench)
-            // under the cartography table's papered top.
-            var bench = models().cube("mask_bench", mcLoc("block/oak_planks"), mcLoc("block/cartography_table_top"),
-                    mcLoc("block/crafting_table_front"), mcLoc("block/crafting_table_front"), mcLoc("block/crafting_table_side"),
-                    mcLoc("block/crafting_table_side")).texture("particle", mcLoc("block/crafting_table_front"));
+            // The mask bench: a crafting table with masks hung where its tools hang (tools/art/author_masks.py).
+            var bench = models().cube("mask_bench", mcLoc("block/oak_planks"), modLoc("block/mask_bench_top"),
+                    modLoc("block/mask_bench_front"), modLoc("block/mask_bench_front"), modLoc("block/mask_bench_side"),
+                    modLoc("block/mask_bench_side")).texture("particle", modLoc("block/mask_bench_front"));
             simpleBlockWithItem(ModBlocks.MASK_BENCH.get(), bench);
             simpleBlockWithItem(ModBlocks.LIMESTONE.get(), cubeAll(ModBlocks.LIMESTONE.get()));
             simpleBlockWithItem(ModBlocks.CHITIN_PLATING.get(), cubeAll(ModBlocks.CHITIN_PLATING.get()));
@@ -123,16 +122,13 @@ final class ModModels {
             basicItem(ModItems.GYOZA_FILLING.get());
             basicItem(ModItems.RAW_GYOZA.get());
             basicItem(ModItems.GYOZA.get());
-            // Until its art is approved, the stew special wears vanilla's mushroom stew.
-            withExistingParent("mushroom_stew_special", mcLoc("item/generated")).texture("layer0", mcLoc("item/mushroom_stew"));
+            basicItem(modLoc("mushroom_stew_special"));
             handheldItem(ModItems.RUSTED_PIPE.get());
-            // Until the pans' art is approved (tools/art/author_frying_pan.py), each tier holds vanilla's shovel of its
-            // tier: the nearest thing vanilla has to a flat pan on a handle.
+            // The pans' sprites come from tools/art/author_frying_pan.py.
             for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values())
                 withExistingParent(ModItems.FRYING_PANS.id(grade), mcLoc("item/handheld"))
-                        .texture("layer0", mcLoc("item/" + grade.prefix + "shovel"));
-            // The knife, wrench and hatchet: the iron one is drawn; until the other tiers' art is approved they wear
-            // the iron sprite.
+                        .texture("layer0", modLoc("item/" + ModItems.FRYING_PANS.id(grade)));
+            // The knife, wrench, hatchet and claw hammer: each tier wears its own sprite (tools/art/author_tiers.py).
             // The claw hammer's iron model, and every militia spear's (a 3D spear with poses), are written by hand in
             // src/main/resources.
             for (var family : java.util.List.of(ModItems.COMBAT_KNIVES, ModItems.PIPE_WRENCHES, ModItems.INDUSTRIAL_HATCHETS, ModItems.CLAW_HAMMERS))
@@ -140,18 +136,17 @@ final class ModModels {
                     if (grade == family.original()) {
                         if (family != ModItems.CLAW_HAMMERS) handheldItem(family.get(grade).get());
                     } else withExistingParent(family.id(grade), mcLoc("item/handheld"))
-                            .texture("layer0", modLoc("item/" + family.base()));
+                            .texture("layer0", modLoc("item/" + family.id(grade)));
                 }
-            // Twin knives: until their art is approved, every tier wears the iron combat knife's sprite.
             for (var twin : ModItems.TWIN_KNIVES.all())
-                withExistingParent(twin.getId().getPath(), mcLoc("item/handheld")).texture("layer0", modLoc("item/combat_knife"));
+                withExistingParent(twin.getId().getPath(), mcLoc("item/handheld")).texture("layer0", modLoc("item/" + twin.getId().getPath()));
             basicItem(ModItems.MEDICAL_BANDAGE.get());
             basicItem(ModItems.MILITIA_RECORD.get());
             basicItem(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
-            // The home-made masks wear vanilla's leather cap (dyed underneath, its overlay on top) until their art is approved.
+            // The home-made masks: dyed leather underneath, the strap and painted design on top.
             for (var mask : com.dorohedoro.hole.mask.HomeMadeMasks.MASKS)
                 withExistingParent(mask.getId().getPath(), mcLoc("item/generated"))
-                        .texture("layer0", mcLoc("item/leather_helmet")).texture("layer1", mcLoc("item/leather_helmet_overlay"));
+                        .texture("layer0", modLoc("item/" + mask.getId().getPath())).texture("layer1", modLoc("item/" + mask.getId().getPath() + "_overlay"));
             basicItem(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());
             basicItem(ModItems.RAW_SULFUR.get());
             basicItem(ModItems.ROCK_SALT.get());
@@ -180,16 +175,11 @@ final class ModModels {
             basicItem(ModItems.SMOKE_CONDENSER.get());
             basicItem(ModItems.SMOKE_CONDUIT.get());
             basicItem(ModItems.PRESERVED_SMOKE_CONDUIT.get());
-            // The reagent jar, refined smoke and the canisters: until their art is approved they wear vanilla's glass
-            // bottle, a potion's bottle with its liquid untinted (a pale gray), and each canister the flask of its smoke
-            // (its parent is the flask's own model, so a new kind wears whatever its flask does).
-            withExistingParent("reagent_jar", mcLoc("item/generated")).texture("layer0", mcLoc("item/glass_bottle"));
-            withExistingParent("refined_smoke", mcLoc("item/generated"))
-                    .texture("layer0", mcLoc("item/potion_overlay")).texture("layer1", mcLoc("item/potion"));
-            withExistingParent("smoke_canister", mcLoc("item/generated")).texture("layer0", modLoc("item/empty_smoke_flask"));
-            for (var type : com.dorohedoro.hole.character.MagicType.values())
-                getBuilder(type.id() + "_smoke_canister").parent(
-                        new net.neoforged.neoforge.client.model.generators.ModelFile.UncheckedModelFile(modLoc("item/" + type.id() + "_smoke_flask")));
+            // The smoke still's goods; every canister's window is its flask's smoke (tools/art/author_still.py).
+            basicItem(ModItems.REAGENT_JAR.get());
+            basicItem(ModItems.REFINED_SMOKE.get());
+            basicItem(ModItems.SMOKE_CANISTER.get());
+            for (var type : com.dorohedoro.hole.character.MagicType.values()) basicItem(ModItems.smokeCanister(type));
             basicItem(ModItems.DOOR_ACTIVATION_TOOL.get());
             basicItem(ModItems.DEVIL_SIGIL.get());
             basicItem(ModItems.RITUAL_TOOL.get());

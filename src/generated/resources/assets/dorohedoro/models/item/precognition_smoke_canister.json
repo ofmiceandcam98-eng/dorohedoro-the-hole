@@ -1,3 +1,6 @@
 {
-  "parent": "dorohedoro:item/precognition_smoke_flask"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/precognition_smoke_canister"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "dorohedoro:item/telepathy_smoke_flask"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/telepathy_smoke_canister"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "textures": {
-    "particle": "minecraft:block/cut_copper",
+    "particle": "dorohedoro:block/smoke_refinery_side",
     "inside": "minecraft:block/gray_concrete_powder"
   },
   "elements": [

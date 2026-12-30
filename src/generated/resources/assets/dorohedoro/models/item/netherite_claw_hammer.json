@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "dorohedoro:item/claw_hammer"
+    "layer0": "dorohedoro:item/netherite_claw_hammer"
   }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "dorohedoro:item/invisibility_smoke_flask"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/invisibility_smoke_canister"
+  }
 }

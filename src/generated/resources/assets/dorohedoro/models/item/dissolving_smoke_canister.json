@@ -1,3 +1,6 @@
 {
-  "parent": "dorohedoro:item/dissolving_smoke_flask"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/dissolving_smoke_canister"
+  }
 }

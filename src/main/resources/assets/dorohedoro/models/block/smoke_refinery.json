@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/cauldron",
   "textures": {
-    "particle": "minecraft:block/cut_copper",
-    "top": "minecraft:block/cut_copper",
-    "bottom": "minecraft:block/copper_block",
-    "side": "minecraft:block/cut_copper",
-    "inside": "minecraft:block/copper_block"
+    "particle": "dorohedoro:block/smoke_refinery_side",
+    "top": "dorohedoro:block/smoke_refinery_top",
+    "bottom": "dorohedoro:block/smoke_refinery_bottom",
+    "side": "dorohedoro:block/smoke_refinery_side",
+    "inside": "dorohedoro:block/smoke_refinery_inner"
   },
   "display": {
     "gui": {

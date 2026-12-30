@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "dorohedoro:item/reptile_smoke_flask"
+    "layer0": "dorohedoro:item/bug_smoke_flask"
   }
 }

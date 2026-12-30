@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "dorohedoro:item/industrial_hatchet"
+    "layer0": "dorohedoro:item/wooden_industrial_hatchet"
   }
 }

@@ -2,11 +2,11 @@
   "parent": "minecraft:block/cube",
   "textures": {
     "down": "minecraft:block/oak_planks",
-    "east": "minecraft:block/crafting_table_side",
-    "north": "minecraft:block/crafting_table_front",
-    "particle": "minecraft:block/crafting_table_front",
-    "south": "minecraft:block/crafting_table_front",
-    "up": "minecraft:block/cartography_table_top",
-    "west": "minecraft:block/crafting_table_side"
+    "east": "dorohedoro:block/mask_bench_side",
+    "north": "dorohedoro:block/mask_bench_front",
+    "particle": "dorohedoro:block/mask_bench_front",
+    "south": "dorohedoro:block/mask_bench_front",
+    "up": "dorohedoro:block/mask_bench_top",
+    "west": "dorohedoro:block/mask_bench_side"
   }
 }
