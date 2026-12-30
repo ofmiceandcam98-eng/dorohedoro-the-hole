@@ -38,6 +38,7 @@ public final class Dorohedoro {
         com.dorohedoro.hole.worldgen.hell.HellStructures.register(modBus);
         com.dorohedoro.hole.fluid.ModFluids.register(modBus);
         com.dorohedoro.hole.magic.SmokeMeshNetwork.register(modBus);
+        com.dorohedoro.hole.magic.canon.CanonNetwork.register(modBus);
         com.dorohedoro.hole.character.CharacterAttachments.register(modBus);
         com.dorohedoro.hole.magic.SmokeAttachments.register(modBus);
         com.dorohedoro.hole.magic.SmokeNetwork.register(modBus);
@@ -57,6 +58,7 @@ public final class Dorohedoro {
             com.dorohedoro.hole.client.MaskClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeParticleClient.register(modBus);
+            com.dorohedoro.hole.client.magic.CanonShapeClient.register();
             com.dorohedoro.hole.client.hell.HellRain.register(modBus);
             com.dorohedoro.hole.client.hell.BloodClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeMeshClient.register(modBus);

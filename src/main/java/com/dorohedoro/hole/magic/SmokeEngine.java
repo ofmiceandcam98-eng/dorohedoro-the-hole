@@ -29,6 +29,7 @@ public final class SmokeEngine {
         MushroomSpellVisuals.register();
         OtherMagicMechanics.register();
         LimbReattachmentService.register();
+        com.dorohedoro.hole.magic.canon.CanonMagic.register();
     }
     public static void logout(ServerPlayer player){TRAINING.remove(player.getUUID());SmokeVisuals.logout(player);}
     public static MagicType innate(ServerPlayer p){
@@ -67,8 +68,15 @@ public final class SmokeEngine {
         int regen=2+Math.max(0,s.rank()-1)/8;
         // Hole Toxin clogs the smoke veins: each level of it costs one point of regeneration.
         regen=Math.max(0,regen-com.dorohedoro.hole.hazard.ToxinExposure.tier(p));
+        // Black Powder triples it; its withdrawal stops it [CANON: Black Powder].
+        regen=com.dorohedoro.hole.magic.canon.SmokeBoost.regen(p,regen);
         if(s.smoke()<s.capacity())update(p,s.withSmoke(s.smoke()+regen));
         else SmokeNetwork.sync(p); // Keep HUD cooldowns accurate even at full Smoke.
+    }
+    /** Gives smoke back, up to capacity (Output Surge, Drain Smoke, Magic Sponge, a Recall Mark's refund). */
+    public static void restore(ServerPlayer p,int amount){
+        SmokeState s=state(p);
+        update(p,s.withSmoke(s.smoke()+amount));
     }
     /** Spends smoke for an ability outside the technique slots (a Smoke Door). The caller checks the amount first. */
     public static void spend(ServerPlayer p,int amount){
@@ -154,21 +162,25 @@ public final class SmokeEngine {
         long now=p.level().getGameTime();
         long ready=s.cooldowns().getOrDefault(skill.id(),0L);
         if(ready>now){p.displayClientMessage(Component.literal(skill.display()+" cooldown: "+((ready-now+19)/20)+"s"),true);return;}
-        int cost=focused?(int)Math.ceil(skill.smokeCost()*1.5):skill.smokeCost();
+        if(com.dorohedoro.hole.magic.canon.CanonStatus.castingBlocked(p)){p.displayClientMessage(Component.literal("Your smoke won't come."),true);return;}
+        // A worn mask and Black Powder make smoke cheaper [CANON: masks, Black Powder].
+        int cost=(int)Math.ceil((focused?skill.smokeCost()*1.5:skill.smokeCost())*com.dorohedoro.hole.magic.canon.SmokeBoost.costFactor(p));
         if(s.smoke()<cost){p.displayClientMessage(Component.literal("Insufficient smoke"),true);return;}
         LivingEntity target=selectTarget(p,requiresMelee(skill)?3.25:14);
         if(needsTarget(skill)&&target==null){p.displayClientMessage(Component.literal("No visible target for "+skill.display()),true);return;}
         if(!apply(p,skill,target,focused,s.rank(),s.mastery().getOrDefault(skill.id(),0)))return;
-        s=s.withCooldown(skill.id(),now+skill.cooldownTicks())
-            .withSmoke(s.smoke()-cost)
+        // Read again: a technique may itself give or take smoke (Output Surge, Drain Smoke).
+        s=state(p).withCooldown(skill.id(),now+skill.cooldownTicks())
+            .withSmoke(state(p).smoke()-cost)
             .withMastery(skill.id(),s.mastery().getOrDefault(skill.id(),0)+5)
             .gainExperience(12);
         update(p,s);
         com.dorohedoro.hole.progress.HoleAdvancements.award(p, com.dorohedoro.hole.progress.HoleAdvancements.FIRST_TECHNIQUE);
+        com.dorohedoro.hole.magic.canon.SmokeBoost.afterCast(p);
     }
     private static boolean requiresMelee(SmokeSkill skill){return switch(skill){
         case SEVERING_TOUCH,TAIL_LASH,PRECISION_NERVE -> true;
-        default -> false;
+        default -> com.dorohedoro.hole.magic.canon.CanonMagic.requiresMelee(skill);
     };}
     private static boolean needsTarget(SmokeSkill skill){return switch(skill){
         case SPORE_PUFF,FUNGAL_BIND,SEVERING_TOUCH,CLEAN_CUT,DISMEMBER_STRIKE,
@@ -176,10 +188,10 @@ public final class SmokeEngine {
             TAIL_LASH,PRECISION_NERVE,LIMB_LOCK,DISARMING_SMOKE,ANATOMY_REND,
             MARK_OF_DREAD,PERSISTENT_HEX,MISFORTUNE,RUINOUS_CURSE,
             SLOWED_MOMENT,RUPTURE_ARMOR,SHRAPNEL_SMOKE -> true;
-        default -> false;
+        default -> com.dorohedoro.hole.magic.canon.CanonMagic.needsTarget(skill);
     };}
     /** Aimed terrain contact permits PvP breaching spells to hit EMPTY homes. */
-    static Vec3 aimedImpact(ServerPlayer caster, double range) {
+    public static Vec3 aimedImpact(ServerPlayer caster, double range) {
         Vec3 from = caster.getEyePosition();
         Vec3 to = from.add(caster.getLookAngle().scale(range));
         BlockHitResult hit = caster.level().clip(new ClipContext(from, to,
@@ -187,7 +199,7 @@ public final class SmokeEngine {
         return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation() : to;
     }
 
-    private static LivingEntity selectTarget(ServerPlayer p,double range){
+    public static LivingEntity selectTarget(ServerPlayer p,double range){
         Vec3 eye=p.getEyePosition(),look=p.getLookAngle();
         return p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(range),
             e->e!=p && (!(e instanceof Player opponent) || p.canHarmPlayer(opponent)) && e.isAlive() && p.hasLineOfSight(e)
@@ -204,20 +216,21 @@ public final class SmokeEngine {
      * Vanilla hurt() retains armor/resistance/invulnerability handling;
      * status effects and Dismemberment injuries are separate consequences.
      */
-    private static boolean impact(ServerPlayer caster, LivingEntity victim, float baseDamage, double multiplier) {
+    public static boolean impact(ServerPlayer caster, LivingEntity victim, float baseDamage, double multiplier) {
         if (victim == null || victim == caster || !victim.isAlive()) return false;
         if (victim instanceof Player player && !caster.canHarmPlayer(player)) return false;
         float amount = (float) Math.clamp(baseDamage * multiplier, 1.0, 36.0);
         return victim.hurt(caster.damageSources().indirectMagic(caster, caster), amount);
     }
 
-    private static void effect(LivingEntity target,net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect,int ticks,int amp){
+    public static void effect(LivingEntity target,net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect,int ticks,int amp){
         target.addEffect(new MobEffectInstance(effect,ticks,amp));
     }
     private static boolean apply(ServerPlayer p,SmokeSkill skill,LivingEntity target,boolean focused,int rank,int mastery){
         if(!(p.level() instanceof ServerLevel level))return false;
         int duration=(focused?220:130)+Math.min(100,rank*2+mastery/25);
         double multiplier=(focused?1.4:1.0)*(1+Math.min(20,rank-1)*.025)*(1+Math.min(1000,mastery)*.0002);
+        multiplier*=com.dorohedoro.hole.magic.canon.SmokeBoost.powerFactor(p);
         // Damage is dealt at impact, separately from status ailments and wounds.
         // The multiplier includes mastery, Smoke rank and Focused casting.
         // All effects execute exclusively on the logical server. The smoke type is fixed by the player profile.
@@ -331,9 +344,13 @@ public final class SmokeEngine {
                     impact(p,target,15.0f,multiplier);pushAway(p,target,2.0);
                 }
             }
+            // The canon families added on 2026-12-19, and Rewind: see magic/canon.
+            default -> {if(!com.dorohedoro.hole.magic.canon.CanonMagic.apply(p,skill,target,ally,focused,rank,mastery,duration,multiplier))return false;}
         }
         // Persistent, server-owned consequences beyond vanilla one-off debuffs.
         // Permitted PvP opponents are eligible, but the local player is not.
+        // En's smoke: what a Mushroom sorcerer's spores kill becomes mushrooms (CastMagic reads this mark).
+        if (skill.magic() == MagicType.MUSHROOM) com.dorohedoro.hole.magic.canon.CanonMagic.markSpores(p, target, skill);
         if (target != null && skill.magic() == MagicType.CURSE) {
             OtherMagicMechanics.curse(target, p, mastery, rank);
         }
@@ -359,11 +376,11 @@ public final class SmokeEngine {
             look.dot(e.getEyePosition().subtract(eye).normalize())>0.97)
             .stream().min(Comparator.comparingDouble(e->eye.distanceToSqr(e.getEyePosition()))).orElse(null);
     }
-    private static List<Player> nearPlayers(ServerPlayer p,double radius){
+    public static List<Player> nearPlayers(ServerPlayer p,double radius){
         return p.level().getEntitiesOfClass(Player.class,p.getBoundingBox().inflate(radius),
             e->e.isAlive()&&e.distanceToSqr(p)<=radius*radius);
     }
-    private static void cleanse(LivingEntity living){
+    public static void cleanse(LivingEntity living){
         living.removeEffect(MobEffects.POISON);
         living.removeEffect(MobEffects.WITHER);
         // Ordinary detoxification cannot cure an active Dismemberment wound.
@@ -373,11 +390,11 @@ public final class SmokeEngine {
             living.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
         }
     }
-    private static void pushAway(ServerPlayer player,LivingEntity enemy,double scale){
+    public static void pushAway(ServerPlayer player,LivingEntity enemy,double scale){
         Vec3 delta=enemy.position().subtract(player.position());
         if(delta.lengthSqr()>.001){Vec3 v=delta.normalize().scale(scale);enemy.push(v.x,0.25,v.z);}
     }
-    private static List<LivingEntity> nearEnemies(ServerPlayer p,double radius){
+    public static List<LivingEntity> nearEnemies(ServerPlayer p,double radius){
         return p.level().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(radius),
             e->e!=p&&(!(e instanceof Player opponent)||p.canHarmPlayer(opponent))&&e.isAlive()&&e.distanceToSqr(p)<=radius*radius);
     }

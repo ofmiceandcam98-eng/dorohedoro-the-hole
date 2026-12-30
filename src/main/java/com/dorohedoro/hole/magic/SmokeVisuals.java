@@ -52,6 +52,8 @@ public final class SmokeVisuals {
     private static final int MAX_PACKET_CALLS_PER_FRAME = 150;
     private static int packetsRemaining;
     private static boolean frameBudgetActive;
+    // Main server thread only: while set, black smoke particles are drawn white (Revival).
+    private static boolean whiteSmoke;
     private static final ParticleOptions FIBER = ModSmokeParticles.HEALING_FIBER.get();
     private static final int DURATION_TICKS = 26;
     private static final Map<UUID, ArrayDeque<CastSequence>> ACTIVE = new HashMap<>();
@@ -98,16 +100,19 @@ public final class SmokeVisuals {
 
         // A visible launch even for self-only abilities: a burst from the hand,
         // not an instantaneous unexplained status change.
+        whiteSmoke = skill.magic() == MagicType.REVIVAL;
         cloud(world, ParticleTypes.SMOKE, source, focused ? 5 : 3, .12, .14, .12);
         cloud(world, SOOT, source, focused ? 9 : 6, .16, .18, .16);
         coil(world, CHARCOAL, source, .19, .48, 7, 0);
-        world.playSound(null, caster.blockPosition(), switch (skill.magic()) {
+        whiteSmoke = false;
+        world.playSound(null, caster.blockPosition(), switch (skill.magic().kin()) {
             case MUSHROOM, REPTILE -> SoundEvents.BREWING_STAND_BREW;
             case DISMEMBERMENT -> SoundEvents.PLAYER_ATTACK_SWEEP;
             case HEALING, PROTECTION -> SoundEvents.ENCHANTMENT_TABLE_USE;
             case CURSE -> SoundEvents.ENDERMAN_TELEPORT;
             case TIME -> SoundEvents.AMETHYST_BLOCK_CHIME;
             case DESTRUCTION -> SoundEvents.GENERIC_EXPLODE.value();
+            default -> SoundEvents.BREWING_STAND_BREW; // kin() is always one of the eight above
         }, caster instanceof ServerPlayer ? SoundSource.PLAYERS : SoundSource.HOSTILE, focused ? .72f : .48f, .75f + .03f * indexInFamily(skill));
     }
 
@@ -201,6 +206,8 @@ public final class SmokeVisuals {
                                 int phase, int index, boolean focused, long startTick, int mastery) {
         frameBudgetActive = true;
         packetsRemaining = MAX_PACKET_CALLS_PER_FRAME;
+        // Revival's smoke is white, the only white smoke there is [CANON: Kikurage].
+        whiteSmoke = skill.magic() == MagicType.REVIVAL;
         int strength = focused ? 2 : 1;
         Vec3 path = impact.subtract(source);
         Vec3 travel = path.lengthSqr() > .0001 ? path.normalize() : new Vec3(0, 0, 1);
@@ -236,11 +243,14 @@ public final class SmokeVisuals {
             if (phase >= 10 && phase % 2 == 0) cloud(world, CHARCOAL, impact.add(0,.14,0), 2, .5, .3, .5);
         }
         // Keep the physical mushroom scheduler's phase==2 contract intact.
-        if (phase < 2) { frameBudgetActive = false; return; }
-        switch (skill.magic()) {
+        if (phase < 2) { frameBudgetActive = false; whiteSmoke = false; return; }
+        // The canon families added later wear their kin's accent, then their own material on top.
+        switch (skill.magic().kin()) {
             case MUSHROOM -> {
                 fungal(world, impact, phase, index, strength);
-                MushroomSpellVisuals.animate(world, casterId, skill, impact, phase, index, focused, startTick, mastery);
+                // Only En's own family grows real mushrooms.
+                if (skill.magic() == MagicType.MUSHROOM)
+                    MushroomSpellVisuals.animate(world, casterId, skill, impact, phase, index, focused, startTick, mastery);
             }
             case REPTILE -> reptile(world, impact, phase, index, strength);
             case DISMEMBERMENT -> dismember(world, impact, phase, index, strength, lateral, travel);
@@ -249,14 +259,18 @@ public final class SmokeVisuals {
             case PROTECTION -> protection(world, impact, phase, index, strength);
             case TIME -> time(world, impact, phase, index, strength, lateral);
             case DESTRUCTION -> destruction(world, impact, phase, index, strength);
+            default -> { }
         }
+        if (!skill.magic().original())
+            com.dorohedoro.hole.magic.canon.CanonVisuals.accent(world, skill, impact, phase, strength);
         frameBudgetActive = false;
+        whiteSmoke = false;
     }
 
 
     /** Seven visual movement archetypes, assigned explicitly to the 64 techniques.
      * Only the cast silhouette changes: innate magic, damage and cooldowns do not. */
-    private enum CastPattern { BOLT, TOUCH, AREA, BODY, SHELL, CONSTRUCT, RUPTURE }
+    public enum CastPattern { BOLT, TOUCH, AREA, BODY, SHELL, CONSTRUCT, RUPTURE }
 
     private static CastPattern castPattern(SmokeSkill skill) {
         return switch (skill) {
@@ -280,6 +294,7 @@ public final class SmokeVisuals {
             case FUNGAL_BLOOM, SPORE_DOMINION, GUARDIAN_VEIL,
                  SANCTUARY, SMOKE_BULWARK, LAST_STAND, TIME_SHELTER -> CastPattern.CONSTRUCT;
             case DETONATION -> CastPattern.RUPTURE;
+            default -> com.dorohedoro.hole.magic.canon.CanonMagic.pattern(skill);
         };
     }
 
@@ -316,7 +331,7 @@ public final class SmokeVisuals {
 
     private static void impactSound(ServerLevel world, SmokeSkill skill, Vec3 impact, boolean focused) {
         // Shared through the level, so bystanders receive a genuine audio cue.
-        world.playSound(null, net.minecraft.core.BlockPos.containing(impact), switch (skill.magic()) {
+        world.playSound(null, net.minecraft.core.BlockPos.containing(impact), switch (skill.magic().kin()) {
             case MUSHROOM -> SoundEvents.BREWING_STAND_BREW;
             case REPTILE -> SoundEvents.PLAYER_ATTACK_STRONG;
             case DISMEMBERMENT -> SoundEvents.PLAYER_ATTACK_SWEEP;
@@ -325,6 +340,7 @@ public final class SmokeVisuals {
             case PROTECTION -> SoundEvents.ENCHANTMENT_TABLE_USE;
             case TIME -> SoundEvents.AMETHYST_BLOCK_CHIME;
             case DESTRUCTION -> SoundEvents.GENERIC_EXPLODE.value();
+            default -> SoundEvents.BREWING_STAND_BREW; // kin() is always one of the eight above
         }, SoundSource.PLAYERS, focused ? .62f : .39f, .72f + .025f * indexInFamily(skill));
     }
 
@@ -495,12 +511,18 @@ public final class SmokeVisuals {
     }
     private static void point(ServerLevel world, ParticleOptions particle, Vec3 pos) {
         if (frameBudgetActive && packetsRemaining-- <= 0) return;
-        world.sendParticles(particle, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
+        world.sendParticles(tint(particle), pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
     }
     private static void cloud(ServerLevel world, ParticleOptions particle, Vec3 pos,
                               int count, double dx, double dy, double dz) {
         if (frameBudgetActive && packetsRemaining-- <= 0) return;
-        world.sendParticles(particle, pos.x, pos.y, pos.z, count, dx, dy, dz, .012);
+        world.sendParticles(tint(particle), pos.x, pos.y, pos.z, count, dx, dy, dz, .012);
+    }
+    /** Black smoke stays black, except Revival's, which is white. */
+    private static ParticleOptions tint(ParticleOptions particle) {
+        if (!whiteSmoke) return particle;
+        return particle == SOOT || particle == CHARCOAL || particle == ParticleTypes.SMOKE
+            ? ParticleTypes.WHITE_SMOKE : particle;
     }
 
     private static int indexInFamily(SmokeSkill skill) {
@@ -516,7 +538,7 @@ public final class SmokeVisuals {
     private static boolean isTargetedAid(SmokeSkill skill) {
         return switch (skill) {
             case MEND_ALLY, CLEANSE_ALLY, VITAL_SHELL, GUARD_ALLY -> true;
-            default -> false;
+            default -> com.dorohedoro.hole.magic.canon.CanonMagic.isAid(skill);
         };
     }
     private static boolean isTargetedHostile(SmokeSkill skill) {
@@ -527,7 +549,7 @@ public final class SmokeVisuals {
                  MARK_OF_DREAD, PERSISTENT_HEX, MISFORTUNE, RUINOUS_CURSE,
                  SLOWED_MOMENT, BREACH_BOLT, RUPTURE_ARMOR, SHRAPNEL_SMOKE,
                  ANNIHILATION_STREAM -> true;
-            default -> false;
+            default -> com.dorohedoro.hole.magic.canon.CanonMagic.isHostile(skill);
         };
     }
 }
