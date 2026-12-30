@@ -337,8 +337,7 @@ Two things in the census are worth knowing:
 - **The city painter's block writes** (about 8%): mostly vanilla `ProtoChunk.setBlockState`.
 - **Beardifier** in the Sorcerers' World and far out (up to 36% in a run): vanilla structures' terrain adaptation.
   Nothing of the mod's.
-- **`Move.values()`** in the fight code allocates a new array on every call (0.12% of allocation). Trivial to cache, but
-  it is in the fights worker's area.
+- **`Move.values()`** in the fight code allocated a new array on every call (0.12% of allocation). Cached on 2026-12-30.
 - **The settlement survey in the existing server QA** (`SorcererTownQa`) takes about 10 minutes per seed, blocking on
   structure lookups. A QA-tool speed problem, not a game one.
 

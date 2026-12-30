@@ -7,9 +7,10 @@ its approved art, the sewers QA fixes, the walk checks and the performance pass.
 - Approved: the art previews (magic items and flasks, five-tier tools and pans, twin knives, masks and mask bench, smoke
   still, stew special), all wired in, and the reed beds of world_detail_version 61.
 - The new city walls (world_detail_version 62) are to be redone in a rough block that ore and blob features cannot
-  replace, not polished andesite and tuff. The preset stays at 61 until then.
+  replace, not polished andesite and tuff. Redone the same day in cobblestone and cobbled deepslate (open item 7);
+  the preset stays at 61 until the owner has seen it.
 - The rusted pipe stays a single scrap weapon, the one exception to the five tiers.
-- The frying pan shakes slightly while it fries.
+- The frying pan shakes slightly while it fries. Done the same day.
 - The Hole's villagers become townsfolk, drawn from vanilla's villager skins. Preview first, before any texture is committed.
 - The Devil Exam is to be built. Its test without magic lasts 10 in-game days.
 - Unnamed hostile sorcerers are to be added to the world: generic enemies, no named original characters.
@@ -44,8 +45,7 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    stew special (2026-12-18, seen in the real client 2026-12-19). The mask bench and its home-made masks (the mask
    blank, heart mask and mushroom mask: cosmetic helmets, dyeable, nothing for magic) are in (2026-12-19). See
    `docs/CRAFTING_RECIPES.md`. Still open:
-   - the devil training armor, with the Devil Exam;
-   - the pan's shake while it fries.
+   - the devil training armor, with the Devil Exam.
 2. **Phase 7 / magic system:** the Devil Exam, the personality test for all 45 types, client checks of the 37 new types,
    masks that help magic, hostile sorcerers and rare powers.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
@@ -63,10 +63,13 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    is written again (seed 8675309: 2m20s). `no_ore_in_city` and `no_replaceable_rock_in_city` are a real generation
    problem: the concrete palette (`HoleKit.concrete()`) weathers walls with raw andesite and tuff, which the vanilla ore
    and blob features vein after the city is painted (seed 12345: 2,318 rock and 17 ore blocks, all in tenement, shop and
-   apartment lots). world_detail_version 62 draws polished andesite and tuff instead; at 62 the whole server QA passes
-   on all three seeds (0 failures). **The preset stays at 61:** on 2026-12-30 the owner
-   chose a rougher block instead (`docs/evidence/city-v62/tenement-gallery-v61-v62.png`: the polished blocks read as
-   framed panels rather than grime).
+   apartment lots). world_detail_version 62 first drew polished andesite and tuff instead; on 2026-12-30 the owner
+   chose a rougher block (`docs/evidence/city-v62/tenement-gallery-v61-v62.png`: the polished blocks read as
+   framed panels rather than grime). 62 now draws cobblestone for the worn patches and cobbled deepslate for the
+   rain streaks: neither is in `base_stone_overworld` or the two ore tags, so no ore, blob or spring feature replaces
+   them. At 62 the server world check has 0 failures on seeds 42, 12345 and 8675309; at 61 all 169 chunk hashes on
+   12345 and 8675309 are what they were before. **The preset stays at 61** until the owner says yes to
+   `docs/evidence/city-v62/tenement-gallery-v61-v62-rough.png`.
 
 ## Queued: complete magic system
 
@@ -118,6 +121,8 @@ and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
   Not changed, for the owner of `client/entity`: the rat's paw lift peaks when the paw is furthest back (it rises on
   `sin`, in phase with its swing) instead of halfway through the forward swing, so a paw drags forward along the floor
   for the second half of every swing. The trace confirms it: its paws never clear the floor (-1.0 to +0.1 px) and slip 2.2 to 2.7 px a step.
+  Fixed 2026-12-30: each paw lifts halfway through its forward swing and pushes back along the floor. The same trace
+  now reads +0.02 to +1.74 px with 0.32 to 0.46 px of slip a step (`rat-gait-before-after.png`; walk check, 0 flagged).
 - 2026-12-19: the walk check (`-Pqa_mode=walk`) has a flier mode. A bat, flying mob or flying animal flies free inside
   the fence (now 5 blocks tall) while the camera follows it, level with the middle of its model and as far back as the
   model is wide; its wing parts are traced through the model's own animation instead of its legs. Glow moth, real
@@ -125,6 +130,8 @@ and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
   stay still at rest; 0 flagged (`glow-moth-walk-check.png`). Found, for the owner of `client/entity`: the moth rests
   bat-style, with the top of its 0.45-block hitbox against the block above, but its model stays upright with the
   folded wings raised, so the wings rise through the block it hangs from (`glow-moth-perch-clipping.png`).
+  Fixed 2026-12-30: at rest the model turns over and hangs by its feet, wings folded below it
+  (`glow-moth-perch-before-after.png`; walk check, 0 flagged).
 - The green sprite seen once beside the rat's head was the roach's Reinforced Chitin: the script killed each walker
   with `/kill`, which drops its loot where the next one walks. It now clears dropped items after each kill.
 - 2026-12-18 reruns found `natural_caves_below_24` site-dependent. Spawn shifts a little between runs, so the "nearest"
