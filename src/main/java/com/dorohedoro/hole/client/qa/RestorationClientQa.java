@@ -292,6 +292,14 @@ final class RestorationClientQa {
             // The world's record survives a save: written and read back.
             MilitiaState back = MilitiaState.loadForQa(s.save(new net.minecraft.nbt.CompoundTag(), p.registryAccess()), p.registryAccess());
             check("state_saved", back.stage() == 4 && back.recordCount() == 8 && back.strength() == s.strength(), back.describe());
+            // The quest book's markers (HoleAdvancements): this player heard the orders, filed, contributed, recruited and
+            // saw all four stages, so every one must be earned.
+            List<String> missing = new ArrayList<>();
+            for (String m : List.of("orders_heard", "record_filed", "contributed", "recruited", "stage_1", "stage_2", "stage_3", "stage_4")) {
+                var marker = p.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("dorohedoro", "militia/" + m));
+                if (marker == null || !p.getAdvancements().getOrStartProgress(marker).isDone()) missing.add(m);
+            }
+            check("quest_markers_earned", missing.isEmpty(), missing.isEmpty() ? "all 8 militia markers" : "missing " + missing);
         });
         step(mc -> {
             select(mc, 0);

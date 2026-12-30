@@ -1,0 +1,194 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_districts"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "minecraft:bricks"
+	}
+	id: "0D0E0B0E0B000000"
+	order_index: 10
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E01010000"]
+			icon: {
+				id: "minecraft:red_bed"
+			}
+			id: "0D0E0B0E0B640000"
+			rewards: [
+				{
+					id: "0D0E0B0E0B642000"
+					item: {
+						count: 3
+						id: "minecraft:bread"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					biome: "dorohedoro:hole_residential"
+					id: "0D0E0B0E0B641000"
+					type: "biome"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0B640000"]
+			icon: {
+				id: "minecraft:barrel"
+			}
+			id: "0D0E0B0E0B650000"
+			rewards: [
+				{
+					id: "0D0E0B0E0B652000"
+					type: "xp"
+					xp: 30
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_market"
+					id: "0D0E0B0E0B651000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0B640000"]
+			icon: {
+				id: "minecraft:blast_furnace"
+			}
+			id: "0D0E0B0E0B660000"
+			rewards: [
+				{
+					id: "0D0E0B0E0B662000"
+					type: "xp"
+					xp: 30
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_industrial"
+					id: "0D0E0B0E0B661000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0B640000"]
+			icon: {
+				id: "minecraft:oak_boat"
+			}
+			id: "0D0E0B0E0B670000"
+			rewards: [
+				{
+					id: "0D0E0B0E0B672000"
+					item: {
+						count: 3
+						id: "minecraft:cooked_cod"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_waterfront"
+					id: "0D0E0B0E0B671000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0B640000"]
+			icon: {
+				id: "minecraft:skeleton_skull"
+			}
+			id: "0D0E0B0E0B680000"
+			rewards: [
+				{
+					id: "0D0E0B0E0B682000"
+					type: "xp"
+					xp: 30
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_graveyard"
+					id: "0D0E0B0E0B681000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0B650000"
+				"0D0E0B0E0B660000"
+			]
+			icon: {
+				id: "minecraft:cracked_stone_bricks"
+			}
+			id: "0D0E0B0E0B690000"
+			rewards: [
+				{
+					id: "0D0E0B0E0B692000"
+					item: {
+						count: 8
+						id: "minecraft:torch"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_derelict"
+					id: "0D0E0B0E0B691000"
+					type: "biome"
+				}
+			]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0B670000"
+				"0D0E0B0E0B680000"
+			]
+			icon: {
+				id: "minecraft:hay_block"
+			}
+			id: "0D0E0B0E0B6A0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0B6A2000"
+					item: {
+						count: 6
+						id: "minecraft:wheat_seeds"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_outskirts"
+					id: "0D0E0B0E0B6A1000"
+					type: "biome"
+				}
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+	]
+}

@@ -1,0 +1,165 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_frontier"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "minecraft:spruce_log"
+	}
+	id: "0D0E0B0E0C000000"
+	order_index: 11
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E0B640000"]
+			icon: {
+				id: "minecraft:snow_block"
+			}
+			id: "0D0E0B0E0C6E0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0C6E2000"
+					item: {
+						count: 1
+						id: "minecraft:leather_boots"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_snowfields"
+					id: "0D0E0B0E0C6E1000"
+					type: "biome"
+				}
+			]
+			x: 0.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0B640000"]
+			icon: {
+				id: "minecraft:spruce_log"
+			}
+			id: "0D0E0B0E0C6F0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0C6F2000"
+					item: {
+						count: 2
+						id: "minecraft:spruce_sapling"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_dead_taiga"
+					id: "0D0E0B0E0C6F1000"
+					type: "biome"
+				}
+			]
+			x: 0.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0B640000"]
+			icon: {
+				id: "minecraft:sand"
+			}
+			id: "0D0E0B0E0C700000"
+			rewards: [
+				{
+					id: "0D0E0B0E0C702000"
+					type: "xp"
+					xp: 40
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_dust_basin"
+					id: "0D0E0B0E0C701000"
+					type: "biome"
+				}
+			]
+			x: 0.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0B640000"]
+			icon: {
+				id: "minecraft:red_sand"
+			}
+			id: "0D0E0B0E0C710000"
+			rewards: [
+				{
+					id: "0D0E0B0E0C712000"
+					type: "xp"
+					xp: 40
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_iron_badlands"
+					id: "0D0E0B0E0C711000"
+					type: "biome"
+				}
+			]
+			x: 0.0d
+			y: 3.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0C6F0000"
+				"0D0E0B0E0C700000"
+			]
+			icon: {
+				id: "minecraft:cobblestone"
+			}
+			id: "0D0E0B0E0C720000"
+			rewards: [
+				{
+					id: "0D0E0B0E0C722000"
+					item: {
+						count: 2
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_mountain_rim"
+					id: "0D0E0B0E0C721000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0C6E0000"]
+			icon: {
+				id: "minecraft:blue_ice"
+			}
+			id: "0D0E0B0E0C730000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0C732000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hole_frostbitten_industrial"
+					id: "0D0E0B0E0C731000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: -3.0d
+		}
+	]
+}

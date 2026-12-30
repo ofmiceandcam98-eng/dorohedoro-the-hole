@@ -1,0 +1,267 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_landmarks"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "minecraft:filled_map"
+	}
+	id: "0D0E0B0E07000000"
+	order_index: 6
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E031A0000"]
+			icon: {
+				id: "minecraft:bell"
+			}
+			id: "0D0E0B0E073C0000"
+			rewards: [
+				{
+					id: "0D0E0B0E073C2000"
+					item: {
+						count: 4
+						id: "minecraft:bread"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					id: "0D0E0B0E073C1000"
+					structure: "dorohedoro:sorcerer_settlement"
+					type: "structure"
+				}
+			]
+			x: 0.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E073C0000"]
+			icon: {
+				id: "minecraft:emerald"
+			}
+			id: "0D0E0B0E073D0000"
+			rewards: [
+				{
+					id: "0D0E0B0E073D2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/trade"
+					criterion: ""
+					id: "0D0E0B0E073D1000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E073C0000"]
+			icon: {
+				id: "minecraft:red_mushroom"
+			}
+			id: "0D0E0B0E073E0000"
+			rewards: [
+				{
+					id: "0D0E0B0E073E2000"
+					type: "xp"
+					xp: 150
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "0D0E0B0E073E1000"
+					structure: "dorohedoro:en_mansion"
+					type: "structure"
+				}
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E04210000"]
+			icon: {
+				id: "dorohedoro:ash_soil"
+			}
+			id: "0D0E0B0E073F0000"
+			rewards: [
+				{
+					id: "0D0E0B0E073F2000"
+					item: {
+						count: 3
+						id: "minecraft:cooked_beef"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					biome: "dorohedoro:hell_wastes"
+					id: "0D0E0B0E073F1000"
+					type: "biome"
+				}
+			]
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E073F0000"]
+			icon: {
+				id: "minecraft:soul_sand"
+			}
+			id: "0D0E0B0E07400000"
+			rewards: [
+				{
+					id: "0D0E0B0E07402000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hell_soul_flats"
+					id: "0D0E0B0E07401000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E073F0000"]
+			icon: {
+				id: "minecraft:blackstone"
+			}
+			id: "0D0E0B0E07410000"
+			rewards: [
+				{
+					id: "0D0E0B0E07412000"
+					item: {
+						count: 12
+						id: "minecraft:torch"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "dorohedoro:hell_caverns"
+					id: "0D0E0B0E07411000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["0D0E0B0E073F0000"]
+			icon: {
+				id: "minecraft:bone_block"
+			}
+			id: "0D0E0B0E07420000"
+			rewards: [
+				{
+					id: "0D0E0B0E07422000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E07421000"
+					structure: "dorohedoro:hell_store"
+					type: "structure"
+				}
+			]
+			x: 4.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E073F0000"]
+			icon: {
+				id: "minecraft:chain"
+			}
+			id: "0D0E0B0E07430000"
+			rewards: [
+				{
+					id: "0D0E0B0E07432000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E07431000"
+					structure: "dorohedoro:hell_prison"
+					type: "structure"
+				}
+			]
+			x: 4.0d
+			y: 3.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E07420000"
+				"0D0E0B0E07430000"
+			]
+			icon: {
+				id: "minecraft:jukebox"
+			}
+			id: "0D0E0B0E07440000"
+			rewards: [
+				{
+					id: "0D0E0B0E07442000"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					id: "0D0E0B0E07441000"
+					structure: "dorohedoro:hell_party"
+					type: "structure"
+				}
+			]
+			x: 6.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E073F0000"]
+			icon: {
+				id: "dorohedoro:blood_bucket"
+			}
+			id: "0D0E0B0E07450000"
+			rewards: [
+				{
+					id: "0D0E0B0E07452000"
+					item: {
+						count: 1
+						id: "minecraft:bucket"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E07451000"
+					item: {
+						count: 1
+						id: "dorohedoro:blood_bucket"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+	]
+}

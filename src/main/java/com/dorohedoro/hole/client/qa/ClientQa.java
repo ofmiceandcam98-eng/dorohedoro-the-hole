@@ -81,6 +81,7 @@ public final class ClientQa {
             case 1 -> {
                 if (mc.level != null && mc.player != null) {
                     log("joined world at " + mc.player.blockPosition().toShortString());
+                    NamesClientQa.check();
                     home = mc.player.position();
                     stage = 2;
                     ticks = 0;
@@ -199,6 +200,10 @@ public final class ClientQa {
         }
         if ("wearables".equals(MODE)) {
             MilitiaClientQa.wearables(mc, t);
+            return;
+        }
+        if ("suittrades".equals(MODE)) {
+            SuitTradesClientQa.script(mc, t);
             return;
         }
         if ("militiapost".equals(MODE)) {

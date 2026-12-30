@@ -379,7 +379,7 @@ public final class SmokeLedgerScreen extends Screen {
         // The restoration orders that lead to the next stage, shared by everyone in the world (MilitiaOrders).
         var orders = com.dorohedoro.hole.militia.MilitiaOrders.forStage(stage);
         if (orders.isEmpty()) {
-            g.drawString(font, HoleUiTheme.fit(font, "Fully mobilised: no orders left.", cw - 4), cx + 2, ry, HoleUiTheme.MUTED, true);
+            g.drawString(font, HoleUiTheme.fit(font, "Fully mobilized: no orders left.", cw - 4), cx + 2, ry, HoleUiTheme.MUTED, true);
             return;
         }
         for (int i = 0; i < orders.size(); i++) {

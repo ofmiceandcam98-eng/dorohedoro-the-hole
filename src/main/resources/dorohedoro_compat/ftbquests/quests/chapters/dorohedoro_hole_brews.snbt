@@ -1,0 +1,396 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_hole_brews"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "minecraft:brewing_stand"
+	}
+	id: "0D0E0B0E0E000000"
+	order_index: 13
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E02100000"]
+			id: "0D0E0B0E0E820000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E822000"
+					item: {
+						count: 3
+						id: "minecraft:glass_bottle"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					id: "0D0E0B0E0E821000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:awkward"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0E820000"
+				"0D0E0B0E0D7C0000"
+			]
+			id: "0D0E0B0E0E830000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E832000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E831000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:strength"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -3.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0E820000"
+				"0D0E0B0E0D7A0000"
+			]
+			id: "0D0E0B0E0E840000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E842000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E841000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:slowness"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0E820000"
+				"0D0E0B0E0D7D0000"
+			]
+			id: "0D0E0B0E0E850000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E852000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E851000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:poison"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0E820000"
+				"0D0E0B0E0D7B0000"
+			]
+			id: "0D0E0B0E0E860000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E862000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E861000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:harming"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0E820000"
+				"0D0E0B0E084A0000"
+			]
+			id: "0D0E0B0E0E870000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E872000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E871000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:slow_falling"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0E820000"
+				"0D0E0B0E08470000"
+			]
+			id: "0D0E0B0E0E880000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E882000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E881000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:turtle_master"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E0E860000"
+				"0D0E0B0E0A610000"
+			]
+			icon: {
+				id: "minecraft:gunpowder"
+			}
+			id: "0D0E0B0E0E890000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0E892000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E891000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:harming"
+							}
+						}
+						count: 1
+						id: "minecraft:splash_potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0E830000"]
+			icon: {
+				id: "minecraft:redstone"
+			}
+			id: "0D0E0B0E0E8A0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E8A2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E8A1000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:long_strength"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0E830000"]
+			icon: {
+				id: "minecraft:glowstone_dust"
+			}
+			id: "0D0E0B0E0E8B0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0E8B2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0E8B1000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:strong_strength"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -5.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0E820000"]
+			icon: {
+				id: "minecraft:fermented_spider_eye"
+			}
+			id: "0D0E0B0E0EFA0000"
+			rewards: [
+				{
+					id: "0D0E0B0E0EFA2000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E0EFA1000"
+					item: {
+						components: {
+							"minecraft:potion_contents": {
+								potion: "minecraft:weakness"
+							}
+						}
+						count: 1
+						id: "minecraft:potion"
+					}
+					match_components: "fuzzy"
+					type: "item"
+				}
+			]
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E0EFA0000"]
+			icon: {
+				id: "minecraft:golden_apple"
+			}
+			id: "0D0E0B0E0EFB0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E0EFB2000"
+					type: "xp_levels"
+					xp_levels: 3
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:story/cure_zombie_villager"
+					criterion: ""
+					id: "0D0E0B0E0EFB1000"
+					type: "advancement"
+				}
+			]
+			x: -4.0d
+			y: 0.0d
+		}
+	]
+}

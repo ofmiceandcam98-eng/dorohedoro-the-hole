@@ -223,5 +223,61 @@
 			x: 2.0d
 			y: 2.0d
 		}
+		{
+			dependencies: ["0D0E0B0E01010000"]
+			icon: {
+				id: "dorohedoro:empty_smoke_flask"
+			}
+			id: "0D0E0B0E01090000"
+			rewards: [
+				{
+					id: "0D0E0B0E01092000"
+					item: {
+						count: 2
+						id: "minecraft:glass_bottle"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E01091000"
+					item: {
+						count: 1
+						id: "dorohedoro:empty_smoke_flask"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E01020000"]
+			icon: {
+				id: "minecraft:emerald"
+			}
+			id: "0D0E0B0E01030000"
+			rewards: [
+				{
+					id: "0D0E0B0E01032000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					count: 5L
+					id: "0D0E0B0E01031000"
+					item: {
+						count: 1
+						id: "minecraft:emerald"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -2.0d
+		}
 	]
 }

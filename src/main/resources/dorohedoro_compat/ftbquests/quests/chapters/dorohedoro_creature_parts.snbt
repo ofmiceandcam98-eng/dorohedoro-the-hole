@@ -1,0 +1,238 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_creature_parts"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "dorohedoro:burrower_claw"
+	}
+	id: "0D0E0B0E08000000"
+	order_index: 7
+	quest_links: [ ]
+	quests: [
+		{
+			icon: {
+				id: "dorohedoro:rat_fur"
+			}
+			id: "0D0E0B0E08460000"
+			rewards: [
+				{
+					id: "0D0E0B0E08462000"
+					item: {
+						count: 2
+						id: "minecraft:string"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E08461000"
+					item: {
+						count: 1
+						id: "dorohedoro:rat_fur"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E08460000"]
+			icon: {
+				id: "dorohedoro:metallic_carapace"
+			}
+			id: "0D0E0B0E08470000"
+			rewards: [
+				{
+					id: "0D0E0B0E08472000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E08471000"
+					item: {
+						count: 1
+						id: "dorohedoro:metallic_carapace"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -3.0d
+		}
+		{
+			dependencies: ["0D0E0B0E08460000"]
+			icon: {
+				id: "dorohedoro:coagulated_tar"
+			}
+			id: "0D0E0B0E08480000"
+			rewards: [
+				{
+					id: "0D0E0B0E08482000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E08481000"
+					item: {
+						count: 1
+						id: "dorohedoro:coagulated_tar"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: -1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E08460000"]
+			icon: {
+				id: "dorohedoro:dense_hide"
+			}
+			id: "0D0E0B0E08490000"
+			rewards: [
+				{
+					id: "0D0E0B0E08492000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E08491000"
+					item: {
+						count: 1
+						id: "dorohedoro:dense_hide"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 1.0d
+		}
+		{
+			dependencies: ["0D0E0B0E08460000"]
+			icon: {
+				id: "dorohedoro:fungal_membrane"
+			}
+			id: "0D0E0B0E084A0000"
+			rewards: [
+				{
+					id: "0D0E0B0E084A2000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E084A1000"
+					item: {
+						count: 1
+						id: "dorohedoro:fungal_membrane"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 3.0d
+		}
+		{
+			icon: {
+				id: "dorohedoro:bitumen"
+			}
+			id: "0D0E0B0E084B0000"
+			rewards: [
+				{
+					id: "0D0E0B0E084B2000"
+					item: {
+						count: 2
+						id: "minecraft:coal"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E084B1000"
+					item: {
+						count: 1
+						id: "dorohedoro:bitumen"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["0D0E0B0E084B0000"]
+			icon: {
+				id: "dorohedoro:sewer_sealant"
+			}
+			id: "0D0E0B0E084C0000"
+			rewards: [
+				{
+					id: "0D0E0B0E084C2000"
+					item: {
+						count: 2
+						id: "minecraft:slime_ball"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					count: 2L
+					id: "0D0E0B0E084C1000"
+					item: {
+						count: 1
+						id: "dorohedoro:sewer_sealant"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 5.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E084C0000"
+				"0D0E0B0E01060000"
+			]
+			icon: {
+				id: "dorohedoro:galvanized_plating"
+			}
+			id: "0D0E0B0E084D0000"
+			rewards: [
+				{
+					id: "0D0E0B0E084D2000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					count: 4L
+					id: "0D0E0B0E084D1000"
+					item: {
+						count: 1
+						id: "dorohedoro:galvanized_plating"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 5.0d
+		}
+	]
+}

@@ -1,0 +1,213 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_militia_restoration"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "minecraft:bell"
+	}
+	id: "0D0E0B0E09000000"
+	order_index: 8
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E06320000"]
+			icon: {
+				id: "minecraft:bell"
+			}
+			id: "0D0E0B0E09500000"
+			rewards: [
+				{
+					id: "0D0E0B0E09502000"
+					item: {
+						count: 3
+						id: "minecraft:bread"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					advancement: "dorohedoro:militia/orders_heard"
+					criterion: ""
+					id: "0D0E0B0E09501000"
+					type: "advancement"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E09500000"]
+			icon: {
+				id: "dorohedoro:militia_record"
+			}
+			id: "0D0E0B0E09510000"
+			rewards: [
+				{
+					id: "0D0E0B0E09512000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:militia/record_filed"
+					criterion: ""
+					id: "0D0E0B0E09511000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E09500000"]
+			icon: {
+				id: "minecraft:iron_ingot"
+			}
+			id: "0D0E0B0E09520000"
+			rewards: [
+				{
+					id: "0D0E0B0E09522000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:militia/contributed"
+					criterion: ""
+					id: "0D0E0B0E09521000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E09500000"
+				"0D0E0B0E06330000"
+			]
+			icon: {
+				id: "dorohedoro:militia_spear"
+			}
+			id: "0D0E0B0E09530000"
+			rewards: [
+				{
+					id: "0D0E0B0E09532000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:militia/recruited"
+					criterion: ""
+					id: "0D0E0B0E09531000"
+					type: "advancement"
+				}
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: [
+				"0D0E0B0E09510000"
+				"0D0E0B0E09520000"
+				"0D0E0B0E09530000"
+			]
+			icon: {
+				id: "dorohedoro:militia_trousers"
+			}
+			id: "0D0E0B0E09540000"
+			rewards: [
+				{
+					id: "0D0E0B0E09542000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "dorohedoro:militia/stage_1"
+					criterion: ""
+					id: "0D0E0B0E09541000"
+					type: "advancement"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E09540000"]
+			id: "0D0E0B0E09550000"
+			rewards: [
+				{
+					id: "0D0E0B0E09552000"
+					type: "xp"
+					xp: 150
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:militia/stage_2"
+					criterion: ""
+					id: "0D0E0B0E09551000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E09550000"]
+			id: "0D0E0B0E09560000"
+			rewards: [
+				{
+					id: "0D0E0B0E09562000"
+					type: "xp"
+					xp: 200
+				}
+			]
+			tasks: [
+				{
+					advancement: "dorohedoro:militia/stage_3"
+					criterion: ""
+					id: "0D0E0B0E09561000"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E09560000"]
+			icon: {
+				id: "dorohedoro:militia_captain_mask"
+			}
+			id: "0D0E0B0E09570000"
+			rewards: [
+				{
+					id: "0D0E0B0E09572000"
+					type: "xp_levels"
+					xp_levels: 5
+				}
+			]
+			shape: "hexagon"
+			tasks: [
+				{
+					advancement: "dorohedoro:militia/stage_4"
+					criterion: ""
+					id: "0D0E0B0E09571000"
+					type: "advancement"
+				}
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+	]
+}

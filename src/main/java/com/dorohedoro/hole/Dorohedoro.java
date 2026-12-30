@@ -48,6 +48,7 @@ public final class Dorohedoro {
         com.dorohedoro.hole.portal.SmokeDoors.register();
         com.dorohedoro.hole.militia.Militia.register();
         com.dorohedoro.hole.entity.CastMagic.register();
+        com.dorohedoro.hole.worldgen.city.LandmarkVisits.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             com.dorohedoro.hole.client.HoleAtmosphere.register(modBus);
             com.dorohedoro.hole.client.HazardColors.register(modBus);

@@ -1,0 +1,387 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "dorohedoro_sorcerers_lands"
+	group: "0D0E0B0E00000001"
+	icon: {
+		id: "minecraft:oak_sapling"
+	}
+	id: "0D0E0B0E10000000"
+	order_index: 15
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: ["0D0E0B0E031A0000"]
+			icon: {
+				id: "minecraft:short_grass"
+			}
+			id: "0D0E0B0E10A00000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A02000"
+					item: {
+						count: 2
+						id: "minecraft:oak_sapling"
+					}
+					type: "item"
+				}
+			]
+			shape: "gear"
+			tasks: [
+				{
+					biome: "minecraft:plains"
+					id: "0D0E0B0E10A01000"
+					type: "biome"
+				}
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A00000"]
+			icon: {
+				id: "minecraft:oak_log"
+			}
+			id: "0D0E0B0E10A10000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A12000"
+					item: {
+						count: 2
+						id: "minecraft:birch_sapling"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:forest"
+					id: "0D0E0B0E10A11000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A10000"]
+			icon: {
+				id: "minecraft:spruce_log"
+			}
+			id: "0D0E0B0E10A20000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A22000"
+					item: {
+						count: 4
+						id: "minecraft:sweet_berries"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:taiga"
+					id: "0D0E0B0E10A21000"
+					type: "biome"
+				}
+			]
+			x: 4.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A20000"]
+			icon: {
+				id: "minecraft:snowball"
+			}
+			id: "0D0E0B0E10A30000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A32000"
+					type: "xp"
+					xp: 50
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:snowy_plains"
+					id: "0D0E0B0E10A31000"
+					type: "biome"
+				}
+			]
+			x: 6.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A00000"]
+			icon: {
+				id: "minecraft:cactus"
+			}
+			id: "0D0E0B0E10A40000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A42000"
+					item: {
+						count: 2
+						id: "minecraft:cactus"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:desert"
+					id: "0D0E0B0E10A41000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A40000"]
+			icon: {
+				id: "minecraft:acacia_log"
+			}
+			id: "0D0E0B0E10A50000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A52000"
+					item: {
+						count: 2
+						id: "minecraft:acacia_sapling"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:savanna"
+					id: "0D0E0B0E10A51000"
+					type: "biome"
+				}
+			]
+			x: 4.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A70000"]
+			icon: {
+				id: "minecraft:jungle_log"
+			}
+			id: "0D0E0B0E10A60000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A62000"
+					item: {
+						count: 2
+						id: "minecraft:jungle_sapling"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:jungle"
+					id: "0D0E0B0E10A61000"
+					type: "biome"
+				}
+			]
+			x: 4.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A00000"]
+			icon: {
+				id: "minecraft:lily_pad"
+			}
+			id: "0D0E0B0E10A70000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A72000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:swamp"
+					id: "0D0E0B0E10A71000"
+					type: "biome"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A40000"]
+			icon: {
+				id: "minecraft:terracotta"
+			}
+			id: "0D0E0B0E10A80000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A82000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:badlands"
+					id: "0D0E0B0E10A81000"
+					type: "biome"
+				}
+			]
+			x: 4.0d
+			y: 4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A10000"]
+			icon: {
+				id: "minecraft:cherry_log"
+			}
+			id: "0D0E0B0E10A90000"
+			rewards: [
+				{
+					id: "0D0E0B0E10A92000"
+					item: {
+						count: 2
+						id: "minecraft:cherry_sapling"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:cherry_grove"
+					id: "0D0E0B0E10A91000"
+					type: "biome"
+				}
+			]
+			x: 4.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A30000"]
+			icon: {
+				id: "minecraft:emerald_ore"
+			}
+			id: "0D0E0B0E10AA0000"
+			rewards: [
+				{
+					id: "0D0E0B0E10AA2000"
+					type: "xp"
+					xp: 80
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:jagged_peaks"
+					id: "0D0E0B0E10AA1000"
+					type: "biome"
+				}
+			]
+			x: 8.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A60000"]
+			icon: {
+				id: "minecraft:red_mushroom_block"
+			}
+			id: "0D0E0B0E10AB0000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E10AB2000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					biome: "minecraft:mushroom_fields"
+					id: "0D0E0B0E10AB1000"
+					type: "biome"
+				}
+			]
+			x: 6.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10AA0000"]
+			icon: {
+				id: "minecraft:leather_boots"
+			}
+			id: "0D0E0B0E10F20000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E10F22000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/walk_on_powder_snow_with_leather_boots"
+					criterion: ""
+					id: "0D0E0B0E10F21000"
+					type: "advancement"
+				}
+			]
+			x: 10.0d
+			y: -2.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10AA0000"]
+			icon: {
+				id: "minecraft:jukebox"
+			}
+			id: "0D0E0B0E10F30000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E10F32000"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/play_jukebox_in_meadows"
+					criterion: ""
+					id: "0D0E0B0E10F31000"
+					type: "advancement"
+				}
+			]
+			x: 8.0d
+			y: -4.0d
+		}
+		{
+			dependencies: ["0D0E0B0E10A50000"]
+			icon: {
+				id: "minecraft:armadillo_scute"
+			}
+			id: "0D0E0B0E10F70000"
+			rewards: [
+				{
+					id: "0D0E0B0E10F72000"
+					type: "xp"
+					xp: 60
+				}
+			]
+			tasks: [
+				{
+					advancement: "minecraft:adventure/brush_armadillo"
+					criterion: ""
+					id: "0D0E0B0E10F71000"
+					type: "advancement"
+				}
+			]
+			x: 6.0d
+			y: 2.0d
+		}
+	]
+}
