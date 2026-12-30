@@ -56,6 +56,7 @@ public final class Dorohedoro {
             com.dorohedoro.hole.client.HoleAtmosphere.register(modBus);
             com.dorohedoro.hole.client.HazardColors.register(modBus);
             com.dorohedoro.hole.client.MaskClient.register(modBus);
+            com.dorohedoro.hole.client.PanShake.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeParticleClient.register(modBus);
             com.dorohedoro.hole.client.magic.CanonShapeClient.register();

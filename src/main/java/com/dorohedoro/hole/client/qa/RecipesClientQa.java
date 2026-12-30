@@ -274,7 +274,10 @@ final class RecipesClientQa {
         } else if (t == 140) {
             shot(mc, "pan-02-at-the-campfire");
             mc.options.keyUse.setDown(true);
-        } else if (t == 165) shot(mc, "pan-03-frying");
+        } else if (t >= 156 && t <= 162 && t % 3 == 0 || t == 165) {
+            // Its shake: a push and pull takes six ticks, so frames three ticks apart catch both ends.
+            shot(mc, "pan-03-frying-" + t);
+        }
         else if (t == 190) mc.options.keyUse.setDown(false);
         else if (t == 195 && server != null) server.execute(() -> panCheck(server, "pan_fries_at_campfire", 4, 2, 1));
         else if (t == 200) shot(mc, "pan-04-fried");
@@ -291,6 +294,16 @@ final class RecipesClientQa {
         } else if (t == 245) {
             log("INFO pan_furnace_using: " + mc.player.isUsingItem() + ", ticks left " + mc.player.getUseItemRemainingTicks());
             shot(mc, "pan-04b-at-the-furnace");
+            // The arm in the third person, from the player's right: the front camera would sit in the platform, since a
+            // cook looks down at the heat, and looking up stops the frying.
+            var side = new net.minecraft.world.entity.decoration.ArmorStand(mc.level, bx - 1.7, by + 0.9, bz + 1.0);
+            side.moveTo(bx - 1.7, by + 0.9, bz + 1.0, -102.8F, 12.0F);
+            side.setYHeadRot(-102.8F);
+            side.yHeadRotO = -102.8F;
+            mc.setCameraEntity(side);
+        } else if (t == 250 || t == 253 || t == 256) {
+            shot(mc, "pan-04c-third-person-" + t);
+            if (t == 256) mc.setCameraEntity(mc.player);
         } else if (t == 275) {
             mc.options.keyUse.setDown(false);
             boolean noScreen = mc.screen == null;
