@@ -46,8 +46,10 @@ working that have cost a session when missed.
 - Client: `./gradlew runQaClient -Pqa_mode=<mode>` opens a game window. **First check whether the owner is playing** (a
   running game such as Cyberpunk2077 or Minecraft). If so, do the headless work and leave the client check for later,
   saying so. Run heavy work at low priority (`nice -n 19`).
-- One client at a time across all workers, and only one heavy run (a server test, a full build or a client) at a time on
-  this PC while the owner is using it. On 2026-12-30 the PC froze with two test servers running beside a game.
+- **Run every heavy command through `bash tools/heavy.sh <command>`, in the background:** `build`, `runData`, server tests
+  and clients. It makes all workers take turns, runs at low priority, and refuses to open a game window while the owner is
+  playing. `compileJava --max-workers=2` may run without it. On 2026-12-30 the PC froze with two test servers running
+  beside a game.
 
 ## Reporting
 
