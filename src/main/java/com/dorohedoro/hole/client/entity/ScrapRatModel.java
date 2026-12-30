@@ -153,28 +153,28 @@ public final class ScrapRatModel<T extends ScrapRatEntity> extends HierarchicalM
                 .texOffs(270, 31).addBox(-2.45F, 4.15F, -1.63F, 0.42F, 0.45F, 1.3F)
                 .texOffs(280, 31).addBox(-1.97F, 4.15F, -1.75F, 0.42F, 0.45F, 1.3F)
                 .texOffs(290, 31).addBox(-1.49F, 4.15F, -1.87F, 0.42F, 0.45F, 1.3F)
-                , PartPose.offset(-2.1F, 20.4F, -2.37F));
+                , PartPose.offset(-2.1F, HIP_Y, -2.37F));
         root.addOrReplaceChild("paw_l_1", CubeListBuilder.create()
                 .texOffs(300, 31).addBox(-1.9F, -0.2F, -0.68F, 1.5F, 3.3F, 2.4F)
                 .texOffs(314, 31).addBox(-2.1F, 3.3F, -1.68F, 2.1F, 1.0F, 3.5F)
                 .texOffs(332, 31).addBox(-2.45F, 4.15F, -1.58F, 0.42F, 0.45F, 1.3F)
                 .texOffs(342, 31).addBox(-1.97F, 4.15F, -1.7F, 0.42F, 0.45F, 1.3F)
                 .texOffs(352, 31).addBox(-1.49F, 4.15F, -1.82F, 0.42F, 0.45F, 1.3F)
-                , PartPose.offset(-2.1F, 20.4F, 5.68F));
+                , PartPose.offset(-2.1F, HIP_Y, 5.68F));
         root.addOrReplaceChild("paw_r_0", CubeListBuilder.create()
                 .texOffs(362, 31).addBox(0.2F, -0.2F, -0.63F, 1.5F, 3.3F, 2.4F)
                 .texOffs(376, 31).addBox(0.0F, 3.3F, -1.63F, 2.1F, 1.0F, 3.5F)
                 .texOffs(394, 31).addBox(0.25F, 4.15F, -1.63F, 0.42F, 0.45F, 1.3F)
                 .texOffs(404, 31).addBox(0.73F, 4.15F, -1.75F, 0.42F, 0.45F, 1.3F)
                 .texOffs(414, 31).addBox(1.21F, 4.15F, -1.87F, 0.42F, 0.45F, 1.3F)
-                , PartPose.offset(2.3F, 20.4F, -2.37F));
+                , PartPose.offset(2.3F, HIP_Y, -2.37F));
         root.addOrReplaceChild("paw_r_1", CubeListBuilder.create()
                 .texOffs(424, 31).addBox(0.2F, -0.2F, -0.68F, 1.5F, 3.3F, 2.4F)
                 .texOffs(438, 31).addBox(0.0F, 3.3F, -1.68F, 2.1F, 1.0F, 3.5F)
                 .texOffs(456, 31).addBox(0.25F, 4.15F, -1.58F, 0.42F, 0.45F, 1.3F)
                 .texOffs(466, 31).addBox(0.73F, 4.15F, -1.7F, 0.42F, 0.45F, 1.3F)
                 .texOffs(476, 31).addBox(1.21F, 4.15F, -1.82F, 0.42F, 0.45F, 1.3F)
-                , PartPose.offset(2.3F, 20.4F, 5.68F));
+                , PartPose.offset(2.3F, HIP_Y, 5.68F));
         root.addOrReplaceChild("tail_0", CubeListBuilder.create()
                 .texOffs(486, 31).addBox(-0.85F, -0.8F, 0.0F, 1.7F, 1.6F, 4.0F)
                 , PartPose.offset(0.0F, 20.8F, 6.5F));
@@ -197,10 +197,12 @@ public final class ScrapRatModel<T extends ScrapRatEntity> extends HierarchicalM
         float motion = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
         float attack = entity.swinging ? (0.5F + 0.5F * Mth.sin(ageInTicks * 1.1F)) : 0.0F;
         float recoil = entity.hurtTime > 0 ? (entity.hurtTime / 10.0F) : 0.0F;
-        paw_l_0.xRot = Mth.sin(limbSwing * 1.88F + 0.0000F) * motion * 0.56F;
-        paw_r_0.xRot = Mth.sin(limbSwing * 1.88F + 3.1416F) * motion * 0.56F;
-        paw_l_1.xRot = Mth.sin(limbSwing * 1.88F + 3.1416F) * motion * 0.56F;
-        paw_r_1.xRot = Mth.sin(limbSwing * 1.88F + 6.2832F) * motion * 0.56F;
+        // A trot: the left front and right hind paws step together, then the right front and left hind (see paw()).
+        float stride = Mth.clamp(limbSwingAmount * 2.0F, 0.0F, 1.0F);
+        paw(paw_l_0, 0.0F, limbSwing, stride);
+        paw(paw_r_1, 0.0F, limbSwing, stride);
+        paw(paw_r_0, 0.5F, limbSwing, stride);
+        paw(paw_l_1, 0.5F, limbSwing, stride);
         tail_0.yRot = Mth.sin(ageInTicks * 0.17F - 0.000F) * 0.080F + Mth.sin(limbSwing * 0.91F - 0.000F) * motion * 0.11F;
         tail_0.xRot = Mth.sin(ageInTicks * 0.11F + 0.000F) * 0.06F;
         tail_1.yRot = Mth.sin(ageInTicks * 0.17F - 0.370F) * 0.115F + Mth.sin(limbSwing * 0.91F - 0.450F) * motion * 0.11F;
@@ -211,10 +213,35 @@ public final class ScrapRatModel<T extends ScrapRatEntity> extends HierarchicalM
         tail_3.xRot = Mth.sin(ageInTicks * 0.11F + 1.200F) * 0.06F;
         head.xRot = -0.07F + Mth.sin(ageInTicks * 0.35F) * (0.10F - motion * 0.07F) - attack * 0.19F;
         head.yRot = Mth.sin(ageInTicks * 0.07F) * 0.16F * (1.0F - motion * 0.65F);
-        body.xRot = Mth.sin(limbSwing * 3.75F) * motion * 0.07F + recoil * 0.14F;
-        paw_l_0.y = 20.400F - Math.max(0.0F, Mth.sin(limbSwing * 1.88F + 0.0000F)) * motion * 0.92F;
-        paw_l_1.y = 20.400F - Math.max(0.0F, Mth.sin(limbSwing * 1.88F + 3.1416F)) * motion * 0.92F;
-        paw_r_0.y = 20.400F - Math.max(0.0F, Mth.sin(limbSwing * 1.88F + 3.1416F)) * motion * 0.92F;
-        paw_r_1.y = 20.400F - Math.max(0.0F, Mth.sin(limbSwing * 1.88F + 6.2832F)) * motion * 0.92F;
+        // The back rises and dips twice a stride, once for each pair of paws.
+        body.xRot = Mth.sin(limbSwing * STEP_RATE * 2.0F) * motion * 0.05F + recoil * 0.14F;
+    }
+
+    /** The paws' pivots: the claws reach 4.6 px under them, which puts them on the ground at y 24. */
+    private static final float HIP_Y = 19.4F;
+
+    /**
+     * Strides per limb-swing unit, the fore-aft sweep and the lift. limbSwing grows 4 per block walked, so one half stride
+     * carries the body 4 * pi / STEP_RATE = 4.7 px, and a planted paw sweeps 2 * 4.5 * sin(SWEEP) = 4.7 px back: it stays
+     * where it was put. A longer sweep would close the 8 px between a front and a hind hip enough for the paws to meet.
+     */
+    private static final float STEP_RATE = 2.7F, SWEEP = 0.55F, LIFT = 1.3F;
+
+    /**
+     * One paw. For the first half of its stride it swings forward through the air, xRot easing from back to front, its
+     * lift highest halfway; for the second half it is planted and passes back under the body at a steady pace. The hip
+     * rises by whatever the tilted paw's heel or claws would dig into the floor. The stride is full from half walking
+     * pace and eases to the neutral pose as the rat stops.
+     */
+    private static void paw(ModelPart paw, float offset, float limbSwing, float stride) {
+        float phase = Mth.frac(limbSwing * STEP_RATE / Mth.TWO_PI + offset);
+        boolean swinging = phase < 0.5F;
+        float swing = swinging ? Mth.cos(phase * Mth.TWO_PI) : phase * 4.0F - 3.0F;
+        paw.xRot = swing * SWEEP * stride;
+        float sin = Mth.sin(paw.xRot), cos = Mth.cos(paw.xRot);
+        // The claws' tips (4.6 down, 1.87 ahead of the hip) and the heel (4.3 down, 1.87 behind it), as the paw turns.
+        float reach = Math.max(4.6F * cos + 1.87F * sin, 4.3F * cos - 1.87F * sin);
+        float lift = swinging ? Mth.sin(phase * Mth.TWO_PI) * LIFT * stride : 0.0F;
+        paw.y = HIP_Y - Math.max(0.0F, reach - 4.6F) - lift;
     }
 }
