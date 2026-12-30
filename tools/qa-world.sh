@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the headless world check on a real dedicated server for one seed.
 #   tools/qa-world.sh <seed> [radius_chunks] [forward|reverse]
+# Two runs at once need their own checkout and their own QA_PORT each (default 25565).
 # Output lands in runs/qa/<seed>/<order>/qa/. The order is a separate world folder so the two runs can be compared.
 set -u
 seed="${1:?seed required}"
@@ -13,6 +14,7 @@ echo "eula=true" > "$dir/eula.txt"
 cat > "$dir/server.properties" <<EOF
 level-seed=$seed
 online-mode=false
+server-port=${QA_PORT:-25565}
 spawn-protection=0
 view-distance=6
 simulation-distance=4
