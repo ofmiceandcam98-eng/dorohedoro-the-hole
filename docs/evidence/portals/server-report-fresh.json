@@ -2,16 +2,16 @@
   "phase": "fresh",
   "immersive_portals_loaded": true,
   "attune_first_result": "PENDING",
-  "attune_ms_first_wall": 3326.734765,
-  "attune_ticks_first": 57,
-  "attune_worst_tick_ms": 69.884117,
-  "attune_ms_reuse": 0.562142,
-  "attune_ms_from_nether_wall": 2300.358889,
+  "attune_ms_first_wall": 3499.120742,
+  "attune_ticks_first": 59,
+  "attune_worst_tick_ms": 77.41318,
+  "attune_ms_reuse": 1.021376,
+  "attune_ms_from_nether_wall": 2916.561821,
   "open_pair_a": "24, 65, 24",
-  "open_pair_b": "1, 65, 4",
+  "open_pair_b": "1, 65, 5",
   "realm_sorcerers_door": "64, 79, 24",
   "failures": 0,
-  "checks_total": 129,
+  "checks_total": 140,
   "checks": [
     {
       "name": "door placed in the Hole",
@@ -36,27 +36,27 @@
     {
       "name": "first attune links the door",
       "passed": true,
-      "detail": "3326.734765 ms wall, 57 ticks"
+      "detail": "3499.120742 ms wall, 59 ticks"
     },
     {
       "name": "first attune does not stall the server (longest tick gap under 250 ms)",
       "passed": true,
-      "detail": "69.884117 ms"
+      "detail": "77.41318 ms"
     },
     {
       "name": "link saved with both anchors",
       "passed": true,
-      "detail": "Link[id\u003de95ffe05-a6d8-4d00-bea2-ccdf6da731ce, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d56]"
+      "detail": "Link[id\u003d8c909b4c-3c90-40ba-9efd-2ac415d1da5e, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}, createdGameTime\u003d58]"
     },
     {
       "name": "exit is in the Nether",
       "passed": true,
-      "detail": "ResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+      "detail": "ResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}"
     },
     {
       "name": "exit within search radius of the 8:1 target",
       "passed": true,
-      "detail": "target 3.0,3.0 exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+      "detail": "target 3.0,3.0 exit BlockPos{x\u003d1, y\u003d65, z\u003d5}"
     },
     {
       "name": "exit door faces back toward the traveller",
@@ -109,9 +109,9 @@
       "detail": "OPENING / OPENING"
     },
     {
-      "name": "opened by a stranger once unlocked: one portal on each side",
+      "name": "opened by a stranger once unlocked: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "opened by a stranger once unlocked: portal sits just inside the door\u0027s far face",
@@ -121,7 +121,7 @@
     {
       "name": "opened by a stranger once unlocked: portal maps aperture to aperture",
       "passed": true,
-      "detail": "(1.40625, 66.0, 4.1875) vs (1.40625, 66.0, 4.1875)"
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
     },
     {
       "name": "opened by a stranger once unlocked: portal faces the approaching player",
@@ -132,6 +132,26 @@
       "name": "opened by a stranger once unlocked: walking in continues out of the exit",
       "passed": true,
       "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{39,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{41,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "opened by a stranger once unlocked: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, -0.0, 1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
     },
     {
       "name": "opened by a stranger once unlocked: round trip returns to the start",
@@ -201,12 +221,12 @@
     {
       "name": "an entity moving through arrives in the Nether",
       "passed": true,
-      "detail": "arrived at (1.350072280279651, 65.0, 4.450955819309987)"
+      "detail": "arrived at (1.3790026013943937, 65.0, 5.450955819309987)"
     },
     {
       "name": "it arrives on the far side of the exit door",
       "passed": true,
-      "detail": "(1.350072280279651, 65.0, 4.450955819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+      "detail": "(1.3790026013943937, 65.0, 5.450955819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d5}"
     },
     {
       "name": "exactly one copy exists after crossing",
@@ -231,7 +251,7 @@
     {
       "name": "re-attuning reuses the orphaned exit",
       "passed": true,
-      "detail": "Link[id\u003d60b6f12b-a0fb-410c-affc-86db2a4597aa, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d184]"
+      "detail": "Link[id\u003dcf155583-61be-4574-a52a-bf9a6db74cbb, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}, createdGameTime\u003d186]"
     },
     {
       "name": "no extra exit doors created",
@@ -251,12 +271,12 @@
     {
       "name": "a door built in the Nether pairs with the Hole",
       "passed": true,
-      "detail": "ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d328, y\u003d65, z\u003d351}"
+      "detail": "ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d328, y\u003d65, z\u003d360}"
     },
     {
       "name": "Hole exit near the 8:1 target",
       "passed": true,
-      "detail": "target 328,352 exit BlockPos{x\u003d328, y\u003d65, z\u003d351}"
+      "detail": "target 328,360 exit BlockPos{x\u003d328, y\u003d65, z\u003d360}"
     },
     {
       "name": "pair open before shutdown: both ends passable",
@@ -264,9 +284,9 @@
       "detail": "OPEN / OPEN"
     },
     {
-      "name": "pair open before shutdown: one portal on each side",
+      "name": "pair open before shutdown: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "pair open before shutdown: portal sits just inside the door\u0027s far face",
@@ -276,7 +296,7 @@
     {
       "name": "pair open before shutdown: portal maps aperture to aperture",
       "passed": true,
-      "detail": "(1.40625, 66.0, 4.1875) vs (1.40625, 66.0, 4.1875)"
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
     },
     {
       "name": "pair open before shutdown: portal faces the approaching player",
@@ -287,6 +307,26 @@
       "name": "pair open before shutdown: walking in continues out of the exit",
       "passed": true,
       "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "pair open before shutdown: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{65,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{67,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "pair open before shutdown: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, -0.0, 1.0)"
+    },
+    {
+      "name": "pair open before shutdown: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "pair open before shutdown: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
     },
     {
       "name": "pair open before shutdown: round trip returns to the start",
@@ -336,7 +376,7 @@
     {
       "name": "sorcerers: linking does not stall the server (longest tick gap under 250 ms)",
       "passed": true,
-      "detail": "50.052526 ms"
+      "detail": "50.749758 ms"
     },
     {
       "name": "sorcerers: the far door is in sorcerers_world",
@@ -369,9 +409,9 @@
       "detail": ""
     },
     {
-      "name": "sorcerers: one portal on each side",
+      "name": "sorcerers: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "sorcerers: portals map doorway to doorway and back",
@@ -387,6 +427,11 @@
       "name": "sorcerers: an entity walking in arrives at the far door",
       "passed": true,
       "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "sorcerers: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (64.55202320294698, 64.0, 23.92404418069001) / 0 left"
     },
     {
       "name": "sorcerers: both ends shut",
@@ -411,7 +456,7 @@
     {
       "name": "hell: linking does not stall the server (longest tick gap under 250 ms)",
       "passed": true,
-      "detail": "49.938946 ms"
+      "detail": "49.872885 ms"
     },
     {
       "name": "hell: the far door is in hell",
@@ -421,7 +466,7 @@
     {
       "name": "hell: one-to-one",
       "passed": true,
-      "detail": "-60, 65, 40 -\u003e -56, 69, 36"
+      "detail": "-60, 65, 40 -\u003e -55, 69, 34"
     },
     {
       "name": "hell: the far door is the same kind of door",
@@ -444,9 +489,9 @@
       "detail": ""
     },
     {
-      "name": "hell: one portal on each side",
+      "name": "hell: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "hell: portals map doorway to doorway and back",
@@ -462,6 +507,11 @@
       "name": "hell: an entity walking in arrives at the far door",
       "passed": true,
       "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "hell: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (-55.15680604963895, 69.0, 34.414956851766405) / 0 left"
     },
     {
       "name": "hell: both ends shut",
@@ -486,7 +536,7 @@
     {
       "name": "church: linking does not stall the server (longest tick gap under 250 ms)",
       "passed": true,
-      "detail": "49.92798 ms"
+      "detail": "49.949443 ms"
     },
     {
       "name": "church: the far door is in hell",
@@ -519,7 +569,7 @@
       "detail": ""
     },
     {
-      "name": "church: one portal on each side",
+      "name": "church: one portal (no room behind a door) on each side",
       "passed": true,
       "detail": "1 / 1"
     },
@@ -614,9 +664,9 @@
       "detail": "OPENING"
     },
     {
-      "name": "old gate: one portal on each side",
+      "name": "old gate: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "old gate: portals map doorway to doorway and back",
@@ -632,6 +682,11 @@
       "name": "old gate: an entity walking in arrives at the far door",
       "passed": true,
       "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "old gate: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (20.56791031915137, 65.0, -59.8045415794293) / 0 left"
     },
     {
       "name": "old gate: both ends shut",

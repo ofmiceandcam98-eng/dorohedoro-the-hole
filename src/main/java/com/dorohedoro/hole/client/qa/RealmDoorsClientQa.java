@@ -74,7 +74,7 @@ final class RealmDoorsClientQa {
         else if (t == 140 && server != null) {
             mc.options.hideGui = true;
             server.execute(() -> walkInto(server, server.overworld(), new BlockPos(bx, my + 1, bz)));
-        } else if (t == 400 && server != null) {
+        } else if (t == 600 && server != null) {
             server.execute(() -> {
                 ServerPlayer p = player(server);
                 boolean there = p.level().dimension().location().getPath().equals("sorcerers_world");
@@ -84,14 +84,14 @@ final class RealmDoorsClientQa {
                         + " far_door_made_at_same_coordinates: " + (far == null ? "none" : far.toShortString()) + " for a door at " + bx + ", " + bz);
                 p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot() + 180F, 15F);
             });
-        } else if (t == 440) shot(mc, "realm-door-far-side");
-        else if (t == 450 && server != null) {
+        } else if (t == 640) shot(mc, "realm-door-far-side");
+        else if (t == 650 && server != null) {
             server.execute(() -> {
                 ServerPlayer p = player(server);
                 BlockPos far = nearDoor((ServerLevel) p.level(), p.blockPosition(), RealmDoors.SORCERERS_DOOR.get());
                 if (far != null) walkInto(server, (ServerLevel) p.level(), far);
             });
-        } else if (t == 650 && server != null) {
+        } else if (t == 850 && server != null) {
             server.execute(() -> {
                 ServerPlayer p = player(server);
                 boolean home = p.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD);
@@ -99,9 +99,9 @@ final class RealmDoorsClientQa {
                 log((same ? "PASS" : "FAIL") + " returns_through_the_same_door: player in " + p.level().dimension().location()
                         + " at " + p.blockPosition().toShortString() + ", original door at " + bx + ", " + (my + 1) + ", " + bz);
             });
-        } else if (t == 660 && server != null) {
+        } else if (t == 860 && server != null) {
             server.execute(() -> walkInto(server, server.overworld(), new BlockPos(bx + 4, my + 1, bz)));
-        } else if (t == 900 && server != null) {
+        } else if (t == 1100 && server != null) {
             server.execute(() -> {
                 ServerPlayer p = player(server);
                 boolean hell = p.level().dimension().location().getPath().equals("hell");
@@ -110,8 +110,26 @@ final class RealmDoorsClientQa {
                         + " at " + p.blockPosition().toShortString() + ", far door " + (far == null ? "none" : far.toShortString()));
                 p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot() + 180F, 15F);
             });
-        } else if (t == 940) shot(mc, "realm-door-hell-side");
-        else if (t == 960) {
+        } else if (t == 1140) shot(mc, "realm-door-hell-side");
+        else if (t == 1160 && server != null) {
+            // Doors are walked through from both sides: back in the Hole, walk into the Sorcerers' World Door from behind.
+            server.execute(() -> walkInto(server, server.overworld(), new BlockPos(bx, my + 1, bz), true));
+        } else if (t == 1400 && server != null) {
+            server.execute(() -> {
+                ServerPlayer p = player(server);
+                boolean there = p.level().dimension().location().getPath().equals("sorcerers_world");
+                BlockPos far = there ? nearDoor((ServerLevel) p.level(), p.blockPosition(), RealmDoors.SORCERERS_DOOR.get()) : null;
+                boolean behind = false;
+                if (far != null) {
+                    Direction ff = p.level().getBlockState(far).getValue(DoorBlock.FACING);
+                    behind = p.position().subtract(net.minecraft.world.phys.Vec3.atCenterOf(far)).dot(net.minecraft.world.phys.Vec3.atLowerCornerOf(ff.getNormal())) > 0;
+                }
+                log((there && behind ? "PASS" : "FAIL") + " walks_in_from_behind: player in " + p.level().dimension().location()
+                        + " at " + p.blockPosition().toShortString() + ", far door " + (far == null ? "none" : far.toShortString()) + ", came out behind it " + behind);
+                p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot() + 180F, 15F);
+            });
+        } else if (t == 1440) shot(mc, "realm-door-from-behind");
+        else if (t == 1460) {
             log("realm doors check complete, quitting");
             mc.stop();
         }
@@ -133,6 +151,11 @@ final class RealmDoorsClientQa {
      * of it on the side it opens from, on foot, facing through the doorway. {@link #walk} then walks them through.
      */
     private static void walkInto(MinecraftServer server, ServerLevel level, BlockPos lower) {
+        walkInto(server, level, lower, false);
+    }
+
+    /** As above; {@code fromBehind} stands the player behind the door instead, facing through it the other way. */
+    private static void walkInto(MinecraftServer server, ServerLevel level, BlockPos lower, boolean fromBehind) {
         var state = level.getBlockState(lower);
         if (!(state.getBlock() instanceof DoorBlock)) {
             log("FAIL no door at " + lower.toShortString());
@@ -142,12 +165,13 @@ final class RealmDoorsClientQa {
         p.getAbilities().flying = false;
         p.onUpdateAbilities();
         Direction facing = state.getValue(DoorBlock.FACING);
-        BlockPos stand = lower.relative(facing.getOpposite(), 2);
-        p.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, facing.toYRot(), 0F);
+        Direction walk = fromBehind ? facing.getOpposite() : facing;
+        BlockPos stand = lower.relative(walk.getOpposite(), 2);
+        p.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, walk.toYRot(), 0F);
         openDoor(level, lower, p);
         walkDoor = lower;
         walkStart = -1;
-        walkLeft = 16;
+        walkFrom = null;
     }
 
     /** Opens the door unless it is open or still reaching for its far side (it may still be linking). */
@@ -159,7 +183,9 @@ final class RealmDoorsClientQa {
     }
 
     private static BlockPos walkDoor;
-    private static int walkStart, walkLeft;
+    private static int walkStart, walkLeft, afterCross;
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> walkFrom;
+    private static final int WALK_MAX = 80;
 
     /**
      * Once the client sees the door open, holds the forward key for a moment so the player really walks through the
@@ -168,16 +194,28 @@ final class RealmDoorsClientQa {
     private static void walkTick(Minecraft mc, MinecraftServer server, int t) {
         if (walkDoor == null || mc.level == null || server == null) return;
         if (walkStart < 0) walkStart = t;
-        // Once walking, keep going for the set time even after crossing into the other world.
-        if (walkLeft < 16) {
-            boolean go = walkLeft-- > 0;
+        // Once walking, keep going as a player would: until the world changes (Immersive Portals holds you at the
+        // doorway until the far side has reached the client, which can take a moment on a door's first trip), at most
+        // WALK_MAX ticks, then a few steps more to clear the far doorway.
+        if (walkFrom != null) {
+            if (afterCross < 0 && !mc.level.dimension().equals(walkFrom)) afterCross = 8;
+            boolean go = afterCross < 0 ? walkLeft-- > 0 : afterCross-- > 0;
             mc.options.keyUp.setDown(go);
-            if (!go) walkDoor = null;
+            if (!go) {
+                walkDoor = null;
+                walkFrom = null;
+            }
+            return;
+        }
+        // Before walking: not while a screen is up (a dimension change shows one) or before the player stands at the door: input is ignored then.
+        if (mc.screen != null || mc.player == null || mc.player.blockPosition().distSqr(walkDoor) > 16) {
             return;
         }
         var st = mc.level.getBlockState(walkDoor);
         if (st.hasProperty(DoorBlock.OPEN) && st.getValue(DoorBlock.OPEN)) {
-            walkLeft--;
+            walkFrom = mc.level.dimension();
+            afterCross = -1;
+            walkLeft = WALK_MAX;
             mc.options.keyUp.setDown(true);
             return;
         }

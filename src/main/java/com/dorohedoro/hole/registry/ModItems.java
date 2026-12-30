@@ -123,7 +123,6 @@ public final class ModItems {
     public static final DeferredItem<Item> SMOKE_CONDUIT = ITEMS.registerSimpleItem("smoke_conduit");
     public static final DeferredItem<Item> PRESERVED_SMOKE_CONDUIT = ITEMS.registerSimpleItem("preserved_smoke_conduit");
     public static final DeferredItem<Item> DOOR_ACTIVATION_TOOL = ITEMS.registerSimpleItem("door_activation_tool", new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> DOOR_LINKING_KEY = ITEMS.registerSimpleItem("door_linking_key", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> DEVIL_SIGIL = ITEMS.registerSimpleItem("devil_sigil", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> RITUAL_TOOL = ITEMS.registerSimpleItem("ritual_tool", new Item.Properties().stacksTo(1));
 

@@ -103,10 +103,6 @@ final class ModRecipes extends RecipeProvider {
                 .pattern(" RI").pattern(" SR").pattern("S  ")
                 .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE).define('S', Items.STICK)
                 .unlockedBy("has_redstone", has(Items.REDSTONE)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DOOR_LINKING_KEY.get())
-                .pattern(" II").pattern(" RI").pattern("S  ")
-                .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE).define('S', Items.STICK)
-                .unlockedBy("has_redstone", has(Items.REDSTONE)).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.ETCHED_GATE_STONE.get(), 4)
                 .pattern("BSB").pattern("SRS").pattern("BSB")
                 .define('B', Items.BONE_BLOCK).define('S', Items.STONE_BRICKS).define('R', Items.REDSTONE_BLOCK)

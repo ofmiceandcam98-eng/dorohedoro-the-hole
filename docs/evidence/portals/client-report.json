@@ -1,18 +1,18 @@
 {
   "door_a": "24, 65, 24",
-  "door_b": "1, 65, 4",
+  "door_b": "1, 65, 5",
   "door_a_facing": "south (0,1)",
   "frames_door_closed": {
-    "frames": 84,
-    "avg_frame_ms": 119.131,
-    "avg_fps": 8.394,
-    "one_percent_low_fps": 3.802
+    "frames": 107,
+    "avg_frame_ms": 93.067,
+    "avg_fps": 10.745,
+    "one_percent_low_fps": 6.614
   },
   "frames_door_open_view": {
-    "frames": 112,
-    "avg_frame_ms": 88.961,
-    "avg_fps": 11.241,
-    "one_percent_low_fps": 4.308
+    "frames": 181,
+    "avg_frame_ms": 55.116,
+    "avg_fps": 18.144,
+    "one_percent_low_fps": 11.73
   },
   "gate_core": "64, 79, 24",
   "gate_linked": true,
@@ -35,17 +35,17 @@
     {
       "tick": 345,
       "kind": "screenshot",
-      "detail": "02a_opening_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.188"
+      "detail": "02a_opening_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.109"
     },
     {
       "tick": 349,
       "kind": "screenshot",
-      "detail": "02b_opening_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.611"
+      "detail": "02b_opening_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.5"
     },
     {
       "tick": 353,
       "kind": "screenshot",
-      "detail": "02c_opening_t12 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+      "detail": "02c_opening_t12 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.987"
     },
     {
       "tick": 373,
@@ -100,12 +100,12 @@
     {
       "tick": 874,
       "kind": "screenshot",
-      "detail": "11a_closing_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.987"
+      "detail": "11a_closing_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
     },
     {
       "tick": 878,
       "kind": "screenshot",
-      "detail": "11b_closing_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.717"
+      "detail": "11b_closing_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.891"
     },
     {
       "tick": 902,
@@ -115,7 +115,7 @@
     {
       "tick": 967,
       "kind": "gate_warm",
-      "detail": "phase\u003dCLOSED portal\u003d05544bae-442d-43bc-9544-97f62a9796ac warm\u003dtrue"
+      "detail": "phase\u003dCLOSED portal\u003d71b193ff-8d50-487d-8493-52c358dc79fb warm\u003dtrue"
     },
     {
       "tick": 972,

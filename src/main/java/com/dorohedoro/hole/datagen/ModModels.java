@@ -140,7 +140,6 @@ final class ModModels {
             basicItem(ModItems.SMOKE_CONDUIT.get());
             basicItem(ModItems.PRESERVED_SMOKE_CONDUIT.get());
             basicItem(ModItems.DOOR_ACTIVATION_TOOL.get());
-            basicItem(ModItems.DOOR_LINKING_KEY.get());
             basicItem(ModItems.DEVIL_SIGIL.get());
             basicItem(ModItems.RITUAL_TOOL.get());
             // The ash snowball model is hand-written: the vanilla snowball, tinted ash gray.

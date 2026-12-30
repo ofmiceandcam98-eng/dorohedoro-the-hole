@@ -255,7 +255,9 @@ final class RealmDoorQa {
 
     private static void portals(DoorQa.Script s, String label, DoorService.End a, DoorService.End b) {
         DoorPortal pa = portal(a), pb = portal(fresh(b));
-        s.check(label + ": one portal on each side", pa != null && pb != null && count(a) == 1 && count(fresh(b)) == 1, count(a) + " / " + count(fresh(b)));
+        int expected = DoorService.roomBehind(a) && DoorService.roomBehind(fresh(b)) ? 2 : 1;
+        s.check(label + ": " + (expected == 2 ? "a front and a back portal" : "one portal (no room behind a door)") + " on each side",
+                pa != null && pb != null && count(a) == expected && count(fresh(b)) == expected, count(a) + " / " + count(fresh(b)));
         if (pa == null || pb == null) {
             return;
         }
@@ -293,15 +295,54 @@ final class RealmDoorQa {
                         arrived.size() + " arrived / " + left.size() + " left" + (left.isEmpty() ? "" : " at " + left.get(0).position()));
                 arrived.forEach(ItemEntity::discard);
                 left.forEach(ItemEntity::discard);
-                DoorService.use(from, a.pos(), s.stranger, false);
-                s.after(label + ": closes", DoorAnchorBlockEntity.SWING_TICKS * 2 + 6, () -> {
-                    DoorAnchorBlockEntity farNow = fresh(b).anchor();
-                    s.check(label + ": both ends shut", a.anchor().phase() == DoorAnchorBlockEntity.Phase.CLOSED
-                            && farNow.phase() == DoorAnchorBlockEntity.Phase.CLOSED, a.anchor().phase() + " / " + farNow.phase());
-                    s.check(label + ": stays linked for the next trip", a.anchor().linkId() != null && a.anchor().linkId().equals(farNow.linkId()), "");
-                    then.run();
-                });
+                if (DoorService.roomBehind(a) && DoorService.roomBehind(fresh(b))) {
+                    crossFromBehind(s, label, a, fresh(b), () -> close(s, label, a, b, then));
+                } else {
+                    close(s, label, a, b, then);
+                }
             });
+        });
+    }
+
+    /** Pushes an item into the open door from behind; it should come out behind the far door. */
+    private static void crossFromBehind(DoorQa.Script s, String label, DoorService.End a, DoorService.End b, Runnable then) {
+        ServerLevel from = a.level();
+        Direction f = a.facing();
+        Vec3 start = Vec3.atBottomCenterOf(a.pos()).add(Vec3.atLowerCornerOf(f.getNormal()).scale(1.5));
+        ItemEntity item = new ItemEntity(from, start.x, start.y + 0.1, start.z, new ItemStack(Items.MAGMA_CREAM));
+        item.setNeverPickUp();
+        item.setUnlimitedLifetime();
+        from.addFreshEntity(item);
+        for (int i = 0; i < 40; i++) {
+            s.after(label + ": push from behind", 1, () -> {
+                if (item.isAlive() && item.level() == from) {
+                    item.setDeltaMovement(-f.getStepX() * 0.15, item.getDeltaMovement().y, -f.getStepZ() * 0.15);
+                }
+            });
+        }
+        s.after(label + ": crossing from behind result", 10, () -> {
+            List<ItemEntity> arrived = b.level().getEntitiesOfClass(ItemEntity.class, new AABB(b.pos()).inflate(6), e -> e.getItem().is(Items.MAGMA_CREAM));
+            List<ItemEntity> left = from.getEntitiesOfClass(ItemEntity.class, new AABB(a.pos()).inflate(6), e -> e.getItem().is(Items.MAGMA_CREAM));
+            Vec3 bf = Vec3.atLowerCornerOf(b.facing().getNormal());
+            boolean behind = arrived.size() == 1 && arrived.get(0).position().subtract(Vec3.atCenterOf(b.pos())).dot(bf) > 0;
+            s.check(label + ": an entity walking in from behind comes out behind the far door", behind && left.isEmpty(),
+                    arrived.size() + " arrived" + (arrived.isEmpty() ? "" : " at " + arrived.get(0).position()) + " / " + left.size() + " left"
+                            + (left.isEmpty() ? "" : " at " + left.get(0).position()));
+            arrived.forEach(ItemEntity::discard);
+            left.forEach(ItemEntity::discard);
+            then.run();
+        });
+    }
+
+    /** Closes the pair from the near side and checks both ends shut and stay linked. */
+    private static void close(DoorQa.Script s, String label, DoorService.End a, DoorService.End b, Runnable then) {
+        DoorService.use(a.level(), a.pos(), s.stranger, false);
+        s.after(label + ": closes", DoorAnchorBlockEntity.SWING_TICKS * 2 + 6, () -> {
+            DoorAnchorBlockEntity farNow = fresh(b).anchor();
+            s.check(label + ": both ends shut", a.anchor().phase() == DoorAnchorBlockEntity.Phase.CLOSED
+                    && farNow.phase() == DoorAnchorBlockEntity.Phase.CLOSED, a.anchor().phase() + " / " + farNow.phase());
+            s.check(label + ": stays linked for the next trip", a.anchor().linkId() != null && a.anchor().linkId().equals(farNow.linkId()), "");
+            then.run();
         });
     }
 

@@ -42,7 +42,8 @@ The old 4 by 5 Artificial frames and 5 by 5 Devil frames are no longer portals.
   - The two new doors are joined to each other, so the gate still leads where it led.
 - **A frame built now.** The activation tool or ritual tool on a complete frame puts a door in it the same way. That
   door links the first time it is opened, like any realm door.
-- **The Door Linking Key** now only says to use the activation tool.
+- **The Door Linking Key is removed** (the owner, 2026-12-19). Doors link themselves, so it had no job left. Keys in
+  saved worlds or chests are dropped as unknown items when the world loads.
 
 ### Worlds from before this change
 
@@ -59,6 +60,7 @@ The old 4 by 5 Artificial frames and 5 by 5 Devil frames are no longer portals.
 | --- | --- | --- |
 | hell-integration (BETA 0.7.1) merged into this branch, Immersive Portals required | `build_verified` | `compileJava` and `runData` succeed; generated data matches hell-integration except the Nether Door's recipe, item model and tags |
 | Nether Door | `server_verified`, `client_verified` | 62 server checks; the client walks through to the Nether and back |
+| Walking in from behind (both sides) | `server_verified`, `client_verified` | Server: back portals and an entity crossing from behind. Client: walked in from behind the Hole's Sorcerers' World Door, out behind the far door |
 | A door set flat against a wall | `server_verified`, `client_verified` | The church tests: an entity and the client player both walk through with a wall right behind the door |
 | Sorcerers' World Door from the Hole | `server_verified`, `client_verified` | 15 server checks; two client tests walk through, onto the landing over the sea in shot `16_gate_look_back`, and back through the same door |
 | Hell Gate Door from the Hole | `server_verified`, `client_verified` | 15 server checks; the client walks into Hell (`qa-realm-door-hell-side`) |
@@ -75,7 +77,11 @@ The old 4 by 5 Artificial frames and 5 by 5 Devil frames are no longer portals.
   destination chunk is loaded. A player walking up loads it through the warm portal, so for players this never shows.
 - **Warm portals.** A linked door keeps its portal while a player is within 20 blocks, even shut, so opening shows the
   far side at once. The portal is removed once the door is shut and nobody is within 36 blocks.
-- **Doors are entered from the side they open from**, like a real door. The back of an open door shows nothing special.
+- **Doors work from both sides** (the owner, 2026-12-19). Walk in from the front and you come out of the front of the far
+  door; walk in from behind and you come out behind it. Each door has a second portal in the same plane, facing the
+  other way, with the same mapping. It exists only while both doors have room to stand behind them, so nobody arrives
+  inside a wall: a door set against a wall works from the front only. Far doors that linking builds get a deck behind
+  them, and a spot found for one needs room behind it too.
 - **A door can stand flat against a wall.** The portal plane sits 3/16 of a block in from the door's far face, so a body
   walking in overlaps it before touching the wall behind, and Immersive Portals lets it through. With the plane on the
   face itself (before 2026-12-18), a wall right behind the door stopped everyone short of it.
@@ -96,9 +102,11 @@ The old 4 by 5 Artificial frames and 5 by 5 Devil frames are no longer portals.
 - Door art: the realm doors keep hell-integration's textures. Any new door art starts from vanilla door textures,
   recolored, and is shown to the owner before use.
 
-## Open questions for the owner
+## Decisions
 
-1. Should a door be enterable from both sides? Today it is entered from the side it opens from, like a real door.
-   Both sides doubles the portals per door.
-2. The Door Linking Key no longer does anything useful. Remove it and its recipe, or give it a new job?
-3. The Nether Door recipe (obsidian, iron door, block of redstone) is still a gameplay adaptation awaiting approval.
+The owner, 2026-12-19, answered "Yes to all" to three questions:
+
+1. Doors are enterable from both sides. Done; see above.
+2. The Door Linking Key is removed, with its recipe, item model, texture, text and its place in the En Mansion strongroom
+   loot. The old doors client test lost its key and frame-rebuild parts; its Smoke Door part stays.
+3. The Nether Door recipe is approved: obsidian, an iron door and a block of redstone (OOO / ODO / ORO).

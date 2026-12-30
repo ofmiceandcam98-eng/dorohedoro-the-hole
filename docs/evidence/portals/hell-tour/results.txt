@@ -2,7 +2,7 @@ screen -> TitleScreen
 creating world clientqa-8675309 with the default preset
 screen -> LevelLoadingScreen
 screen -> CharacterCreationScreen
-joined world at 4602, 79, 816
+joined world at 4600, 79, 815
 closing CharacterCreationScreen
 screen -> none
 PASS hell_horns_found: 0, 71, 0
@@ -39,7 +39,7 @@ PASS limb_sewn_back: sewn true, missing 0, limb used true, kit used true
 PASS en_family_home: En 1, Kikurage 1, Shin 1, Noi 1, Ebisu 1, Fujita 1, Turkey 1
 PASS en_family_rallies: Fujita struck, 7 turn on the striker (1 of the family, 6 goons)
 PASS hell_devils_hall_built: at -496, 69, -544; 12 gold blocks, 507 red glass, 6 note blocks, 3 fryers, 4 cakes, 17 masks, 6 signs, 2 party containers
-PASS hell_devils_at_home: Chidaruma 1, Haru 1, Duston 1, Moroku 1, GuraGura 1, Beelzebub 1, 6 lesser Devils (Kurou, Shirai, Shirai, Toga, Meishii, Tarara)
-PASS devils_invulnerable: Kurou struck for 50, took it false, health 200.0 -> 200.0, turned on the striker true
+PASS hell_devils_at_home: Chidaruma 1, Haru 1, Duston 1, Moroku 1, GuraGura 1, Beelzebub 1, 6 lesser Devils (Top, Rakka, Fang, Rakka, Top, Makipachi)
+PASS devils_invulnerable: Top struck for 50, took it false, health 200.0 -> 200.0, turned on the striker true
 PASS chidaruma_flicks: took it false, the striker sent up at 2.4 with slow falling true
 hell tour complete, quitting

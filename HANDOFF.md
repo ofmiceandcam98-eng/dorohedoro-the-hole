@@ -79,7 +79,7 @@ Eight source-backed Minecraft mob models were refined toward the user-approved d
 
 ## Contents of the rest of this file
 
-1671 files follow. Generated JSON is last and can be rebuilt with `runData`. Binary files are not included: PNG textures rebuilt by `tools/make-textures.mjs`, screenshots in `docs/evidence/`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.
+1668 files follow. Generated JSON is last and can be rebuilt with `runData`. Binary files are not included: PNG textures rebuilt by `tools/make-textures.mjs`, screenshots in `docs/evidence/`, and the Gradle wrapper jar, which comes from the NeoForge MDK template.
 
 - `docs/IMPLEMENTATION_STATUS.md`
 - `docs/ROADMAP.md`
@@ -1362,7 +1362,6 @@ Eight source-backed Minecraft mob models were refined toward the user-approved d
 - `src/generated/resources/assets/dorohedoro/models/item/deepslate_zinc_ore.json`
 - `src/generated/resources/assets/dorohedoro/models/item/devil_sigil.json`
 - `src/generated/resources/assets/dorohedoro/models/item/door_activation_tool.json`
-- `src/generated/resources/assets/dorohedoro/models/item/door_linking_key.json`
 - `src/generated/resources/assets/dorohedoro/models/item/etched_gate_stone.json`
 - `src/generated/resources/assets/dorohedoro/models/item/galvanized_plating.json`
 - `src/generated/resources/assets/dorohedoro/models/item/glow_moth_spawn_egg.json`
@@ -1517,7 +1516,6 @@ Eight source-backed Minecraft mob models were refined toward the user-approved d
 - `src/generated/resources/data/dorohedoro/advancement/recipes/misc/torch_from_tar.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/misc/zinc_ingot.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/tools/door_activation_tool.json`
-- `src/generated/resources/data/dorohedoro/advancement/recipes/tools/door_linking_key.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/tools/empty_smoke_flask.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/tools/industrial_hatchet.json`
 - `src/generated/resources/data/dorohedoro/advancement/recipes/tools/ritual_tool.json`
@@ -1608,7 +1606,6 @@ Eight source-backed Minecraft mob models were refined toward the user-approved d
 - `src/generated/resources/data/dorohedoro/recipe/cooked_right_leg.json`
 - `src/generated/resources/data/dorohedoro/recipe/devil_sigil.json`
 - `src/generated/resources/data/dorohedoro/recipe/door_activation_tool.json`
-- `src/generated/resources/data/dorohedoro/recipe/door_linking_key.json`
 - `src/generated/resources/data/dorohedoro/recipe/empty_smoke_flask.json`
 - `src/generated/resources/data/dorohedoro/recipe/etched_gate_stone.json`
 - `src/generated/resources/data/dorohedoro/recipe/galvanized_plating.json`
@@ -2117,6 +2114,23 @@ Command: `tools/realm-qa.sh 12345 3`, a real dedicated server in the cloud conta
 | Hell, far sites | 72 | 53.8 | 65 to 250 | 0.96 | hell_horns, hell_soul_flats, hell_wastes |
 
 Checks: both realms load; the Sorcerers' World has no precipitating biome, at least 3 surface biomes, trees, stone and ore underground, no Hole or Hell blocks, land at the origin and mostly land overall; Hell's surface is Ash Soil and Hell Rock, with no water, no netherrack or soul sand, no trees, ore in Hell Rock, an open sky and at least 2 surface biomes. ms per chunk is wall clock on a blocking load in this container, not tick time. Only one seed has been surveyed, and neither realm has been looked at in a client.
+
+## Doors from both sides, Door Linking Key removed (2026-12-25)
+
+Same container and seed as the 2026-12-18 runs below. The server run is from 2026-12-19; the client runs from 2026-12-25, on the same code.
+
+| Command | Result |
+| --- | --- |
+| `gradlew compileJava`, `gradlew runData` | Passed. The key's recipe, item model and recipe advancement are gone from the generated data |
+| `tools/door-qa.sh 12345`, fresh phase | **140/140.** New: each Nether Door end has a front and a back portal; the back portal faces someone behind the door; walking in from behind continues out behind the far door; the back portals map doorway to doorway. Realm doors with room behind both ends have both portals, and an entity pushed in from behind comes out behind the far door. The Devil Church door, set against its wall, keeps one portal. Longest tick while linking: 77 ms |
+| `tools/door-qa.sh 12345`, restart phase | **20/20** |
+| `tools/door-qa-client.sh 12345` | Passed: Nether Door walked there and back (2 crossings, eye step 0.065 blocks, no screen); Sorcerers' World Door warm while shut, opened, walked into `dorohedoro:sorcerers_world` |
+| `gradlew runQaClient -Pqa_mode=realmdoors` | **6/6.** New check `walks_in_from_behind`: the player walked into the Hole's Sorcerers' World Door from behind and came out behind the far door in the Sorcerers' World (shot `realm-door-from-behind`: the Hole seen back through the door from its new back deck). `docs/evidence/portals/realm-doors/` |
+| `gradlew runQaClient -Pqa_mode=hell` | **35/35**, door walks included. `docs/evidence/portals/hell-tour/results.txt` |
+
+**Found on the way:** on a door's very first trip the player can be held at the doorway for a moment, until the far side's chunks reach the client (Immersive Portals' rule; the log says "client movement stagnated"). A player who keeps walking goes through. The client tests now keep walking until the world changes, as a player would, and do not start walking while a loading screen is up.
+
+**Not covered:** two players (`tools/mp-qa.sh`) were not rerun; a player standing exactly in the doorway while a second walks in from the other side; real GPUs, shaders, Create.
 
 ## Doors after the hell-integration merge (2026-12-18)
 
@@ -10176,7 +10190,7 @@ public final class ClientQa {
     private static final int WALL_LIFT = 14;
 
     private static final String[] ITEMS = {"scrap_metal", "smoke_residue", "smoke_condenser", "smoke_conduit",
-            "door_activation_tool", "door_linking_key", "devil_sigil", "ritual_tool", "raw_sulfur", "rock_salt",
+            "door_activation_tool", "devil_sigil", "ritual_tool", "raw_sulfur", "rock_salt",
             "reinforced_chitin", "roach_antenna", "rat_fur", "raw_rat_meat", "cooked_rat_meat", "salted_rat_ration",
             "sewer_echo_probe", "medical_salve", "luminous_scale", "moth_silk", "glow_tonic", "zinc_ingot", "brass_ingot",
             "bitumen", "sludge_gland", "spore_sac", "antidote_poultice", "empty_smoke_flask", "healing_smoke_flask",
@@ -10626,12 +10640,10 @@ import com.dorohedoro.hole.character.CharacterNetwork;
 import com.dorohedoro.hole.config.SmokeWorldConfig;
 import com.dorohedoro.hole.magic.SmokeAttachments;
 import com.dorohedoro.hole.magic.SmokeEngine;
-import com.dorohedoro.hole.portal.PortalCoreBlockEntity;
 import com.dorohedoro.hole.portal.PortalKind;
 import com.dorohedoro.hole.portal.PortalService;
 import com.dorohedoro.hole.portal.SmokeDoors;
 import com.dorohedoro.hole.registry.ModBlocks;
-import com.dorohedoro.hole.registry.ModItems;
 import java.util.Locale;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
@@ -10642,14 +10654,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Phase 4 in the real client ({@code -Pqa_mode=doors}): Smoke Doors (refused when weak, opened when strong, travel,
- * arrival facing away, closing on time), the Door Linking Key joining two hand-built doors, and a door rebuilding its
- * far end after it was broken. Platforms are built high in the sky in both worlds so nothing generated is disturbed.
+ * closing on time). Platforms are built high in the sky in both worlds so nothing generated is disturbed.
  * Delete {@code runs/qaclient/saves/clientqa-<seed>} first.
  */
 final class DoorsClientQa {
@@ -10659,13 +10669,10 @@ final class DoorsClientQa {
     private static final ResourceKey<Level> SW =
             ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("dorohedoro", "sorcerers_world"));
     private static int bx, bz;
-    private static BlockPos doorA, doorB;
     /** The lowest block of the Smoke Door's opening, found after it opens. */
     private static BlockPos smokeOpening;
 
     private static final int SMOKE = 60;
-    private static final int LINK = SMOKE + 900;
-    private static final int REBUILD = LINK + 500;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -10739,86 +10746,20 @@ final class DoorsClientQa {
                 SmokeWorldConfig.SMOKE_DOOR_SECONDS.set(90);
             });
         }
-        // 2. The Door Linking Key joins two hand-built Artificial Doors, one in each world. Nobody stands in the Sorcerers'
-        // World now, so its test area is force-loaded first or nothing can be built there.
-        else if (t == LINK - 100) {
-            command(mc, String.format(Locale.ROOT, "execute in dorohedoro:sorcerers_world run forceload add %d %d %d %d", bx - 8, bz - 10, bx + 18, bz + 10));
-        } else if (t == LINK) {
-            platform(mc, "dorohedoro:sorcerers_world", bx, bz);
-            doorA = new BlockPos(bx + 10, Y, bz);
-            doorB = new BlockPos(bx + 10, Y, bz);
-            frame(mc, "minecraft:overworld", doorA);
-            frame(mc, "dorohedoro:sorcerers_world", doorB);
-        } else if (t == LINK + 40) {
-            server(mc, (server, player) -> {
-                ServerLevel hole = server.overworld(), sw = server.getLevel(SW);
-                ItemStack key = new ItemStack(ModItems.DOOR_LINKING_KEY.get());
-                // The key is used through the core block's own interaction, as a right-click would.
-                use(hole, doorA, key, player);
-                use(sw, doorB, key, player);
-                boolean a = hole.getBlockEntity(doorA) instanceof PortalCoreBlockEntity c && c.active() && doorB.equals(c.destinationCore());
-                boolean b = sw != null && sw.getBlockEntity(doorB) instanceof PortalCoreBlockEntity c2 && c2.active() && doorA.equals(c2.destinationCore());
-                check("linking_key_links_two_built_doors", a && b, "Hole door linked " + a + ", Sorcerers' World door linked " + b);
-            });
-        } else if (t == LINK + 60) command(mc, String.format(Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %d %.1f 0 0", doorA.getX() + 1.0, Y + 1, doorA.getZ() + 0.5));
-        else if (t == LINK + 200) {
-            server(mc, (server, player) -> {
-                boolean there = player.level().dimension().equals(SW) && player.blockPosition().distSqr(doorB) < 16;
-                check("linked_doors_travel", there, "player in " + player.level().dimension().location() + " at " + player.blockPosition().toShortString());
-                // The X-axis door's landings are south (+z, yaw 0) or north (-z, yaw 180); the player must face away from it.
-                int dz = Integer.signum(player.blockPosition().getZ() - doorB.getZ());
-                float yaw = net.minecraft.util.Mth.wrapDegrees(player.getYRot());
-                check("arrival_faces_away_from_door", dz > 0 ? Math.abs(yaw) < 1 : Math.abs(Math.abs(yaw) - 180) < 1,
-                        "landed on side " + dz + ", facing yaw " + Math.round(yaw));
-            });
-        } else if (t == LINK + 220) {
-            mc.options.hideGui = true;
-            command(mc, String.format(Locale.ROOT, "execute in dorohedoro:sorcerers_world run tp @a %.1f %d %.1f 180 10", doorB.getX() + 1.0, Y + 1, doorB.getZ() + 5.5));
-        } else if (t == LINK + 300) shot(mc, "door-03-linked-door-in-sorcerers-world");
-        // 3. A built door whose far end was destroyed opens a new far end the next time someone steps in.
-        else if (t == REBUILD) {
-            mc.options.hideGui = false;
-            command(mc, "execute in minecraft:overworld run tp @a " + bx + " " + (Y + 3) + " " + bz);
-        } else if (t == REBUILD + 20) {
-            // Break one frame block of the far door: its core stays, but it is no longer a door.
-            command(mc, String.format(Locale.ROOT, "execute in dorohedoro:sorcerers_world run setblock %d %d %d minecraft:air",
-                    doorB.getX() - 1, doorB.getY() + 2, doorB.getZ()));
-        } else if (t == REBUILD + 40) {
-            command(mc, String.format(Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %d %.1f 0 0", doorA.getX() + 1.0, Y + 1, doorA.getZ() + 0.5));
-        } else if (t == REBUILD + 200) {
-            server(mc, (server, player) -> {
-                ServerLevel hole = server.overworld();
-                BlockPos far = hole.getBlockEntity(doorA) instanceof PortalCoreBlockEntity c && c.active() ? c.destinationCore() : null;
-                check("door_reopens_after_far_end_lost", far != null && !far.equals(doorB) && player.level().dimension().equals(SW),
-                        "new far end " + (far == null ? "none" : far.toShortString()) + ", player in " + player.level().dimension().location());
-            });
-        } else if (t == REBUILD + 260) {
+        else if (t == SMOKE + 40 + 20 * 24 + 60) {
+            // The Door Linking Key and the frame gates it joined are gone (2026-12-18): frames take doors, and doors
+            // link themselves. The door tests are door-qa.sh, door-qa-client.sh, -Pqa_mode=realmdoors and -Pqa_mode=hell.
             log("tour complete, quitting");
             mc.stop();
         }
     }
 
-    private static void use(ServerLevel level, BlockPos core, ItemStack key, ServerPlayer player) {
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, key);
-        var state = level.getBlockState(core);
-        state.useItemOn(key, level, player, net.minecraft.world.InteractionHand.MAIN_HAND,
-                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(core), net.minecraft.core.Direction.SOUTH, core, false));
-    }
 
     private static void platform(Minecraft mc, String dimension, int x, int z) {
         command(mc, String.format(Locale.ROOT, "execute in %s run fill %d %d %d %d %d %d minecraft:air", dimension, x - 6, Y, z - 8, x + 16, Y + 8, z + 8));
         command(mc, String.format(Locale.ROOT, "execute in %s run fill %d %d %d %d %d %d minecraft:smooth_stone", dimension, x - 6, Y - 1, z - 8, x + 16, Y - 1, z + 8));
     }
 
-    /** A complete Artificial Door frame with its core at {@code core}, along the X axis. */
-    private static void frame(Minecraft mc, String dimension, BlockPos core) {
-        command(mc, String.format(Locale.ROOT, "execute in %s run fill %d %d %d %d %d %d dorohedoro:reinforced_door_frame", dimension,
-                core.getX() - 1, core.getY(), core.getZ(), core.getX() + 2, core.getY() + 4, core.getZ()));
-        command(mc, String.format(Locale.ROOT, "execute in %s run fill %d %d %d %d %d %d minecraft:air", dimension,
-                core.getX(), core.getY() + 1, core.getZ(), core.getX() + 1, core.getY() + 3, core.getZ()));
-        command(mc, String.format(Locale.ROOT, "execute in %s run setblock %d %d %d dorohedoro:artificial_door_core", dimension,
-                core.getX(), core.getY(), core.getZ()));
-    }
 
     private static void server(Minecraft mc, BiConsumer<MinecraftServer, ServerPlayer> action) {
         MinecraftServer server = mc.getSingleplayerServer();
@@ -12323,6 +12264,10 @@ final class HellClientQa {
             boolean go = walkLeft-- > 0;
             mc.options.keyUp.setDown(go);
             if (!go) walkDoor = null;
+            return;
+        }
+        // Before walking: not while a screen is up (a dimension change shows one) or before the player stands at the door: input is ignored then.
+        if (mc.screen != null || mc.player == null || mc.player.blockPosition().distSqr(walkDoor) > 16) {
             return;
         }
         var st = mc.level.getBlockState(walkDoor);
@@ -14150,7 +14095,7 @@ final class RealmDoorsClientQa {
         else if (t == 140 && server != null) {
             mc.options.hideGui = true;
             server.execute(() -> walkInto(server, server.overworld(), new BlockPos(bx, my + 1, bz)));
-        } else if (t == 400 && server != null) {
+        } else if (t == 600 && server != null) {
             server.execute(() -> {
                 ServerPlayer p = player(server);
                 boolean there = p.level().dimension().location().getPath().equals("sorcerers_world");
@@ -14160,14 +14105,14 @@ final class RealmDoorsClientQa {
                         + " far_door_made_at_same_coordinates: " + (far == null ? "none" : far.toShortString()) + " for a door at " + bx + ", " + bz);
                 p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot() + 180F, 15F);
             });
-        } else if (t == 440) shot(mc, "realm-door-far-side");
-        else if (t == 450 && server != null) {
+        } else if (t == 640) shot(mc, "realm-door-far-side");
+        else if (t == 650 && server != null) {
             server.execute(() -> {
                 ServerPlayer p = player(server);
                 BlockPos far = nearDoor((ServerLevel) p.level(), p.blockPosition(), RealmDoors.SORCERERS_DOOR.get());
                 if (far != null) walkInto(server, (ServerLevel) p.level(), far);
             });
-        } else if (t == 650 && server != null) {
+        } else if (t == 850 && server != null) {
             server.execute(() -> {
                 ServerPlayer p = player(server);
                 boolean home = p.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD);
@@ -14175,9 +14120,9 @@ final class RealmDoorsClientQa {
                 log((same ? "PASS" : "FAIL") + " returns_through_the_same_door: player in " + p.level().dimension().location()
                         + " at " + p.blockPosition().toShortString() + ", original door at " + bx + ", " + (my + 1) + ", " + bz);
             });
-        } else if (t == 660 && server != null) {
+        } else if (t == 860 && server != null) {
             server.execute(() -> walkInto(server, server.overworld(), new BlockPos(bx + 4, my + 1, bz)));
-        } else if (t == 900 && server != null) {
+        } else if (t == 1100 && server != null) {
             server.execute(() -> {
                 ServerPlayer p = player(server);
                 boolean hell = p.level().dimension().location().getPath().equals("hell");
@@ -14186,8 +14131,26 @@ final class RealmDoorsClientQa {
                         + " at " + p.blockPosition().toShortString() + ", far door " + (far == null ? "none" : far.toShortString()));
                 p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot() + 180F, 15F);
             });
-        } else if (t == 940) shot(mc, "realm-door-hell-side");
-        else if (t == 960) {
+        } else if (t == 1140) shot(mc, "realm-door-hell-side");
+        else if (t == 1160 && server != null) {
+            // Doors are walked through from both sides: back in the Hole, walk into the Sorcerers' World Door from behind.
+            server.execute(() -> walkInto(server, server.overworld(), new BlockPos(bx, my + 1, bz), true));
+        } else if (t == 1400 && server != null) {
+            server.execute(() -> {
+                ServerPlayer p = player(server);
+                boolean there = p.level().dimension().location().getPath().equals("sorcerers_world");
+                BlockPos far = there ? nearDoor((ServerLevel) p.level(), p.blockPosition(), RealmDoors.SORCERERS_DOOR.get()) : null;
+                boolean behind = false;
+                if (far != null) {
+                    Direction ff = p.level().getBlockState(far).getValue(DoorBlock.FACING);
+                    behind = p.position().subtract(net.minecraft.world.phys.Vec3.atCenterOf(far)).dot(net.minecraft.world.phys.Vec3.atLowerCornerOf(ff.getNormal())) > 0;
+                }
+                log((there && behind ? "PASS" : "FAIL") + " walks_in_from_behind: player in " + p.level().dimension().location()
+                        + " at " + p.blockPosition().toShortString() + ", far door " + (far == null ? "none" : far.toShortString()) + ", came out behind it " + behind);
+                p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot() + 180F, 15F);
+            });
+        } else if (t == 1440) shot(mc, "realm-door-from-behind");
+        else if (t == 1460) {
             log("realm doors check complete, quitting");
             mc.stop();
         }
@@ -14209,6 +14172,11 @@ final class RealmDoorsClientQa {
      * of it on the side it opens from, on foot, facing through the doorway. {@link #walk} then walks them through.
      */
     private static void walkInto(MinecraftServer server, ServerLevel level, BlockPos lower) {
+        walkInto(server, level, lower, false);
+    }
+
+    /** As above; {@code fromBehind} stands the player behind the door instead, facing through it the other way. */
+    private static void walkInto(MinecraftServer server, ServerLevel level, BlockPos lower, boolean fromBehind) {
         var state = level.getBlockState(lower);
         if (!(state.getBlock() instanceof DoorBlock)) {
             log("FAIL no door at " + lower.toShortString());
@@ -14218,12 +14186,13 @@ final class RealmDoorsClientQa {
         p.getAbilities().flying = false;
         p.onUpdateAbilities();
         Direction facing = state.getValue(DoorBlock.FACING);
-        BlockPos stand = lower.relative(facing.getOpposite(), 2);
-        p.connection.teleport(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, facing.toYRot(), 0F);
+        Direction walk = fromBehind ? facing.getOpposite() : facing;
+        BlockPos stand = lower.relative(walk.getOpposite(), 2);
+        p.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, walk.toYRot(), 0F);
         openDoor(level, lower, p);
         walkDoor = lower;
         walkStart = -1;
-        walkLeft = 16;
+        walkFrom = null;
     }
 
     /** Opens the door unless it is open or still reaching for its far side (it may still be linking). */
@@ -14235,7 +14204,9 @@ final class RealmDoorsClientQa {
     }
 
     private static BlockPos walkDoor;
-    private static int walkStart, walkLeft;
+    private static int walkStart, walkLeft, afterCross;
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> walkFrom;
+    private static final int WALK_MAX = 80;
 
     /**
      * Once the client sees the door open, holds the forward key for a moment so the player really walks through the
@@ -14244,16 +14215,28 @@ final class RealmDoorsClientQa {
     private static void walkTick(Minecraft mc, MinecraftServer server, int t) {
         if (walkDoor == null || mc.level == null || server == null) return;
         if (walkStart < 0) walkStart = t;
-        // Once walking, keep going for the set time even after crossing into the other world.
-        if (walkLeft < 16) {
-            boolean go = walkLeft-- > 0;
+        // Once walking, keep going as a player would: until the world changes (Immersive Portals holds you at the
+        // doorway until the far side has reached the client, which can take a moment on a door's first trip), at most
+        // WALK_MAX ticks, then a few steps more to clear the far doorway.
+        if (walkFrom != null) {
+            if (afterCross < 0 && !mc.level.dimension().equals(walkFrom)) afterCross = 8;
+            boolean go = afterCross < 0 ? walkLeft-- > 0 : afterCross-- > 0;
             mc.options.keyUp.setDown(go);
-            if (!go) walkDoor = null;
+            if (!go) {
+                walkDoor = null;
+                walkFrom = null;
+            }
+            return;
+        }
+        // Before walking: not while a screen is up (a dimension change shows one) or before the player stands at the door: input is ignored then.
+        if (mc.screen != null || mc.player == null || mc.player.blockPosition().distSqr(walkDoor) > 16) {
             return;
         }
         var st = mc.level.getBlockState(walkDoor);
         if (st.hasProperty(DoorBlock.OPEN) && st.getValue(DoorBlock.OPEN)) {
-            walkLeft--;
+            walkFrom = mc.level.dimension();
+            afterCross = -1;
+            walkLeft = WALK_MAX;
             mc.options.keyUp.setDown(true);
             return;
         }
@@ -17138,7 +17121,6 @@ final class ModModels {
             basicItem(ModItems.SMOKE_CONDUIT.get());
             basicItem(ModItems.PRESERVED_SMOKE_CONDUIT.get());
             basicItem(ModItems.DOOR_ACTIVATION_TOOL.get());
-            basicItem(ModItems.DOOR_LINKING_KEY.get());
             basicItem(ModItems.DEVIL_SIGIL.get());
             basicItem(ModItems.RITUAL_TOOL.get());
             // The ash snowball model is hand-written: the vanilla snowball, tinted ash gray.
@@ -17264,10 +17246,6 @@ final class ModRecipes extends RecipeProvider {
                 .unlockedBy("has_condenser", has(ModItems.SMOKE_CONDENSER.get())).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DOOR_ACTIVATION_TOOL.get())
                 .pattern(" RI").pattern(" SR").pattern("S  ")
-                .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE).define('S', Items.STICK)
-                .unlockedBy("has_redstone", has(Items.REDSTONE)).save(output);
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.DOOR_LINKING_KEY.get())
-                .pattern(" II").pattern(" RI").pattern("S  ")
                 .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE).define('S', Items.STICK)
                 .unlockedBy("has_redstone", has(Items.REDSTONE)).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.ETCHED_GATE_STONE.get(), 4)
@@ -18184,6 +18162,8 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
     private @Nullable UUID owner;
     private boolean locked;
     private @Nullable UUID portalId;
+    /** The portal facing the back of the door, when both doors of the pair have room behind them. */
+    private @Nullable UUID backPortalId;
     private long closeRequestedAt = -1;
     /** Game time a temporary door dissolves at, or -1 for a door that stands until broken. */
     private long expiresAt = -1;
@@ -18241,6 +18221,15 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
 
     public @Nullable UUID portalId() {
         return portalId;
+    }
+
+    public @Nullable UUID backPortalId() {
+        return backPortalId;
+    }
+
+    /** True if {@code id} is this door's front or back portal. */
+    public boolean ownsPortal(UUID id) {
+        return id.equals(portalId) || id.equals(backPortalId);
     }
 
     public long expiresAt() {
@@ -18308,6 +18297,11 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    void setBackPortalId(@Nullable UUID backPortalId) {
+        this.backPortalId = backPortalId;
+        setChanged();
+    }
+
     void requestClose(boolean request) {
         closeRequestedAt = request ? (level == null ? 0 : level.getGameTime()) : -1;
         setChanged();
@@ -18338,6 +18332,9 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
         if (portalId != null) {
             tag.putUUID("portal", portalId);
         }
+        if (backPortalId != null) {
+            tag.putUUID("backPortal", backPortalId);
+        }
         tag.putLong("closeRequestedAt", closeRequestedAt);
         tag.putLong("expiresAt", expiresAt);
     }
@@ -18353,6 +18350,7 @@ public abstract class DoorAnchorBlockEntity extends BlockEntity {
         if (tag.contains("closeRequestedAt")) {
             owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
             portalId = tag.hasUUID("portal") ? tag.getUUID("portal") : null;
+            backPortalId = tag.hasUUID("backPortal") ? tag.getUUID("backPortal") : null;
             closeRequestedAt = tag.getLong("closeRequestedAt");
             expiresAt = tag.contains("expiresAt") ? tag.getLong("expiresAt") : -1;
         }
@@ -19293,13 +19291,14 @@ final class DoorPlacement {
         Direction side = facing.getClockWise();
         Direction back = facing.getOpposite(); // Arrival side of the exit door.
         for (int w = -2; w <= 2; w++) {
-            for (int d = -1; d <= 5; d++) {
+            for (int d = -3; d <= 5; d++) {
                 for (int h = -1; h <= 3; h++) {
                     BlockPos pos = lower.relative(side, w).relative(back, d).above(h);
-                    boolean lane = Math.abs(w) <= 1 && d >= 0 && d <= 4;
+                    // d < 0 is behind the door: doors are walked through from both sides, so it gets room too.
+                    boolean lane = Math.abs(w) <= 1 && d >= -2 && d <= 4;
                     boolean doorway = lane && d <= 1 && h >= 0 && h <= 2;
                     boolean landing = lane && d >= 2 && h >= 0 && h <= 2;
-                    boolean floor = Math.abs(w) <= 1 && d >= -1 && d <= 4 && h == -1;
+                    boolean floor = Math.abs(w) <= 1 && d >= -3 && d <= 4 && h == -1;
                     BlockState here = level.getBlockState(pos);
                     if (doorway || (landing && (here.canBeReplaced() || !here.getFluidState().isEmpty()))) {
                         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
@@ -19330,10 +19329,11 @@ final class DoorPlacement {
         if (!level.getWorldBorder().isWithinBounds(lower)) {
             return false;
         }
-        BlockPos arrival = lower.relative(facing.getOpposite());
+        BlockPos arrival = lower.relative(facing.getOpposite()), behind = lower.relative(facing);
         return isOpen(level, lower) && isOpen(level, lower.above()) && isOpen(level, arrival) && isOpen(level, arrival.above())
-                && isFloor(level, lower.below()) && isFloor(level, arrival.below())
-                && noLavaAround(level, lower) && noLavaAround(level, arrival);
+                && isOpen(level, behind) && isOpen(level, behind.above())
+                && isFloor(level, lower.below()) && isFloor(level, arrival.below()) && isFloor(level, behind.below())
+                && noLavaAround(level, lower) && noLavaAround(level, arrival) && noLavaAround(level, behind);
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {
@@ -19446,7 +19446,7 @@ public class DoorPortal extends Portal {
             return true; // The server re-checks every crossing the client reports.
         }
         DoorAnchorBlockEntity door = door();
-        return door != null && door.isPassable() && getUUID().equals(door.portalId());
+        return door != null && door.isPassable() && door.ownsPortal(getUUID());
     }
 
     @Override
@@ -19459,7 +19459,7 @@ public class DoorPortal extends Portal {
         super.tick();
         if (!level().isClientSide() && !isRemoved() && tickCount % VALIDATE_INTERVAL == 0) {
             DoorAnchorBlockEntity door = door();
-            boolean ours = door != null && getUUID().equals(door.portalId()) && door.linkId() != null;
+            boolean ours = door != null && door.ownsPortal(getUUID()) && door.linkId() != null;
             if (!ours && (anchor == null || level().isLoaded(anchor))) {
                 discard();
             }
@@ -19842,8 +19842,8 @@ public final class DoorQa {
                     pa + " / " + pb);
             DoorPortal portalA = portal(overworld, doorA);
             DoorPortal portalB = portal(nether, doorB);
-            check(label + ": one portal on each side", portalA != null && portalB != null
-                    && countPortals(overworld, doorA) == 1 && countPortals(nether, doorB) == 1, countPortals(overworld, doorA) + " / " + countPortals(nether, doorB));
+            check(label + ": a front and a back portal on each side", portalA != null && portalB != null
+                    && countPortals(overworld, doorA) == 2 && countPortals(nether, doorB) == 2, countPortals(overworld, doorA) + " / " + countPortals(nether, doorB));
             if (portalA == null || portalB == null) {
                 return;
             }
@@ -19858,6 +19858,18 @@ public final class DoorQa {
             Vec3 walk = portalA.transformLocalVec(facingA);
             Vec3 arrival = Vec3.atLowerCornerOf(sb.getValue(DoorBlock.FACING).getOpposite().getNormal());
             check(label + ": walking in continues out of the exit", walk.distanceTo(arrival) < 1e-6, walk + " vs " + arrival);
+            DimensionalDoorBlockEntity da = be(overworld, doorA), db = be(nether, doorB);
+            DoorPortal backA = da.backPortalId() != null && overworld.getEntity(da.backPortalId()) instanceof DoorPortal p ? p : null;
+            DoorPortal backB = db.backPortalId() != null && nether.getEntity(db.backPortalId()) instanceof DoorPortal p ? p : null;
+            check(label + ": both doors can be entered from behind too", backA != null && backB != null, backA + " / " + backB);
+            if (backA != null && backB != null) {
+                Vec3 facingB = Vec3.atLowerCornerOf(sb.getValue(DoorBlock.FACING).getNormal());
+                check(label + ": the back portal faces someone behind the door", backA.getNormal().distanceTo(facingA) < 1e-6, backA.getNormal().toString());
+                Vec3 backWalk = backA.transformLocalVec(facingA.scale(-1));
+                check(label + ": walking in from behind continues out behind the far door", backWalk.distanceTo(facingB) < 1e-6, backWalk + " vs " + facingB);
+                check(label + ": the back portals map aperture to aperture", backA.transformPoint(ca).distanceTo(cb) < 1e-6
+                        && backB.transformPoint(cb).distanceTo(ca) < 1e-6, "");
+            }
             check(label + ": round trip returns to the start", portalB.transformPoint(portalA.transformPoint(ca.add(0.2, 0.3, 0))).distanceTo(ca.add(0.2, 0.3, 0)) < 1e-6, "");
             check(label + ": portals lead to each other's dimension", portalA.getDestDim().equals(Level.NETHER) && portalB.getDestDim().equals(Level.OVERWORLD), "");
             check(label + ": no cross-door block interaction", !portalA.isInteractable() && !portalB.isInteractable(), "");
@@ -20449,16 +20461,36 @@ public final class DoorService {
         b.level().playSound(null, b.pos(), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
-    /** Spawns {@code self}'s portal toward {@code other}, or keeps the existing one if it still matches. */
+    /**
+     * Spawns {@code self}'s portals toward {@code other}, or keeps the existing ones if they still match. The front
+     * portal is walked into from the side the door opens from. The back portal sits in the same plane facing the other
+     * way, with the same mapping, so walking in from behind lets you out behind the far door; it exists only while both
+     * doors have room behind them, so nobody arrives inside a wall.
+     */
     private static void ensurePortal(End self, End other) {
+        ensurePortal(self, other, false);
+        if (roomBehind(self) && roomBehind(other)) {
+            ensurePortal(self, other, true);
+        } else {
+            removeBackPortal(self.level(), self.anchor());
+        }
+    }
+
+    /** Room to stand right behind the door. */
+    static boolean roomBehind(End end) {
+        return walkable(end.level(), end.pos().relative(end.facing()));
+    }
+
+    private static void ensurePortal(End self, End other, boolean back) {
         DQuaternion rotation = DoorGeometry.rotationBetween(self.facing(), other.facing());
         boolean identity = rotation.rotate(new Vec3(1, 0, 0)).distanceToSqr(new Vec3(1, 0, 0)) < 1.0E-9;
-        UUID id = self.anchor().portalId();
+        Direction faces = back ? self.facing() : self.facing().getOpposite();
+        UUID id = back ? self.anchor().backPortalId() : self.anchor().portalId();
         if (id != null && self.level().getEntity(id) instanceof DoorPortal existing && !existing.isRemoved()) {
             boolean matches = existing.getOriginPos().distanceToSqr(self.aperture()) < 1.0E-9
                     && existing.getDestPos().distanceToSqr(other.aperture()) < 1.0E-9
                     && existing.getDestDim().equals(other.level().dimension())
-                    && existing.getNormal().distanceToSqr(Vec3.atLowerCornerOf(self.facing().getOpposite().getNormal())) < 1.0E-9;
+                    && existing.getNormal().distanceToSqr(Vec3.atLowerCornerOf(faces.getNormal())) < 1.0E-9;
             if (matches) {
                 return;
             }
@@ -20469,7 +20501,8 @@ public final class DoorService {
             throw new IllegalStateException("Door portal entity type failed to create an entity");
         }
         portal.setOriginPos(self.aperture());
-        portal.setOrientationAndSize(DoorGeometry.axisW(self.facing()), DoorGeometry.axisH(),
+        Vec3 axisW = DoorGeometry.axisW(self.facing());
+        portal.setOrientationAndSize(back ? axisW.scale(-1) : axisW, DoorGeometry.axisH(),
                 self.anchor().apertureWidth(), self.anchor().apertureHeight());
         portal.setDestinationDimension(other.level().dimension());
         portal.setDestination(other.aperture());
@@ -20480,7 +20513,11 @@ public final class DoorService {
             Dorohedoro.LOGGER.warn("Door portal at {} in {} was refused by the level", self.pos(), self.level().dimension().location());
             return;
         }
-        self.anchor().setPortalId(portal.getUUID());
+        if (back) {
+            self.anchor().setBackPortalId(portal.getUUID());
+        } else {
+            self.anchor().setPortalId(portal.getUUID());
+        }
     }
 
     private static void beginClose(End end) {
@@ -20669,6 +20706,17 @@ public final class DoorService {
         }
         if (id != null) {
             anchor.setPortalId(null);
+        }
+        removeBackPortal(level, anchor);
+    }
+
+    private static void removeBackPortal(ServerLevel level, DoorAnchorBlockEntity anchor) {
+        UUID id = anchor.backPortalId();
+        if (id != null && level.getEntity(id) instanceof DoorPortal portal) {
+            portal.discard();
+        }
+        if (id != null) {
+            anchor.setBackPortalId(null);
         }
     }
 
@@ -21336,7 +21384,9 @@ final class RealmDoorQa {
 
     private static void portals(DoorQa.Script s, String label, DoorService.End a, DoorService.End b) {
         DoorPortal pa = portal(a), pb = portal(fresh(b));
-        s.check(label + ": one portal on each side", pa != null && pb != null && count(a) == 1 && count(fresh(b)) == 1, count(a) + " / " + count(fresh(b)));
+        int expected = DoorService.roomBehind(a) && DoorService.roomBehind(fresh(b)) ? 2 : 1;
+        s.check(label + ": " + (expected == 2 ? "a front and a back portal" : "one portal (no room behind a door)") + " on each side",
+                pa != null && pb != null && count(a) == expected && count(fresh(b)) == expected, count(a) + " / " + count(fresh(b)));
         if (pa == null || pb == null) {
             return;
         }
@@ -21374,15 +21424,54 @@ final class RealmDoorQa {
                         arrived.size() + " arrived / " + left.size() + " left" + (left.isEmpty() ? "" : " at " + left.get(0).position()));
                 arrived.forEach(ItemEntity::discard);
                 left.forEach(ItemEntity::discard);
-                DoorService.use(from, a.pos(), s.stranger, false);
-                s.after(label + ": closes", DoorAnchorBlockEntity.SWING_TICKS * 2 + 6, () -> {
-                    DoorAnchorBlockEntity farNow = fresh(b).anchor();
-                    s.check(label + ": both ends shut", a.anchor().phase() == DoorAnchorBlockEntity.Phase.CLOSED
-                            && farNow.phase() == DoorAnchorBlockEntity.Phase.CLOSED, a.anchor().phase() + " / " + farNow.phase());
-                    s.check(label + ": stays linked for the next trip", a.anchor().linkId() != null && a.anchor().linkId().equals(farNow.linkId()), "");
-                    then.run();
-                });
+                if (DoorService.roomBehind(a) && DoorService.roomBehind(fresh(b))) {
+                    crossFromBehind(s, label, a, fresh(b), () -> close(s, label, a, b, then));
+                } else {
+                    close(s, label, a, b, then);
+                }
             });
+        });
+    }
+
+    /** Pushes an item into the open door from behind; it should come out behind the far door. */
+    private static void crossFromBehind(DoorQa.Script s, String label, DoorService.End a, DoorService.End b, Runnable then) {
+        ServerLevel from = a.level();
+        Direction f = a.facing();
+        Vec3 start = Vec3.atBottomCenterOf(a.pos()).add(Vec3.atLowerCornerOf(f.getNormal()).scale(1.5));
+        ItemEntity item = new ItemEntity(from, start.x, start.y + 0.1, start.z, new ItemStack(Items.MAGMA_CREAM));
+        item.setNeverPickUp();
+        item.setUnlimitedLifetime();
+        from.addFreshEntity(item);
+        for (int i = 0; i < 40; i++) {
+            s.after(label + ": push from behind", 1, () -> {
+                if (item.isAlive() && item.level() == from) {
+                    item.setDeltaMovement(-f.getStepX() * 0.15, item.getDeltaMovement().y, -f.getStepZ() * 0.15);
+                }
+            });
+        }
+        s.after(label + ": crossing from behind result", 10, () -> {
+            List<ItemEntity> arrived = b.level().getEntitiesOfClass(ItemEntity.class, new AABB(b.pos()).inflate(6), e -> e.getItem().is(Items.MAGMA_CREAM));
+            List<ItemEntity> left = from.getEntitiesOfClass(ItemEntity.class, new AABB(a.pos()).inflate(6), e -> e.getItem().is(Items.MAGMA_CREAM));
+            Vec3 bf = Vec3.atLowerCornerOf(b.facing().getNormal());
+            boolean behind = arrived.size() == 1 && arrived.get(0).position().subtract(Vec3.atCenterOf(b.pos())).dot(bf) > 0;
+            s.check(label + ": an entity walking in from behind comes out behind the far door", behind && left.isEmpty(),
+                    arrived.size() + " arrived" + (arrived.isEmpty() ? "" : " at " + arrived.get(0).position()) + " / " + left.size() + " left"
+                            + (left.isEmpty() ? "" : " at " + left.get(0).position()));
+            arrived.forEach(ItemEntity::discard);
+            left.forEach(ItemEntity::discard);
+            then.run();
+        });
+    }
+
+    /** Closes the pair from the near side and checks both ends shut and stay linked. */
+    private static void close(DoorQa.Script s, String label, DoorService.End a, DoorService.End b, Runnable then) {
+        DoorService.use(a.level(), a.pos(), s.stranger, false);
+        s.after(label + ": closes", DoorAnchorBlockEntity.SWING_TICKS * 2 + 6, () -> {
+            DoorAnchorBlockEntity farNow = fresh(b).anchor();
+            s.check(label + ": both ends shut", a.anchor().phase() == DoorAnchorBlockEntity.Phase.CLOSED
+                    && farNow.phase() == DoorAnchorBlockEntity.Phase.CLOSED, a.anchor().phase() + " / " + farNow.phase());
+            s.check(label + ": stays linked for the next trip", a.anchor().linkId() != null && a.anchor().linkId().equals(farNow.linkId()), "");
+            then.run();
         });
     }
 
@@ -29051,15 +29140,6 @@ public final class PortalCoreBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
             BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (stack.is(ModItems.DOOR_LINKING_KEY.get())) {
-            if (!level.isClientSide && level instanceof ServerLevel serverLevel
-                    && level.getBlockEntity(pos) instanceof PortalCoreBlockEntity core
-                    && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                // Frames are doorways now; a realm door links itself the first time it is opened.
-                player.displayClientMessage(Component.literal("Frames take doors now: use the activation tool on the core, then open the door."), true);
-            }
-            return ItemInteractionResult.SUCCESS;
-        }
         boolean correctTool = stack.is(kind == PortalKind.ARTIFICIAL ? ModItems.DOOR_ACTIVATION_TOOL.get() : ModItems.RITUAL_TOOL.get());
         if (!correctTool) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (state.is(kind.generatedCore())) {
@@ -29579,60 +29659,6 @@ public final class PortalService {
                     com.dorohedoro.hole.progress.HoleAdvancements.RETURNED_FROM_HELL);
             return;
         }
-    }
-
-    /**
-     * The Door Linking Key joins two doors the player built themselves, one in the Hole and one in the realm, instead of
-     * letting activation generate a far end. The first unlinked door it touches is remembered on the key; the second, in
-     * the other world and of the same kind, is linked to it. Both frames must be complete, and the second door must be
-     * somewhere the player may build. Touching the remembered door again makes the key forget it.
-     */
-    static void useLinkingKey(ServerLevel level, BlockPos corePos, PortalKind kind, net.minecraft.world.item.ItemStack key,
-            ServerPlayer player) {
-        var data = key.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        net.minecraft.nbt.CompoundTag tag = data == null ? null : data.copyTag();
-        if (tag == null || !tag.contains("DoorDimension")) {
-            if (findFrame(level, corePos, kind) == null) { keyMessage(player, "incomplete"); return; }
-            net.minecraft.nbt.CompoundTag remembered = new net.minecraft.nbt.CompoundTag();
-            remembered.putString("DoorDimension", level.dimension().location().toString());
-            remembered.putLong("DoorCore", corePos.asLong());
-            remembered.putString("DoorKind", kind.name());
-            key.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(remembered));
-            keyMessage(player, "remembered");
-            return;
-        }
-        ResourceKey<Level> otherKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString("DoorDimension")));
-        BlockPos otherPos = BlockPos.of(tag.getLong("DoorCore"));
-        if (otherKey.equals(level.dimension()) && otherPos.equals(corePos)) {
-            key.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-            keyMessage(player, "forgot");
-            return;
-        }
-        if (!otherKey.equals(kind.target(level))) { keyMessage(player, "same_world"); return; }
-        if (!kind.name().equals(tag.getString("DoorKind"))) { keyMessage(player, "wrong_kind"); return; }
-        ServerLevel other = level.getServer().getLevel(otherKey);
-        if (other == null) { keyMessage(player, "gone"); return; }
-        other.getChunkAt(otherPos);
-        if (!(other.getBlockEntity(otherPos) instanceof PortalCoreBlockEntity otherCore) || !other.getBlockState(otherPos).is(kind.core())) {
-            key.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-            keyMessage(player, "gone");
-            return;
-        }
-        if (otherCore.active()) { keyMessage(player, "already_linked"); return; }
-        Frame here = findFrame(level, corePos, kind), there = findFrame(other, otherPos, kind);
-        if (here == null || there == null || here.generated() || there.generated()) { keyMessage(player, "incomplete"); return; }
-        if (!(level.getBlockEntity(corePos) instanceof PortalCoreBlockEntity core)) return;
-        core.linkTo(otherCore, other.dimension().location());
-        otherCore.linkTo(core, level.dimension().location());
-        fillInterior(level, here);
-        fillInterior(other, there);
-        key.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        keyMessage(player, "linked");
-        com.dorohedoro.hole.progress.HoleAdvancements.award(player, com.dorohedoro.hole.progress.HoleAdvancements.DOORS_LINKED);
-    }
-
-    private static void keyMessage(ServerPlayer player, String key) {
-        player.displayClientMessage(Component.translatable("message.dorohedoro.door_key." + key), true);
     }
 
     /** Yaw that faces from a door's core out through the landing cell, so a player steps out looking away from it. */
@@ -30256,7 +30282,6 @@ public final class HoleAdvancements {
     public static final String DEVIL_GATE_OPENED = "doors/devil_gate_opened";
     public static final String TRAVELED_BY_DOOR = "doors/traveled_by_door";
     public static final String SMOKE_DOOR_OPENED = "doors/smoke_door_opened";
-    public static final String DOORS_LINKED = "doors/doors_linked";
     public static final String RETURNED_FROM_HELL = "realms/returned_from_hell";
 
     private HoleAdvancements() {}
@@ -33233,7 +33258,6 @@ public final class ModItems {
     public static final DeferredItem<Item> SMOKE_CONDUIT = ITEMS.registerSimpleItem("smoke_conduit");
     public static final DeferredItem<Item> PRESERVED_SMOKE_CONDUIT = ITEMS.registerSimpleItem("preserved_smoke_conduit");
     public static final DeferredItem<Item> DOOR_ACTIVATION_TOOL = ITEMS.registerSimpleItem("door_activation_tool", new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> DOOR_LINKING_KEY = ITEMS.registerSimpleItem("door_linking_key", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> DEVIL_SIGIL = ITEMS.registerSimpleItem("devil_sigil", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> RITUAL_TOOL = ITEMS.registerSimpleItem("ritual_tool", new Item.Properties().stacksTo(1));
 
@@ -83754,7 +83778,6 @@ public final class VerifyWorldDecay {
   "item.dorohedoro.smoke_conduit": "Smoke Conduit",
   "item.dorohedoro.preserved_smoke_conduit": "Preserved Smoke Conduit",
   "item.dorohedoro.door_activation_tool": "Door Activation Tool",
-  "item.dorohedoro.door_linking_key": "Door Linking Key",
   "item.dorohedoro.devil_sigil": "Devil Sigil",
   "item.dorohedoro.ritual_tool": "Devil Gate Ritual Tool",
   "item.dorohedoro.smoke_soaked_filter": "Smoke-Soaked Filter",
@@ -83975,15 +83998,6 @@ public final class VerifyWorldDecay {
   "message.dorohedoro.smoke_door.no_room_here": "Look at open, solid ground with room for a door.",
   "message.dorohedoro.smoke_door.no_room_there": "The door finds no open ground on the other side.",
   "message.dorohedoro.smoke_door.opened": "A Smoke Door opens. It will hold for %s seconds.",
-  "message.dorohedoro.door_key.remembered": "The key remembers this door. Use it on an unlinked door in the other world.",
-  "message.dorohedoro.door_key.linked": "The two doors are linked.",
-  "message.dorohedoro.door_key.forgot": "The key forgets the door it remembered.",
-  "message.dorohedoro.door_key.same_world": "The other door must be in the other world.",
-  "message.dorohedoro.door_key.wrong_kind": "An Artificial Door can only link to an Artificial Door, and a Devil Gate to a Devil Gate.",
-  "message.dorohedoro.door_key.incomplete": "Both doors need a complete frame and an empty doorway.",
-  "message.dorohedoro.door_key.gone": "The remembered door is no longer there.",
-  "message.dorohedoro.door_key.already_linked": "This door is already linked. Break its core to free it.",
-  "item.dorohedoro.door_linking_key.use": "Links two doors you built, one in each world. On a linked door, shows where it leads.",
   "item.dorohedoro.militia_volunteer_mask": "Volunteer's Suit Helmet",
   "item.dorohedoro.militia_volunteer_coat": "Volunteer's Suit",
   "item.dorohedoro.militia_hunter_mask": "Hunter's Suit Helmet",
@@ -93334,11 +93348,6 @@ public final class VerifyWorldDecay {
         "max": 1
       },
       "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "dorohedoro:door_linking_key",
-          "weight": 1
-        },
         {
           "type": "minecraft:item",
           "name": "dorohedoro:empty_smoke_flask",
@@ -105269,19 +105278,19 @@ done
 ```json
 {
   "door_a": "24, 65, 24",
-  "door_b": "1, 65, 4",
+  "door_b": "1, 65, 5",
   "door_a_facing": "south (0,1)",
   "frames_door_closed": {
-    "frames": 84,
-    "avg_frame_ms": 119.131,
-    "avg_fps": 8.394,
-    "one_percent_low_fps": 3.802
+    "frames": 107,
+    "avg_frame_ms": 93.067,
+    "avg_fps": 10.745,
+    "one_percent_low_fps": 6.614
   },
   "frames_door_open_view": {
-    "frames": 112,
-    "avg_frame_ms": 88.961,
-    "avg_fps": 11.241,
-    "one_percent_low_fps": 4.308
+    "frames": 181,
+    "avg_frame_ms": 55.116,
+    "avg_fps": 18.144,
+    "one_percent_low_fps": 11.73
   },
   "gate_core": "64, 79, 24",
   "gate_linked": true,
@@ -105304,17 +105313,17 @@ done
     {
       "tick": 345,
       "kind": "screenshot",
-      "detail": "02a_opening_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.188"
+      "detail": "02a_opening_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.109"
     },
     {
       "tick": 349,
       "kind": "screenshot",
-      "detail": "02b_opening_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.611"
+      "detail": "02b_opening_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.5"
     },
     {
       "tick": 353,
       "kind": "screenshot",
-      "detail": "02c_opening_t12 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
+      "detail": "02c_opening_t12 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPENING openness\u003d0.987"
     },
     {
       "tick": 373,
@@ -105369,12 +105378,12 @@ done
     {
       "tick": 874,
       "kind": "screenshot",
-      "detail": "11a_closing_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.987"
+      "detail": "11a_closing_t4 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dOPEN openness\u003d1.0"
     },
     {
       "tick": 878,
       "kind": "screenshot",
-      "detail": "11b_closing_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.717"
+      "detail": "11b_closing_t8 dim\u003dminecraft:overworld cam\u003dFIRST_PERSON door\u003dCLOSING openness\u003d0.891"
     },
     {
       "tick": 902,
@@ -105384,7 +105393,7 @@ done
     {
       "tick": 967,
       "kind": "gate_warm",
-      "detail": "phase\u003dCLOSED portal\u003d05544bae-442d-43bc-9544-97f62a9796ac warm\u003dtrue"
+      "detail": "phase\u003dCLOSED portal\u003d71b193ff-8d50-487d-8493-52c358dc79fb warm\u003dtrue"
     },
     {
       "tick": 972,
@@ -106743,7 +106752,7 @@ screen -> TitleScreen
 creating world clientqa-8675309 with the default preset
 screen -> LevelLoadingScreen
 screen -> CharacterCreationScreen
-joined world at 4602, 79, 816
+joined world at 4600, 79, 815
 closing CharacterCreationScreen
 screen -> none
 PASS hell_horns_found: 0, 71, 0
@@ -106780,8 +106789,8 @@ PASS limb_sewn_back: sewn true, missing 0, limb used true, kit used true
 PASS en_family_home: En 1, Kikurage 1, Shin 1, Noi 1, Ebisu 1, Fujita 1, Turkey 1
 PASS en_family_rallies: Fujita struck, 7 turn on the striker (1 of the family, 6 goons)
 PASS hell_devils_hall_built: at -496, 69, -544; 12 gold blocks, 507 red glass, 6 note blocks, 3 fryers, 4 cakes, 17 masks, 6 signs, 2 party containers
-PASS hell_devils_at_home: Chidaruma 1, Haru 1, Duston 1, Moroku 1, GuraGura 1, Beelzebub 1, 6 lesser Devils (Kurou, Shirai, Shirai, Toga, Meishii, Tarara)
-PASS devils_invulnerable: Kurou struck for 50, took it false, health 200.0 -> 200.0, turned on the striker true
+PASS hell_devils_at_home: Chidaruma 1, Haru 1, Duston 1, Moroku 1, GuraGura 1, Beelzebub 1, 6 lesser Devils (Top, Rakka, Fang, Rakka, Top, Makipachi)
+PASS devils_invulnerable: Top struck for 50, took it false, health 200.0 -> 200.0, turned on the striker true
 PASS chidaruma_flicks: took it false, the striker sent up at 2.4 with slow falling true
 hell tour complete, quitting
 ```
@@ -106907,19 +106916,12 @@ hell tour complete, quitting
 ## FILE: docs/evidence/portals/realm-doors/results.txt
 
 ```
-screen -> TitleScreen
-creating world clientqa-8675309 with the default preset
-screen -> LevelLoadingScreen
-screen -> CharacterCreationScreen
-joined world at 4598, 79, 828
-closing CharacterCreationScreen
-screen -> none
 PASS realm_door_recipes_loaded: sorcerers_door true, hell_door true
-PASS sorcerers_door_travels: player in dorohedoro:sorcerers_world at 4598, 64, 829
-PASS far_door_made_at_same_coordinates: 4598, 64, 828 for a door at 4598, 828
-PASS returns_through_the_same_door: player in minecraft:overworld at 4598, 100, 827, original door at 4598, 100, 828
-PASS hell_door_travels: player in dorohedoro:hell at 4600, 74, 826, far door 4600, 74, 825
-realm doors check complete, quitting
+PASS sorcerers_door_travels: player in dorohedoro:sorcerers_world at 4596, 64, 826
+PASS far_door_made_at_same_coordinates: 4596, 64, 824 for a door at 4596, 824
+PASS returns_through_the_same_door: player in minecraft:overworld at 4596, 100, 822, original door at 4596, 100, 824
+PASS hell_door_travels: player in dorohedoro:hell at 4601, 73, 826, far door 4601, 73, 824
+PASS walks_in_from_behind: player in dorohedoro:sorcerers_world at 4596, 64, 821, far door 4596, 64, 824, came out behind it true
 ```
 
 ## FILE: docs/evidence/portals/server-report-fresh.json
@@ -106929,16 +106931,16 @@ realm doors check complete, quitting
   "phase": "fresh",
   "immersive_portals_loaded": true,
   "attune_first_result": "PENDING",
-  "attune_ms_first_wall": 3326.734765,
-  "attune_ticks_first": 57,
-  "attune_worst_tick_ms": 69.884117,
-  "attune_ms_reuse": 0.562142,
-  "attune_ms_from_nether_wall": 2300.358889,
+  "attune_ms_first_wall": 3499.120742,
+  "attune_ticks_first": 59,
+  "attune_worst_tick_ms": 77.41318,
+  "attune_ms_reuse": 1.021376,
+  "attune_ms_from_nether_wall": 2916.561821,
   "open_pair_a": "24, 65, 24",
-  "open_pair_b": "1, 65, 4",
+  "open_pair_b": "1, 65, 5",
   "realm_sorcerers_door": "64, 79, 24",
   "failures": 0,
-  "checks_total": 129,
+  "checks_total": 140,
   "checks": [
     {
       "name": "door placed in the Hole",
@@ -106963,27 +106965,27 @@ realm doors check complete, quitting
     {
       "name": "first attune links the door",
       "passed": true,
-      "detail": "3326.734765 ms wall, 57 ticks"
+      "detail": "3499.120742 ms wall, 59 ticks"
     },
     {
       "name": "first attune does not stall the server (longest tick gap under 250 ms)",
       "passed": true,
-      "detail": "69.884117 ms"
+      "detail": "77.41318 ms"
     },
     {
       "name": "link saved with both anchors",
       "passed": true,
-      "detail": "Link[id\u003de95ffe05-a6d8-4d00-bea2-ccdf6da731ce, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d56]"
+      "detail": "Link[id\u003d8c909b4c-3c90-40ba-9efd-2ac415d1da5e, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}, createdGameTime\u003d58]"
     },
     {
       "name": "exit is in the Nether",
       "passed": true,
-      "detail": "ResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+      "detail": "ResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}"
     },
     {
       "name": "exit within search radius of the 8:1 target",
       "passed": true,
-      "detail": "target 3.0,3.0 exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+      "detail": "target 3.0,3.0 exit BlockPos{x\u003d1, y\u003d65, z\u003d5}"
     },
     {
       "name": "exit door faces back toward the traveller",
@@ -107036,9 +107038,9 @@ realm doors check complete, quitting
       "detail": "OPENING / OPENING"
     },
     {
-      "name": "opened by a stranger once unlocked: one portal on each side",
+      "name": "opened by a stranger once unlocked: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "opened by a stranger once unlocked: portal sits just inside the door\u0027s far face",
@@ -107048,7 +107050,7 @@ realm doors check complete, quitting
     {
       "name": "opened by a stranger once unlocked: portal maps aperture to aperture",
       "passed": true,
-      "detail": "(1.40625, 66.0, 4.1875) vs (1.40625, 66.0, 4.1875)"
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
     },
     {
       "name": "opened by a stranger once unlocked: portal faces the approaching player",
@@ -107059,6 +107061,26 @@ realm doors check complete, quitting
       "name": "opened by a stranger once unlocked: walking in continues out of the exit",
       "passed": true,
       "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{39,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{41,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "opened by a stranger once unlocked: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, -0.0, 1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
     },
     {
       "name": "opened by a stranger once unlocked: round trip returns to the start",
@@ -107128,12 +107150,12 @@ realm doors check complete, quitting
     {
       "name": "an entity moving through arrives in the Nether",
       "passed": true,
-      "detail": "arrived at (1.350072280279651, 65.0, 4.450955819309987)"
+      "detail": "arrived at (1.3790026013943937, 65.0, 5.450955819309987)"
     },
     {
       "name": "it arrives on the far side of the exit door",
       "passed": true,
-      "detail": "(1.350072280279651, 65.0, 4.450955819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d4}"
+      "detail": "(1.3790026013943937, 65.0, 5.450955819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d5}"
     },
     {
       "name": "exactly one copy exists after crossing",
@@ -107158,7 +107180,7 @@ realm doors check complete, quitting
     {
       "name": "re-attuning reuses the orphaned exit",
       "passed": true,
-      "detail": "Link[id\u003d60b6f12b-a0fb-410c-affc-86db2a4597aa, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d4}, createdGameTime\u003d184]"
+      "detail": "Link[id\u003dcf155583-61be-4574-a52a-bf9a6db74cbb, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}, createdGameTime\u003d186]"
     },
     {
       "name": "no extra exit doors created",
@@ -107178,12 +107200,12 @@ realm doors check complete, quitting
     {
       "name": "a door built in the Nether pairs with the Hole",
       "passed": true,
-      "detail": "ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d328, y\u003d65, z\u003d351}"
+      "detail": "ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d328, y\u003d65, z\u003d360}"
     },
     {
       "name": "Hole exit near the 8:1 target",
       "passed": true,
-      "detail": "target 328,352 exit BlockPos{x\u003d328, y\u003d65, z\u003d351}"
+      "detail": "target 328,360 exit BlockPos{x\u003d328, y\u003d65, z\u003d360}"
     },
     {
       "name": "pair open before shutdown: both ends passable",
@@ -107191,9 +107213,9 @@ realm doors check complete, quitting
       "detail": "OPEN / OPEN"
     },
     {
-      "name": "pair open before shutdown: one portal on each side",
+      "name": "pair open before shutdown: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "pair open before shutdown: portal sits just inside the door\u0027s far face",
@@ -107203,7 +107225,7 @@ realm doors check complete, quitting
     {
       "name": "pair open before shutdown: portal maps aperture to aperture",
       "passed": true,
-      "detail": "(1.40625, 66.0, 4.1875) vs (1.40625, 66.0, 4.1875)"
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
     },
     {
       "name": "pair open before shutdown: portal faces the approaching player",
@@ -107214,6 +107236,26 @@ realm doors check complete, quitting
       "name": "pair open before shutdown: walking in continues out of the exit",
       "passed": true,
       "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "pair open before shutdown: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{65,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{67,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "pair open before shutdown: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, -0.0, 1.0)"
+    },
+    {
+      "name": "pair open before shutdown: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "pair open before shutdown: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
     },
     {
       "name": "pair open before shutdown: round trip returns to the start",
@@ -107263,7 +107305,7 @@ realm doors check complete, quitting
     {
       "name": "sorcerers: linking does not stall the server (longest tick gap under 250 ms)",
       "passed": true,
-      "detail": "50.052526 ms"
+      "detail": "50.749758 ms"
     },
     {
       "name": "sorcerers: the far door is in sorcerers_world",
@@ -107296,9 +107338,9 @@ realm doors check complete, quitting
       "detail": ""
     },
     {
-      "name": "sorcerers: one portal on each side",
+      "name": "sorcerers: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "sorcerers: portals map doorway to doorway and back",
@@ -107314,6 +107356,11 @@ realm doors check complete, quitting
       "name": "sorcerers: an entity walking in arrives at the far door",
       "passed": true,
       "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "sorcerers: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (64.55202320294698, 64.0, 23.92404418069001) / 0 left"
     },
     {
       "name": "sorcerers: both ends shut",
@@ -107338,7 +107385,7 @@ realm doors check complete, quitting
     {
       "name": "hell: linking does not stall the server (longest tick gap under 250 ms)",
       "passed": true,
-      "detail": "49.938946 ms"
+      "detail": "49.872885 ms"
     },
     {
       "name": "hell: the far door is in hell",
@@ -107348,7 +107395,7 @@ realm doors check complete, quitting
     {
       "name": "hell: one-to-one",
       "passed": true,
-      "detail": "-60, 65, 40 -\u003e -56, 69, 36"
+      "detail": "-60, 65, 40 -\u003e -55, 69, 34"
     },
     {
       "name": "hell: the far door is the same kind of door",
@@ -107371,9 +107418,9 @@ realm doors check complete, quitting
       "detail": ""
     },
     {
-      "name": "hell: one portal on each side",
+      "name": "hell: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "hell: portals map doorway to doorway and back",
@@ -107389,6 +107436,11 @@ realm doors check complete, quitting
       "name": "hell: an entity walking in arrives at the far door",
       "passed": true,
       "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "hell: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (-55.15680604963895, 69.0, 34.414956851766405) / 0 left"
     },
     {
       "name": "hell: both ends shut",
@@ -107413,7 +107465,7 @@ realm doors check complete, quitting
     {
       "name": "church: linking does not stall the server (longest tick gap under 250 ms)",
       "passed": true,
-      "detail": "49.92798 ms"
+      "detail": "49.949443 ms"
     },
     {
       "name": "church: the far door is in hell",
@@ -107446,7 +107498,7 @@ realm doors check complete, quitting
       "detail": ""
     },
     {
-      "name": "church: one portal on each side",
+      "name": "church: one portal (no room behind a door) on each side",
       "passed": true,
       "detail": "1 / 1"
     },
@@ -107541,9 +107593,9 @@ realm doors check complete, quitting
       "detail": "OPENING"
     },
     {
-      "name": "old gate: one portal on each side",
+      "name": "old gate: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "old gate: portals map doorway to doorway and back",
@@ -107559,6 +107611,11 @@ realm doors check complete, quitting
       "name": "old gate: an entity walking in arrives at the far door",
       "passed": true,
       "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "old gate: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (20.56791031915137, 65.0, -59.8045415794293) / 0 left"
     },
     {
       "name": "old gate: both ends shut",
@@ -107597,7 +107654,7 @@ realm doors check complete, quitting
   "immersive_portals_loaded": true,
   "links_after_restart": 6,
   "failures": 0,
-  "checks_total": 16,
+  "checks_total": 20,
   "checks": [
     {
       "name": "door still present after restart",
@@ -107615,9 +107672,9 @@ realm doors check complete, quitting
       "detail": "OPEN / OPEN"
     },
     {
-      "name": "open pair restored after restart: one portal on each side",
+      "name": "open pair restored after restart: a front and a back portal on each side",
       "passed": true,
-      "detail": "1 / 1"
+      "detail": "2 / 2"
     },
     {
       "name": "open pair restored after restart: portal sits just inside the door\u0027s far face",
@@ -107627,7 +107684,7 @@ realm doors check complete, quitting
     {
       "name": "open pair restored after restart: portal maps aperture to aperture",
       "passed": true,
-      "detail": "(1.40625, 66.0, 4.1875) vs (1.40625, 66.0, 4.1875)"
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
     },
     {
       "name": "open pair restored after restart: portal faces the approaching player",
@@ -107638,6 +107695,26 @@ realm doors check complete, quitting
       "name": "open pair restored after restart: walking in continues out of the exit",
       "passed": true,
       "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "open pair restored after restart: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{32,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{26,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "open pair restored after restart: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "open pair restored after restart: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "open pair restored after restart: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
     },
     {
       "name": "open pair restored after restart: round trip returns to the start",
@@ -133231,7 +133308,8 @@ The old 4 by 5 Artificial frames and 5 by 5 Devil frames are no longer portals.
   - The two new doors are joined to each other, so the gate still leads where it led.
 - **A frame built now.** The activation tool or ritual tool on a complete frame puts a door in it the same way. That
   door links the first time it is opened, like any realm door.
-- **The Door Linking Key** now only says to use the activation tool.
+- **The Door Linking Key is removed** (the owner, 2026-12-19). Doors link themselves, so it had no job left. Keys in
+  saved worlds or chests are dropped as unknown items when the world loads.
 
 ### Worlds from before this change
 
@@ -133248,6 +133326,7 @@ The old 4 by 5 Artificial frames and 5 by 5 Devil frames are no longer portals.
 | --- | --- | --- |
 | hell-integration (BETA 0.7.1) merged into this branch, Immersive Portals required | `build_verified` | `compileJava` and `runData` succeed; generated data matches hell-integration except the Nether Door's recipe, item model and tags |
 | Nether Door | `server_verified`, `client_verified` | 62 server checks; the client walks through to the Nether and back |
+| Walking in from behind (both sides) | `server_verified`, `client_verified` | Server: back portals and an entity crossing from behind. Client: walked in from behind the Hole's Sorcerers' World Door, out behind the far door |
 | A door set flat against a wall | `server_verified`, `client_verified` | The church tests: an entity and the client player both walk through with a wall right behind the door |
 | Sorcerers' World Door from the Hole | `server_verified`, `client_verified` | 15 server checks; two client tests walk through, onto the landing over the sea in shot `16_gate_look_back`, and back through the same door |
 | Hell Gate Door from the Hole | `server_verified`, `client_verified` | 15 server checks; the client walks into Hell (`qa-realm-door-hell-side`) |
@@ -133264,7 +133343,11 @@ The old 4 by 5 Artificial frames and 5 by 5 Devil frames are no longer portals.
   destination chunk is loaded. A player walking up loads it through the warm portal, so for players this never shows.
 - **Warm portals.** A linked door keeps its portal while a player is within 20 blocks, even shut, so opening shows the
   far side at once. The portal is removed once the door is shut and nobody is within 36 blocks.
-- **Doors are entered from the side they open from**, like a real door. The back of an open door shows nothing special.
+- **Doors work from both sides** (the owner, 2026-12-19). Walk in from the front and you come out of the front of the far
+  door; walk in from behind and you come out behind it. Each door has a second portal in the same plane, facing the
+  other way, with the same mapping. It exists only while both doors have room to stand behind them, so nobody arrives
+  inside a wall: a door set against a wall works from the front only. Far doors that linking builds get a deck behind
+  them, and a spot found for one needs room behind it too.
 - **A door can stand flat against a wall.** The portal plane sits 3/16 of a block in from the door's far face, so a body
   walking in overlaps it before touching the wall behind, and Immersive Portals lets it through. With the plane on the
   face itself (before 2026-12-18), a wall right behind the door stopped everyone short of it.
@@ -133285,12 +133368,14 @@ The old 4 by 5 Artificial frames and 5 by 5 Devil frames are no longer portals.
 - Door art: the realm doors keep hell-integration's textures. Any new door art starts from vanilla door textures,
   recolored, and is shown to the owner before use.
 
-## Open questions for the owner
+## Decisions
 
-1. Should a door be enterable from both sides? Today it is entered from the side it opens from, like a real door.
-   Both sides doubles the portals per door.
-2. The Door Linking Key no longer does anything useful. Remove it and its recipe, or give it a new job?
-3. The Nether Door recipe (obsidian, iron door, block of redstone) is still a gameplay adaptation awaiting approval.
+The owner, 2026-12-19, answered "Yes to all" to three questions:
+
+1. Doors are enterable from both sides. Done; see above.
+2. The Door Linking Key is removed, with its recipe, item model, texture, text and its place in the En Mansion strongroom
+   loot. The old doors client test lost its key and frame-rebuild parts; its Smoke Door part stays.
+3. The Nether Door recipe is approved: obsidian, an iron door and a block of redstone (OOO / ODO / ORO).
 ```
 
 ## FILE: docs/portals/NETHER_DOOR.md
@@ -142624,17 +142709,6 @@ SOFTWARE.
 }
 ```
 
-## FILE: src/generated/resources/assets/dorohedoro/models/item/door_linking_key.json
-
-```json
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "dorohedoro:item/door_linking_key"
-  }
-}
-```
-
 ## FILE: src/generated/resources/assets/dorohedoro/models/item/etched_gate_stone.json
 
 ```json
@@ -146045,43 +146119,6 @@ SOFTWARE.
   "rewards": {
     "recipes": [
       "dorohedoro:door_activation_tool"
-    ]
-  }
-}
-```
-
-## FILE: src/generated/resources/data/dorohedoro/advancement/recipes/tools/door_linking_key.json
-
-```json
-{
-  "parent": "minecraft:recipes/root",
-  "criteria": {
-    "has_redstone": {
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:redstone"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_the_recipe": {
-      "conditions": {
-        "recipe": "dorohedoro:door_linking_key"
-      },
-      "trigger": "minecraft:recipe_unlocked"
-    }
-  },
-  "requirements": [
-    [
-      "has_the_recipe",
-      "has_redstone"
-    ]
-  ],
-  "rewards": {
-    "recipes": [
-      "dorohedoro:door_linking_key"
     ]
   }
 }
@@ -153503,35 +153540,6 @@ SOFTWARE.
   "result": {
     "count": 1,
     "id": "dorohedoro:door_activation_tool"
-  }
-}
-```
-
-## FILE: src/generated/resources/data/dorohedoro/recipe/door_linking_key.json
-
-```json
-{
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
-  },
-  "pattern": [
-    " II",
-    " RI",
-    "S  "
-  ],
-  "result": {
-    "count": 1,
-    "id": "dorohedoro:door_linking_key"
   }
 }
 ```

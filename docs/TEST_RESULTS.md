@@ -76,6 +76,23 @@ Command: `tools/realm-qa.sh 12345 3`, a real dedicated server in the cloud conta
 
 Checks: both realms load; the Sorcerers' World has no precipitating biome, at least 3 surface biomes, trees, stone and ore underground, no Hole or Hell blocks, land at the origin and mostly land overall; Hell's surface is Ash Soil and Hell Rock, with no water, no netherrack or soul sand, no trees, ore in Hell Rock, an open sky and at least 2 surface biomes. ms per chunk is wall clock on a blocking load in this container, not tick time. Only one seed has been surveyed, and neither realm has been looked at in a client.
 
+## Doors from both sides, Door Linking Key removed (2026-12-25)
+
+Same container and seed as the 2026-12-18 runs below. The server run is from 2026-12-19; the client runs from 2026-12-25, on the same code.
+
+| Command | Result |
+| --- | --- |
+| `gradlew compileJava`, `gradlew runData` | Passed. The key's recipe, item model and recipe advancement are gone from the generated data |
+| `tools/door-qa.sh 12345`, fresh phase | **140/140.** New: each Nether Door end has a front and a back portal; the back portal faces someone behind the door; walking in from behind continues out behind the far door; the back portals map doorway to doorway. Realm doors with room behind both ends have both portals, and an entity pushed in from behind comes out behind the far door. The Devil Church door, set against its wall, keeps one portal. Longest tick while linking: 77 ms |
+| `tools/door-qa.sh 12345`, restart phase | **20/20** |
+| `tools/door-qa-client.sh 12345` | Passed: Nether Door walked there and back (2 crossings, eye step 0.065 blocks, no screen); Sorcerers' World Door warm while shut, opened, walked into `dorohedoro:sorcerers_world` |
+| `gradlew runQaClient -Pqa_mode=realmdoors` | **6/6.** New check `walks_in_from_behind`: the player walked into the Hole's Sorcerers' World Door from behind and came out behind the far door in the Sorcerers' World (shot `realm-door-from-behind`: the Hole seen back through the door from its new back deck). `docs/evidence/portals/realm-doors/` |
+| `gradlew runQaClient -Pqa_mode=hell` | **35/35**, door walks included. `docs/evidence/portals/hell-tour/results.txt` |
+
+**Found on the way:** on a door's very first trip the player can be held at the doorway for a moment, until the far side's chunks reach the client (Immersive Portals' rule; the log says "client movement stagnated"). A player who keeps walking goes through. The client tests now keep walking until the world changes, as a player would, and do not start walking while a loading screen is up.
+
+**Not covered:** two players (`tools/mp-qa.sh`) were not rerun; a player standing exactly in the doorway while a second walks in from the other side; real GPUs, shaders, Create.
+
 ## Doors after the hell-integration merge (2026-12-18)
 
 Linux cloud container, Java 21, NeoForge 21.1.265, Immersive Portals 6.0.7 (now required). Seed 12345 for the door tests. Graphics: Mesa llvmpipe under Xvfb. This supersedes "All five doors" below: the Artificial Door, Devil Gate, this branch's En Family Door and Smoke Door are gone, and the frame gates are doors now. Design and state: `docs/portals/DOOR_TYPES_PLAN.md`.
