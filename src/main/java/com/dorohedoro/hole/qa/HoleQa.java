@@ -343,6 +343,16 @@ public final class HoleQa {
          * recorded as protected, with the block that is really there, instead of as a carving failure. Anywhere else
          * the original condition must hold.
          */
+        /** True where the city leaves the ground alone: beside the Deep Dark, or in a vanilla underground structure. */
+        private boolean leftToVanilla(CityPlan plan, BlockPos pos) {
+            int version = plan.settings.worldDetailVersion();
+            if (com.dorohedoro.hole.worldgen.city.DeepDarkBuffer63.protects(version, pos.getY(),
+                    plan.protectsDeepDarkNearChunk(pos.getX() & ~15, pos.getZ() & ~15))) return true;
+            var boxes = com.dorohedoro.hole.worldgen.city.VanillaStructureLookup64.forChunk(level.structureManager(),
+                    new net.minecraft.world.level.ChunkPos(pos), version);
+            return com.dorohedoro.hole.worldgen.city.VanillaStructureBuffer64.protects(version, pos.getX(), pos.getY(), pos.getZ(), boxes);
+        }
+
         private void sewerCheck(CityPlan plan, String name, BlockPos pos, boolean carved) {
             boolean nearDeepDark = plan.protectsDeepDarkNearChunk(pos.getX() & ~15, pos.getZ() & ~15);
             boolean protectedHere = com.dorohedoro.hole.worldgen.city.DeepDarkBuffer63.protects(
@@ -452,6 +462,7 @@ public final class HoleQa {
                 boolean macroRelief = plan.settings.terrainRelief() && plan.settings.worldDetailVersion() >= 24;
                 boolean descent = true;
                 String failing = "";
+                int leftToVanilla = 0;
                 int previousFloor = Integer.MAX_VALUE;
                 for (int step = 43; step <= 59; step++) {
                     int z = cz + dir * step;
@@ -467,6 +478,12 @@ public final class HoleQa {
                     previousFloor = y;
                     boolean clear = level.getBlockState(p.above()).isAir()
                             && level.getBlockState(p.above(2)).isAir();
+                    // Like sewerCheck: a step the city leaves to a vanilla structure or the Deep Dark is not a blocked one.
+                    if (graded && (!supported || !clear)
+                            && (leftToVanilla(plan, p) || leftToVanilla(plan, p.above()) || leftToVanilla(plan, p.above(2)))) {
+                        leftToVanilla++;
+                        continue;
+                    }
                     if (!supported || !clear || !graded) {
                         descent = false;
                         failing = p.toShortString() + ":supported=" + supported
@@ -474,7 +491,8 @@ public final class HoleQa {
                         break;
                     }
                 }
-                check("sewer_cavern_walkable_descent", descent, failing.isEmpty() ? "43..59 clear and supported" : failing);
+                check("sewer_cavern_walkable_descent", descent, !failing.isEmpty() ? failing : leftToVanilla == 0 ? "43..59 clear and supported"
+                        : (17 - leftToVanilla) + " of 17 steps clear and supported, " + leftToVanilla + " left to vanilla structures or the Deep Dark");
             }
         }
 
