@@ -101,6 +101,18 @@ final class RiverChannels24 {
 
     private record Cross(Line line, boolean alongZ, int signed, int edge, int bed) {}
 
+    /** Whether a side neighbor is open river at Y61, worked out from the plan so chunk order cannot change it. */
+    private static boolean touchesWater(long seed, List<Line> xLines, List<Line> zLines, int x, int z) {
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] s : sides) {
+            int nx = x + s[0], nz = z + s[1];
+            Cross a = channel(seed, canalAt(xLines, nx), true, nx, nz);
+            Cross b = channel(seed, canalAt(zLines, nz), false, nx, nz);
+            if ((a != null && a.edge <= 0) || (b != null && b.edge <= 0)) return true;
+        }
+        return false;
+    }
+
     private static Cross channel(long seed, Line line, boolean alongZ, int x, int z) {
         if (line == null) return null;
         int along = alongZ ? z : x;
@@ -168,9 +180,15 @@ final class RiverChannels24 {
                 if (top < 64) c.fill(x, top + 1, z, x, 64, z, Blocks.AIR);
                 // Sparse two-high reeds at genuinely wet soil; no carpets of weeds
                 // and no plants on retaining walls, bridges or sewage channels.
-                if (!engineered && edge == 1 && top == 61
-                        && (bankBlock == Blocks.MUD || bankBlock == Blocks.COARSE_DIRT)
-                        && CityHash.range(CityHash.of(plan.seed, COAST + 9, x, z), 49) == 0) {
+                boolean wetEarth = !engineered && edge == 1 && top == 61
+                        && (bankBlock == Blocks.MUD || bankBlock == Blocks.COARSE_DIRT);
+                // v61: reed beds. The river painter replaced the old quay strips that were the city's only wild sugar
+                // cane, so new worlds grow it again in clumps on wet earth that touches the water, where it can live.
+                if (wetEarth && plan.settings.worldDetailVersion() >= 61
+                        && CityHash.range(CityHash.of(plan.seed, COAST + 10, x >> 2, z >> 2), 3) == 0
+                        && touchesWater(plan.seed, xLines, zLines, x, z)) {
+                    c.fill(x, 62, z, x, 63 + CityHash.range(CityHash.of(plan.seed, COAST + 11, x, z), 2), z, Blocks.SUGAR_CANE);
+                } else if (wetEarth && CityHash.range(CityHash.of(plan.seed, COAST + 9, x, z), 49) == 0) {
                     c.set(x, 62, z, Blocks.SHORT_GRASS); // above damp earth, never a solid obstruction
                 }
             }

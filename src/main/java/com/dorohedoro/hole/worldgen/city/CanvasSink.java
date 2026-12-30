@@ -45,11 +45,19 @@ public final class CanvasSink implements Painter.Sink {
 
     @Override
     public void set(BlockPos pos, BlockState state) {
+        if (canvas.hasOreProofBuildings62()) state = oreProof(state);
         canvas.set(pos.getX(), pos.getY(), pos.getZ(), state);
         if (state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof WallBlock
                 || state.getBlock() instanceof StairBlock) {
             canvas.settle(pos.getX(), pos.getY(), pos.getZ());
         }
+    }
+
+    /** The raw base stone the Hole's palettes use, swapped for a polished block of the same stone (see {@link Canvas#hasOreProofBuildings62}). */
+    private static BlockState oreProof(BlockState state) {
+        if (state.is(Blocks.ANDESITE)) return Blocks.POLISHED_ANDESITE.defaultBlockState();
+        if (state.is(Blocks.TUFF)) return Blocks.POLISHED_TUFF.defaultBlockState();
+        return state;
     }
 
     @Override

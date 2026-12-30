@@ -1,0 +1,42 @@
+creating world clientqa-8675309 with the default preset
+joined world at 4598, 79, 832
+closing CharacterCreationScreen
+settings: sewer_cave_frequency 30, sewer_cavern_version 5, world_detail_version 61, relief true
+cave-leading branches at 78 of 240 non-canal crossings near spawn (32.5%)
+access shaft at crossing 4519,1010 (relief 13)
+cave branch at crossing 4519,894 (index 31,8), branch x 4531, heading south, cavern centre 4531,953
+cavern floor: feet y -28 at the mouth, -28 at the centre
+reed bed: sugar cane at 4952,62,789 on minecraft:mud, canal x=4962
+view sewer-01-shaft-kiosk at 4519, 78, 1019: feet minecraft:air, below minecraft:air
+view sewer-01b-down-the-shaft at 4519, 74, 1010: feet minecraft:air, below minecraft:air
+view sewer-02-street-sewer at 4519, 62, 1024: feet minecraft:air, below minecraft:air
+view sewer-02b-street-sewer-unlit at 4519, 62, 1024: feet minecraft:air, below minecraft:air
+view sewer-03-sewer-junction at 4519, 62, 1015: feet minecraft:air, below minecraft:air
+view sewer-04-branch-start at 4531, -21, 895: feet minecraft:air, below minecraft:deepslate_tiles
+view sewer-05-branch-lined at 4531, -21, 904: feet minecraft:air, below minecraft:deepslate_tiles
+view sewer-06-branch-ruined at 4531, -22, 919: feet minecraft:air, below minecraft:cracked_deepslate_tiles
+view sewer-07-branch-rock at 4531, -23, 932: feet minecraft:air, below minecraft:air
+view sewer-08-cavern-mouth at 4531, -28, 944: feet minecraft:air, below minecraft:deepslate
+view sewer-09-cavern-floor at 4535, -28, 953: feet minecraft:air, below minecraft:water
+view sewer-09b-cavern-floor-unlit at 4535, -28, 953: feet minecraft:air, below minecraft:water
+view sewer-10-cavern-overview at 4531, -21, 943: feet minecraft:air, below minecraft:air
+view sewer-11-cavern-back at 4535, -28, 953: feet minecraft:air, below minecraft:water
+view sewer-12-reed-bed at 4952, 63, 782: feet minecraft:air, below minecraft:snow
+sewer-13-sewer_roach-walk-1 at x 4597.27: ground speed 0.181 blocks/tick, limb swing speed 0.726, phase 29.99, on ground true
+sewer-13-sewer_roach-walk-2 at x 4597.63: ground speed 0.181 blocks/tick, limb swing speed 0.726, phase 31.44, on ground true
+sewer-13-sewer_roach-walk-3 at x 4598.00: ground speed 0.182 blocks/tick, limb swing speed 0.726, phase 32.89, on ground true
+sewer-13-sewer_roach-walk-4 at x 4598.36: ground speed 0.182 blocks/tick, limb swing speed 0.726, phase 34.34, on ground true
+sewer-13-sewer_roach-walk-5 at x 4598.72: ground speed 0.182 blocks/tick, limb swing speed 0.726, phase 35.80, on ground true
+sewer-13-sewer_roach-walk-6 at x 4599.08: ground speed 0.181 blocks/tick, limb swing speed 0.726, phase 37.25, on ground true
+sewer_roach at rest: ground speed 0.000, limb swing speed 0.000
+sewer-13-scrap_rat-walk-1 at x 4597.13: ground speed 0.207 blocks/tick, limb swing speed 0.830, phase 29.29, on ground true
+sewer-13-scrap_rat-walk-2 at x 4597.55: ground speed 0.207 blocks/tick, limb swing speed 0.830, phase 30.95, on ground true
+sewer-13-scrap_rat-walk-3 at x 4597.96: ground speed 0.207 blocks/tick, limb swing speed 0.830, phase 32.61, on ground true
+sewer-13-scrap_rat-walk-4 at x 4598.38: ground speed 0.207 blocks/tick, limb swing speed 0.830, phase 34.27, on ground true
+sewer-13-scrap_rat-walk-5 at x 4598.79: ground speed 0.207 blocks/tick, limb swing speed 0.830, phase 35.93, on ground true
+sewer-13-scrap_rat-walk-6 at x 4599.21: ground speed 0.207 blocks/tick, limb swing speed 0.830, phase 37.59, on ground true
+scrap_rat at rest: ground speed 0.000, limb swing speed 0.000
+ores below Y=24 in 11x11 chunks round the cavern: {coal=1630, iron=5932, copper=2904, gold=2632, redstone=3999, lapis=2158, diamond=2846, emerald=39}; open air blocks 380136, sewer brick 684, columns 30976
+PASS vanilla_ores_below_24: coal, iron, copper, gold, redstone, lapis and diamond all present (emerald is biome-bound and reported only)
+PASS natural_caves_below_24: 380136 open blocks under Y=24 (12.3 per column)
+sewer check complete, quitting
