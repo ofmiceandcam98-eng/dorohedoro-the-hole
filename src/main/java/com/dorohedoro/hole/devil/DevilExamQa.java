@@ -173,6 +173,8 @@ public final class DevilExamQa {
                 ServerPlayer p = e.getValue();
                 if (p.hasDisconnected()) continue;
                 if (!still.contains(e.getKey())) p.setYRot(p.getYRot() + 1);
+                // What a real client answers when it has arrived somewhere; until then the player cannot be hurt.
+                if (p.isChangingDimension()) p.hasChangedDimension();
                 p.doTick();
                 p.connection.chunkSender.onChunkBatchReceivedByClient(64F);
             }
@@ -298,8 +300,7 @@ public final class DevilExamQa {
         }
 
         void useOn(ServerPlayer p, BlockPos pos) {
-            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+            p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
         }
 
         void go(ServerPlayer p, ServerLevel level, BlockPos to) {
@@ -518,7 +519,8 @@ public final class DevilExamQa {
                 int march = rec("ace").marchCm();
                 for (int i = 0; i < 10; i++) ace.checkMovementStatistics(1, 0, 0);
                 check("march_counts", rec("ace").marchCm() - march == 1000, rec("ace").marchCm() - march + " cm");
-                check("suit_tires", ace.getFoodData().getExhaustionLevel() - tired > 10 * DevilRules.ARMOR_TIRE * 3.9F, ace.getFoodData().getExhaustionLevel());
+                float cost = ace.getFoodData().getExhaustionLevel() - tired, due = 10 * DevilRules.ARMOR_TIRE * 4;
+                check("suit_tires", Math.abs(cost - due) < 0.01F, cost + " over 10 blocks, " + due + " due");
                 // The suit off past the rest it allows: the time slips.
                 wear(ace, false);
                 set("ace", rec("ace").withArmor(30_000, 0).withTimer(DevilRules.ARMOR_REST));
@@ -647,6 +649,7 @@ public final class DevilExamQa {
                 BlockState ripe = DevilContent.CHURCH_FRUIT_BLOCK.get().defaultBlockState().setValue(ChurchFruitBlock.AGE, ChurchFruitBlock.RIPE);
                 hell.setBlockAndUpdate(stalk, ripe);
                 go(p("ace"), hell, stalk.offset(0, -3, 0));
+                p("ace").setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 useOn(p("ace"), stalk);
                 int picked = hell.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(stalk).inflate(3),
                         i -> i.getItem().is(DevilContent.CHURCH_FRUIT.get())).size();
@@ -692,6 +695,7 @@ public final class DevilExamQa {
                 check("store_has_meat_out", slab != null, slab);
                 if (slab == null) return;
                 go(ace, hell, slab.offset(0, 0, -2));
+                ace.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 for (int i = 0; i < DevilRules.CUTS_PER_STORE + 2; i++) useOn(ace, slab);
                 check("cuts_limited", count(ace, DevilContent.DEVIL_MEAT.get()) == DevilRules.CUTS_PER_STORE && hell.getBlockState(slab).is(Blocks.NETHER_WART_BLOCK),
                         count(ace, DevilContent.DEVIL_MEAT.get()) + " portions, the display still up");
@@ -955,12 +959,15 @@ public final class DevilExamQa {
             run("leave_two", () -> {
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "devilexam days qa_ace 7");
                 check("command_sets_days", rec("ace").stage() == Stage.CLEAN && rec("ace").cleanTicks() == 7 * DevilRules.DAY, rec("ace").cleanTicks());
-                set("ace", rec("ace").withClean(123_456));
                 still.add("ace");
-                DevilExam.live(p("ace")).still = DevilRules.IDLE_TICKS;
                 join("novice", hell, null);
                 set("novice", DevilCommand.at(rec("novice"), Stage.DEVIL));
                 check("others_untouched", DevilExam.of(join("human", hell, null)).equals(DevilRecord.NONE), rec("human"));
+            });
+            pause(3);
+            run("idle_from_here", () -> {
+                DevilExam.live(p("ace")).still = DevilRules.IDLE_TICKS;
+                set("ace", rec("ace").withClean(123_456));
             });
             pause(30);
             run("last", () -> p("novice").setHealth(27));

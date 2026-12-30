@@ -400,10 +400,13 @@ public final class DevilExam {
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getStat().getType() != Stats.CUSTOM || !ON_FOOT.contains(e.getStat().getValue())) return;
         int pieces = DevilContent.suitPieces(p);
         if (pieces == 0) return;
-        p.causeFoodExhaustion(e.getValue() * 0.01F * DevilRules.ARMOR_TIRE * pieces);
+        // The event comes before the statistic is written and carries its new total, not the step.
+        int step = e.getValue() - p.getStats().getValue(e.getStat());
+        if (step <= 0) return;
+        p.causeFoodExhaustion(step * 0.01F * DevilRules.ARMOR_TIRE * pieces);
         DevilRecord r = of(p);
         if (r.stage() != Stage.ARMOR || r.marchCm() >= DevilRules.MARCH_BLOCKS * 100 || !DevilContent.fullSuit(p)) return;
-        DevilRecord next = r.withArmor(r.armorTicks(), r.marchCm() + e.getValue());
+        DevilRecord next = r.withArmor(r.armorTicks(), r.marchCm() + step);
         store(p, next);
         if (next.marchCm() >= DevilRules.MARCH_BLOCKS * 100) {
             note(p, "armor.marched", DevilRules.MARCH_BLOCKS);
@@ -568,7 +571,9 @@ public final class DevilExam {
      * portions from what hangs and lies in the shop; the display stays, and each Store gives one candidate only so much.
      */
     private static void cutMeat(PlayerInteractEvent.RightClickBlock e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != InteractionHand.MAIN_HAND || !e.getItemStack().isEmpty()) return;
+        if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != InteractionHand.MAIN_HAND) return;
+        // The first portion lands in the empty hand that cut it; that hand may go on cutting.
+        if (!e.getItemStack().isEmpty() && !e.getItemStack().is(DevilContent.DEVIL_MEAT.get())) return;
         if (!e.getLevel().getBlockState(e.getPos()).is(Blocks.NETHER_WART_BLOCK)) return;
         DevilRecord r = of(p);
         if (r.stage() != Stage.MEAT) return;
