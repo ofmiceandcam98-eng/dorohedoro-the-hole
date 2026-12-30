@@ -70,6 +70,11 @@ public final class ClientQa {
             mc.setScreen(new TitleScreen());
             return;
         }
+        if ("explore".equals(MODE)) {
+            // Opens and leaves several worlds itself.
+            ExploreClientQa.tick(mc);
+            return;
+        }
         switch (stage) {
             case 0 -> {
                 if (mc.screen instanceof TitleScreen && ticks > 60) {
@@ -96,7 +101,10 @@ public final class ClientQa {
 
     private static void createWorld(Minecraft mc) {
         long seed = Long.getLong("dorohedoro.clientqa.seed", 8675309L);
-        String name = "clientqa-" + seed;
+        createWorld(mc, "clientqa-" + seed, seed);
+    }
+
+    static void createWorld(Minecraft mc, String name, long seed) {
         log("creating world " + name + " with the default preset");
         LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.NORMAL, true,
                 new GameRules(), WorldDataConfiguration.DEFAULT);

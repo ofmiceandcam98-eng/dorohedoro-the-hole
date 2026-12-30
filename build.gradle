@@ -99,6 +99,8 @@ neoForge {
             systemProperty 'dorohedoro.clientqa.mode', project.findProperty('qa_mode') ?: 'tour'
             // -Pqa_walk=en,shin films only those characters in -Pqa_mode=walk.
             systemProperty 'dorohedoro.clientqa.walk', project.findProperty('qa_walk') ?: ''
+            // -Pqa_explore=12345:on,8675309:off lists the worlds -Pqa_mode=explore opens in one session (seed, memos on or off).
+            if (project.hasProperty('qa_explore')) systemProperty 'dorohedoro.clientqa.explore', project.property('qa_explore')
             // A 1600x900 window gives GUI scale 3, close to what players see, so HUD screenshots are representative.
             programArguments.addAll('--width', '1600', '--height', '900')
         }

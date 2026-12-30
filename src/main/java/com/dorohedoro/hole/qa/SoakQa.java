@@ -249,13 +249,13 @@ public final class SoakQa {
      * memos (GenMemo) off, then on in vanilla's fill order, then on in a shuffled order. Any difference is counted per
      * function. Only the Hole and Hell remember answers, so other realms are skipped (null).
      */
-    static final class MemoEquivalence {
+    public static final class MemoEquivalence {
         private static final int FUNCTIONS = 10;
         private static final String[] NAMES = {"plan.regionAt", "plan.terrainBlendAt", "plan.districtAt",
                 "plan.isColdDistrict", "HoleRegions42.at", "HoleRegions42.atAnywhere", "HoleRegions42.terrainBlend",
                 "HoleRegions42.terrainBlendAnywhere", "District.at", "ColdDistricts17.isCold"};
 
-        static JsonObject check(ServerLevel level, ChunkPos centre, int radius) {
+        public static JsonObject check(ServerLevel level, ChunkPos centre, int radius) {
             BiomeSource biomes = level.getChunkSource().getGenerator().getBiomeSource();
             if (!(biomes instanceof HoleBiomeSource) && !(biomes instanceof HellBiomeSource)) return null;
             Climate.Sampler climate = level.getChunkSource().randomState().sampler();
