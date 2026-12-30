@@ -352,7 +352,7 @@ final class ExploreClientQa {
     }
 
     private static void finish(Minecraft mc) {
-        log("explore check complete: " + REPORT.size() + " worlds in one session, " + problems + " problems");
+        log("explore check complete: " + index + " worlds in one session, " + REPORT.size() + " flights, " + problems + " problems");
         mc.stop();
     }
 }

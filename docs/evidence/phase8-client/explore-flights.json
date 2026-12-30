@@ -1,0 +1,402 @@
+[
+ {
+  "run": 0,
+  "seed": 12345,
+  "memo": true,
+  "flight": 0,
+  "warmup": true,
+  "frames": 6627,
+  "seconds": 20.0185358,
+  "frame_ms_mean": 3.020753855439867,
+  "frame_ms_p50.0": 1.8914,
+  "frame_ms_p95.0": 5.6219,
+  "frame_ms_p99.0": 17.2549,
+  "frame_ms_p99.9": 150.0256,
+  "frame_ms_p100.0": 248.8204,
+  "frames_over_50ms": 38,
+  "frames_over_100ms": 15,
+  "chunks_loaded_in_view": 0.9887618296529969,
+  "chunks_clear_ahead": 10.175,
+  "server_behind_blocks": 2.5,
+  "server_tick_ms": 15.376733,
+  "plan_fingerprint": "551fedddc4755a49",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1216,88,-1216 SNOWFIELDS",
+   "coast": "6144,67,832 CITY",
+   "province": "1152,85,-1152 SNOWFIELDS"
+  },
+  "settle_ticks": 533
+ },
+ {
+  "run": 0,
+  "seed": 12345,
+  "memo": true,
+  "flight": 1,
+  "warmup": true,
+  "frames": 9679,
+  "seconds": 19.972823799999986,
+  "frame_ms_mean": 2.0635214175018066,
+  "frame_ms_p50.0": 1.0756,
+  "frame_ms_p95.0": 3.8527,
+  "frame_ms_p99.0": 10.5801,
+  "frame_ms_p99.9": 114.1439,
+  "frame_ms_p100.0": 238.9935,
+  "frames_over_50ms": 47,
+  "frames_over_100ms": 17,
+  "chunks_loaded_in_view": 0.9935725552050473,
+  "chunks_clear_ahead": 10.4875,
+  "server_behind_blocks": 6,
+  "server_tick_ms": 11.566997,
+  "plan_fingerprint": "551fedddc4755a49",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1216,88,-1216 SNOWFIELDS",
+   "coast": "6144,67,832 CITY",
+   "province": "1152,85,-1152 SNOWFIELDS"
+  },
+  "settle_ticks": 421
+ },
+ {
+  "run": 1,
+  "seed": 12345,
+  "memo": false,
+  "flight": 0,
+  "warmup": false,
+  "frames": 7313,
+  "seconds": 19.998968599999984,
+  "frame_ms_mean": 2.7347146998495804,
+  "frame_ms_p50.0": 1.66,
+  "frame_ms_p95.0": 4.7067,
+  "frame_ms_p99.0": 12.4499,
+  "frame_ms_p99.9": 133.6017,
+  "frame_ms_p100.0": 304.049,
+  "frames_over_50ms": 48,
+  "frames_over_100ms": 21,
+  "chunks_loaded_in_view": 0.9895110410094637,
+  "chunks_clear_ahead": 9.85,
+  "server_behind_blocks": 2,
+  "server_tick_ms": 11.379379,
+  "plan_fingerprint": "551fedddc4755a49",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1216,88,-1216 SNOWFIELDS",
+   "coast": "6144,67,832 CITY",
+   "province": "1152,85,-1152 SNOWFIELDS"
+  },
+  "settle_ticks": 503
+ },
+ {
+  "run": 1,
+  "seed": 12345,
+  "memo": false,
+  "flight": 1,
+  "warmup": false,
+  "frames": 12452,
+  "seconds": 19.99740899999999,
+  "frame_ms_mean": 1.605959604882749,
+  "frame_ms_p50.0": 0.9538,
+  "frame_ms_p95.0": 3.3596,
+  "frame_ms_p99.0": 5.67,
+  "frame_ms_p99.9": 91.0045,
+  "frame_ms_p100.0": 158.2748,
+  "frames_over_50ms": 28,
+  "frames_over_100ms": 8,
+  "chunks_loaded_in_view": 0.9932176656151419,
+  "chunks_clear_ahead": 10.2,
+  "server_behind_blocks": 4,
+  "server_tick_ms": 11.299939,
+  "plan_fingerprint": "551fedddc4755a49",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1216,88,-1216 SNOWFIELDS",
+   "coast": "6144,67,832 CITY",
+   "province": "1152,85,-1152 SNOWFIELDS"
+  },
+  "settle_ticks": 577
+ },
+ {
+  "run": 2,
+  "seed": 12345,
+  "memo": true,
+  "flight": 0,
+  "warmup": false,
+  "frames": 7156,
+  "seconds": 19.996727099999955,
+  "frame_ms_mean": 2.794400097820005,
+  "frame_ms_p50.0": 2.1108,
+  "frame_ms_p95.0": 4.8234,
+  "frame_ms_p99.0": 9.7844,
+  "frame_ms_p99.9": 100.3491,
+  "frame_ms_p100.0": 182.659,
+  "frames_over_50ms": 31,
+  "frames_over_100ms": 8,
+  "chunks_loaded_in_view": 0.9957413249211357,
+  "chunks_clear_ahead": 10.6375,
+  "server_behind_blocks": 2,
+  "server_tick_ms": 13.24116,
+  "plan_fingerprint": "551fedddc4755a49",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1216,88,-1216 SNOWFIELDS",
+   "coast": "6144,67,832 CITY",
+   "province": "1152,85,-1152 SNOWFIELDS"
+  },
+  "settle_ticks": 326
+ },
+ {
+  "run": 2,
+  "seed": 12345,
+  "memo": true,
+  "flight": 1,
+  "warmup": false,
+  "frames": 9991,
+  "seconds": 20.000958499999964,
+  "frame_ms_mean": 2.0018975578020184,
+  "frame_ms_p50.0": 1.1326,
+  "frame_ms_p95.0": 3.7904,
+  "frame_ms_p99.0": 7.4344,
+  "frame_ms_p99.9": 99.2938,
+  "frame_ms_p100.0": 196.7216,
+  "frames_over_50ms": 39,
+  "frames_over_100ms": 9,
+  "chunks_loaded_in_view": 0.9950315457413249,
+  "chunks_clear_ahead": 10.575,
+  "server_behind_blocks": 11.5,
+  "server_tick_ms": 22.678009,
+  "plan_fingerprint": "551fedddc4755a49",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1216,88,-1216 SNOWFIELDS",
+   "coast": "6144,67,832 CITY",
+   "province": "1152,85,-1152 SNOWFIELDS"
+  },
+  "settle_ticks": 399
+ },
+ {
+  "run": 3,
+  "seed": 8675309,
+  "memo": true,
+  "flight": 0,
+  "warmup": false,
+  "frames": 8409,
+  "seconds": 19.99944430000008,
+  "frame_ms_mean": 2.378338006897381,
+  "frame_ms_p50.0": 1.6896,
+  "frame_ms_p95.0": 4.4865,
+  "frame_ms_p99.0": 8.6345,
+  "frame_ms_p99.9": 100.3573,
+  "frame_ms_p100.0": 203.7314,
+  "frames_over_50ms": 29,
+  "frames_over_100ms": 9,
+  "chunks_loaded_in_view": 0.9975157728706625,
+  "chunks_clear_ahead": 10.7,
+  "server_behind_blocks": 3,
+  "server_tick_ms": 12.650848,
+  "plan_fingerprint": "d014c1299127b01d",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1280,86,-256 SNOWFIELDS",
+   "coast": "-6144,65,-5440 DUST_BASIN",
+   "province": "-1280,81,-1280 DUST_BASIN"
+  },
+  "settle_ticks": 359
+ },
+ {
+  "run": 3,
+  "seed": 8675309,
+  "memo": true,
+  "flight": 1,
+  "warmup": false,
+  "frames": 7525,
+  "seconds": 20.000495099999974,
+  "frame_ms_mean": 2.6578731029900298,
+  "frame_ms_p50.0": 1.4666,
+  "frame_ms_p95.0": 4.9531,
+  "frame_ms_p99.0": 16.4584,
+  "frame_ms_p99.9": 104.0417,
+  "frame_ms_p100.0": 210.9806,
+  "frames_over_50ms": 52,
+  "frames_over_100ms": 10,
+  "chunks_loaded_in_view": 0.9980283911671924,
+  "chunks_clear_ahead": 10.7625,
+  "server_behind_blocks": 1.5,
+  "server_tick_ms": 15.541954,
+  "plan_fingerprint": "d014c1299127b01d",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1280,86,-256 SNOWFIELDS",
+   "coast": "-6144,65,-5440 DUST_BASIN",
+   "province": "-1280,81,-1280 DUST_BASIN"
+  },
+  "settle_ticks": 389
+ },
+ {
+  "run": 4,
+  "seed": 8675309,
+  "memo": false,
+  "flight": 0,
+  "warmup": false,
+  "frames": 7831,
+  "seconds": 20.05646919999998,
+  "frame_ms_mean": 2.5611632230877257,
+  "frame_ms_p50.0": 1.4235,
+  "frame_ms_p95.0": 4.2142,
+  "frame_ms_p99.0": 18.0732,
+  "frame_ms_p99.9": 117.8739,
+  "frame_ms_p100.0": 214.9243,
+  "frames_over_50ms": 59,
+  "frames_over_100ms": 16,
+  "chunks_loaded_in_view": 0.9921135646687698,
+  "chunks_clear_ahead": 10.125,
+  "server_behind_blocks": 4.5,
+  "server_tick_ms": 11.876986,
+  "plan_fingerprint": "d014c1299127b01d",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1280,86,-256 SNOWFIELDS",
+   "coast": "-6144,65,-5440 DUST_BASIN",
+   "province": "-1280,81,-1280 DUST_BASIN"
+  },
+  "settle_ticks": 431
+ },
+ {
+  "run": 4,
+  "seed": 8675309,
+  "memo": false,
+  "flight": 1,
+  "warmup": false,
+  "frames": 8701,
+  "seconds": 20.000000699999976,
+  "frame_ms_mean": 2.2985864498333495,
+  "frame_ms_p50.0": 1.266,
+  "frame_ms_p95.0": 4.3914,
+  "frame_ms_p99.0": 10.4592,
+  "frame_ms_p99.9": 102.151,
+  "frame_ms_p100.0": 208.0611,
+  "frames_over_50ms": 41,
+  "frames_over_100ms": 10,
+  "chunks_loaded_in_view": 0.9824132492113564,
+  "chunks_clear_ahead": 9.925,
+  "server_behind_blocks": 2,
+  "server_tick_ms": 9.029405,
+  "plan_fingerprint": "d014c1299127b01d",
+  "memo_equivalence_spawn": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "memo_equivalence_far": {
+   "columns": 12544,
+   "column_mismatches": 0,
+   "biome_cells": 75264,
+   "biome_mismatches": 0
+  },
+  "sites": {
+   "snow-district": "1280,86,-256 SNOWFIELDS",
+   "coast": "-6144,65,-5440 DUST_BASIN",
+   "province": "-1280,81,-1280 DUST_BASIN"
+  },
+  "settle_ticks": 465
+ }
+]
