@@ -166,6 +166,10 @@ public final class ClientQa {
             HellClientQa.script(mc, t);
             return;
         }
+        if ("exam".equals(MODE)) {
+            ExamClientQa.script(mc, t);
+            return;
+        }
         if ("restoration".equals(MODE)) {
             RestorationClientQa.script(mc, t);
             return;
