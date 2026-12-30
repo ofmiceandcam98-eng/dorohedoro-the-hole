@@ -16,7 +16,8 @@ working that have cost a session when missed.
   rusted pipe is the one exception.
 - **Doors only, no portals.** Travel between realms is the seamless doors on Immersive Portals. The "Seamless
   dimensional doors" session owns them; do not change `door/` without being asked to.
-- **No original characters.** Do not invent new named characters or NPC types.
+- **No original characters.** Do not invent new named characters. The one addition the owner has approved (2026-12-30) is
+  **unnamed hostile sorcerers** in the world: generic enemies like the Cross-Eyes gang, with no names or stories.
 - **The Sorcerers' World stays unpolluted:** no smog, ash, toxin or Hole hazards there.
 - **No clutter.** Every item has a real use and every menu tab a reason. Keep vanilla progression intact and emeralds useful.
 - American spelling in everything a player reads.
@@ -45,7 +46,8 @@ working that have cost a session when missed.
 - Client: `./gradlew runQaClient -Pqa_mode=<mode>` opens a game window. **First check whether the owner is playing** (a
   running game such as Cyberpunk2077 or Minecraft). If so, do the headless work and leave the client check for later,
   saying so. Run heavy work at low priority (`nice -n 19`).
-- One client at a time across all workers.
+- One client at a time across all workers, and only one heavy run (a server test, a full build or a client) at a time on
+  this PC while the owner is using it. On 2026-12-30 the PC froze with two test servers running beside a game.
 
 ## Reporting
 

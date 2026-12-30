@@ -12,6 +12,7 @@ its approved art, the sewers QA fixes, the walk checks and the performance pass.
 - The frying pan shakes slightly while it fries.
 - The Hole's villagers become townsfolk, drawn from vanilla's villager skins. Preview first, before any texture is committed.
 - The Devil Exam is to be built. Its test without magic lasts 10 in-game days.
+- Unnamed hostile sorcerers are to be added to the world: generic enemies, no named original characters.
 
 The current handoffs are `docs/HANDOFF_NEXT_ASSISTANT.md` (start here) and `docs/PASS71_HANDOFF.md` (§18 to §21 cover the
 militia, headquarters, clothing, doors and the militia's restoration). Older checkpoint notes are under History at the end of this file.
