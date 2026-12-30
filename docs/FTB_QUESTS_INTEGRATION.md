@@ -24,7 +24,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
 
 ### FTB Quests: the optional Dorohedoro quest book
 
-- **212 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan was 150 to 200):
+- **215 quests in 19 chapters** under one chapter group, "Dorohedoro: The Hole" (the plan was 150 to 200):
   - Welcome to the Hole (9): includes Emeralds (the Hole has emerald ore everywhere, not just in mountains) and
     Bottled Smoke, the Empty Smoke Flask a sorcerer fills with their own smoke for anyone to use once
     (`item/EmptySmokeFlaskItem`)
@@ -38,8 +38,9 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - Hell (7)
   - Hard Living (10): scrap wood, scavenged weapons, gyoza, bandages, Ash-Snow and Hole Toxin, the respirator, the
     rain cloak, and Sludge-Ice, which only Silk Touch lifts
-  - The Old Militia (9): militia records, the spear, the suit, the Cross-Eyes, and the volunteer's and captain's
-    uniforms that captains sell as the militia comes to like and trust you
+  - The Old Militia (12): militia records, the spear, the suit, the Cross-Eyes, and the volunteer's and captain's
+    uniforms that captains sell as the militia comes to like and trust you. Also the hunter's, Old Guard and
+    reformist's uniforms, which each rank sells for itself (`entity/MilitiaTrades`)
   - Towns and Landmarks (10): a sorcerers' town, trading, En's Mansion, the Hell Wastes, Soul Flats and Caverns, the
     Store, Hell's Prison, the Devils' Hall, and a lake of Blood
   - Creature Parts (8): Scrap Rats, Rust Eaters, Sludge Crawlers, Cavern Burrowers, Spore Crawlers, Oil Shale, Sewer
@@ -79,7 +80,7 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
     ocean biomes (`worldgen/city/OceanRegions65`). The Sorcerers' World has all of them. Villages and
     pillager outposts are refused in the Sorcerers' World and in Hole worlds from world detail version 59, so the book
     leaves them out
-- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Thirty-six quests are marked
+- **A guide only.** No quest gates a recipe, block, dimension, door, trade or ability. Thirty-nine quests are marked
   optional:
   - "First Technique" (sorcerers) and "Back in One Piece" (limb reattachment);
   - the two Cross-Eyes quests and the whole Masks chapter;
@@ -89,7 +90,8 @@ Results are in `docs/FTB_QUESTS_TEST_RESULTS.md`. Run the test with `bash tools/
   - the wind-charge jump and the decorated pot;
   - powder snow and the meadow jukebox;
   - the parrot, the sculk catalyst, the zombie villager cure, moving bees and the trident;
-  - the Monster Room's name tag.
+  - the Monster Room's name tag;
+  - the hunter's, Old Guard and reformist's suits.
 - **Source:** `tools/ftbquests/gen-quests.mjs` generates the SNBT into
   `src/main/resources/dorohedoro_compat/ftbquests/quests/`. Edit the script and run `node tools/ftbquests/gen-quests.mjs`;
   never hand-edit the SNBT.

@@ -258,5 +258,119 @@
 			x: 8.0d
 			y: 3.0d
 		}
+		{
+			dependencies: ["0D0E0B0E068C0000"]
+			icon: {
+				id: "dorohedoro:militia_hunter_mask"
+			}
+			id: "0D0E0B0E06370000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E06372000"
+					item: {
+						count: 16
+						id: "minecraft:arrow"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E06371000"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_hunter_mask"
+					}
+					type: "item"
+				}
+				{
+					id: "0D0E0B0E06371100"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_hunter_coat"
+					}
+					type: "item"
+				}
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["0D0E0B0E068C0000"]
+			icon: {
+				id: "dorohedoro:militia_old_guard_mask"
+			}
+			id: "0D0E0B0E06380000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E06382000"
+					item: {
+						count: 3
+						id: "minecraft:iron_ingot"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E06381000"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_old_guard_mask"
+					}
+					type: "item"
+				}
+				{
+					id: "0D0E0B0E06381100"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_old_guard_coat"
+					}
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 5.0d
+		}
+		{
+			dependencies: ["0D0E0B0E068C0000"]
+			icon: {
+				id: "dorohedoro:militia_reformist_mask"
+			}
+			id: "0D0E0B0E06390000"
+			optional: true
+			rewards: [
+				{
+					id: "0D0E0B0E06392000"
+					item: {
+						count: 2
+						id: "dorohedoro:medical_salve"
+					}
+					type: "item"
+				}
+			]
+			tasks: [
+				{
+					id: "0D0E0B0E06391000"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_reformist_mask"
+					}
+					type: "item"
+				}
+				{
+					id: "0D0E0B0E06391100"
+					item: {
+						count: 1
+						id: "dorohedoro:militia_reformist_coat"
+					}
+					type: "item"
+				}
+			]
+			x: 4.0d
+			y: 5.0d
+		}
 	]
 }

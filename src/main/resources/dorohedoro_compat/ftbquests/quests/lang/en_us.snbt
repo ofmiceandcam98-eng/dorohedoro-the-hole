@@ -322,6 +322,15 @@
 	quest.0D0E0B0E06360000.quest_desc: ["A Cross-Eyes member killed by a player sometimes drops the gang's jacket. Wear it, or keep it as proof."]
 	quest.0D0E0B0E06360000.quest_subtitle: "Optional: a Cross-Eyes Jacket"
 	quest.0D0E0B0E06360000.title: "Trophy Jacket"
+	quest.0D0E0B0E06370000.quest_desc: ["Hunters keep the militia in arrows and hides, and they sell their own uniform. A friend of the militia can buy the Hunter's Suit Helmet for 5 emeralds; a trusted friend can buy the Hunter's Suit for 8."]
+	quest.0D0E0B0E06370000.quest_subtitle: "Optional: from the hunters"
+	quest.0D0E0B0E06370000.title: "Hunter's Suit"
+	quest.0D0E0B0E06380000.quest_desc: ["The Old Guard keep the militia's armory, and they sell their own uniform. A friend of the militia can buy the Old Guard Suit Helmet for 5 emeralds; a trusted friend can buy the Old Guard Suit for 8."]
+	quest.0D0E0B0E06380000.quest_subtitle: "Optional: from the armory"
+	quest.0D0E0B0E06380000.title: "Old Guard Suit"
+	quest.0D0E0B0E06390000.quest_desc: ["Reformists run the militia's clinic, and they sell their own uniform. A friend of the militia can buy the Reformist's Suit Helmet for 5 emeralds; a trusted friend can buy the Reformist's Suit for 8."]
+	quest.0D0E0B0E06390000.quest_subtitle: "Optional: from the clinic"
+	quest.0D0E0B0E06390000.title: "Reformist's Suit"
 	quest.0D0E0B0E068C0000.quest_desc: [
 		"When the militia counts you as Liked, captains sell the Volunteer's Suit Helmet for 3 emeralds."
 		""

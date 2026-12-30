@@ -119,7 +119,7 @@ final class FtbClientQa {
                     // Glands and Claws.
                     "leech_mucus 2", "sludge_gland 2",
                     // A militia uniform, a family mask and a Pipe Wrench.
-                    "militia_volunteer_mask 1", "fujita_mask 1", "pipe_wrench 1", "empty_smoke_flask 1")) {
+                    "militia_volunteer_mask 1", "militia_hunter_mask 1", "militia_hunter_coat 1", "fujita_mask 1", "pipe_wrench 1", "empty_smoke_flask 1")) {
                 command(mc, "give @a dorohedoro:" + give);
             }
             // Hole Brews: an Awkward Potion completes its own task and no other potion's, since every potion task is
@@ -525,7 +525,7 @@ final class FtbClientQa {
     }
 
     /** The chapters {@link #pages} pictures: the ones added since the first runs. */
-    private static final int[] PAGE_CHAPTERS = {14, 15, 16, 17, 18, 19, 2, 1, 5};
+    private static final int[] PAGE_CHAPTERS = {14, 6, 16, 17, 18, 19, 2, 1, 5};
 
     /** Opens the book at each of {@link #PAGE_CHAPTERS} (IDs 0D0E0B0E + chapter + 000000) and takes a picture. */
     private static void pages(Minecraft mc, int k) {
