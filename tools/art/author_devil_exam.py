@@ -1,16 +1,16 @@
-"""Author the Devil Exam's art: Hell's own (the giant bat, the church fruit on its tree) and the proposals that wait for
-the owner's yes (the training suit, the certificate, the two foods, the player's horns and tail).
+"""Author the Devil Exam's art: Hell's own (the giant bat, the church fruit on its tree), and the training suit, the
+certificate, the two foods and the player's horns and tail, which the owner approved on 2026-12-30.
 
 Everything starts from the vanilla texture it stands beside. The giant bat uses the vanilla bat's thirteen colors and its
 sheet's idiom (fur lit from above, purple in the ears, pale bones over a dark membrane) on a body drawn at its own size,
 so its pixels are the game's pixels and not the small bat's blown up. The church fruit is the cocoa pod's three stages,
 ramp for ramp, in soot, bruise and blood.
 
-    py tools/art/author_devil_exam.py <vanilla textures root> <out folder> [--proposals <folder>] [--sheet <preview.png>]
+    py tools/art/author_devil_exam.py <vanilla textures root> <out folder> [--sheet <preview.png>]
 
 The vanilla root is the folder holding item/, block/, models/ and entity/ (from the client jar:
-assets/minecraft/textures). <out folder> gets entity/giant_bat.png and block/church_fruit_stage*.png, which go into the
-mod's textures. --proposals writes the rest elsewhere: copy those in only once the owner has approved the sheet.
+assets/minecraft/textures). <out folder> is the mod's textures. --sheet redraws the preview the owner approved
+(docs/evidence/hell/devil-exam-art-preview.png): new or changed art needs a new sheet and a new yes first.
 """
 import math
 import os
@@ -217,7 +217,7 @@ def fruit(vanilla, stage):
     return im
 
 
-# ------------------------------------------------------------------------------------------ proposals: the items
+# ------------------------------------------------------------------------------------------ the items
 
 # Cold, dark pig iron: heavier than vanilla's iron, bluer and flatter than its netherite.
 IRON = [(23, 24, 27), (41, 42, 47), (60, 62, 68), (77, 80, 87), (95, 98, 106), (121, 124, 132), (163, 166, 173)]
@@ -334,7 +334,7 @@ def horn_sheet(vanilla):
     return im
 
 
-def proposals(vanilla):
+def approved(vanilla):
     out = {f'item/devil_training_{p}': suit_icon(vanilla, p) for p in ('helmet', 'chestplate', 'leggings', 'boots')}
     out['item/church_fruit'] = fruit_icon()
     out['item/devil_meat'] = index_map(load(vanilla, 'item/beef.png'), MEAT)
@@ -497,25 +497,23 @@ def sheet(vanilla, art, path):
 def main():
     args = sys.argv[1:]
     options = {}
-    for flag in ('--proposals', '--sheet'):
-        if flag in args:
-            i = args.index(flag)
-            options[flag] = args[i + 1]
-            del args[i:i + 2]
+    if '--sheet' in args:
+        i = args.index('--sheet')
+        options['--sheet'] = args[i + 1]
+        del args[i:i + 2]
     vanilla, out = args[0], args[1]
     os.makedirs(os.path.join(out, 'entity'), exist_ok=True)
     os.makedirs(os.path.join(out, 'block'), exist_ok=True)
     bat(vanilla).save(os.path.join(out, 'entity', 'giant_bat.png'))
     for stage in range(3):
         fruit(vanilla, stage).save(os.path.join(out, 'block', f'church_fruit_stage{stage}.png'))
-    if options:
-        art = proposals(vanilla)
-        for name, im in art.items() if '--proposals' in options else ():
-            path = os.path.join(options['--proposals'], name + '.png')
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            im.save(path)
-        if '--sheet' in options:
-            sheet(vanilla, art, options['--sheet'])
+    art = approved(vanilla)
+    for name, im in art.items():
+        path = os.path.join(out, name + '.png')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        im.save(path)
+    if '--sheet' in options:
+        sheet(vanilla, art, options['--sheet'])
 
 
 if __name__ == '__main__':

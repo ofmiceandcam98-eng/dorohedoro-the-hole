@@ -12,8 +12,8 @@ its approved art, the sewers QA fixes, the walk checks and the performance pass.
 - The rusted pipe stays a single scrap weapon, the one exception to the five tiers.
 - The frying pan shakes slightly while it fries. Done the same day.
 - The Hole's villagers become townsfolk, drawn from vanilla's villager skins. Preview first, before any texture is committed.
-- The Devil Exam is built (`docs/DEVIL_EXAM.md`). Its test without magic lasts 10 in-game days. The owner approved its
-  item, armor and horn art on 2026-12-30; vanilla stand-ins until it is wired in.
+- The Devil Exam is built (`docs/DEVIL_EXAM.md`). Its test without magic lasts 10 in-game days. Its item,
+  armor and horn art, approved by the owner on 2026-12-30, is in. Open: pictures of it and of the new gate in the real client.
 - Unnamed hostile sorcerers are to be added to the world: generic enemies, no named original characters.
 
 The current handoffs are `docs/HANDOFF_NEXT_ASSISTANT.md` (start here) and `docs/PASS71_HANDOFF.md` (§18 to §21 cover the
@@ -46,7 +46,7 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    stew special (2026-12-18, seen in the real client 2026-12-19). The mask bench and its home-made masks (the mask
    blank, heart mask and mushroom mask: cosmetic helmets, dyeable, nothing for magic) are in (2026-12-19). See
    `docs/CRAFTING_RECIPES.md`. Still open:
-   - the devil training armor's own art (the armor is in, with the Devil Exam; art approved 2026-12-30).
+   - client pictures of the devil training armor's own art (in since 2026-12-30, with the Devil Exam).
 2. **Phase 7 / magic system:** the personality test for all 45 types, client checks of the 37 new types,
    masks that help magic, hostile sorcerers and rare powers.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests

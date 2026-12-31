@@ -201,20 +201,13 @@ final class ModModels {
 
         }
 
-        /**
-         * The Devil Exam's items. All but the spawn egg show a vanilla icon as a stand-in: their own are drawn and wait
-         * for the owner's yes (docs/DEVIL_EXAM.md). Then these become basicItem lines.
-         */
+        /** The Devil Exam's items, drawn by tools/art/author_devil_exam.py. */
         private void devilExam() {
             withExistingParent("giant_bat_spawn_egg", "minecraft:item/template_spawn_egg");
-            for (String piece : new String[]{"helmet", "chestplate", "leggings", "boots"}) standIn("devil_training_" + piece, "netherite_" + piece);
-            standIn("devil_certificate", "paper");
-            standIn("church_fruit", "chorus_fruit");
-            standIn("devil_meat", "rabbit");
-        }
-
-        private void standIn(String item, String vanilla) {
-            withExistingParent(item, "minecraft:item/generated").texture("layer0", mcLoc("item/" + vanilla));
+            for (var piece : com.dorohedoro.hole.devil.DevilContent.SUIT) basicItem(piece.get());
+            basicItem(com.dorohedoro.hole.devil.DevilContent.CERTIFICATE.get());
+            basicItem(com.dorohedoro.hole.devil.DevilContent.CHURCH_FRUIT.get());
+            basicItem(com.dorohedoro.hole.devil.DevilContent.DEVIL_MEAT.get());
         }
     }
 }

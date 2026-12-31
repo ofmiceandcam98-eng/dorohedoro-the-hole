@@ -155,14 +155,11 @@ All in `devil/DevilRules.java`.
 
 ## Art
 
-- **In the mod:** the giant bat and the church fruit block (Hell's own art, approved in advance).
-- **Waiting for the owner's yes:** the suit's four icons and its worn look, the certificate, the Church Fruit and Devil Meat
-  icons, and the horns and tail. Until then the game shows vanilla's netherite armor, paper, chorus fruit, raw rabbit and goat
-  horn. `py tools/art/author_devil_exam.py <vanilla textures> <out> --proposals <folder> --sheet <file>` draws them all and
-  a preview sheet.
-- **Once approved:** copy the PNGs into `assets/dorohedoro/textures`; in `ModModels`, turn the `standIn` lines into
-  `basicItem` and run `runData`; point the armor material in `DevilContent` at `devil_training_armor`; point
-  `DevilLookLayer.STAND_IN` at `textures/entity/devil_look.png`.
+All of it is in the mod. `py tools/art/author_devil_exam.py <vanilla textures> <mod textures>` draws it.
+
+- **Hell's own art, approved in advance:** the giant bat and the church fruit block.
+- **Approved by the owner on 2026-12-30** from `docs/evidence/hell/devil-exam-art-preview.png`: the suit's four icons and its
+  worn look, the certificate, the Church Fruit and Devil Meat icons, and the horns and tail. Not yet seen in the real client.
 
 ## The origin screen
 

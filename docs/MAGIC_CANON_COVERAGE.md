@@ -133,7 +133,7 @@ in as player families.
 | C12 | A device that tells a person's magic type | [CANON] Risu learned his type from one | **missing** | New: a smoke assay item |
 | C13 | Weak point: damaged smoke veins stop the smoke | [CANON] Kai's knives aim at the ducts | **missing** | Stated as not built: it belongs to the Cross-Eyes' fighting, which is the fight session's |
 | C14 | Partners and the Blue Night | [CANON] two sorcerers swap contracts every four years at En's festival; a forced contract changes the other's mind | **missing** | **Not built**: it needs the Blue Night festival and a Devil to open hearts; a mind-changing contract between players is not something to build |
-| C15 | Devils and the Devil Exam | [CANON] armor, giant bats, a year without smoke | **missing** | **Not built** here; the training armor went to the crafting worker |
+| C15 | Devils and the Devil Exam | [CANON] armor, giant bats, a year without smoke | **player** (sorcerers of rank 20: armor, bats, Devil meat, ten in-game days without magic, then a Devil form) | **Built** (`docs/DEVIL_EXAM.md`); ten days instead of the year is the owner's decision |
 | C16 | Remedies for magic's harm | [AU, the crafting seed's smoke suppressant] | **missing** | New: smoke suppressant |
 | C17 | Smoke-powered machines (Magic Brooms) | [CANON] junk or motorbike-like brooms that fly on smoke | **missing** | Stated as not built: needs a vehicle model, which is new art |
 | C18 | Curse is undone only by a Devil's song | [CANON] | **missing** | Part of S2 |

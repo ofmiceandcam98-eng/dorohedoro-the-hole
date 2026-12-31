@@ -24,12 +24,12 @@ import net.minecraft.util.Mth;
  * A candidate's horns and tail, longer with every step of the ten days, and a Devil's at full length. They sit on the
  * player's own head and body and move with them.
  *
- * <p>The texture is the vanilla goat's, whose gray horn covers both, until the owner has approved one of their own.
+ * <p>The texture is the goat's horn redrawn in dark horn, in the same place on the sheet; one strip covers both.
  */
 public final class DevilLookLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "devil_look"), "main");
-    private static final ResourceLocation STAND_IN = ResourceLocation.withDefaultNamespace("textures/entity/goat/goat.png");
-    /** The goat's horn on its sheet: two wide, two deep, seven tall. Its corners are clear above V + 2, so thin parts start there. */
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "textures/entity/devil_look.png");
+    /** The horn on the sheet: two wide, two deep, seven tall. Its corners are clear above V + 2, so thin parts start there. */
     private static final int U = 12, V = 55;
     /** By growth step: how long each horn's root and its upswept tip are, and how many joints the tail has. */
     private static final int[] ROOT = {0, 1, 2, 3, 4, 4}, TIP = {0, 0, 0, 1, 2, 4}, JOINTS = {0, 1, 2, 3, 4, 5};
@@ -81,7 +81,7 @@ public final class DevilLookLayer extends RenderLayer<AbstractClientPlayer, Play
         int growth = DevilClient.growth(player.getUUID());
         if (growth <= 0 || player.isInvisible()) return;
         growth = Math.min(growth, ROOT.length - 1);
-        VertexConsumer sink = buffers.getBuffer(RenderType.entityCutoutNoCull(STAND_IN));
+        VertexConsumer sink = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
         head.copyFrom(getParentModel().head);
         for (int i = 1; i < horns.length; i++) horns[i].visible = i == growth;

@@ -37,8 +37,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * What the Devil Exam adds to the game: the heavy training suit, the fruit of the church trees, the giant bat, Devil
- * meat and the certificate. The suit, the foods and the certificate wear vanilla textures until the owner has approved
- * drawings of their own ({@code docs/DEVIL_EXAM.md}).
+ * meat and the certificate ({@code docs/DEVIL_EXAM.md}).
  */
 public final class DevilContent {
     private DevilContent() {}
@@ -58,7 +57,7 @@ public final class DevilContent {
         defense.put(ArmorItem.Type.BOOTS, 2);
         defense.put(ArmorItem.Type.BODY, 5);
         return new ArmorMaterial(defense, 9, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(Items.IRON_INGOT),
-                List.of(new ArmorMaterial.Layer(ResourceLocation.withDefaultNamespace("netherite"))), 1.0F, 0.1F);
+                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "devil_training_armor"))), 1.0F, 0.1F);
     });
 
     public static final DeferredItem<TrainingArmorItem> HELMET = piece("devil_training_helmet", ArmorItem.Type.HELMET);
