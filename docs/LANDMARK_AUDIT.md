@@ -87,6 +87,7 @@ Code: `worldgen/hell/HellExamGrounds.java`. The training is [CANON], the plan of
 - The giant bats' roost, open to the air, with beams low enough to reach.
 - A Devil Church as canon describes it: patched and mostly black, a steel wall in front with inverted crosses, and a
   40-block climb to a terrace where the fruit trees grow.
+- The floor is level with the ground outside the gate, and the land round the walls is shaped to meet it.
 
 ### Not built yet
 

@@ -3,6 +3,6 @@
   "landmark": "exam",
   "biomes": "#dorohedoro:has_structure/hell_exam",
   "step": "surface_structures",
-  "terrain_adaptation": "none",
+  "terrain_adaptation": "beard_box",
   "spawn_overrides": {}
 }

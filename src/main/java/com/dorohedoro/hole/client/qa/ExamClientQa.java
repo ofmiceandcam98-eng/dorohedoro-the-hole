@@ -119,9 +119,11 @@ final class ExamClientQa {
         view("gate", 80, 27.5, 1, -7, 0, -6);
         view("yard", 80, 23, 5, 1.5, 25, 22);
         view("notices", 60, 34.5, 1.2, 2.2, 0, 0);
-        view("steel-front", 80, 39.5, 1, 4, 0, -22);
+        view("gate-out", 60, 27.5, 1.2, 11, 180, 0);
+        view("steel-front", 80, 23.5, 4, 5.5, -43, -20);
         view("dormitory", 80, 40, 1.5, 9, -90, 8);
         view("graves", 80, 10, 3, 26, 40, 25);
+        view("graves-edge", 80, -10, 9, 20, -42, 22);
         view("nave", 80, 39.5, 1.5, 24, 0, 4);
         view("nave-ceiling", 60, 33, 9, 36, -155, 8);
         view("stairs", 60, 34, 11, 45, -90, -10);

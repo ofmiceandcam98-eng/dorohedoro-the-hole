@@ -117,6 +117,9 @@ black, a steel wall in front with inverted crosses, tall, trees at the top.
 Hell landmark, so nothing that already generated moves. It is 56 blocks square: a yard with a track and weights, a notice
 board with the rules, a dormitory, graves, the roost, and a Devil Church with a 40-block climb to the terrace.
 
+Its floor is level with the ground in front of the gate, and it stands only where that ground can be walked. Vanilla's terrain
+blending (`beard_box`) shapes the land round the walls to meet it. Hell's other landmarks do not blend, and are unchanged.
+
 ## Numbers to tune
 
 All in `devil/DevilRules.java`.
@@ -187,3 +190,8 @@ The quest book must not gate anything; these only point the way and reward.
   the same world after a restart (`devil/DevilExamQa.java`).
 - `./gradlew runQaClient -Pqa_mode=exam`: photographs of the grounds, the bat, the suit and each step of the horns.
 - `./gradlew runQaClient -Pqa_mode=walk -Pqa_walk=giant_bat`: the bat's flight.
+
+Results, 2026-12-30: exam test on seed 8675309, 112 of 112 and 3 of 3 after the restart (and 110 of 110 and 3 of 3 on seed
+12345, before the grounds were leveled to their gate). The world check on 12345 and 8675309 shows only the two known
+failures (`no_ore_in_city`, `no_replaceable_rock_in_city`). Bat flight: nothing flagged. The photographs were checked by eye;
+**still owed:** new ones of the gate, the signs and the blended land, which were changed because of the first set.

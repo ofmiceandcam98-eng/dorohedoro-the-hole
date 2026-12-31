@@ -358,6 +358,7 @@ public final class DevilExamQa {
                     return;
                 }
                 site = new ExamSite(new BlockPos(grounds.x0(), grounds.floorY(), grounds.z0()));
+                common();
                 Dorohedoro.LOGGER.info("Exam QA: landmarks ready in {} ms", (System.nanoTime() - t) / 1_000_000);
             });
             pause(40);
@@ -371,6 +372,22 @@ public final class DevilExamQa {
             devil();
             losing();
             leaveTwoForTheRestart();
+        }
+
+        /** How often a place the spacing allows really gets its grounds: too rare, and Duston has nowhere to send anyone. */
+        void common() {
+            var structure = hell.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrThrow(HellLandmarkStructure.EXAM_KEY);
+            var set = hell.registryAccess().registryOrThrow(Registries.STRUCTURE_SET).get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, "hell_exams"));
+            var placement = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) set.placement();
+            var generator = hell.getChunkSource().getGenerator();
+            int sites = 0, tried = 0;
+            for (int cx = -5; cx < 5; cx++) for (int cz = -5; cz < 5; cz++) {
+                ChunkPos at = placement.getPotentialStructureChunk(hell.getSeed(), cx * placement.spacing(), cz * placement.spacing());
+                tried++;
+                if (structure.generate(hell.registryAccess(), generator, generator.getBiomeSource(), hell.getChunkSource().randomState(),
+                        server.getStructureManager(), hell.getSeed(), at, 0, hell, structure.biomes()::contains).isValid()) sites++;
+            }
+            check("grounds_common", sites * 4 >= tried, sites + " of " + tried + " places");
         }
 
         void codec() {
@@ -400,14 +417,21 @@ public final class DevilExamQa {
             check("site_zones", site.atRoost(roostFloor()) && !site.atRoost(terraceFloor()) && site.atTop(terraceFloor()) && !site.atTop(roostFloor())
                     && site.equals(ExamSite.at(hell, roostFloor())) && ExamSite.at(hell, site.origin().offset(-200, 0, 0)) == null, "roost and terrace told apart");
             check("climb_walkable", climb(roostFloor(), terraceFloor()), "roost to terrace on foot, one step at a time");
+            BlockPos outside = local(HellExamGrounds.GATE, 0, -14);
+            outside = hell.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, outside);
+            check("gate_walkable", climb(outside, local(HellExamGrounds.GATE, 1, 2), site.box().inflate(24)), "from open ground 14 blocks out, at "
+                    + (outside.getY() - site.origin().getY() - 1) + " against the yard");
             check("way_in_walkable", climb(local(27, 1, 1), roostFloor()) || climb(local(27, 1, 1), local(39, 1, 30)), "gate to church");
         }
 
         /** Whether a player can walk from one floor to the other: full steps up, small drops down, two blocks of headroom. */
         boolean climb(BlockPos from, BlockPos to) {
+            return climb(from, to, site.box());
+        }
+
+        boolean climb(BlockPos from, BlockPos to, AABB box) {
             Deque<BlockPos> open = new ArrayDeque<>(List.of(from));
             Set<BlockPos> seen = new HashSet<>(open);
-            AABB box = site.box();
             while (!open.isEmpty()) {
                 BlockPos at = open.poll();
                 if (at.distManhattan(to) <= 2) return true;

@@ -37,6 +37,8 @@ public final class HellExamGrounds {
 
     public static final int SIZE = 56;
     public static final int HEIGHT = 60;
+    /** The middle of the gate, in the north wall. */
+    public static final int GATE = 27;
     /** The terrace floor, and with it the height of the climb. */
     public static final int TERRACE = 40;
     public static final ResourceKey<LootTable> DORMITORY = ResourceKey.create(Registries.LOOT_TABLE,
@@ -61,6 +63,8 @@ public final class HellExamGrounds {
     private static final BlockState TILES = Blocks.DEEPSLATE_TILES.defaultBlockState();
     private static final BlockState GLASS = Blocks.RED_STAINED_GLASS_PANE.defaultBlockState();
     private static final BlockState CROSS = Blocks.BLACK_CONCRETE.defaultBlockState();
+    /** Pale, so black writing shows in Hell's light. */
+    private static final Block NOTICE = Blocks.BIRCH_WALL_SIGN;
     private static final Block WALLING = Blocks.POLISHED_BLACKSTONE_BRICK_WALL;
 
     private static List<BlockPos> fruits() {
@@ -122,12 +126,14 @@ public final class HellExamGrounds {
         }
         p.fill(25, 6, 0, 30, 6, 0, Painter.axis(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
         p.fill(26, 5, 0, 29, 5, 0, ModBlocks.GALVANIZED_PLATING.get().defaultBlockState());
-        p.sign(27, 5, -1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "DEVIL EXAM", "GROUNDS", "", "");
-        p.sign(28, 5, -1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "Candidates in.", "Devils out.", "Bodies: ask", "at the back.");
+        // Read from outside, facing south: the first sign is the one further east.
+        p.sign(28, 5, -1, NOTICE, Direction.NORTH, "DEVIL EXAM", "GROUNDS", "", "");
+        p.sign(27, 5, -1, NOTICE, Direction.NORTH, "Candidates in.", "Devils out.", "Bodies: ask", "at the back.");
         for (int x : new int[]{25, 30}) p.soulLantern(x, 5, 0, true);
 
-        // The path from the gate to the church, and the track round the weights.
-        for (int z = 0; z <= 20; z++) for (int x = 26; x <= 29; x++) p.set(x, 0, z, Blocks.POLISHED_BLACKSTONE);
+        // The path from outside the gate to the church, and the track round the weights.
+        for (int z = -2; z < 0; z++) for (int x = 26; x <= 29; x++) p.foundation(x, z, 0, ROCK);
+        for (int z = -2; z <= 20; z++) for (int x = 26; x <= 29; x++) p.set(x, 0, z, Blocks.POLISHED_BLACKSTONE);
         for (int z = 18; z <= 20; z++) for (int x = 26; x <= 43; x++) p.set(x, 0, z, Blocks.POLISHED_BLACKSTONE);
         for (int x = 2; x <= 24; x++) for (int z = 2; z <= 22; z++) {
             int edge = Math.min(Math.min(x - 2, 24 - x), Math.min(z - 2, 22 - z));
@@ -156,7 +162,7 @@ public final class HellExamGrounds {
         for (int z = 12; z <= 16; z++) for (int x : new int[]{17, 20}) p.fill(x, 1, z, x, z % 2 == 0 ? 4 : 1, z, Blocks.IRON_BARS);
         for (int x = 17; x <= 20; x++) for (int z = 12; z <= 16; z++) p.set(x, 5, z, z % 2 == 0 ? Painter.axis(Blocks.CHAIN, Direction.Axis.X) : Blocks.AIR.defaultBlockState());
 
-        // The notice board, facing whoever comes through the gate.
+        // The notice board, facing whoever comes through the gate: they look south, so it reads from east to west.
         int bz = 6;
         p.fill(32, 1, bz, 32, 3, bz, Blocks.DARK_OAK_LOG);
         p.fill(36, 1, bz, 36, 3, bz, Blocks.DARK_OAK_LOG);
@@ -165,7 +171,7 @@ public final class HellExamGrounds {
         String[][] rules = {{"DEVIL EXAM", "Tutor: Duston", "(at the", "Devils' Hall)"}, {"1. THE SUIT", "Wear all of it.", "Eat in it.", "March in it."},
                 {"2. THE BATS", "Fruit first.", "Then up, then", "down. 5 times."}, {"3. THE MEAT", "The Store has", "it. 5 portions.", "Keep it down."},
                 {"4. TEN DAYS", "No magic.", "Not once.", "We can tell."}};
-        for (int i = 0; i < rules.length; i++) p.sign(32 + i, 3, bz - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, rules[i]);
+        for (int i = 0; i < rules.length; i++) p.sign(36 - i, 3, bz - 1, NOTICE, Direction.NORTH, rules[i]);
     }
 
     /** Ten beds in two rows, and hardly a sign that anyone finished. */
@@ -215,7 +221,7 @@ public final class HellExamGrounds {
             p.fill(3, 0, z, 5, 0, z, Blocks.SOUL_SOIL);
             p.set(2, 1, z, Blocks.POLISHED_DEEPSLATE);
             p.set(2, 2, z, Painter.slab(Blocks.POLISHED_DEEPSLATE_SLAB, false));
-            p.sign(3, 1, z, Blocks.DARK_OAK_WALL_SIGN, Direction.EAST, stones[i % stones.length]);
+            p.sign(3, 1, z, NOTICE, Direction.EAST, stones[i % stones.length]);
             if (i % 2 == 0) p.set(5, 1, z, Blocks.CANDLE);
             i++;
         }
@@ -253,7 +259,7 @@ public final class HellExamGrounds {
         for (int[] b : new int[][]{{13, 32}, {17, 37}, {20, 31}, {24, 40}, {12, 43}}) {
             p.set(b[0], 1, b[1], (b[0] + b[1]) % 2 == 0 ? Painter.axis(Blocks.BONE_BLOCK, Direction.Axis.X) : Painter.slab(Blocks.BLACKSTONE_SLAB, false));
         }
-        p.sign(RX0 + 6, 3, RZ0 - 1, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "THE ROOST", "Hungry bats", "bite. Fruit is", "at the top.");
+        p.sign(RX0 + 6, 3, RZ0 - 1, NOTICE, Direction.NORTH, "THE ROOST", "Hungry bats", "bite. Fruit is", "at the top.");
         p.soulLantern(RX0 + 12, ROOST_ROOF - 2, RZ0 + 1, true);
         p.set(RX0 + 12, ROOST_ROOF - 1, RZ0 + 1, DARK);
         p.soulLantern(19, ROOST_ROOF - 1, 38, true);
@@ -432,7 +438,7 @@ public final class HellExamGrounds {
         p.set(40, 4, 39, Blocks.GOLD_BLOCK);
         p.set(39, 2, 39, Blocks.CHISELED_POLISHED_BLACKSTONE);
         for (int x : new int[]{37, 41, 42}) p.set(x, 2, 38, Blocks.CANDLE);
-        p.sign(35, 3, 39, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "UP", "Forty blocks.", "Mind the bat.", "");
+        p.sign(35, 3, 39, NOTICE, Direction.NORTH, "UP", "Forty blocks.", "Mind the bat.", "");
         for (int z : new int[]{26, 32}) for (int x : new int[]{35, 44}) {
             p.fill(x, 13, z, x, EAVE - 1, z, Blocks.CHAIN);
             p.soulLantern(x, 12, z, true);
@@ -452,8 +458,8 @@ public final class HellExamGrounds {
         }
         p.set(39, f, 30, Painter.facing(Blocks.LECTERN, Direction.SOUTH));
         p.fill(37, f + 1, 29, 42, f + 3, 29, Blocks.BLACK_CONCRETE);
-        p.sign(38, f + 2, 30, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "QUESTION 1", "Did you use", "magic?", "");
-        p.sign(41, f + 2, 30, Blocks.DARK_OAK_WALL_SIGN, Direction.SOUTH, "ANSWER", "No.", "(There is no", "question 2.)");
+        p.sign(38, f + 2, 30, NOTICE, Direction.SOUTH, "QUESTION 1", "Did you use", "magic?", "");
+        p.sign(41, f + 2, 30, NOTICE, Direction.SOUTH, "ANSWER", "No.", "(There is no", "question 2.)");
         for (int x : new int[]{36, 43}) {
             p.fill(x, 28, 34, x, TERRACE - 1, 34, Blocks.CHAIN);
             p.soulLantern(x, 27, 34, true);
@@ -478,7 +484,7 @@ public final class HellExamGrounds {
         p.fill(39, TERRACE + 1, 46, 40, TERRACE + 14, 46, plate);
         p.fill(36, TERRACE + 4, 46, 43, TERRACE + 5, 46, plate);
         for (int[] l : new int[][]{{33, 29}, {46, 29}, {33, 39}, {46, 39}}) p.soulLantern(l[0], TERRACE + 1, l[1], false);
-        p.sign(39, TERRACE + 2, 45, Blocks.DARK_OAK_WALL_SIGN, Direction.NORTH, "Pick what is", "ripe. Leave the", "stalk: it grows", "back.");
+        p.sign(39, TERRACE + 2, 45, NOTICE, Direction.NORTH, "Pick what is", "ripe. Leave the", "stalk: it grows", "back.");
     }
 
     /** A squat dark tree in a stone bed, its fruit hanging where a hand can reach it. */
