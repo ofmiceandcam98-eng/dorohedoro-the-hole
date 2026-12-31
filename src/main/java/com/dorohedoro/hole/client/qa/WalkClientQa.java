@@ -233,6 +233,8 @@ final class WalkClientQa {
             case FLY -> fly(mc, server, subject, id, tag, t, k);
             case PERCH -> {
                 if (subject == null) { flag(id + ": vanished on the perch"); begin(Phase.NEXT, t); return; }
+                // A flier that hangs upside down has its middle somewhere else than in flight.
+                if (k == 15) measureModel(mc, subject);
                 follow(mc, subject, 0);
                 if (k >= 20 && k < 40) traceWings(mc, subject, "rest");
                 if (k == 40) {

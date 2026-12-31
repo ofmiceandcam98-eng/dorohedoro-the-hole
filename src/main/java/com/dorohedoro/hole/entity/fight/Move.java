@@ -68,8 +68,10 @@ public enum Move {
         return kind == Kind.CAST;
     }
 
+    /** {@link #values()} copies its array on every call, and every fighter looks its move up every tick and frame. */
+    private static final Move[] ALL = values();
+
     public static Move byId(int id) {
-        Move[] all = values();
-        return id >= 0 && id < all.length ? all[id] : NONE;
+        return id >= 0 && id < ALL.length ? ALL[id] : NONE;
     }
 }

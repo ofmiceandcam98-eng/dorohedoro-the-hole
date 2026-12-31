@@ -585,12 +585,17 @@ final class FtbClientQa {
         }
         for (var piece : start.getPieces()) {
             var box = piece.getBoundingBox();
-            int x = box.getCenter().getX(), z = box.getCenter().getZ();
-            level.getChunk(x >> 4, z >> 4);
-            for (int y = box.maxY(); y > box.minY(); y--) {
-                BlockPos feet = new BlockPos(x, y, z);
-                if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
-                        && !level.getBlockState(feet.below()).isAir()) {
+            // Its middle, else six blocks north of it, looking at it. The middle of a town is its plaza's fire: standing on
+            // that put the campfire's smoke right against the camera, a huge translucent beige panel across the shot.
+            for (int north : new int[]{0, 6}) {
+                int x = box.getCenter().getX(), z = box.getCenter().getZ() - north;
+                if (z < box.minZ()) continue;
+                level.getChunk(x >> 4, z >> 4);
+                for (int y = box.maxY(); y > box.minY(); y--) {
+                    BlockPos feet = new BlockPos(x, y, z);
+                    net.minecraft.world.level.block.state.BlockState floor = level.getBlockState(feet.below());
+                    if (!level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir() || floor.isAir()) continue;
+                    if (net.minecraft.world.level.block.CampfireBlock.isLitCampfire(floor)) break;
                     player.teleportTo(level, x + 0.5, y, z + 0.5, 0, 30);
                     check("landmark_" + name + "_found", true, start.getPieces().size() + " pieces; standing at "
                             + feet.toShortString() + " in " + piece.getClass().getSimpleName());

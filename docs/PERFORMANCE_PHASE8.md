@@ -2,7 +2,7 @@
 
 Roadmap Phase 8 asked for the mod's biggest server-side costs to be found and fixed without changing what the mod
 generates or how it plays. This is the record: how it was measured, what cost most, what changed, the proof that
-generation is unchanged, and what is still owed.
+generation is unchanged, and the checks in a real client.
 
 ## Summary
 
@@ -337,8 +337,7 @@ Two things in the census are worth knowing:
 - **The city painter's block writes** (about 8%): mostly vanilla `ProtoChunk.setBlockState`.
 - **Beardifier** in the Sorcerers' World and far out (up to 36% in a run): vanilla structures' terrain adaptation.
   Nothing of the mod's.
-- **`Move.values()`** in the fight code allocates a new array on every call (0.12% of allocation). Trivial to cache, but
-  it is in the fights worker's area.
+- **`Move.values()`** in the fight code allocated a new array on every call (0.12% of allocation). Cached on 2026-12-30.
 - **The settlement survey in the existing server QA** (`SorcererTownQa`) takes about 10 minutes per seed, blocking on
   structure lookups. A QA-tool speed problem, not a game one.
 
@@ -355,18 +354,38 @@ node tools/perf/shares-table.mjs off=off1.tsv on=on1.tsv
 bash tools/soak.sh gen 12345 blk1 -Pqa_blocks=true -Pqa_jfr=false
 node tools/perf/diff-blocks.mjs runs/soak/gen/12345/blk1/soak/blocks-hole.bin.gz runs/soak/gen/12345/blk2/soak/blocks-hole.bin.gz
 bash tools/soak.sh tick 12345 t1 && bash tools/perf/tick-shares.sh runs/soak/tick/12345/t1
+bash tools/heavy.sh ./gradlew --max-workers=2 runQaClient -Pqa_mode=explore      # the client check below, about 15 minutes
 ```
 
-## Client checks still owed
+## Client checks
 
-No client was run in this phase. The changes are server-side worldgen. In singleplayer they run on the integrated
-server, so they apply there too. Owed in a real client:
+Done 2026-12-30 in a real client with `-Pqa_mode=explore` (`ExploreClientQa`): several new worlds opened one after
+another in one game session, with worldgen's memos on or off in each. The numbers are in
+`docs/evidence/phase8-client/explore-flights.json`.
 
-- **Frame time while exploring:** fly far into new Hole terrain (oceans and coasts, around chunk 500, 500) on a new world,
-  with and without these commits, and compare chunk loading speed and the F3 frame-time graph's spikes. Generation
-  is faster; whether players feel it is unmeasured.
-- **Two worlds in one session:** open one Hole world, quit to the menu, open or create another with a different seed,
-  and check that its city and biomes are its own. By design they must be: answers are keyed by the world's sampler, and
-  the new world's plan replaces the old one's. But no server QA can load two worlds in one game session.
-- **A look at the result:** biome colors, snow districts and coasts on a new world should look exactly as before; the
-  hashes say they are, but nobody has looked.
+- **Two worlds in one session: each is its own.** Seeds 12345 and 8675309, opened in turn, five worlds in the session.
+  Every world had its own seed's city plan (provinces, districts and cold districts over 8 by 8 km), the same each
+  time that seed came up. Remembered answers matched fresh ones near spawn and at chunk 500, 500: 0 mismatches.
+- **The look is unchanged.** A snow district, a coast and a province, photographed from the same spots with the memos on
+  and off, match in more than 99.7% of pixels on both seeds (what differs looks like drifting ash and moving water):
+  `docs/evidence/phase8-client/two-seeds-caches-on-off.png`.
+- **New terrain appears sooner; frame time is not measurably better.** Spectator flights at 10 blocks a second (creative
+  flight) over new terrain from (8000, 8000) and (8000, 10000), render distance 12, 20 seconds each, four with the memos
+  on and four with them off, after a warm-up world:
+
+  | Average of 4 flights (lowest to highest) | Memos on | Memos off |
+  |---|---|---|
+  | View filled after teleporting there | 18.4 s (16.3–19.9) | 24.7 s (21.6–28.9) |
+  | Chunks loaded in view while flying | 99.7% | 98.9% |
+  | Mean frame | 2.46 ms (2.00–2.79) | 2.30 ms (1.61–2.73) |
+  | Frames over 50 ms in 20 s | 38 (29–52) | 44 (28–59) |
+  | Frames over 100 ms in 20 s | 9 (8–10) | 14 (8–21) |
+
+  The view fills about a quarter sooner, and each of the four times with the memos on is shorter than all four with them off. The
+  frame times overlap: the memos save time on worldgen's threads, not on the render thread.
+- **At 30 blocks a second** (an elytra with rockets) the camera outruns generation with the memos on and off: only 43% to
+  61% of the view was loaded over 40 seconds, and the flights ended over empty sky. Its frame times say nothing.
+
+**Follow-up, not looked into:** with the memos on or off, about two frames a second take more than 50 ms while new
+terrain comes in, and the longest took 158 to 304 ms. A player would see those as hitches. The cause is not known; a
+client profile (chunk meshing, garbage collection, Immersive Portals' chunk loading) would be the place to start.

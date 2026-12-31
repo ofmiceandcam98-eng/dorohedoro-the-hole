@@ -358,5 +358,19 @@ public final class GlowMothModel<T extends GlowMothEntity> extends HierarchicalM
         right_hindwing.xRot = entity.isResting() ? 0.0F : Mth.sin(ageInTicks * 1.25F + -0.34F) * 0.08F + recoil * 0.22F;
         head.xRot = Mth.clamp(headPitch, -30.0F, 30.0F) * 0.0174533F * 0.15F;
         body.yRot = entity.isResting() ? 0.0F : Mth.sin(ageInTicks * 0.16F) * 0.055F;
+        hang(entity);
+    }
+
+    /** Model y of the soles of its feet, and of the ground its renderer stands it on (scale -1 -1 1, down 1.501). */
+    private static final float FEET_Y = 22.0F, GROUND_Y = 24.016F;
+
+    /**
+     * At rest it hangs from the block above, as the vanilla bat it flies like does: the whole model turns upside down, its
+     * feet against the top of its hitbox, which rests against the block. Upright, its raised folded wings went through it.
+     */
+    private void hang(T entity) {
+        boolean resting = entity.isResting();
+        root.zRot = resting ? Mth.PI : 0.0F;
+        root.y = resting ? GROUND_Y - entity.getBbHeight() * 16.0F + FEET_Y : 0.0F;
     }
 }

@@ -92,7 +92,8 @@ public final class FryingPanItem extends SwordItem {
     }
 
     @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return USE_TICKS; }
-    @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BRUSH; }
+    /** The pan's own movement: it shakes slightly in the hand ({@code client/PanShake}). */
+    @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.CUSTOM; }
 
     /** A slot to fry from and its campfire recipe: raw gyoza first, else the first food a campfire cooks. */
     public record Fry(int slot, RecipeHolder<CampfireCookingRecipe> recipe) {}

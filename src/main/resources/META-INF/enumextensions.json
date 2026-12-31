@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "DOROHEDORO_FRYING",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/dorohedoro/hole/client/PanShake",
+        "field": "ARM_POSE"
+      }
+    }
+  ]
+}

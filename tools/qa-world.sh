@@ -10,6 +10,8 @@ order="${3:-forward}"
 dir="runs/qa/$seed/$order"
 mkdir -p "$dir"
 rm -rf "$dir/world" "$dir/qa"
+# QA_DETAIL=62 generates the test world at that world_detail_version instead of the preset's.
+[ -n "${QA_DETAIL:-}" ] && bash tools/qa-detail-pack.sh "$dir/world" "$QA_DETAIL"
 echo "eula=true" > "$dir/eula.txt"
 cat > "$dir/server.properties" <<EOF
 level-seed=$seed
