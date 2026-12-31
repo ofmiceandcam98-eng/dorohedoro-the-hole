@@ -1,7 +1,30 @@
 {
   "values": [
     "dorohedoro:rusted_pipe",
+    "dorohedoro:wooden_combat_knife",
+    "dorohedoro:stone_combat_knife",
     "dorohedoro:combat_knife",
-    "dorohedoro:pipe_wrench"
+    "dorohedoro:diamond_combat_knife",
+    "dorohedoro:netherite_combat_knife",
+    "dorohedoro:wooden_pipe_wrench",
+    "dorohedoro:stone_pipe_wrench",
+    "dorohedoro:pipe_wrench",
+    "dorohedoro:diamond_pipe_wrench",
+    "dorohedoro:netherite_pipe_wrench",
+    "dorohedoro:wooden_frying_pan",
+    "dorohedoro:stone_frying_pan",
+    "dorohedoro:frying_pan",
+    "dorohedoro:diamond_frying_pan",
+    "dorohedoro:netherite_frying_pan",
+    "dorohedoro:wooden_claw_hammer",
+    "dorohedoro:stone_claw_hammer",
+    "dorohedoro:claw_hammer",
+    "dorohedoro:diamond_claw_hammer",
+    "dorohedoro:netherite_claw_hammer",
+    "dorohedoro:wooden_twin_knives",
+    "dorohedoro:stone_twin_knives",
+    "dorohedoro:twin_knives",
+    "dorohedoro:diamond_twin_knives",
+    "dorohedoro:netherite_twin_knives"
   ]
 }

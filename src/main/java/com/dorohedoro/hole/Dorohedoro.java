@@ -25,8 +25,11 @@ public final class Dorohedoro {
         container.registerConfig(ModConfig.Type.SERVER, SmokeWorldConfig.SPEC);
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        com.dorohedoro.hole.registry.ModComponents.register(modBus);
         com.dorohedoro.hole.registry.ModWearables.register(modBus);
+        com.dorohedoro.hole.mask.HomeMadeMasks.register(modBus);
         com.dorohedoro.hole.portal.RealmDoors.register(modBus);
+        com.dorohedoro.hole.registry.ModDoors.register(modBus);
         ModBlockEntities.register(modBus);
         ModWorldgen.register(modBus);
         ModEntities.register(modBus);
@@ -35,6 +38,7 @@ public final class Dorohedoro {
         com.dorohedoro.hole.worldgen.hell.HellStructures.register(modBus);
         com.dorohedoro.hole.fluid.ModFluids.register(modBus);
         com.dorohedoro.hole.magic.SmokeMeshNetwork.register(modBus);
+        com.dorohedoro.hole.magic.canon.CanonNetwork.register(modBus);
         com.dorohedoro.hole.character.CharacterAttachments.register(modBus);
         com.dorohedoro.hole.magic.SmokeAttachments.register(modBus);
         com.dorohedoro.hole.magic.SmokeNetwork.register(modBus);
@@ -46,11 +50,15 @@ public final class Dorohedoro {
         com.dorohedoro.hole.faction.FactionStanding.register(modBus);
         com.dorohedoro.hole.portal.SmokeDoors.register();
         com.dorohedoro.hole.militia.Militia.register();
+        com.dorohedoro.hole.entity.CastMagic.register();
+        com.dorohedoro.hole.worldgen.city.LandmarkVisits.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             com.dorohedoro.hole.client.HoleAtmosphere.register(modBus);
             com.dorohedoro.hole.client.HazardColors.register(modBus);
+            com.dorohedoro.hole.client.MaskClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeParticleClient.register(modBus);
+            com.dorohedoro.hole.client.magic.CanonShapeClient.register();
             com.dorohedoro.hole.client.hell.HellRain.register(modBus);
             com.dorohedoro.hole.client.hell.BloodClient.register(modBus);
             com.dorohedoro.hole.client.magic.SmokeMeshClient.register(modBus);

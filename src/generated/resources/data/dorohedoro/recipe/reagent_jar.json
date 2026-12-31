@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "dorohedoro:scrap_wood"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:reagent_jar"
+  }
+}

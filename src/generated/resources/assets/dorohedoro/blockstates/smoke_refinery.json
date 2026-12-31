@@ -1,0 +1,49 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "dorohedoro:block/smoke_refinery"
+      }
+    },
+    {
+      "apply": {
+        "model": "dorohedoro:block/smoke_refinery_contents1"
+      },
+      "when": {
+        "level": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "dorohedoro:block/smoke_refinery_contents2"
+      },
+      "when": {
+        "level": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "dorohedoro:block/smoke_refinery_contents3"
+      },
+      "when": {
+        "level": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "dorohedoro:block/smoke_refinery_contents4"
+      },
+      "when": {
+        "level": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "dorohedoro:block/smoke_refinery_contents5"
+      },
+      "when": {
+        "level": "5"
+      }
+    }
+  ]
+}

@@ -10,8 +10,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import com.dorohedoro.hole.registry.ModItems;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
@@ -83,31 +81,16 @@ public final class MilitiaModel extends HumanoidModel<MilitiaMemberEntity> {
     public static final float GUARD = -0.9F;
 
     /**
-     * In a fight a member stands bladed behind the spear: the shoulders turned so the off side leads, the spear level at
-     * the hip and angled across the body, tip forward, the leading hand forward on the shaft. Each blow is a stab: both
-     * hands drive the shaft forward and back while the shoulders square into it (vanilla's overhead swing would chop
-     * with an upright pole). The angles are fitted so the leading hand lands on the shaft a hand's width ahead.
+     * The suit's walk, and in a fight the guard and blows of {@link FightPoses}: with the spear a member stands bladed
+     * behind it, the shoulders turned so the off side leads, the spear level at the hip and angled across the body, tip
+     * forward, the leading hand forward on the shaft. Each blow is a stab: both hands drive the shaft forward and back
+     * while the shoulders square into it (vanilla's overhead swing would chop with an upright pole). The angles are
+     * fitted so the leading hand lands on the shaft a hand's width ahead.
      */
     @Override
     public void setupAnim(MilitiaMemberEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        if (!entity.isAggressive() || !entity.getMainHandItem().is(ModItems.MILITIA_SPEAR.get())) return;
-        boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
-        ModelPart spear = right ? rightArm : leftArm, steady = right ? leftArm : rightArm;
-        float thrust = attackTime > 0.0F ? Mth.sin(attackTime * Mth.PI) : 0.0F;
-        float side = right ? 1.0F : -1.0F;
-        float turn = (0.5F - 0.3F * thrust) * side;
-        body.yRot = turn;
-        rightArm.x = -Mth.cos(turn) * 5.0F;
-        rightArm.z = Mth.sin(turn) * 5.0F - 5.0F * thrust;
-        leftArm.x = Mth.cos(turn) * 5.0F;
-        leftArm.z = -Mth.sin(turn) * 5.0F - 5.0F * thrust;
-        spear.xRot = GUARD;
-        spear.yRot = -0.3F * side;
-        spear.zRot = 0.0F;
-        steady.xRot = -0.93F;
-        steady.yRot = 0.69F * side;
-        steady.zRot = 0.0F;
+        FightPoses.pose(this, entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
     }
 
     /** The arms stand a pixel further out than a player's (the suit is wider): the held item follows the hand. */

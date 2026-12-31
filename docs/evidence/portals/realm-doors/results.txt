@@ -1,0 +1,6 @@
+PASS realm_door_recipes_loaded: sorcerers_door true, hell_door true
+PASS sorcerers_door_travels: player in dorohedoro:sorcerers_world at 4596, 64, 826
+PASS far_door_made_at_same_coordinates: 4596, 64, 824 for a door at 4596, 824
+PASS returns_through_the_same_door: player in minecraft:overworld at 4596, 100, 822, original door at 4596, 100, 824
+PASS hell_door_travels: player in dorohedoro:hell at 4601, 73, 826, far door 4601, 73, 824
+PASS walks_in_from_behind: player in dorohedoro:sorcerers_world at 4596, 64, 821, far door 4596, 64, 824, came out behind it true

@@ -1,0 +1,27 @@
+{
+  "name": "MpqaTwo",
+  "screens_shown_while_walking": [],
+  "events": [
+    {
+      "tick": 1,
+      "kind": "dimension",
+      "detail": "minecraft:overworld at 6, 65, -7"
+    },
+    {
+      "tick": 175,
+      "kind": "screenshot",
+      "detail": "open_seen_by_p2"
+    },
+    {
+      "tick": 247,
+      "kind": "screenshot",
+      "detail": "p2_watching_p1_beyond"
+    },
+    {
+      "tick": 294,
+      "kind": "dimension",
+      "detail": "minecraft:the_nether at 1, 65, 4 while walking"
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)"
+}

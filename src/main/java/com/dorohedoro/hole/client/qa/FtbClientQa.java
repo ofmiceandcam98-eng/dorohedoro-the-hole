@@ -41,7 +41,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *       without it);</li>
  *   <li>an FTB Chunks claim owned by another team blocks the mod's own block placement and explosions, and stops a
  *       door from opening its far end inside that claim; the same door opens once the claim is gone, and the player
- *       travels through it and back.</li>
+ *       travels through it and back;</li>
+ *   <li>the book's structure and biome tasks see the player: standing inside a sorcerers' town and the Hell Store,
+ *       then on the Hell Wastes. The test checks this the way FTB does (a structure piece at the player's feet, the
+ *       biome at the player's feet), and the saved progress shows FTB agreed.</li>
  * </ol>
  * Every result is logged as {@code CLIENTQA PASS ...} or {@code CLIENTQA FAIL ...}. Checks that need a mod that is
  * not installed are logged as {@code SKIP}. Quest completion is read from FTB's saved team progress by
@@ -67,7 +70,9 @@ final class FtbClientQa {
     private static final int ULTIMINE = ITEMS + 220;
     private static final int CLAIMS = ULTIMINE + 300;
     private static final int DOOR = CLAIMS + 140;
-    private static final int PROGRESS = DOOR + 520;
+    private static final int LANDMARKS = DOOR + 520;
+    private static final int PAGES = LANDMARKS + 2740;
+    private static final int PROGRESS = PAGES + 560;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -92,7 +97,8 @@ final class FtbClientQa {
         else if (t == INSTALL + 20) {
             Path book = mc.gameDirectory.toPath().resolve("config/ftbquests/quests");
             for (String file : List.of("chapter_groups.snbt", "chapters/dorohedoro_welcome.snbt", "chapters/dorohedoro_streets.snbt",
-                    "chapters/dorohedoro_doors.snbt", "chapters/dorohedoro_hell.snbt", "lang/en_us.snbt", "data.snbt")) {
+                    "chapters/dorohedoro_doors.snbt", "chapters/dorohedoro_hell.snbt", "chapters/dorohedoro_hard_living.snbt",
+                    "chapters/dorohedoro_militia.snbt", "lang/en_us.snbt", "data.snbt")) {
                 check("quest_file_" + file, Files.isRegularFile(book.resolve(file)), book.resolve(file).toString());
             }
         } else if (t == BOOK) command(mc, "execute as @a run ftbquests open_book");
@@ -105,16 +111,36 @@ final class FtbClientQa {
         // 2. Quests from ordinary play.
         else if (t == ITEMS) {
             closeScreen(mc);
-            for (String give : List.of("scrap_metal 8", "raw_sulfur 4", "rock_salt 4", "smoke_soaked_filter 1", "smoke_residue 3")) {
+            for (String give : List.of("scrap_metal 8", "raw_sulfur 4", "rock_salt 4", "smoke_soaked_filter 1", "smoke_residue 3",
+                    // Hard Living and the Old Militia; the record carries its number, as the real ones do.
+                    "scrap_wood 8", "ash_snowball 4", "militia_record[minecraft:custom_data={militia_record:1}] 1",
+                    // Creature Parts and Sewer Craft.
+                    "rat_fur 4", "bitumen 2", "limestone 4",
+                    // Glands and Claws.
+                    "leech_mucus 2", "sludge_gland 2",
+                    // A militia uniform, a family mask and a Pipe Wrench.
+                    "militia_volunteer_mask 1", "militia_hunter_mask 1", "militia_hunter_coat 1", "fujita_mask 1", "pipe_wrench 1", "empty_smoke_flask 1")) {
                 command(mc, "give @a dorohedoro:" + give);
             }
+            // Hole Brews: an Awkward Potion completes its own task and no other potion's, since every potion task is
+            // the same item told apart by its potion_contents component.
+            command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:awkward\"}] 1");
+        command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:long_strength\"}] 1");
+        command(mc, "give @a minecraft:amethyst_shard 4");
+        command(mc, "give @a minecraft:emerald 5");
+        command(mc, "give @a minecraft:slime_ball 4");
+        command(mc, "give @a minecraft:ender_pearl 2");
+        command(mc, "give @a minecraft:potion[minecraft:potion_contents={potion:\"minecraft:weakness\"}] 1");
         } else if (t == ITEMS + 120) command(mc, "execute as @a run ftbquests open_book");
         else if (t == ITEMS + 200) shot(mc, "ftb-02-book-progress");
         // 3. Ultimine.
         else if (t >= ULTIMINE && t < CLAIMS) ultimine(mc, t - ULTIMINE);
         // 4. Claims.
         else if (t >= CLAIMS && t < DOOR) claims(mc, t - CLAIMS);
-        else if (t >= DOOR && t < PROGRESS) door(mc, t - DOOR);
+        else if (t >= DOOR && t < LANDMARKS) door(mc, t - DOOR);
+        else if (t >= LANDMARKS && t < PAGES) landmarks(mc, t - LANDMARKS);
+        // 5. The newer chapters, opened one by one for a look at their layout and icons.
+        else if (t >= PAGES && t < PROGRESS) pages(mc, t - PAGES);
         else if (t == PROGRESS) {
             closeScreen(mc);
             server(mc, (server, player) -> log("progress world " + server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize()));
@@ -335,6 +361,252 @@ final class FtbClientQa {
             }
         } else if (k == 490) command(mc, "execute as @a run ftbquests open_book");
         else if (k == 515) shot(mc, "ftb-08-book-after-door");
+    }
+
+    private static final ResourceKey<Level> HELL =
+            ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("dorohedoro", "hell"));
+    private static ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> landmark;
+
+    /**
+     * The quest book's structure and biome tasks: a sorcerers' town, the Store, the Hell Wastes, the Hole Snowfields and the
+     * Sorcerers' World Plains. Each stop waits 300 ticks: generating a town's chunks can stall the
+     * server for a few seconds while this clock runs on, and FTB re-checks location tasks every few seconds after that.
+     */
+    private static void landmarks(Minecraft mc, int k) {
+        if (k == 0) {
+            closeScreen(mc);
+            command(mc, "gamemode creative @a");
+            server(mc, (server, player) -> standInside(server, player, SORCERERS_WORLD, "sorcerer_settlement"));
+        } else if (k == 290) shot(mc, "ftb-09-sorcerers-town");
+        else if (k == 300) {
+            server(mc, (server, player) -> {
+                insideCheck(player, "landmark_inside_sorcerers_town");
+                standInside(server, player, HELL, "hell_store");
+            });
+        } else if (k == 590) shot(mc, "ftb-10-hell-store");
+        else if (k == 600) {
+            server(mc, (server, player) -> {
+                insideCheck(player, "landmark_inside_hell_store");
+                ServerLevel hell = server.getLevel(HELL);
+                var wastes = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("dorohedoro", "hell_wastes"));
+                var found = hell == null ? null : hell.findClosestBiome3d(b -> b.is(wastes), player.blockPosition(), 6400, 32, 64);
+                if (found == null) {
+                    check("landmark_hell_wastes_found", false, "no Hell Wastes within 6400 blocks");
+                    return;
+                }
+                BlockPos at = found.getFirst();
+                hell.getChunk(at.getX() >> 4, at.getZ() >> 4);
+                int y = hell.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+                player.teleportTo(hell, at.getX() + 0.5, y, at.getZ() + 0.5, 0, 30);
+                log("standing on the Hell Wastes at " + at.getX() + ", " + y + ", " + at.getZ());
+            });
+        } else if (k == 890) shot(mc, "ftb-11-hell-wastes");
+        else if (k == 900) {
+            server(mc, (server, player) -> {
+                var biome = player.level().getBiome(player.blockPosition());
+                check("landmark_on_hell_wastes", biome.is(ResourceLocation.fromNamespaceAndPath("dorohedoro", "hell_wastes")),
+                        "biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
+                // The Frontier: the Hole's snow province, outside the protected city core.
+                standOnBiome(server, player, Level.OVERWORLD, "dorohedoro", "hole_snowfields", BlockPos.containing(ClientQa.home));
+            });
+        } else if (k == 1190) shot(mc, "ftb-12-hole-snowfields");
+        else if (k == 1200) {
+            server(mc, (server, player) -> {
+                var biome = player.level().getBiome(player.blockPosition());
+                check("frontier_on_hole_snowfields", biome.is(ResourceLocation.fromNamespaceAndPath("dorohedoro", "hole_snowfields")),
+                        "biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
+                // Across the Sorcerers' World: vanilla Plains, which only that realm has.
+                standOnBiome(server, player, SORCERERS_WORLD, "minecraft", "plains", BlockPos.ZERO);
+            });
+        } else if (k == 1490) shot(mc, "ftb-13-sorcerers-plains");
+        else if (k == 1500) {
+            server(mc, (server, player) -> {
+                var biome = player.level().getBiome(player.blockPosition());
+                check("sorcerers_world_on_plains", player.level().dimension() == SORCERERS_WORLD && biome.is(ResourceLocation.withDefaultNamespace("plains")),
+                        player.level().dimension().location() + ", biome at the player's feet: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
+                // Landmarks of the Hole: Hungry Bug's lot, on the plaza at the world's middle (worldgen/city/Superblock).
+                standOnLot(server, player, com.dorohedoro.hole.worldgen.city.LotType.HUNGRY_BUG);
+            });
+        } else if (k == 1790) shot(mc, "ftb-13b-hungry-bug");
+        else if (k == 1800) {
+            server(mc, (server, player) -> {
+                var holder = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath("dorohedoro", "landmarks/hungry_bug"));
+                check("landmark_hungry_bug_marker", holder != null && player.getAdvancements().getOrStartProgress(holder).isDone(),
+                        holder == null ? "no dorohedoro:landmarks/hungry_bug advancement" : "standing at " + player.blockPosition().toShortString());
+                // Old Ruins: a vanilla mineshaft under the Hole (the has_structure tags in datagen/ModDataGen).
+                standInside(server, player, Level.OVERWORLD, "minecraft:mineshaft");
+            });
+        } else if (k == 2090) shot(mc, "ftb-13c-mineshaft");
+        else if (k == 2100) {
+            server(mc, (server, player) -> {
+                insideCheck(player, "ruins_inside_hole_mineshaft");
+                // An ancient city in the Hole's own Deep Dark (HoleBiomeSource puts vanilla cave biomes underground).
+                standInside(server, player, Level.OVERWORLD, "minecraft:ancient_city");
+            });
+        } else if (k == 2390) shot(mc, "ftb-13d-ancient-city");
+        else if (k == 2400) {
+            server(mc, (server, player) -> {
+                insideCheck(player, "ruins_inside_hole_ancient_city");
+                // The city is wider than the Deep Dark it starts in: find the biome itself.
+                standInCave(server, player, "deep_dark");
+            });
+        } else if (k == 2690) shot(mc, "ftb-13e-hole-deep-dark");
+        else if (k == 2700) {
+            server(mc, (server, player) -> {
+                var biome = player.level().getBiome(player.blockPosition());
+                check("deep_dark_under_the_hole", player.level().dimension() == Level.OVERWORLD && biome.is(ResourceLocation.withDefaultNamespace("deep_dark")),
+                        player.blockPosition().toShortString() + ", biome: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("?"));
+            });
+        }
+    }
+
+    /**
+     * Finds the nearest place under the Hole with this vanilla cave biome and stands the player there. The search asks
+     * the biome source, but the player's biome (what FTB and F3 read) goes through vanilla's biome zoom, which mixes in
+     * jittered neighboring cells; at a region's edge the two differ (Run I: the source said deep_dark at the spot,
+     * the player stood in hole_undercity). So this looks around the found spot, up to 32 blocks out and 16 up or down,
+     * for one whose zoomed biome matches, preferring a floor (two air blocks over a solid one). Creative mode takes no
+     * damage inside stone, so a spot in the rock will do.
+     */
+    private static void standInCave(MinecraftServer server, ServerPlayer player, String name) {
+        ServerLevel level = server.getLevel(Level.OVERWORLD);
+        var key = ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(name));
+        var found = level == null ? null : level.findClosestBiome3d(b -> b.is(key), player.blockPosition(), 3200, 32, 8);
+        if (found == null) {
+            check("biome_" + name + "_found", false, "none within 3200 blocks of " + player.blockPosition().toShortString());
+            return;
+        }
+        BlockPos at = found.getFirst();
+        BlockPos inRock = null, floor = null;
+        search:
+        for (int r = 0; r <= 32; r += 4) {
+            for (int dx = -r; dx <= r; dx += 4) {
+                for (int dz = -r; dz <= r; dz += 4) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    for (int dy = -16; dy <= 16; dy++) {
+                        BlockPos feet = at.offset(dx, dy, dz);
+                        if (!level.getBiome(feet).is(key)) continue;
+                        if (inRock == null) inRock = feet;
+                        if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
+                                && level.getBlockState(feet.below()).isSolid()) {
+                            floor = feet;
+                            break search;
+                        }
+                    }
+                }
+            }
+        }
+        BlockPos stand = floor != null ? floor : inRock != null ? inRock : at;
+        player.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0, 30);
+        log("standing in " + name + " at " + stand.toShortString() + " (the source's spot: " + at.toShortString() + ")"
+                + (floor != null ? " on a floor" : inRock != null ? " inside the rock" : ", no zoomed match nearby"));
+    }
+
+    /** Stands the player on the roof or ground at the middle of the nearest lot of this type to the world's middle. */
+    private static void standOnLot(MinecraftServer server, ServerPlayer player, com.dorohedoro.hole.worldgen.city.LotType type) {
+        ServerLevel level = server.getLevel(Level.OVERWORLD);
+        if (level == null || !(level.getChunkSource().getGenerator() instanceof com.dorohedoro.hole.worldgen.HoleChunkGenerator generator)) {
+            check("lot_" + type.name().toLowerCase(Locale.ROOT) + "_found", false, "the overworld is not a Hole world");
+            return;
+        }
+        var plan = generator.plan(level);
+        for (int cx = -8; cx <= 8; cx++)
+            for (int cz = -8; cz <= 8; cz++)
+                for (var lot : plan.lotsIn(new net.minecraft.world.level.ChunkPos(cx, cz))) {
+                    if (lot.type() != type) continue;
+                    int x = lot.rect().centerX(), z = lot.rect().centerZ();
+                    level.getChunk(x >> 4, z >> 4);
+                    int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    player.teleportTo(level, x + 0.5, y, z + 0.5, 180, 20);
+                    log("standing on the " + type + " lot at " + x + ", " + y + ", " + z);
+                    return;
+                }
+        check("lot_" + type.name().toLowerCase(Locale.ROOT) + "_found", false, "none within 8 chunks of the world's middle");
+    }
+
+    /** The chapters {@link #pages} pictures: the ones added since the first runs. */
+    private static final int[] PAGE_CHAPTERS = {14, 6, 16, 17, 18, 19, 2, 1, 5};
+
+    /** Opens the book at each of {@link #PAGE_CHAPTERS} (IDs 0D0E0B0E + chapter + 000000) and takes a picture. */
+    private static void pages(Minecraft mc, int k) {
+        int page = k / 60, at = k % 60;
+        if (page >= PAGE_CHAPTERS.length) return;
+        int n = PAGE_CHAPTERS[page];
+        String chapter = String.format(Locale.ROOT, "0D0E0B0E%02X000000", n);
+        if (at == 0) {
+            closeScreen(mc);
+            command(mc, "execute as @a run ftbquests open_book " + chapter);
+        } else if (at == 50) shot(mc, "ftb-" + n + "-chapter-" + chapter);
+    }
+
+    /** Finds the column of this biome nearest {@code from} in the dimension and stands the player on its surface. */
+    private static void standOnBiome(MinecraftServer server, ServerPlayer player, ResourceKey<Level> dimension, String namespace, String name, BlockPos from) {
+        ServerLevel level = server.getLevel(dimension);
+        var key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(namespace, name));
+        var found = level == null ? null : level.findClosestBiome3d(b -> b.is(key), from, 6400, 64, 64);
+        if (found == null) {
+            check("biome_" + name + "_found", false, "no " + namespace + ":" + name + " within 6400 blocks of " + from.toShortString());
+            return;
+        }
+        BlockPos at = found.getFirst();
+        level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+        player.teleportTo(level, at.getX() + 0.5, y, at.getZ() + 0.5, 0, 30);
+        log("standing on " + name + " at " + at.getX() + ", " + y + ", " + at.getZ());
+    }
+
+    /**
+     * Finds the nearest structure of this kind, generates its start chunk and puts the player on a free standing spot
+     * inside one of its pieces: two air blocks over a solid one, within the piece's box.
+     */
+    private static void standInside(MinecraftServer server, ServerPlayer player, ResourceKey<Level> dimension, String id) {
+        ResourceLocation key = id.contains(":") ? ResourceLocation.parse(id) : ResourceLocation.fromNamespaceAndPath("dorohedoro", id);
+        String name = key.getPath();
+        landmark = ResourceKey.create(Registries.STRUCTURE, key);
+        ServerLevel level = server.getLevel(dimension);
+        var holder = level == null ? java.util.Optional.<net.minecraft.core.Holder.Reference<net.minecraft.world.level.levelgen.structure.Structure>>empty()
+                : level.registryAccess().registryOrThrow(Registries.STRUCTURE).getHolder(landmark);
+        if (holder.isEmpty()) {
+            check("landmark_" + name + "_found", false, "no level or no structure " + landmark.location());
+            return;
+        }
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                net.minecraft.core.HolderSet.direct(holder.get()), BlockPos.ZERO, 100, false);
+        if (found == null) {
+            check("landmark_" + name + "_found", false, "none within 100 chunks of the origin");
+            return;
+        }
+        BlockPos at = found.getFirst();
+        var start = level.structureManager().getStartForStructure(net.minecraft.core.SectionPos.of(at), holder.get().value(),
+                level.getChunk(at.getX() >> 4, at.getZ() >> 4));
+        if (start == null || !start.isValid()) {
+            check("landmark_" + name + "_found", false, "no valid start at " + at.toShortString());
+            return;
+        }
+        for (var piece : start.getPieces()) {
+            var box = piece.getBoundingBox();
+            int x = box.getCenter().getX(), z = box.getCenter().getZ();
+            level.getChunk(x >> 4, z >> 4);
+            for (int y = box.maxY(); y > box.minY(); y--) {
+                BlockPos feet = new BlockPos(x, y, z);
+                if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
+                        && !level.getBlockState(feet.below()).isAir()) {
+                    player.teleportTo(level, x + 0.5, y, z + 0.5, 0, 30);
+                    check("landmark_" + name + "_found", true, start.getPieces().size() + " pieces; standing at "
+                            + feet.toShortString() + " in " + piece.getClass().getSimpleName());
+                    return;
+                }
+            }
+        }
+        check("landmark_" + name + "_found", false, "no free standing spot inside any of " + start.getPieces().size() + " pieces");
+    }
+
+    /** The same test FTB's structure task makes. */
+    private static void insideCheck(ServerPlayer player, String name) {
+        ServerLevel level = (ServerLevel) player.level();
+        var structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(landmark);
+        boolean inside = structure != null && level.structureManager().getStructureWithPieceAt(player.blockPosition(), structure).isValid();
+        check(name, inside, landmark.location() + " at " + player.blockPosition().toShortString() + " in " + player.level().dimension().location());
     }
 
     /** The short name of the test player's own FTB team. */

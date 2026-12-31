@@ -81,6 +81,7 @@ public final class ClientQa {
             case 1 -> {
                 if (mc.level != null && mc.player != null) {
                     log("joined world at " + mc.player.blockPosition().toShortString());
+                    NamesClientQa.check();
                     home = mc.player.position();
                     stage = 2;
                     ticks = 0;
@@ -149,6 +150,10 @@ public final class ClientQa {
             MilitiaClientQa.brawl(mc, t, true);
             return;
         }
+        if (MODE.equals("fights") || MODE.startsWith("fights:")) {
+            FightClientQa.script(mc, t);
+            return;
+        }
         if ("brawl".equals(MODE)) {
             MilitiaClientQa.brawl(mc, t);
             return;
@@ -177,6 +182,26 @@ public final class ClientQa {
             RecipesClientQa.tools(mc, t);
             return;
         }
+        if ("tiers".equals(MODE)) {
+            RecipesClientQa.tiers(mc, t);
+            return;
+        }
+        if ("pan".equals(MODE)) {
+            RecipesClientQa.pan(mc, t);
+            return;
+        }
+        if ("kit".equals(MODE)) {
+            RecipesClientQa.kit(mc, t);
+            return;
+        }
+        if ("masks".equals(MODE)) {
+            MasksClientQa.run(mc, t);
+            return;
+        }
+        if ("still".equals(MODE)) {
+            RecipesClientQa.still(mc, t);
+            return;
+        }
         if ("food".equals(MODE)) {
             RecipesClientQa.food(mc, t);
             return;
@@ -197,6 +222,10 @@ public final class ClientQa {
             MilitiaClientQa.wearables(mc, t);
             return;
         }
+        if ("suittrades".equals(MODE)) {
+            SuitTradesClientQa.script(mc, t);
+            return;
+        }
         if ("militiapost".equals(MODE)) {
             MilitiaClientQa.militiaPost(mc, t);
             return;
@@ -209,8 +238,20 @@ public final class ClientQa {
             HoleClientQa.script(mc, t);
             return;
         }
+        if ("walk".equals(MODE)) {
+            WalkClientQa.script(mc, t);
+            return;
+        }
+        if ("canonmagic".equals(MODE)) {
+            CanonMagicClientQa.script(mc, t);
+            return;
+        }
         if ("doors".equals(MODE)) {
             DoorsClientQa.script(mc, t);
+            return;
+        }
+        if ("sewers".equals(MODE)) {
+            SewerClientQa.script(mc, t);
             return;
         }
         if (VISITS.length > 0) {
@@ -324,7 +365,7 @@ public final class ClientQa {
     private static final int WALL_LIFT = 14;
 
     private static final String[] ITEMS = {"scrap_metal", "smoke_residue", "smoke_condenser", "smoke_conduit",
-            "door_activation_tool", "door_linking_key", "devil_sigil", "ritual_tool", "raw_sulfur", "rock_salt",
+            "door_activation_tool", "devil_sigil", "ritual_tool", "raw_sulfur", "rock_salt",
             "reinforced_chitin", "roach_antenna", "rat_fur", "raw_rat_meat", "cooked_rat_meat", "salted_rat_ration",
             "sewer_echo_probe", "medical_salve", "luminous_scale", "moth_silk", "glow_tonic", "zinc_ingot", "brass_ingot",
             "bitumen", "sludge_gland", "spore_sac", "antidote_poultice", "empty_smoke_flask", "healing_smoke_flask",

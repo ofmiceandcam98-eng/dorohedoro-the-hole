@@ -109,6 +109,14 @@ public final class Canvas {
                 : CityElevation.offset(seed, x, z);
     }
 
+    /**
+     * v62: the Hole's buildings are drawn in polished andesite and polished tuff where the concrete palette used raw
+     * andesite and tuff. Raw base stone in a wall is fair game for the vanilla ore, blob and spring features that run
+     * after the city is painted: on seed 12345 they veined tenement, shop and apartment walls with coal and copper ore
+     * and patched them with granite and diorite.
+     */
+    public boolean hasOreProofBuildings62() { return worldDetailVersion >= 62; }
+
     /** Pass 78: Ash-Snow drifts and Sludge-Ice floes in cold districts. */
     public boolean hasColdHazards56() { return worldDetailVersion >= 56; }
 

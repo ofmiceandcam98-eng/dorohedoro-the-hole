@@ -1,0 +1,717 @@
+{
+  "phase": "fresh",
+  "immersive_portals_loaded": true,
+  "attune_first_result": "PENDING",
+  "attune_ms_first_wall": 3499.120742,
+  "attune_ticks_first": 59,
+  "attune_worst_tick_ms": 77.41318,
+  "attune_ms_reuse": 1.021376,
+  "attune_ms_from_nether_wall": 2916.561821,
+  "open_pair_a": "24, 65, 24",
+  "open_pair_b": "1, 65, 5",
+  "realm_sorcerers_door": "64, 79, 24",
+  "failures": 0,
+  "checks_total": 140,
+  "checks": [
+    {
+      "name": "door placed in the Hole",
+      "passed": true,
+      "detail": "at BlockPos{x\u003d24, y\u003d65, z\u003d24}"
+    },
+    {
+      "name": "unattuned door does not open",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "attuning in the End is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "flint-and-steel attune is accepted",
+      "passed": true,
+      "detail": "PENDING"
+    },
+    {
+      "name": "first attune links the door",
+      "passed": true,
+      "detail": "3499.120742 ms wall, 59 ticks"
+    },
+    {
+      "name": "first attune does not stall the server (longest tick gap under 250 ms)",
+      "passed": true,
+      "detail": "77.41318 ms"
+    },
+    {
+      "name": "link saved with both anchors",
+      "passed": true,
+      "detail": "Link[id\u003d8c909b4c-3c90-40ba-9efd-2ac415d1da5e, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}, createdGameTime\u003d58]"
+    },
+    {
+      "name": "exit is in the Nether",
+      "passed": true,
+      "detail": "ResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}"
+    },
+    {
+      "name": "exit within search radius of the 8:1 target",
+      "passed": true,
+      "detail": "target 3.0,3.0 exit BlockPos{x\u003d1, y\u003d65, z\u003d5}"
+    },
+    {
+      "name": "exit door faces back toward the traveller",
+      "passed": true,
+      "detail": "Block{dorohedoro:nether_door}[exit\u003dtrue,facing\u003dnorth,half\u003dlower,hinge\u003dright,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "exit door hinge mirrors the source",
+      "passed": true,
+      "detail": "Block{dorohedoro:nether_door}[exit\u003dtrue,facing\u003dnorth,half\u003dlower,hinge\u003dright,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "exit door is marked as an exit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "exit door stands on a safe spot",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "second attune is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner sneak-use locks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "stranger cannot open a locked door",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "stranger cannot unlock",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner sneak-use unlocks",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: both ends passable",
+      "passed": true,
+      "detail": "OPENING / OPENING"
+    },
+    {
+      "name": "opened by a stranger once unlocked: a front and a back portal on each side",
+      "passed": true,
+      "detail": "2 / 2"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal sits just inside the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 66.0, 24.8125) vs (24.40625, 66.0, 24.8125)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{39,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{41,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "opened by a stranger once unlocked: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, -0.0, 1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "opened by a stranger once unlocked: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "opened by a stranger once unlocked: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "source door is OPEN",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "exit door is OPEN",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "door stays open with an entity in the threshold",
+      "passed": true,
+      "detail": "OPEN"
+    },
+    {
+      "name": "both doors closing once the doorway is clear",
+      "passed": true,
+      "detail": "CLOSING / CLOSING"
+    },
+    {
+      "name": "a closing door lets nobody through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "collision is shut while closing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "both doors CLOSED",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no door portals remain on either side",
+      "passed": true,
+      "detail": "0 / 0"
+    },
+    {
+      "name": "an entity moving through arrives in the Nether",
+      "passed": true,
+      "detail": "arrived at (1.3790026013943937, 65.0, 5.450955819309987)"
+    },
+    {
+      "name": "it arrives on the far side of the exit door",
+      "passed": true,
+      "detail": "(1.3790026013943937, 65.0, 5.450955819309987) exit BlockPos{x\u003d1, y\u003d65, z\u003d5}"
+    },
+    {
+      "name": "exactly one copy exists after crossing",
+      "passed": true,
+      "detail": "1 / 0"
+    },
+    {
+      "name": "breaking the source drops its link",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "partner closed and unlinked",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "partner portal removed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "re-attuning reuses the orphaned exit",
+      "passed": true,
+      "detail": "Link[id\u003dcf155583-61be-4574-a52a-bf9a6db74cbb, type\u003dNETHER_DOOR, owner\u003d00000000-0000-0000-0000-00000000a001, a\u003dResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d24, y\u003d65, z\u003d24}, b\u003dResourceKey[minecraft:dimension / minecraft:the_nether] BlockPos{x\u003d1, y\u003d65, z\u003d5}, createdGameTime\u003d186]"
+    },
+    {
+      "name": "no extra exit doors created",
+      "passed": true,
+      "detail": "1 -\u003e 1"
+    },
+    {
+      "name": "exit door drops nothing",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "crafted door drops itself",
+      "passed": true,
+      "detail": "[1 dorohedoro:nether_door]"
+    },
+    {
+      "name": "a door built in the Nether pairs with the Hole",
+      "passed": true,
+      "detail": "ResourceKey[minecraft:dimension / minecraft:overworld] BlockPos{x\u003d328, y\u003d65, z\u003d360}"
+    },
+    {
+      "name": "Hole exit near the 8:1 target",
+      "passed": true,
+      "detail": "target 328,360 exit BlockPos{x\u003d328, y\u003d65, z\u003d360}"
+    },
+    {
+      "name": "pair open before shutdown: both ends passable",
+      "passed": true,
+      "detail": "OPEN / OPEN"
+    },
+    {
+      "name": "pair open before shutdown: a front and a back portal on each side",
+      "passed": true,
+      "detail": "2 / 2"
+    },
+    {
+      "name": "pair open before shutdown: portal sits just inside the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 66.0, 24.8125) vs (24.40625, 66.0, 24.8125)"
+    },
+    {
+      "name": "pair open before shutdown: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
+    },
+    {
+      "name": "pair open before shutdown: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "pair open before shutdown: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "pair open before shutdown: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{65,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{67,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "pair open before shutdown: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, -0.0, 1.0)"
+    },
+    {
+      "name": "pair open before shutdown: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "pair open before shutdown: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pair open before shutdown: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "Sorcerers\u0027 World and Hell are loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "realm door test sites load with their entities",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sorcerers: the realm door has a seamless door block entity",
+      "passed": true,
+      "detail": "Block{dorohedoro:sorcerers_door}[exit\u003dfalse,facing\u003dsouth,half\u003dlower,hinge\u003dleft,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "sorcerers: first open links and opens",
+      "passed": true,
+      "detail": "OPENING"
+    },
+    {
+      "name": "sorcerers: linking does not stall the server (longest tick gap under 250 ms)",
+      "passed": true,
+      "detail": "50.749758 ms"
+    },
+    {
+      "name": "sorcerers: the far door is in sorcerers_world",
+      "passed": true,
+      "detail": "dorohedoro:sorcerers_world"
+    },
+    {
+      "name": "sorcerers: one-to-one",
+      "passed": true,
+      "detail": "64, 79, 24 -\u003e 64, 64, 24"
+    },
+    {
+      "name": "sorcerers: the far door is the same kind of door",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sorcerers: the far door drops nothing (no duplicate door)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sorcerers: you step out onto dry, solid ground",
+      "passed": true,
+      "detail": "Block{minecraft:stone_bricks}"
+    },
+    {
+      "name": "sorcerers: nothing around the far door looks like a Nether portal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sorcerers: a front and a back portal on each side",
+      "passed": true,
+      "detail": "2 / 2"
+    },
+    {
+      "name": "sorcerers: portals map doorway to doorway and back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sorcerers: walking in continues out of the far door",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "sorcerers: an entity walking in arrives at the far door",
+      "passed": true,
+      "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "sorcerers: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (64.55202320294698, 64.0, 23.92404418069001) / 0 left"
+    },
+    {
+      "name": "sorcerers: both ends shut",
+      "passed": true,
+      "detail": "CLOSED / CLOSED"
+    },
+    {
+      "name": "sorcerers: stays linked for the next trip",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "hell: the realm door has a seamless door block entity",
+      "passed": true,
+      "detail": "Block{dorohedoro:hell_door}[exit\u003dfalse,facing\u003deast,half\u003dlower,hinge\u003dleft,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "hell: first open links and opens",
+      "passed": true,
+      "detail": "OPENING"
+    },
+    {
+      "name": "hell: linking does not stall the server (longest tick gap under 250 ms)",
+      "passed": true,
+      "detail": "49.872885 ms"
+    },
+    {
+      "name": "hell: the far door is in hell",
+      "passed": true,
+      "detail": "dorohedoro:hell"
+    },
+    {
+      "name": "hell: one-to-one",
+      "passed": true,
+      "detail": "-60, 65, 40 -\u003e -55, 69, 34"
+    },
+    {
+      "name": "hell: the far door is the same kind of door",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "hell: the far door drops nothing (no duplicate door)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "hell: you step out onto dry, solid ground",
+      "passed": true,
+      "detail": "Block{dorohedoro:ash_soil}"
+    },
+    {
+      "name": "hell: nothing around the far door looks like a Nether portal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "hell: a front and a back portal on each side",
+      "passed": true,
+      "detail": "2 / 2"
+    },
+    {
+      "name": "hell: portals map doorway to doorway and back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "hell: walking in continues out of the far door",
+      "passed": true,
+      "detail": "(1.0, 0.0, 0.0)"
+    },
+    {
+      "name": "hell: an entity walking in arrives at the far door",
+      "passed": true,
+      "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "hell: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (-55.15680604963895, 69.0, 34.414956851766405) / 0 left"
+    },
+    {
+      "name": "hell: both ends shut",
+      "passed": true,
+      "detail": "CLOSED / CLOSED"
+    },
+    {
+      "name": "hell: stays linked for the next trip",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "church: the realm door has a seamless door block entity",
+      "passed": true,
+      "detail": "Block{dorohedoro:hell_door}[exit\u003dfalse,facing\u003dnorth,half\u003dlower,hinge\u003dleft,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "church: first open links and opens",
+      "passed": true,
+      "detail": "OPENING"
+    },
+    {
+      "name": "church: linking does not stall the server (longest tick gap under 250 ms)",
+      "passed": true,
+      "detail": "49.949443 ms"
+    },
+    {
+      "name": "church: the far door is in hell",
+      "passed": true,
+      "detail": "dorohedoro:hell"
+    },
+    {
+      "name": "church: one-to-one",
+      "passed": true,
+      "detail": "200, 64, 120 -\u003e 196, 67, 119"
+    },
+    {
+      "name": "church: the far door is the same kind of door",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "church: the far door drops nothing (no duplicate door)",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "church: you step out onto dry, solid ground",
+      "passed": true,
+      "detail": "Block{minecraft:coarse_dirt}"
+    },
+    {
+      "name": "church: nothing around the far door looks like a Nether portal",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "church: one portal (no room behind a door) on each side",
+      "passed": true,
+      "detail": "1 / 1"
+    },
+    {
+      "name": "church: portals map doorway to doorway and back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "church: walking in continues out of the far door",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "church: an entity walking in arrives at the far door",
+      "passed": true,
+      "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "church: both ends shut",
+      "passed": true,
+      "detail": "CLOSED / CLOSED"
+    },
+    {
+      "name": "church: stays linked for the next trip",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "church: a door facing its wall turns to face the room when it links",
+      "passed": true,
+      "detail": "south"
+    },
+    {
+      "name": "church: its Hell end is marked to lead back to the Sorcerers\u0027 World",
+      "passed": true,
+      "detail": "196, 67, 119"
+    },
+    {
+      "name": "church: breaking one end unlinks the other",
+      "passed": true,
+      "detail": "null"
+    },
+    {
+      "name": "church: the Hell end opens onto the Sorcerers\u0027 World again",
+      "passed": true,
+      "detail": "dorohedoro:sorcerers_world"
+    },
+    {
+      "name": "old gate: fixture is an active, linked frame gate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "old gate: the core converts it on its own",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "old gate: a Sorcerers\u0027 Door stands in the Hole frame",
+      "passed": true,
+      "detail": "Block{dorohedoro:sorcerers_door}[exit\u003dfalse,facing\u003dnorth,half\u003dlower,hinge\u003dleft,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "old gate: a Sorcerers\u0027 Door stands in the far frame",
+      "passed": true,
+      "detail": "Block{dorohedoro:sorcerers_door}[exit\u003dtrue,facing\u003dnorth,half\u003dlower,hinge\u003dright,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "old gate: no portal surface is left",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "old gate: the rest of the opening is walled with frame stone",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "old gate: the two doors are joined to each other",
+      "passed": true,
+      "detail": "20, 65, -60"
+    },
+    {
+      "name": "old gate: the far door drops nothing, the near one drops a door",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "old gate: it opens",
+      "passed": true,
+      "detail": "OPENING"
+    },
+    {
+      "name": "old gate: a front and a back portal on each side",
+      "passed": true,
+      "detail": "2 / 2"
+    },
+    {
+      "name": "old gate: portals map doorway to doorway and back",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "old gate: walking in continues out of the far door",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "old gate: an entity walking in arrives at the far door",
+      "passed": true,
+      "detail": "1 arrived / 0 left"
+    },
+    {
+      "name": "old gate: an entity walking in from behind comes out behind the far door",
+      "passed": true,
+      "detail": "1 arrived at (20.56791031915137, 65.0, -59.8045415794293) / 0 left"
+    },
+    {
+      "name": "old gate: both ends shut",
+      "passed": true,
+      "detail": "CLOSED / CLOSED"
+    },
+    {
+      "name": "old gate: stays linked for the next trip",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "activated frame: takes a Hell Door in the middle of the opening",
+      "passed": true,
+      "detail": "Block{dorohedoro:hell_door}[exit\u003dfalse,facing\u003dnorth,half\u003dlower,hinge\u003dleft,open\u003dfalse,powered\u003dfalse]"
+    },
+    {
+      "name": "activated frame: no portal surface is made",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "activated frame: the door is unlinked until opened",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

@@ -18,18 +18,23 @@ import net.minecraft.world.level.ItemLike;
  *   <li>hunters deal in the hunt: hides and string in, arrows and bows out, a crossbow for friends;</li>
  *   <li>the Old Guard keep the armoury: iron and scrap in, swords, axes and shields out, iron armour for the trusted;</li>
  *   <li>reformists run the clinic: Hole remedies' ingredients in, salves and poultices out;</li>
- *   <li>captains equip the militia: iron in, shields out, spears for friends who recruit, and the militia's own clothing
- *       for those they trust.</li>
+ *   <li>captains equip the militia: iron in, shields out, spears for friends who recruit, and the volunteer's and
+ *       captain's clothing.</li>
  * </ul>
+ * Hunters, the Old Guard and reformists also sell their own rank's suit, as the captain sells the volunteer's and
+ * their own: the mask or headgear to friends, the coat to the trusted. Before, those three suits came only off a
+ * member a player had killed ({@link MilitiaMemberEntity#dropCustomDeathLoot}), which a friend of the militia should
+ * not need to do.
  * Players they like (standing {@value #LIKED}) see more; the trusted ({@value #TRUSTED}) see everything. Stock restocks
  * each day. Every trade raises militia standing (see {@link MilitiaMemberEntity#notifyTrade}).
  */
-final class MilitiaTrades {
+public final class MilitiaTrades {
     private MilitiaTrades() {}
 
-    static final int LIKED = 20, TRUSTED = 60;
+    public static final int LIKED = 20, TRUSTED = 60;
 
-    static MerchantOffers forPlayer(MilitiaMemberEntity member, int standing) {
+    /** What {@code member} offers a player with that militia standing today. Public for the server QA. */
+    public static MerchantOffers forPlayer(MilitiaMemberEntity member, int standing) {
         long day = member.level().getDayTime() / 24000L;
         if (member.baseStock == null || day != member.stockDay) {
             member.stockDay = day;
@@ -63,6 +68,7 @@ final class MilitiaTrades {
                 base.add(sell(Items.BOW, 1, 2, 3));
                 liked.add(sell(Items.CROSSBOW, 1, 3, 2));
                 trusted.add(sell(Items.SPECTRAL_ARROW, 8, 3, 4));
+                ownSuit(m, liked, trusted);
             }
             case OLD_GUARD -> {
                 base.add(buy(Items.IRON_INGOT, 4, 10));
@@ -72,6 +78,7 @@ final class MilitiaTrades {
                 liked.add(sell(Items.IRON_SWORD, 1, 4, 3));
                 trusted.add(sell(Items.IRON_HELMET, 1, 5, 1));
                 trusted.add(sell(Items.IRON_CHESTPLATE, 1, 9, 1));
+                ownSuit(m, liked, trusted);
             }
             case REFORMIST -> {
                 base.add(buy(ModItems.LEECH_MUCUS.get(), 6, 10));
@@ -79,6 +86,7 @@ final class MilitiaTrades {
                 base.add(sell(ModItems.MEDICAL_SALVE.get(), 1, 2, 6));
                 liked.add(sell(ModItems.ANTIDOTE_POULTICE.get(), 2, 3, 4));
                 trusted.add(sell(Items.GOLDEN_CARROT, 4, 3, 4));
+                ownSuit(m, liked, trusted);
             }
             case CAPTAIN -> {
                 base.add(buy(Items.IRON_INGOT, 4, 8));
@@ -95,6 +103,15 @@ final class MilitiaTrades {
                 trusted.add(sell(ModWearables.COATS.get("captain").get(), 1, 12, 1));
             }
         }
+    }
+
+    /**
+     * A rank's own suit: the mask or headgear for five emeralds to friends, the coat for eight to the trusted. Priced
+     * between the volunteer's (three and five) and the captain's (eight and twelve).
+     */
+    private static void ownSuit(MilitiaMemberEntity m, MerchantOffers liked, MerchantOffers trusted) {
+        liked.add(sell(ModWearables.MASKS.get(m.rank().id).get(), 1, 5, 2));
+        trusted.add(sell(ModWearables.COATS.get(m.rank().id).get(), 1, 8, 1));
     }
 
     /** The militia buys {@code count} of an item for one emerald. */

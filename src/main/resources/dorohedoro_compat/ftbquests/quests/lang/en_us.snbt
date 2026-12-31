@@ -3,6 +3,21 @@
 	chapter.0D0E0B0E02000000.title: "Under the Streets"
 	chapter.0D0E0B0E03000000.title: "Doors Between Worlds"
 	chapter.0D0E0B0E04000000.title: "Hell"
+	chapter.0D0E0B0E05000000.title: "Hard Living"
+	chapter.0D0E0B0E06000000.title: "The Old Militia"
+	chapter.0D0E0B0E07000000.title: "Towns and Landmarks"
+	chapter.0D0E0B0E08000000.title: "Creature Parts"
+	chapter.0D0E0B0E09000000.title: "Restoring the Militia"
+	chapter.0D0E0B0E0A000000.title: "Sewer Craft"
+	chapter.0D0E0B0E0B000000.title: "Districts of the Hole"
+	chapter.0D0E0B0E0C000000.title: "The Frontier"
+	chapter.0D0E0B0E0D000000.title: "Glands and Claws"
+	chapter.0D0E0B0E0E000000.title: "Hole Brews"
+	chapter.0D0E0B0E0F000000.title: "Masks"
+	chapter.0D0E0B0E10000000.title: "Across the Sorcerers' World"
+	chapter.0D0E0B0E11000000.title: "Getting By"
+	chapter.0D0E0B0E12000000.title: "Landmarks of the Hole"
+	chapter.0D0E0B0E13000000.title: "Old Ruins"
 	chapter_group.0D0E0B0E00000001.title: "Dorohedoro: The Hole"
 	quest.0D0E0B0E01010000.quest_desc: [
 		"The first time you join, the mod asks who you are: a human, or a sorcerer with one innate smoke magic."
@@ -20,6 +35,9 @@
 	]
 	quest.0D0E0B0E01020000.quest_subtitle: "Industrial Debris is the Hole's first metal"
 	quest.0D0E0B0E01020000.title: "Scrap Is Currency"
+	quest.0D0E0B0E01030000.quest_desc: ["Emerald ore lies in the stone under every part of the Hole, where most of the world has it only in the mountains. Militia captains and the sorcerers' town traders take emeralds."]
+	quest.0D0E0B0E01030000.quest_subtitle: "The other currency"
+	quest.0D0E0B0E01030000.title: "Emeralds"
 	quest.0D0E0B0E01040000.quest_desc: [
 		"Sulfur Ore and Rock Salt Ore are in the stone below the city, with deepslate versions further down."
 		""
@@ -51,6 +69,13 @@
 	]
 	quest.0D0E0B0E01080000.quest_subtitle: "Optional: for sorcerers"
 	quest.0D0E0B0E01080000.title: "First Technique"
+	quest.0D0E0B0E01090000.quest_desc: [
+		"A Glass Bottle and an Iron Nugget make an Empty Smoke Flask, and En's Mansion keeps some in its chests."
+		""
+		"A sorcerer fills one with 25 of their own smoke. Anyone can uncork the filled flask to use that magic once, and keeps the empty flask. Humans cannot fill one."
+	]
+	quest.0D0E0B0E01090000.quest_subtitle: "A sorcerer's magic, for anyone"
+	quest.0D0E0B0E01090000.title: "Bottled Smoke"
 	quest.0D0E0B0E020A0000.quest_desc: [
 		"Storm drains and sewer grates lead down into brick tunnels, and some long branches open into caverns."
 		""
@@ -76,6 +101,8 @@
 	quest.0D0E0B0E02100000.quest_desc: [
 		"Creature parts brew from an Awkward Potion: a Spore Sac makes Poison, a Sludge Gland makes Slowness, a Burrower Claw makes Strength, and more."
 		""
+		"No brewing stand? The Central Hospital keeps a chest on every ward floor, and some hold one."
+		""
 		"Brew any potion to finish this quest."
 	]
 	quest.0D0E0B0E02100000.quest_subtitle: "Creature parts in the brewing stand"
@@ -87,6 +114,46 @@
 	]
 	quest.0D0E0B0E02110000.quest_subtitle: "Optional: reattach a severed limb"
 	quest.0D0E0B0E02110000.title: "Back in One Piece"
+	quest.0D0E0B0E02120000.quest_desc: ["A Sculk Catalyst spreads sculk wherever something dies near it. Kill a mob beside one in the Deep Dark."]
+	quest.0D0E0B0E02120000.quest_subtitle: "Optional: feed the sculk"
+	quest.0D0E0B0E02120000.title: "It Spreads"
+	quest.0D0E0B0E02AC0000.quest_desc: ["Not every cave under the city is the Undercity. Where the rock runs damp, caves grow moss, azaleas and glow berries, with axolotls in their pools. The Sorcerers' World has them too."]
+	quest.0D0E0B0E02AC0000.quest_subtitle: "Moss underground"
+	quest.0D0E0B0E02AC0000.title: "Lush Caves"
+	quest.0D0E0B0E02AD0000.quest_desc: ["Where the rock runs dry, pointed dripstone hangs from the ceiling and rises from the floor. These caves hold extra copper ore."]
+	quest.0D0E0B0E02AD0000.quest_subtitle: "Stone teeth, and copper"
+	quest.0D0E0B0E02AD0000.title: "Dripstone Caves"
+	quest.0D0E0B0E02AE0000.quest_desc: ["Far below the city, and under the Sorcerers' World's mountains, sculk covers everything. Its sensors hear footsteps, and its shriekers call the Warden."]
+	quest.0D0E0B0E02AE0000.quest_subtitle: "Optional: walk softly"
+	quest.0D0E0B0E02AE0000.title: "The Deep Dark"
+	quest.0D0E0B0E02D40000.quest_desc: [
+		"Small rooms of mossy cobblestone lie in the stone under the Hole, each with a monster spawner and a chest or two. The chests can hold saddles, golden apples, music discs and Name Tags."
+		""
+		"Break the spawner or light it up so it stops."
+	]
+	quest.0D0E0B0E02D40000.quest_subtitle: "Optional: a spawner and its chests"
+	quest.0D0E0B0E02D40000.title: "Monster Room"
+	quest.0D0E0B0E02D50000.quest_desc: ["Slimes come up from deep in the Hole: below y 40, in about one chunk in ten. Big ones split when they die, and the smallest drop Slime Balls, for leads and sticky pistons."]
+	quest.0D0E0B0E02D50000.quest_subtitle: "From below the streets"
+	quest.0D0E0B0E02D50000.title: "Slime"
+	quest.0D0E0B0E02EC0000.quest_desc: ["Sculk sensors hear footsteps, but not sneaking. Sneak past one in the Deep Dark without setting it off."]
+	quest.0D0E0B0E02EC0000.quest_subtitle: "Optional: not a sound"
+	quest.0D0E0B0E02EC0000.title: "Sneak 100"
+	quest.0D0E0B0E02ED0000.quest_desc: ["Axolotls live in the Lush Caves' pools and fight what swims near them. Catch one in a Water Bucket."]
+	quest.0D0E0B0E02ED0000.quest_subtitle: "Pink, and on your side"
+	quest.0D0E0B0E02ED0000.title: "Axolotl"
+	quest.0D0E0B0E02F40000.quest_desc: ["Geodes lie in the stone under the Hole: a shell of smooth basalt and calcite with amethyst inside. Break the clusters for shards."]
+	quest.0D0E0B0E02F40000.quest_subtitle: "Geodes in the stone"
+	quest.0D0E0B0E02F40000.title: "Amethyst"
+	quest.0D0E0B0E02F50000.quest_desc: ["Two Copper Ingots and an Amethyst Shard make a Spyglass. Copper ore lies under the Hole as it does anywhere."]
+	quest.0D0E0B0E02F50000.quest_subtitle: "A long look down the street"
+	quest.0D0E0B0E02F50000.title: "Spyglass"
+	quest.0D0E0B0E02FD0000.quest_desc: ["Some stone under the Hole is infested: it breaks fast and lets out a Silverfish, which calls more out of the walls. Kill them quickly."]
+	quest.0D0E0B0E02FD0000.quest_subtitle: "Stone that bites"
+	quest.0D0E0B0E02FD0000.title: "Silverfish"
+	quest.0D0E0B0E02FE0000.quest_desc: ["Parrots perch in the Sorcerers' World's jungles. Look at one through a Spyglass."]
+	quest.0D0E0B0E02FE0000.quest_subtitle: "Optional: look closer"
+	quest.0D0E0B0E02FE0000.title: "Is It a Bird?"
 	quest.0D0E0B0E03140000.quest_desc: [
 		"Mining Industrial Debris sometimes turns up a Smoke-Soaked Filter. They are also in apartment, factory and laboratory chests."
 		""
@@ -166,11 +233,719 @@
 	quest.0D0E0B0E04240000.quest_desc: ["Travel back to the Hole through a Devil Gate. Dying and respawning does not count."]
 	quest.0D0E0B0E04240000.quest_subtitle: "Walk back through your gate alive"
 	quest.0D0E0B0E04240000.title: "Safe Return"
+	quest.0D0E0B0E05280000.quest_desc: [
+		"Industrial Debris sometimes gives Scrap Wood along with its metal, and scrap heaps, sewer caches and warehouses hold more."
+		""
+		"Four Scrap Wood make two Spruce Planks and one makes two Sticks. It also burns as furnace fuel."
+	]
+	quest.0D0E0B0E05280000.quest_subtitle: "The Hole has no forests"
+	quest.0D0E0B0E05280000.title: "Scrap Wood"
+	quest.0D0E0B0E05290000.quest_desc: ["Two Scrap Metal on a Stick make a Rusted Pipe. It is crude, but it hits harder than a bare fist."]
+	quest.0D0E0B0E05290000.quest_subtitle: "The first weapon most people find"
+	quest.0D0E0B0E05290000.title: "Rusted Pipe"
+	quest.0D0E0B0E052A0000.quest_desc: ["Two Scrap Metal, an Iron Ingot and a Stick make an Industrial Hatchet. It chops wood like an iron axe."]
+	quest.0D0E0B0E052A0000.quest_subtitle: "An axe from the scrap pile"
+	quest.0D0E0B0E052A0000.title: "Industrial Hatchet"
+	quest.0D0E0B0E052B0000.quest_desc: ["An Iron Ingot on a leather-wrapped Stick makes a Combat Knife. Three Iron Ingots around a Stick make a Pipe Wrench, another good choice."]
+	quest.0D0E0B0E052B0000.quest_subtitle: "Iron in the hand"
+	quest.0D0E0B0E052B0000.title: "Better Than a Pipe"
+	quest.0D0E0B0E052C0000.quest_desc: [
+		"Two Wheat and a Water Bucket make four Gyoza Wrappers, and you keep the bucket. Raw pork, beef, chicken, mutton, rabbit or rat meat with a carrot, potato, beetroot or mushroom makes four Gyoza Fillings."
+		""
+		"Fold a wrapper around a filling for a Raw Gyoza, then cook it in a furnace, smoker or campfire."
+	]
+	quest.0D0E0B0E052C0000.quest_subtitle: "The Hole's favorite meal"
+	quest.0D0E0B0E052C0000.title: "Gyoza"
+	quest.0D0E0B0E052D0000.quest_desc: [
+		"White Wool and two String make four Medical Bandages. Hold one to a wound for a moment and it heals two hearts."
+		""
+		"They are modest by design. Keep a few on you."
+	]
+	quest.0D0E0B0E052D0000.quest_subtitle: "Small wounds, small fixes"
+	quest.0D0E0B0E052D0000.title: "Clean Bandages"
+	quest.0D0E0B0E052E0000.quest_desc: [
+		"Where the Hole is cold, snow falls gray with ash. Ash-Snow and Sludge-Ice poison you through bare feet, and the falling ash does too under open sky."
+		""
+		"Dig up Ash-Snow with a shovel for Ash Snowballs. A hit from one is a heavy dose of Hole Toxin, so they make a nasty weapon."
+		""
+		"Wear boots. An Antidote Poultice clears the toxin and milk halves it."
+	]
+	quest.0D0E0B0E052E0000.quest_subtitle: "The Hole's snow is poison"
+	quest.0D0E0B0E052E0000.title: "Ash-Snow"
+	quest.0D0E0B0E052F0000.quest_desc: [
+		"Three Leather, two Glass Panes and a piece of Charcoal make a Respirator."
+		""
+		"It stops the toxin in the falling ash, halves what an Ash Snowball does to you and helps you recover faster. It wears out as it filters."
+	]
+	quest.0D0E0B0E052F0000.quest_subtitle: "Breathe through charcoal"
+	quest.0D0E0B0E052F0000.title: "Respirator"
+	quest.0D0E0B0E05300000.quest_desc: [
+		"Leather, Wool and a Honeycomb make a Rain Cloak. Its hood keeps the rain and the ash-snow off."
+		""
+		"The Hole's rain harms sorcerers but not humans, so a sorcerer living here needs one most."
+	]
+	quest.0D0E0B0E05300000.quest_subtitle: "Waxed wool against the weather"
+	quest.0D0E0B0E05300000.title: "Rain Cloak"
+	quest.0D0E0B0E05310000.quest_desc: [
+		"In the Hole's cold districts and the Snowfields, floes of Sludge-Ice cover about half of every canal. Like Ash-Snow, it poisons through bare feet."
+		""
+		"It drops only to Silk Touch. A furnace melts it into Coagulated Tar."
+	]
+	quest.0D0E0B0E05310000.quest_subtitle: "Frozen filth"
+	quest.0D0E0B0E05310000.title: "Sludge-Ice"
+	quest.0D0E0B0E06320000.quest_desc: [
+		"The Hole has no police. Years ago its residents raised a militia to fight the sorcerers who came through to practice magic on them. It was wiped out long ago."
+		""
+		"Its papers survive in the burned ruin of its headquarters, at its guard posts, in the Torture Square and at the Neighborhood Council. Militia captains also sell a copy of the Charter."
+		""
+		"Find any Militia Record. Use it to read it."
+	]
+	quest.0D0E0B0E06320000.quest_subtitle: "The Hole once had a militia"
+	quest.0D0E0B0E06320000.title: "Papers in the Ruins"
+	quest.0D0E0B0E06330000.quest_desc: ["Spears turn up in the ruined headquarters' armory. A militia captain who likes you will also sell one."]
+	quest.0D0E0B0E06330000.quest_subtitle: "What the old guard carried"
+	quest.0D0E0B0E06330000.title: "Militia Spear"
+	quest.0D0E0B0E06340000.quest_desc: [
+		"The militia wore numbered suits and gas-mask helmets. Captains sell Militia Suit Trousers, and a Volunteer's Suit Helmet once they like you."
+		""
+		"How the militia, the Cross-Eyes and the residents feel about you shows in the Factions tab of your character record (press B)."
+	]
+	quest.0D0E0B0E06340000.quest_subtitle: "Numbers on the chest"
+	quest.0D0E0B0E06340000.title: "Suit Up"
+	quest.0D0E0B0E06350000.quest_desc: [
+		"The Cross-Eyes gang runs its business out of hideouts in the city. The militia has no love for them."
+		""
+		"Defeat three Cross-Eyes members. They sometimes leave their jacket behind."
+	]
+	quest.0D0E0B0E06350000.quest_subtitle: "Optional: the militia's old enemy"
+	quest.0D0E0B0E06350000.title: "The Cross-Eyes"
+	quest.0D0E0B0E06360000.quest_desc: ["A Cross-Eyes member killed by a player sometimes drops the gang's jacket. Wear it, or keep it as proof."]
+	quest.0D0E0B0E06360000.quest_subtitle: "Optional: a Cross-Eyes Jacket"
+	quest.0D0E0B0E06360000.title: "Trophy Jacket"
+	quest.0D0E0B0E06370000.quest_desc: ["Hunters keep the militia in arrows and hides, and they sell their own uniform. A friend of the militia can buy the Hunter's Suit Helmet for 5 emeralds; a trusted friend can buy the Hunter's Suit for 8."]
+	quest.0D0E0B0E06370000.quest_subtitle: "Optional: from the hunters"
+	quest.0D0E0B0E06370000.title: "Hunter's Suit"
+	quest.0D0E0B0E06380000.quest_desc: ["The Old Guard keep the militia's armory, and they sell their own uniform. A friend of the militia can buy the Old Guard Suit Helmet for 5 emeralds; a trusted friend can buy the Old Guard Suit for 8."]
+	quest.0D0E0B0E06380000.quest_subtitle: "Optional: from the armory"
+	quest.0D0E0B0E06380000.title: "Old Guard Suit"
+	quest.0D0E0B0E06390000.quest_desc: ["Reformists run the militia's clinic, and they sell their own uniform. A friend of the militia can buy the Reformist's Suit Helmet for 5 emeralds; a trusted friend can buy the Reformist's Suit for 8."]
+	quest.0D0E0B0E06390000.quest_subtitle: "Optional: from the clinic"
+	quest.0D0E0B0E06390000.title: "Reformist's Suit"
+	quest.0D0E0B0E068C0000.quest_desc: [
+		"When the militia counts you as Liked, captains sell the Volunteer's Suit Helmet for 3 emeralds."
+		""
+		"Trading with the militia and killing Cross-Eyes raise your standing. Attacking the militia lowers it."
+	]
+	quest.0D0E0B0E068C0000.quest_subtitle: "Once the militia likes you"
+	quest.0D0E0B0E068C0000.title: "Volunteer's Helmet"
+	quest.0D0E0B0E068D0000.quest_desc: ["Captains sell the Volunteer's Suit to those they like, for 5 emeralds."]
+	quest.0D0E0B0E068D0000.quest_subtitle: "The rank and file"
+	quest.0D0E0B0E068D0000.title: "Volunteer's Suit"
+	quest.0D0E0B0E068E0000.quest_desc: ["When the militia counts you as Trusted, captains sell the Captain's Suit Helmet for 8 emeralds."]
+	quest.0D0E0B0E068E0000.quest_subtitle: "Once the militia trusts you"
+	quest.0D0E0B0E068E0000.title: "Captain's Helmet"
+	quest.0D0E0B0E068F0000.quest_desc: ["The Captain's Suit costs a trusted friend 12 emeralds. With the helmet and the trousers, you wear the whole uniform of a militia captain."]
+	quest.0D0E0B0E068F0000.quest_subtitle: "Dressed to lead"
+	quest.0D0E0B0E068F0000.title: "Captain's Suit"
+	quest.0D0E0B0E073C0000.quest_desc: [
+		"Sorcerers live in settlements of their own. A city fills a basin, towns sit at its edge, and hamlets lie out in the farmland and woods, hundreds of blocks apart."
+		""
+		"The Sorcerers' World has no ordinary villages or pillager outposts. Walk into any settlement."
+	]
+	quest.0D0E0B0E073C0000.quest_subtitle: "No villages here, only towns"
+	quest.0D0E0B0E073C0000.title: "A Sorcerers' Town"
+	quest.0D0E0B0E073D0000.quest_desc: [
+		"Townsfolk keep shops and workshops: cartographers, leatherworkers, clerics and more. Trade with one."
+		""
+		"Any villager trade counts."
+	]
+	quest.0D0E0B0E073D0000.quest_subtitle: "Trade in town"
+	quest.0D0E0B0E073D0000.title: "Townsfolk"
+	quest.0D0E0B0E073E0000.quest_desc: [
+		"En's Mansion is big enough to hold a city. Inside its outer wall, rings of streets are lined with houses, shops and storage, and the Blue Night festival ground waits with the Black House."
+		""
+		"The walled inner ward holds En's palace, its plaza and its park. Find the mansion."
+	]
+	quest.0D0E0B0E073E0000.quest_subtitle: "The En Family's walled city"
+	quest.0D0E0B0E073E0000.title: "En's Mansion"
+	quest.0D0E0B0E073F0000.quest_desc: [
+		"Most of Hell is waste: Ash Soil over Hell Rock, with nothing growing. The dead fall out of the haze in a slanting rain."
+		""
+		"Walk out into the Hell Wastes."
+	]
+	quest.0D0E0B0E073F0000.quest_subtitle: "Most of Hell looks like this"
+	quest.0D0E0B0E073F0000.title: "Hell Wastes"
+	quest.0D0E0B0E07400000.quest_desc: ["The rain of the dead is heaviest on the Soul Flats."]
+	quest.0D0E0B0E07400000.quest_subtitle: "Where the dead fall thickest"
+	quest.0D0E0B0E07400000.title: "Hell Soul Flats"
+	quest.0D0E0B0E07410000.quest_desc: ["Deep caverns run under Hell. The rain of the dead never reaches them."]
+	quest.0D0E0B0E07410000.quest_subtitle: "Under the wastes"
+	quest.0D0E0B0E07410000.title: "Hell Caverns"
+	quest.0D0E0B0E07420000.quest_desc: [
+		"A plain little shop sits on a mound among the horns. It is a butchery. Store, whom only Devils can see, cuts up Devils who fell from Chidaruma's favor and sells the parts."
+		""
+		"Step inside."
+	]
+	quest.0D0E0B0E07420000.quest_subtitle: "An ordinary shop, almost"
+	quest.0D0E0B0E07420000.title: "The Store"
+	quest.0D0E0B0E07430000.quest_desc: [
+		"A gigantic steel fortress of riveted drums and pipes, with vapor pouring off it. Sorcerers who offend the Devils are sent here."
+		""
+		"Climb the ramp and go in."
+	]
+	quest.0D0E0B0E07430000.quest_subtitle: "Few come back out"
+	quest.0D0E0B0E07430000.title: "Hell's Prison"
+	quest.0D0E0B0E07440000.quest_desc: [
+		"Hell's Devils party in their hall. Haru sings, Chidaruma plays the drums, GuraGura and Duston dance, Moroku tends the bar and Beelzebub works at his mask bench."
+		""
+		"Drop in. Be a good guest."
+	]
+	quest.0D0E0B0E07440000.quest_subtitle: "Where Hell parties"
+	quest.0D0E0B0E07440000.title: "The Devils' Hall"
+	quest.0D0E0B0E07450000.quest_desc: ["Hell has lakes of Blood. An empty bucket fills from them, and a Blood Bucket pours it out again."]
+	quest.0D0E0B0E07450000.quest_subtitle: "It flows like water"
+	quest.0D0E0B0E07450000.title: "A Lake of Blood"
+	quest.0D0E0B0E08460000.quest_desc: [
+		"Scrap Rats scurry through the city and run from you. They drop Scrap Rat Fur and Raw Rat Meat."
+		""
+		"Four Scrap Rat Fur make a block of White Wool, for bandages, beds and rain cloaks."
+	]
+	quest.0D0E0B0E08460000.quest_subtitle: "Fur and meat"
+	quest.0D0E0B0E08460000.title: "Scrap Rats"
+	quest.0D0E0B0E08470000.quest_desc: [
+		"Rust Eater Beetles feed on scrap. A few wander the industrial streets; more live underground."
+		""
+		"In a brewing stand, from an Awkward Potion, a Metallic Carapace brews the Turtle Master and a Corrosive Gland brews Harming."
+	]
+	quest.0D0E0B0E08470000.quest_subtitle: "Beetles that feed on scrap"
+	quest.0D0E0B0E08470000.title: "Rust Eaters"
+	quest.0D0E0B0E08480000.quest_desc: [
+		"Sludge Crawlers ooze through the sewers, the industrial streets and the waterfront. They drop Sludge Glands and Coagulated Tar."
+		""
+		"Tar on a Stick makes four Torches, and tar burns like coal. Smelting Sludge-Ice gives tar too. A Sludge Gland brews Slowness."
+	]
+	quest.0D0E0B0E08480000.quest_subtitle: "Tar for torches"
+	quest.0D0E0B0E08480000.title: "Sludge Crawlers"
+	quest.0D0E0B0E08490000.quest_desc: [
+		"Cavern Burrowers dig through the tunnels under the city. They drop Burrower Claws and Dense Hide."
+		""
+		"One Dense Hide makes two Leather. A Burrower Claw brews Strength."
+	]
+	quest.0D0E0B0E08490000.quest_subtitle: "Hide and claws"
+	quest.0D0E0B0E08490000.title: "Cavern Burrowers"
+	quest.0D0E0B0E084A0000.quest_desc: [
+		"Spore Crawlers poison what they hit. They drop Spore Sacs and Fungal Membranes."
+		""
+		"A Fungal Membrane brews Slow Falling. With a Spore Sac and Leech Mucus it makes Antidote Poultices."
+	]
+	quest.0D0E0B0E084A0000.quest_subtitle: "Poison and its cure"
+	quest.0D0E0B0E084A0000.title: "Spore Crawlers"
+	quest.0D0E0B0E084B0000.quest_desc: ["Oil Shale lies in the stone under the city, with a deepslate version further down. Its chunks smelt into Bitumen."]
+	quest.0D0E0B0E084B0000.quest_subtitle: "Black rock that smelts to pitch"
+	quest.0D0E0B0E084B0000.title: "Oil Shale"
+	quest.0D0E0B0E084C0000.quest_desc: [
+		"Bitumen, Leech Mucus and a Slime Ball make two Sewer Sealant. Bitumen, two Slime Balls and a Clay Ball work too."
+		""
+		"Sealant with a Leech Sucker turns back into two Slime Balls."
+	]
+	quest.0D0E0B0E084C0000.quest_subtitle: "Bitumen and slime"
+	quest.0D0E0B0E084C0000.title: "Sewer Sealant"
+	quest.0D0E0B0E084D0000.quest_desc: ["Four Zinc Ingots, four Iron Ingots and a Sewer Sealant make four Galvanized Plating, a sturdy metal building block."]
+	quest.0D0E0B0E084D0000.quest_subtitle: "Zinc, iron and sealant"
+	quest.0D0E0B0E084D0000.title: "Galvanized Plating"
+	quest.0D0E0B0E09500000.quest_desc: [
+		"The Hole Militia is rebuilding, one stage at a time. Each stage has three orders, shared by the whole world, and everyone's deeds count toward them."
+		""
+		"Sneak and use an empty hand on a militia member to hear the current orders. The Factions tab of your character record (press B) lists them too."
+	]
+	quest.0D0E0B0E09500000.quest_subtitle: "The whole world shares them"
+	quest.0D0E0B0E09500000.title: "Hear the Orders"
+	quest.0D0E0B0E09510000.quest_desc: [
+		"Sneak and use a Militia Record on a militia member to file it. Each of the eight records can be filed once in a world."
+		""
+		"The very first order is the old Charter."
+	]
+	quest.0D0E0B0E09510000.quest_subtitle: "The old papers go home"
+	quest.0D0E0B0E09510000.title: "File a Record"
+	quest.0D0E0B0E09520000.quest_desc: [
+		"Sneak and use goods on a militia member to hand them over: Iron Ingots or Scrap Metal as supplies, a spear, sword or axe as arms, and filling food. Killing Cross-Eyes, and monsters in the Hole, counts too."
+		""
+		"Only what an open order still needs is taken. If the militia dislikes you too much, it takes nothing."
+	]
+	quest.0D0E0B0E09520000.quest_subtitle: "Supplies, arms, food and fighting"
+	quest.0D0E0B0E09520000.title: "Do Your Part"
+	quest.0D0E0B0E09530000.quest_desc: [
+		"Sneak and use a Militia Spear on an adult villager with no job, or a nitwit. They join the militia as a volunteer, and the spear goes with them."
+		""
+		"The militia must think well of you first."
+	]
+	quest.0D0E0B0E09530000.quest_subtitle: "A spear and a volunteer"
+	quest.0D0E0B0E09530000.title: "Recruiter"
+	quest.0D0E0B0E09540000.quest_desc: [
+		"The first orders: bring the militia the old Charter, kill 5 Cross-Eyes and recruit 2 residents."
+		""
+		"The old militia's survivors gather again, and Reformists and the Old Guard join the patrols."
+	]
+	quest.0D0E0B0E09540000.quest_subtitle: "Stage 1 of 4"
+	quest.0D0E0B0E09540000.title: "Regrouping"
+	quest.0D0E0B0E09550000.quest_desc: [
+		"Hand over 32 Iron Ingots or Scrap Metal, kill 20 monsters in the Hole and recruit 4 more residents."
+		""
+		"Captains lead the patrols, and the patrols come more often."
+	]
+	quest.0D0E0B0E09550000.quest_subtitle: "Stage 2 of 4"
+	quest.0D0E0B0E09550000.title: "Organized"
+	quest.0D0E0B0E09560000.quest_desc: [
+		"Hand in 5 of the old militia's 8 records, hand over 48 food and kill 15 Cross-Eyes."
+		""
+		"The militia is what it once was. Larger patrols walk the streets."
+	]
+	quest.0D0E0B0E09560000.quest_subtitle: "Stage 3 of 4"
+	quest.0D0E0B0E09560000.title: "Restored"
+	quest.0D0E0B0E09570000.quest_desc: [
+		"The last orders: recruit 6 residents, hand over 8 weapons and hand in all 8 records."
+		""
+		"The militia's patrols are everywhere."
+	]
+	quest.0D0E0B0E09570000.quest_subtitle: "Stage 4 of 4"
+	quest.0D0E0B0E09570000.title: "Mobilized"
+	quest.0D0E0B0E0A5A0000.quest_desc: ["Sewer Roaches drop Reinforced Roach Chitin along with their antennae."]
+	quest.0D0E0B0E0A5A0000.quest_subtitle: "Armor plates from the sewers"
+	quest.0D0E0B0E0A5A0000.title: "Roach Chitin"
+	quest.0D0E0B0E0A5B0000.quest_desc: ["Four Reinforced Roach Chitin, four Iron Nuggets and a block of Stone Bricks make four Chitin-Reinforced Plating, a building block."]
+	quest.0D0E0B0E0A5B0000.quest_subtitle: "Chitin over stone"
+	quest.0D0E0B0E0A5B0000.title: "Chitin-Reinforced Plating"
+	quest.0D0E0B0E0A5C0000.quest_desc: [
+		"A Glow Moth that dies drops Luminous Scales, and more often than not Moth Silk too. Two Moth Silk spin into two String."
+		""
+		"Shearing a moth only takes its scales, and it grows them back."
+	]
+	quest.0D0E0B0E0A5C0000.quest_subtitle: "Thread from the dark"
+	quest.0D0E0B0E0A5C0000.title: "Moth Silk"
+	quest.0D0E0B0E0A5D0000.quest_desc: ["Two Luminous Scales, a Honey Bottle and Glow Berries make a Cavern Glow Tonic. Drinking it gives 90 seconds of Night Vision."]
+	quest.0D0E0B0E0A5D0000.quest_subtitle: "See in the dark"
+	quest.0D0E0B0E0A5D0000.title: "Cavern Glow Tonic"
+	quest.0D0E0B0E0A5E0000.quest_desc: ["Limestone forms pockets in the stone and deepslate under the city."]
+	quest.0D0E0B0E0A5E0000.quest_subtitle: "Pale pockets in the stone"
+	quest.0D0E0B0E0A5E0000.title: "Limestone"
+	quest.0D0E0B0E0A5F0000.quest_desc: ["Smelt Limestone into Lime Powder."]
+	quest.0D0E0B0E0A5F0000.quest_subtitle: "Burnt lime for mortar"
+	quest.0D0E0B0E0A5F0000.title: "Lime Powder"
+	quest.0D0E0B0E0A600000.quest_desc: ["Two Lime Powder, two Stone Bricks and a Gravel make four Sewer Brickwork, the brick the city's sewers are built from."]
+	quest.0D0E0B0E0A600000.quest_subtitle: "Build like the city does"
+	quest.0D0E0B0E0A600000.title: "Sewer Brickwork"
+	quest.0D0E0B0E0A610000.quest_desc: [
+		"Two Raw Sulfur, a piece of Charcoal and Redstone make two Gunpowder, no Creepers needed."
+		""
+		"Gunpowder from anywhere counts."
+	]
+	quest.0D0E0B0E0A610000.quest_subtitle: "Sulfur, charcoal and redstone"
+	quest.0D0E0B0E0A610000.title: "Industrial Gunpowder"
+	quest.0D0E0B0E0B640000.quest_desc: ["Crowded housing blocks around shared courtyards. The city changes every hundred blocks or so; walk a little and the district changes with it."]
+	quest.0D0E0B0E0B640000.quest_subtitle: "Where most people live"
+	quest.0D0E0B0E0B640000.title: "Hole Tenements"
+	quest.0D0E0B0E0B650000.quest_desc: ["Dense bazaar courts under awnings, paved with packed mud and brick."]
+	quest.0D0E0B0E0B650000.quest_subtitle: "Bazaar courts"
+	quest.0D0E0B0E0B650000.title: "Hole Market Quarter"
+	quest.0D0E0B0E0B660000.quest_desc: ["Machine yards, gantries and dark service paving. Rust Eater Beetles and Sludge Crawlers come up onto these streets."]
+	quest.0D0E0B0E0B660000.quest_subtitle: "Machine yards and gantries"
+	quest.0D0E0B0E0B660000.title: "Hole Foundries"
+	quest.0D0E0B0E0B670000.quest_desc: ["Canal depots with dock timbers, water basins and cargo stores. Sludge Crawlers roam here too."]
+	quest.0D0E0B0E0B670000.quest_subtitle: "Docks and depots"
+	quest.0D0E0B0E0B670000.title: "Hole Canalside"
+	quest.0D0E0B0E0B680000.quest_desc: ["Burial grounds and stone funerary streets."]
+	quest.0D0E0B0E0B680000.quest_subtitle: "Stone and graves"
+	quest.0D0E0B0E0B680000.title: "Hole Burial Ground"
+	quest.0D0E0B0E0B690000.quest_desc: ["Ruined courts and rough, broken ground. Not to be confused with the Hell Wastes."]
+	quest.0D0E0B0E0B690000.quest_subtitle: "Ruins and broken ground"
+	quest.0D0E0B0E0B690000.title: "Hole Wastes"
+	quest.0D0E0B0E0B6A0000.quest_desc: ["At its edges the city thins into scrubland and yards: compounds with small farms, animal pens and salvage."]
+	quest.0D0E0B0E0B6A0000.quest_subtitle: "Where the city thins out"
+	quest.0D0E0B0E0B6A0000.title: "Hole Outskirts"
+	quest.0D0E0B0E0C6E0000.quest_desc: [
+		"Gray slag and dirty snow, with thin, abandoned housing and warehouses along exposed streets."
+		""
+		"Snow that falls in the Hole carries ash. Wear a helmet or a Respirator under open sky."
+	]
+	quest.0D0E0B0E0C6E0000.quest_subtitle: "Grimy snow and slag"
+	quest.0D0E0B0E0C6E0000.title: "Hole Snowfields"
+	quest.0D0E0B0E0C6F0000.quest_desc: ["Sickly podzol and leafless spruce around damaged nurseries and greenhouses. In a city with almost no trees, this is where to cut real logs."]
+	quest.0D0E0B0E0C6F0000.quest_subtitle: "Real timber, barely alive"
+	quest.0D0E0B0E0C6F0000.title: "Hole Dead Taiga"
+	quest.0D0E0B0E0C700000.quest_desc: ["Sand-choked, condemned housing among scrap heaps and old depots. Dig the sand for glass, and pick over the salvage."]
+	quest.0D0E0B0E0C700000.quest_subtitle: "Sand and salvage"
+	quest.0D0E0B0E0C700000.title: "Hole Dust Basin"
+	quest.0D0E0B0E0C710000.quest_desc: ["Red dust and rust-colored ground around yards and heavy factories. Red sand and terracotta make good building stock."]
+	quest.0D0E0B0E0C710000.quest_subtitle: "Red dust and heavy industry"
+	quest.0D0E0B0E0C710000.title: "Hole Iron Badlands"
+	quest.0D0E0B0E0C720000.quest_desc: ["Stone escarpments rise above the streets, with warehouses facing the mines and defended service posts. Good ground for quarrying and for a mine."]
+	quest.0D0E0B0E0C720000.quest_subtitle: "Stone above the city"
+	quest.0D0E0B0E0C720000.title: "Hole Mountain Rim"
+	quest.0D0E0B0E0C730000.quest_desc: ["Now and then a foundry district lies under snow, in cold fog, with gray-green water. Not every stretch of the city has one."]
+	quest.0D0E0B0E0C730000.quest_subtitle: "Optional: rare, and cold"
+	quest.0D0E0B0E0C730000.title: "Hole Frozen Foundries"
+	quest.0D0E0B0E0D780000.quest_desc: [
+		"Sewer Leeches cling to the wet edges of the sewers, and the waterfront has more of them. A bite slows you for a moment."
+		""
+		"They drop Leech Mucus and sometimes a Leech Sucker. Two Leech Mucus, Paper and a Honey Bottle make a Medical Salve."
+	]
+	quest.0D0E0B0E0D780000.quest_subtitle: "Mucus for salves"
+	quest.0D0E0B0E0D780000.title: "Sewer Leeches"
+	quest.0D0E0B0E0D790000.quest_desc: ["Two Leech Suckers and a Leech Mucus make a Slime Ball. A sucker also turns Sewer Sealant back into Slime Balls."]
+	quest.0D0E0B0E0D790000.quest_subtitle: "Slime from the sewers"
+	quest.0D0E0B0E0D790000.title: "Leech Suckers"
+	quest.0D0E0B0E0D7A0000.quest_desc: [
+		"Every Sludge Crawler drops a Sludge Gland or two. Two glands and a Clay Ball make two Slime Balls."
+		""
+		"In a brewing stand, from an Awkward Potion, a gland brews Slowness."
+	]
+	quest.0D0E0B0E0D7A0000.quest_subtitle: "More slime"
+	quest.0D0E0B0E0D7A0000.title: "Sludge Glands"
+	quest.0D0E0B0E0D7B0000.quest_desc: [
+		"Every Rust Eater Beetle drops a Corrosive Gland or two. A gland eats the rust off two Scrap Metal and leaves three Iron Nuggets."
+		""
+		"It brews Harming."
+	]
+	quest.0D0E0B0E0D7B0000.quest_subtitle: "Rust off, iron out"
+	quest.0D0E0B0E0D7B0000.title: "Corrosive Glands"
+	quest.0D0E0B0E0D7C0000.quest_desc: [
+		"Every Cavern Burrower drops a claw or two. A Burrower Claw, two Iron Ingots and two Sticks make an Iron Pickaxe: one ingot less than the usual recipe."
+		""
+		"It brews Strength."
+	]
+	quest.0D0E0B0E0D7C0000.quest_subtitle: "A cheaper pickaxe"
+	quest.0D0E0B0E0D7C0000.title: "Burrower Claws"
+	quest.0D0E0B0E0D7D0000.quest_desc: [
+		"Every Spore Crawler drops a Spore Sac or two. Each sac crafts into two Bone Meal."
+		""
+		"It brews Poison, and with Leech Mucus and a Fungal Membrane it makes Antidote Poultices."
+	]
+	quest.0D0E0B0E0D7D0000.quest_subtitle: "Bone meal and poison"
+	quest.0D0E0B0E0D7D0000.title: "Spore Sacs"
+	quest.0D0E0B0E0D7E0000.quest_desc: ["Sewer Roaches sometimes drop an antenna. Two antennae, Redstone, a Copper Ingot, Iron Nuggets and a Stick make a Sewer Echo Probe."]
+	quest.0D0E0B0E0D7E0000.quest_subtitle: "Feelers for a probe"
+	quest.0D0E0B0E0D7E0000.title: "Roach Antennae"
+	quest.0D0E0B0E0E820000.quest_desc: [
+		"Nether Wart in a brewing stand turns Water Bottles into Awkward Potions. Every Hole brew starts from one."
+		""
+		"Wart turns up in the laboratory chests of Kasukabe's manor and in the sorcerers' smoke-parlor chests, and it grows on soul sand. Blaze Powder fuels the stand, and the same chests hold it."
+	]
+	quest.0D0E0B0E0E820000.quest_subtitle: "The base for every brew"
+	quest.0D0E0B0E0E820000.title: "Awkward Potions"
+	quest.0D0E0B0E0E830000.quest_desc: ["Brew a Burrower Claw into an Awkward Potion."]
+	quest.0D0E0B0E0E830000.quest_subtitle: "From a Burrower Claw"
+	quest.0D0E0B0E0E830000.title: "Strength"
+	quest.0D0E0B0E0E840000.quest_desc: ["Brew a Sludge Gland into an Awkward Potion."]
+	quest.0D0E0B0E0E840000.quest_subtitle: "From a Sludge Gland"
+	quest.0D0E0B0E0E840000.title: "Slowness"
+	quest.0D0E0B0E0E850000.quest_desc: ["Brew a Spore Sac into an Awkward Potion."]
+	quest.0D0E0B0E0E850000.quest_subtitle: "From a Spore Sac"
+	quest.0D0E0B0E0E850000.title: "Poison"
+	quest.0D0E0B0E0E860000.quest_desc: ["Brew a Corrosive Gland into an Awkward Potion."]
+	quest.0D0E0B0E0E860000.quest_subtitle: "From a Corrosive Gland"
+	quest.0D0E0B0E0E860000.title: "Harming"
+	quest.0D0E0B0E0E870000.quest_desc: ["Brew a Fungal Membrane into an Awkward Potion."]
+	quest.0D0E0B0E0E870000.quest_subtitle: "From a Fungal Membrane"
+	quest.0D0E0B0E0E870000.title: "Slow Falling"
+	quest.0D0E0B0E0E880000.quest_desc: ["Brew a Metallic Carapace into an Awkward Potion. It slows you, and it makes you very hard to hurt."]
+	quest.0D0E0B0E0E880000.quest_subtitle: "From a Metallic Carapace"
+	quest.0D0E0B0E0E880000.title: "The Turtle Master"
+	quest.0D0E0B0E0E890000.quest_desc: ["Brew Gunpowder into a Potion of Harming to make it a splash potion, for throwing at what you would rather not touch."]
+	quest.0D0E0B0E0E890000.quest_subtitle: "Optional: for throwing"
+	quest.0D0E0B0E0E890000.title: "Splash Harming"
+	quest.0D0E0B0E0E8A0000.quest_desc: ["Brew Redstone Dust into a potion and it lasts longer. Redstone ore lies under the Hole as it does anywhere."]
+	quest.0D0E0B0E0E8A0000.quest_subtitle: "Redstone in the stand"
+	quest.0D0E0B0E0E8A0000.title: "Longer Brews"
+	quest.0D0E0B0E0E8B0000.quest_desc: ["Glowstone Dust instead makes a potion stronger but shorter. Witches drop it, and one lives in every witch hut along the Canalside."]
+	quest.0D0E0B0E0E8B0000.quest_subtitle: "Glowstone in the stand"
+	quest.0D0E0B0E0E8B0000.title: "Stronger Brews"
+	quest.0D0E0B0E0EFA0000.quest_desc: ["A Spider Eye, a Brown Mushroom and Sugar make a Fermented Spider Eye. Brew it into a plain Water Bottle for a Potion of Weakness. Spiders hunt the Hole at night, and witches drop sugar."]
+	quest.0D0E0B0E0EFA0000.quest_subtitle: "No nether wart needed"
+	quest.0D0E0B0E0EFA0000.title: "Weakness"
+	quest.0D0E0B0E0EFB0000.quest_desc: ["Zombie villagers walk the Hole at night with the other zombies. Hit one with a Splash Potion of Weakness, then feed it a Golden Apple, and in a few minutes it is a villager again."]
+	quest.0D0E0B0E0EFB0000.quest_subtitle: "Optional: a cure"
+	quest.0D0E0B0E0EFB0000.title: "Zombie Doctor"
+	quest.0D0E0B0E0F960000.quest_desc: [
+		"Everyone in En's family wears a mask, and each drops theirs when they fall. They live in En's Mansion. Strike one, and the family and En's goons nearby join the fight."
+		""
+		"Fujita works in a pair with Ebisu."
+	]
+	quest.0D0E0B0E0F960000.quest_subtitle: "Optional: En's family"
+	quest.0D0E0B0E0F960000.title: "Fujita's Tengu Mask"
+	quest.0D0E0B0E0F970000.quest_desc: ["Ebisu, Fujita's partner, wears a skull mask."]
+	quest.0D0E0B0E0F970000.quest_subtitle: "Optional: Fujita's partner"
+	quest.0D0E0B0E0F970000.title: "Ebisu's Skull Mask"
+	quest.0D0E0B0E0F980000.quest_desc: ["Turkey is one of En's family too, and keeps to the mansion's ground floor."]
+	quest.0D0E0B0E0F980000.quest_subtitle: "Optional: En's family"
+	quest.0D0E0B0E0F980000.title: "Turkey's Mask"
+	quest.0D0E0B0E0F990000.quest_desc: ["Shin and Noi are En's cleaners, the strongest of his family. They keep high up in the mansion."]
+	quest.0D0E0B0E0F990000.quest_subtitle: "Optional: En's cleaner"
+	quest.0D0E0B0E0F990000.title: "Shin's Heart Mask"
+	quest.0D0E0B0E0F9A0000.quest_desc: ["Noi is the bigger and the tougher of the two cleaners."]
+	quest.0D0E0B0E0F9A0000.quest_subtitle: "Optional: Shin's partner"
+	quest.0D0E0B0E0F9A0000.title: "Noi's Mask"
+	quest.0D0E0B0E0F9B0000.quest_desc: ["En runs the family from his mansion."]
+	quest.0D0E0B0E0F9B0000.quest_subtitle: "Optional: the boss himself"
+	quest.0D0E0B0E0F9B0000.title: "En's Mask"
+	quest.0D0E0B0E0F9C0000.quest_desc: ["The Devils don't give up their masks, but the Devils' Hall keeps spares in its chests: Beelzebub's, Moroku's and Duston's."]
+	quest.0D0E0B0E0F9C0000.quest_subtitle: "Optional: a Devil's spare"
+	quest.0D0E0B0E0F9C0000.title: "Beelzebub's Mask"
+	quest.0D0E0B0E0F9D0000.quest_desc: ["A spare of Moroku's wrestling mask turns up in the Devils' Hall chests now and then."]
+	quest.0D0E0B0E0F9D0000.quest_subtitle: "Optional: a Devil's spare"
+	quest.0D0E0B0E0F9D0000.title: "Moroku's Luchador Mask"
+	quest.0D0E0B0E0F9E0000.quest_desc: ["A spare of Duston's hood turns up in the Devils' Hall chests now and then."]
+	quest.0D0E0B0E0F9E0000.quest_subtitle: "Optional: a Devil's spare"
+	quest.0D0E0B0E0F9E0000.title: "Duston's Hood"
+	quest.0D0E0B0E0F9F0000.quest_desc: ["Goons in dark suits and cloth masks guard the estate's gates and the palace, and keep its rooms. They fight back together when one of them is struck, and they don't come back once beaten."]
+	quest.0D0E0B0E0F9F0000.quest_subtitle: "Optional: the mansion's guards"
+	quest.0D0E0B0E0F9F0000.title: "En's Goons"
+	quest.0D0E0B0E10A00000.quest_desc: [
+		"The Sorcerers' World has every kind of country the Hole lacks: grassland, forest, desert, jungle and mountain, under clean air."
+		""
+		"Every sapling you bring home is a tree the Hole doesn't have."
+	]
+	quest.0D0E0B0E10A00000.quest_subtitle: "Open country"
+	quest.0D0E0B0E10A00000.title: "Plains"
+	quest.0D0E0B0E10A10000.quest_desc: ["Oak and birch grow together here."]
+	quest.0D0E0B0E10A10000.quest_subtitle: "Oak and birch"
+	quest.0D0E0B0E10A10000.title: "Forest"
+	quest.0D0E0B0E10A20000.quest_desc: ["Spruce woods, with sweet berry bushes on the ground and wolves and foxes among the trees."]
+	quest.0D0E0B0E10A20000.quest_subtitle: "Spruce and berries"
+	quest.0D0E0B0E10A20000.title: "Taiga"
+	quest.0D0E0B0E10A30000.quest_desc: ["Snow with no ash in it. Polar bears and rabbits live out here."]
+	quest.0D0E0B0E10A30000.quest_subtitle: "Clean snow"
+	quest.0D0E0B0E10A30000.title: "Snowy Plains"
+	quest.0D0E0B0E10A40000.quest_desc: ["Sand, sandstone and cactus. Bring water."]
+	quest.0D0E0B0E10A40000.quest_subtitle: "Sand and cactus"
+	quest.0D0E0B0E10A40000.title: "Desert"
+	quest.0D0E0B0E10A50000.quest_desc: ["Flat-topped acacia trees over dry grass."]
+	quest.0D0E0B0E10A50000.quest_subtitle: "Acacia country"
+	quest.0D0E0B0E10A50000.title: "Savanna"
+	quest.0D0E0B0E10A60000.quest_desc: ["Tall jungle trees hung with cocoa pods, and wild melons on the ground."]
+	quest.0D0E0B0E10A60000.quest_subtitle: "Cocoa and melons"
+	quest.0D0E0B0E10A60000.title: "Jungle"
+	quest.0D0E0B0E10A70000.quest_desc: ["Shallow water and lily pads. At night, slimes come out here."]
+	quest.0D0E0B0E10A70000.quest_subtitle: "Slime country"
+	quest.0D0E0B0E10A70000.title: "Swamp"
+	quest.0D0E0B0E10A80000.quest_desc: ["Bands of colored terracotta, and more gold ore near the surface than anywhere else."]
+	quest.0D0E0B0E10A80000.quest_subtitle: "Colored clay and gold"
+	quest.0D0E0B0E10A80000.title: "Badlands"
+	quest.0D0E0B0E10A90000.quest_desc: ["Cherry trees in bloom on the high meadows."]
+	quest.0D0E0B0E10A90000.quest_subtitle: "Pink blossom"
+	quest.0D0E0B0E10A90000.title: "Cherry Grove"
+	quest.0D0E0B0E10AA0000.quest_desc: ["Snow-capped stone peaks. Emerald ore hides in mountain stone."]
+	quest.0D0E0B0E10AA0000.quest_subtitle: "The high mountains"
+	quest.0D0E0B0E10AA0000.title: "Jagged Peaks"
+	quest.0D0E0B0E10AB0000.quest_desc: ["Rare islands of mycelium and giant mushrooms, where mooshrooms graze and no monsters spawn."]
+	quest.0D0E0B0E10AB0000.quest_subtitle: "Optional: an island far out at sea"
+	quest.0D0E0B0E10AB0000.title: "Mushroom Fields"
+	quest.0D0E0B0E10F20000.quest_desc: ["Powder snow on the mountains' snowy slopes swallows anyone who walks onto it, unless they wear leather boots."]
+	quest.0D0E0B0E10F20000.quest_subtitle: "Optional: powder snow"
+	quest.0D0E0B0E10F20000.title: "Light on Your Feet"
+	quest.0D0E0B0E10F30000.quest_desc: ["Play a music disc in a jukebox in a meadow, high in the Sorcerers' World's mountains. Dungeon chests under the Hole sometimes hold a disc."]
+	quest.0D0E0B0E10F30000.quest_subtitle: "Optional: a meadow concert"
+	quest.0D0E0B0E10F30000.title: "Sound of Music"
+	quest.0D0E0B0E10F70000.quest_desc: ["Armadillos roll up in the Sorcerers' World's savannas and badlands. Brush one for a scute: six make armor for a wolf."]
+	quest.0D0E0B0E10F70000.quest_subtitle: "Brush, don't break"
+	quest.0D0E0B0E10F70000.title: "Armadillo Scute"
+	quest.0D0E0B0E11B40000.quest_desc: [
+		"The streets are dark at night, and monsters come out. A bed lets you sleep through the night and sets where you wake up."
+		""
+		"Four Scrap Rat Fur make a White Wool. Three wool and three planks make a bed."
+	]
+	quest.0D0E0B0E11B40000.quest_subtitle: "Nights are dangerous"
+	quest.0D0E0B0E11B40000.title: "A Bed of Your Own"
+	quest.0D0E0B0E11B50000.quest_desc: ["Iron Ore lies in the stone under the city, as it does anywhere. Smelted Scrap Metal gives iron nuggets, and nine nuggets make an ingot."]
+	quest.0D0E0B0E11B50000.quest_subtitle: "From ore or from scrap"
+	quest.0D0E0B0E11B50000.title: "Iron"
+	quest.0D0E0B0E11B60000.quest_desc: ["An iron pickaxe mines diamonds and gold. A Burrower Claw stands in for one of its three ingots."]
+	quest.0D0E0B0E11B60000.quest_subtitle: "For the deeper ores"
+	quest.0D0E0B0E11B60000.title: "An Iron Pickaxe"
+	quest.0D0E0B0E11B70000.quest_desc: ["Make or buy any piece of iron armor. Militia members of the Old Guard sell iron helmets and chestplates to people they trust."]
+	quest.0D0E0B0E11B70000.quest_subtitle: "Iron on your back"
+	quest.0D0E0B0E11B70000.title: "Armor"
+	quest.0D0E0B0E11B80000.quest_desc: ["Block an arrow or another projectile with a shield. Militia captains and the Old Guard sell shields for 4 emeralds."]
+	quest.0D0E0B0E11B80000.quest_subtitle: "Block an arrow"
+	quest.0D0E0B0E11B80000.title: "Shield"
+	quest.0D0E0B0E11B90000.quest_desc: ["Lava springs leak from the stone under the city. Fill an iron bucket with it: a bucket of lava smelts a hundred items in a furnace."]
+	quest.0D0E0B0E11B90000.quest_subtitle: "Fuel and danger"
+	quest.0D0E0B0E11B90000.title: "Lava"
+	quest.0D0E0B0E11BA0000.quest_desc: ["Diamonds lie deep in the deepslate under the Hole, as they do elsewhere."]
+	quest.0D0E0B0E11BA0000.quest_subtitle: "Deep under the city"
+	quest.0D0E0B0E11BA0000.title: "Diamonds"
+	quest.0D0E0B0E11BB0000.quest_desc: ["Pour water over still lava to make obsidian, and mine it with a diamond pickaxe."]
+	quest.0D0E0B0E11BB0000.quest_subtitle: "Water on lava"
+	quest.0D0E0B0E11BB0000.title: "Obsidian"
+	quest.0D0E0B0E11BC0000.quest_desc: ["Two diamonds, four obsidian and a book make an Enchanting Table. Enchant any item at it."]
+	quest.0D0E0B0E11BC0000.quest_subtitle: "Diamonds, obsidian and a book"
+	quest.0D0E0B0E11BC0000.title: "Enchanting"
+	quest.0D0E0B0E11BD0000.quest_desc: ["Make any piece of diamond armor."]
+	quest.0D0E0B0E11BD0000.quest_subtitle: "The best a Hole dweller can wear"
+	quest.0D0E0B0E11BD0000.title: "Diamond Armor"
+	quest.0D0E0B0E11BE0000.quest_desc: ["The Outskirts have small farms. Plant any seed: wheat makes bread and gyoza wrappers, and carrots and potatoes go into gyoza filling."]
+	quest.0D0E0B0E11BE0000.quest_subtitle: "Food that grows"
+	quest.0D0E0B0E11BE0000.title: "Planting"
+	quest.0D0E0B0E11BF0000.quest_desc: ["Kill any monster. To reach its second stage, the militia needs 20 monsters killed in the Hole."]
+	quest.0D0E0B0E11BF0000.quest_subtitle: "Monsters in the streets"
+	quest.0D0E0B0E11BF0000.title: "First Kill"
+	quest.0D0E0B0E11C00000.quest_desc: ["Dig down through the paving to the stone under the city and make a stone pickaxe: iron ore needs one. Zinc, sulfur and salt come out with any pickaxe."]
+	quest.0D0E0B0E11C00000.quest_subtitle: "Better than wood"
+	quest.0D0E0B0E11C00000.title: "Stone Tools"
+	quest.0D0E0B0E11C10000.quest_desc: ["Shoot an arrow. Militia hunters sell a bow for 2 emeralds and sixteen arrows for 1."]
+	quest.0D0E0B0E11C10000.quest_subtitle: "A bow from the hunters"
+	quest.0D0E0B0E11C10000.title: "Take Aim"
+	quest.0D0E0B0E11C20000.quest_desc: ["Fire a crossbow. Militia hunters who like you sell one for 3 emeralds."]
+	quest.0D0E0B0E11C20000.quest_subtitle: "For friends of the hunters"
+	quest.0D0E0B0E11C20000.title: "Crossbow"
+	quest.0D0E0B0E11C30000.quest_desc: ["Three sticks and two string make a fishing rod. Cast it into any water, the canals of Canalside included, and catch a fish."]
+	quest.0D0E0B0E11C30000.quest_subtitle: "Food from the canals"
+	quest.0D0E0B0E11C30000.title: "Fishing"
+	quest.0D0E0B0E11C40000.quest_desc: ["Cows, sheep, pigs, chickens and rabbits live in the Outskirts. Feed two of a kind to breed them: wheat for cows and sheep, carrots for pigs, seeds for chickens."]
+	quest.0D0E0B0E11C40000.quest_subtitle: "The Outskirts' pens"
+	quest.0D0E0B0E11C40000.title: "Livestock"
+	quest.0D0E0B0E11C50000.quest_desc: ["Three Iron Ingots and a Stick make a Pipe Wrench. It hits as hard as an iron sword, but swings slower."]
+	quest.0D0E0B0E11C50000.quest_subtitle: "A plumber's weapon"
+	quest.0D0E0B0E11C50000.title: "Pipe Wrench"
+	quest.0D0E0B0E11C60000.quest_desc: ["Every witch hut keeps a black cat, even along the Hole's Canalside, and raw cod or salmon tames it. In the Sorcerers' World, wolves take bones and horses take patience."]
+	quest.0D0E0B0E11C60000.quest_subtitle: "Cats, wolves, horses"
+	quest.0D0E0B0E11C60000.title: "A Companion"
+	quest.0D0E0B0E11C70000.quest_desc: ["Bee nests hang from trees in the Sorcerers' World's plains, flower forests and meadows. Light a campfire under one, then fill a Glass Bottle with honey, and the bees stay calm."]
+	quest.0D0E0B0E11C70000.quest_subtitle: "Honey without the stings"
+	quest.0D0E0B0E11C70000.title: "Sweet Smoke"
+	quest.0D0E0B0E11D60000.quest_desc: ["Endermen walk the Hole wherever it is dark. Look one in the eye and it attacks; wear a carved pumpkin to keep it calm. Throw an Ender Pearl and you land where it does."]
+	quest.0D0E0B0E11D60000.quest_subtitle: "Don't look them in the eye"
+	quest.0D0E0B0E11D60000.title: "Ender Pearls"
+	quest.0D0E0B0E11F90000.quest_desc: ["Frogs live in the Sorcerers' World's swamps. Breed two with Slime Balls for frogspawn, then scoop a tadpole into a Water Bucket."]
+	quest.0D0E0B0E11F90000.quest_subtitle: "From frogspawn"
+	quest.0D0E0B0E11F90000.title: "Tadpole"
+	quest.0D0E0B0E11FC0000.quest_desc: ["Drowned in the Sorcerers' World's rivers and oceans sometimes carry a Trident. Take one, and throw it at something."]
+	quest.0D0E0B0E11FC0000.quest_subtitle: "Optional: from the drowned"
+	quest.0D0E0B0E11FC0000.title: "Trident"
+	quest.0D0E0B0E11FF0000.quest_desc: ["A bee nest broken with Silk Touch keeps its bees inside. Move one with three bees in it, and you can keep bees anywhere, the Hole included."]
+	quest.0D0E0B0E11FF0000.quest_subtitle: "Optional: bring them home"
+	quest.0D0E0B0E11FF0000.title: "Bees, Moved"
+	quest.0D0E0B0E12C80000.quest_desc: [
+		"A narrow, dirty building with meat hung in the window and HUNGRY BUG on the sign over the door. Nikaido cooks gyoza here, and Caiman eats them at the counter."
+		""
+		"It stands on the north side of the plaza at the very middle of the city, around 0, 0."
+	]
+	quest.0D0E0B0E12C80000.quest_subtitle: "Nikaido's gyoza restaurant"
+	quest.0D0E0B0E12C80000.title: "Hungry Bug"
+	quest.0D0E0B0E12C90000.quest_desc: [
+		"Five stories of patched concrete with a huge 病 painted on its end walls. Dr. Vaux runs its Magic Victim Ward, for people hurt or changed by magic."
+		""
+		"The city keeps one landmark in every stretch of about a thousand blocks: a hospital, a department store, a manor, a Torture Square or a Lake of Refuse. Expect to travel."
+	]
+	quest.0D0E0B0E12C90000.quest_subtitle: "The Magic Victim Ward"
+	quest.0D0E0B0E12C90000.title: "Central Hospital"
+	quest.0D0E0B0E12CA0000.quest_desc: ["A tall block that glows amber at night, with broad steps under a deep canopy. The city put it up a few years ago, on land reclaimed from the Lake of Refuse."]
+	quest.0D0E0B0E12CA0000.quest_subtitle: "The city's new building"
+	quest.0D0E0B0E12CA0000.title: "Central Department Store"
+	quest.0D0E0B0E12CB0000.quest_desc: ["The Council keeps the record of the dead who come back as zombies. It runs the funerals and the numbered plates the dead are buried with. It stands next door to a department store."]
+	quest.0D0E0B0E12CB0000.quest_subtitle: "The record of the dead"
+	quest.0D0E0B0E12CB0000.title: "Neighborhood Council"
+	quest.0D0E0B0E12CC0000.quest_desc: ["Kasukabe's old traditional house: wooden walls and posts, sliding doors, and a front door left unlocked. A laboratory is inside."]
+	quest.0D0E0B0E12CC0000.quest_subtitle: "An old traditional house"
+	quest.0D0E0B0E12CC0000.title: "Kasukabe's Manor"
+	quest.0D0E0B0E12CD0000.quest_desc: ["A bowl of dark water ringed by refuse."]
+	quest.0D0E0B0E12CD0000.quest_subtitle: "Dark water and junk"
+	quest.0D0E0B0E12CD0000.title: "Lake of Refuse"
+	quest.0D0E0B0E12CE0000.quest_desc: ["The old militia tortured and killed sorcerers here, in public. Since the militia was wiped out it has been a baseball field."]
+	quest.0D0E0B0E12CE0000.quest_subtitle: "Now a baseball field"
+	quest.0D0E0B0E12CE0000.title: "Torture Square"
+	quest.0D0E0B0E12CF0000.quest_desc: ["Beside a Torture Square stand the burned ruins of the old militia's headquarters. Militia Records survive among them."]
+	quest.0D0E0B0E12CF0000.quest_subtitle: "Its burned headquarters"
+	quest.0D0E0B0E12CF0000.title: "The Militia's Ruin"
+	quest.0D0E0B0E12D00000.quest_desc: ["A walled yard with spears and skulls still at its gate, a sentry box and a two-story post. The neighbors have kept it since the militia fell."]
+	quest.0D0E0B0E12D00000.quest_subtitle: "One of the old militia's posts"
+	quest.0D0E0B0E12D00000.title: "Guard Post"
+	quest.0D0E0B0E12D10000.quest_desc: ["A walled yard under yellow banners, with a barracks and a quartermaster's stall. The rebuilt militia keeps a garrison here."]
+	quest.0D0E0B0E12D10000.quest_subtitle: "The rebuilt militia's garrison"
+	quest.0D0E0B0E12D10000.title: "Militia Post"
+	quest.0D0E0B0E12D20000.quest_desc: ["A walled camp of rusted sheet with the gang's red cross painted by its gate, a fire in the middle and lean-tos along the back wall. The gang turns up the first time someone comes near."]
+	quest.0D0E0B0E12D20000.quest_subtitle: "The gang's red cross"
+	quest.0D0E0B0E12D20000.title: "Cross-Eye Camp"
+	quest.0D0E0B0E12D30000.quest_desc: ["On the city's east side, the way into Migimaru-Hole runs under a row of huge shrine gates with corpses hanging over them. It is rarer than the other landmarks."]
+	quest.0D0E0B0E12D30000.quest_subtitle: "A gate hung with corpses"
+	quest.0D0E0B0E12D30000.title: "Migimaru-Hole"
+	quest.0D0E0B0E13DC0000.quest_desc: ["Abandoned mineshafts run through the stone under the Hole and the Sorcerers' World: rails, cobwebs, and chests in minecarts. Watch for cave spiders."]
+	quest.0D0E0B0E13DC0000.quest_subtitle: "Old tunnels under the city"
+	quest.0D0E0B0E13DC0000.title: "Mineshaft"
+	quest.0D0E0B0E13DD0000.quest_desc: ["Halls of copper and tuff lie deep under most of the Hole's districts. Beat a trial spawner's waves for loot that may include a Trial Key, which opens a vault."]
+	quest.0D0E0B0E13DD0000.quest_subtitle: "Copper halls deep down"
+	quest.0D0E0B0E13DD0000.title: "Trial Chambers"
+	quest.0D0E0B0E13DE0000.quest_desc: ["Sandstone pyramids stand in the Sorcerers' World's deserts and in the Hole's Dust Basin. The treasure room under the floor has a pressure plate wired to TNT."]
+	quest.0D0E0B0E13DE0000.quest_subtitle: "Mind the pressure plate"
+	quest.0D0E0B0E13DE0000.title: "Desert Pyramid"
+	quest.0D0E0B0E13DF0000.quest_desc: ["Mossy stone temples hide in the Sorcerers' World's jungles and in the Hole's Dead Taiga, with arrow traps on tripwires and a lever puzzle."]
+	quest.0D0E0B0E13DF0000.quest_subtitle: "Tripwires and levers"
+	quest.0D0E0B0E13DF0000.title: "Jungle Temple"
+	quest.0D0E0B0E13E00000.quest_desc: ["Witches live in huts on stilts, in the Sorcerers' World's swamps and along the Hole's Canalside."]
+	quest.0D0E0B0E13E00000.quest_subtitle: "A hut on stilts"
+	quest.0D0E0B0E13E00000.title: "Witch Hut"
+	quest.0D0E0B0E13E10000.quest_desc: ["Igloos sit in the snow of the Sorcerers' World and of the Hole Snowfields. Some hide a trapdoor under the carpet, down to a basement."]
+	quest.0D0E0B0E13E10000.quest_subtitle: "Look under the carpet"
+	quest.0D0E0B0E13E10000.title: "Igloo"
+	quest.0D0E0B0E13E20000.quest_desc: ["Half-buried ruins, in the Sorcerers' World's taigas, old-growth birch forests and jungles, and in the Hole's Dead Taiga. Brush their suspicious gravel for pottery sherds."]
+	quest.0D0E0B0E13E20000.quest_subtitle: "Brush the gravel"
+	quest.0D0E0B0E13E20000.title: "Trail Ruins"
+	quest.0D0E0B0E13E30000.quest_desc: ["A huge dark oak mansion full of illagers, deep in the Sorcerers' World's dark forests, or in the Hole's Dead Taiga. Rare and far away."]
+	quest.0D0E0B0E13E30000.quest_subtitle: "Optional: deep in the dark forest"
+	quest.0D0E0B0E13E30000.title: "Woodland Mansion"
+	quest.0D0E0B0E13E40000.quest_desc: ["Guardians defend prismarine monuments in deep ocean: the Sorcerers' World's, and the Hole's rare stretches of open sea. Bring a way to breathe."]
+	quest.0D0E0B0E13E40000.quest_subtitle: "Optional: under the sea"
+	quest.0D0E0B0E13E40000.title: "Ocean Monument"
+	quest.0D0E0B0E13E50000.quest_desc: ["Ancient cities lie in the Deep Dark, far below the Hole's streets and under the Sorcerers' World's mountains. Noise wakes the Warden."]
+	quest.0D0E0B0E13E50000.quest_subtitle: "Optional: keep quiet"
+	quest.0D0E0B0E13E50000.title: "Ancient City"
+	quest.0D0E0B0E13E60000.quest_desc: ["Trial spawners release waves of mobs when you come near. Beat a spawner's waves and its loot may include a Trial Key."]
+	quest.0D0E0B0E13E60000.quest_subtitle: "Beat the spawner"
+	quest.0D0E0B0E13E60000.title: "Trial Key"
+	quest.0D0E0B0E13E70000.quest_desc: ["Use a Trial Key on a vault to open it. Each vault opens once for each player."]
+	quest.0D0E0B0E13E70000.quest_subtitle: "Open a vault"
+	quest.0D0E0B0E13E70000.title: "Under Lock and Key"
+	quest.0D0E0B0E13E80000.quest_desc: ["Some trial spawners release Breezes, which leap about and fire wind charges that knock you back."]
+	quest.0D0E0B0E13E80000.quest_subtitle: "It fights with wind"
+	quest.0D0E0B0E13E80000.title: "Breeze"
+	quest.0D0E0B0E13E90000.quest_desc: ["A Breeze you kill drops Breeze Rods. One rod makes four Wind Charges."]
+	quest.0D0E0B0E13E90000.quest_subtitle: "Four charges a rod"
+	quest.0D0E0B0E13E90000.title: "Breeze Rods"
+	quest.0D0E0B0E13EA0000.quest_desc: ["Suspicious Gravel in trail ruins hides pottery sherds and other finds. Brush it: break it, and the find is lost."]
+	quest.0D0E0B0E13EA0000.quest_subtitle: "Gently does it"
+	quest.0D0E0B0E13EA0000.title: "Pottery Sherd"
+	quest.0D0E0B0E13EB0000.quest_desc: ["Four pottery sherds make a Decorated Pot with a picture on each side."]
+	quest.0D0E0B0E13EB0000.quest_subtitle: "Optional: four pictures"
+	quest.0D0E0B0E13EB0000.title: "Decorated Pot"
+	quest.0D0E0B0E13EE0000.quest_desc: ["Throw a Wind Charge at your feet to launch yourself. Go eight blocks up."]
+	quest.0D0E0B0E13EE0000.quest_subtitle: "Optional: up you go"
+	quest.0D0E0B0E13EE0000.title: "Who Needs Rockets?"
+	quest.0D0E0B0E13EF0000.quest_desc: ["Evokers in woodland mansions drop a Totem of Undying. Hold it, and the next blow that would kill you doesn't."]
+	quest.0D0E0B0E13EF0000.quest_subtitle: "Optional: cheat death"
+	quest.0D0E0B0E13EF0000.title: "Totem of Undying"
+	quest.0D0E0B0E13F00000.quest_desc: ["Elder Guardians guard each ocean monument and drop Wet Sponges. Dry one in a furnace, and it soaks up water again."]
+	quest.0D0E0B0E13F00000.quest_subtitle: "Optional: from the Elder Guardians"
+	quest.0D0E0B0E13F00000.title: "Sponge"
+	quest.0D0E0B0E13F10000.quest_desc: ["Ancient cities' chests hold Echo Shards, found nowhere else. Eight and a Compass make a Recovery Compass, which points to where you last died."]
+	quest.0D0E0B0E13F10000.quest_subtitle: "Optional: only in ancient cities"
+	quest.0D0E0B0E13F10000.title: "Echo Shard"
+	quest.0D0E0B0E13F60000.quest_desc: ["Desert pyramids, jungle temples, trail ruins, trial chamber vaults and other ruins hold Smithing Templates. Use one at a Smithing Table with an ingot or gem to trim a piece of armor."]
+	quest.0D0E0B0E13F60000.quest_subtitle: "Ruins hold the patterns"
+	quest.0D0E0B0E13F60000.title: "Armor Trim"
+	quest.0D0E0B0E13F80000.quest_desc: ["Woodland mansions keep Allays in cages. Free one and hand it an item, and it brings you more of the same."]
+	quest.0D0E0B0E13F80000.quest_subtitle: "Optional: a little helper"
+	quest.0D0E0B0E13F80000.title: "Allay"
 	task.0D0E0B0E01011000.title: "Choose your origin"
 	task.0D0E0B0E01081000.title: "Cast a technique"
 	task.0D0E0B0E020A1000.title: "Reach the undercity"
 	task.0D0E0B0E02101000.title: "Brew a potion"
 	task.0D0E0B0E02111000.title: "Reattach a limb"
+	task.0D0E0B0E02121000.title: "Kill a mob near a sculk catalyst"
+	task.0D0E0B0E02AC1000.title: "Visit the Lush Caves"
+	task.0D0E0B0E02AD1000.title: "Visit the Dripstone Caves"
+	task.0D0E0B0E02AE1000.title: "Visit the Deep Dark"
+	task.0D0E0B0E02EC1000.title: "Sneak past a sculk sensor"
+	task.0D0E0B0E02ED1000.title: "Catch an axolotl in a bucket"
+	task.0D0E0B0E02FE1000.title: "Look at a parrot through a spyglass"
 	task.0D0E0B0E03191000.title: "Activate an Artificial Door"
 	task.0D0E0B0E031A1000.title: "Enter the Sorcerers' World"
 	task.0D0E0B0E031B1000.title: "Visit the Hydra Forest"
@@ -178,4 +953,111 @@
 	task.0D0E0B0E04211000.title: "Enter Hell"
 	task.0D0E0B0E04231000.title: "Reach the Horns"
 	task.0D0E0B0E04241000.title: "Return from Hell through a gate"
+	task.0D0E0B0E073C1000.title: "Enter a sorcerers' settlement"
+	task.0D0E0B0E073D1000.title: "Trade with a villager"
+	task.0D0E0B0E073E1000.title: "Enter En's Mansion"
+	task.0D0E0B0E073F1000.title: "Visit the Hell Wastes"
+	task.0D0E0B0E07401000.title: "Visit the Hell Soul Flats"
+	task.0D0E0B0E07411000.title: "Visit the Hell Caverns"
+	task.0D0E0B0E07421000.title: "Enter the Store"
+	task.0D0E0B0E07431000.title: "Enter Hell's Prison"
+	task.0D0E0B0E07441000.title: "Enter the Devils' Hall"
+	task.0D0E0B0E09501000.title: "Hear the militia's orders"
+	task.0D0E0B0E09511000.title: "File a Militia Record"
+	task.0D0E0B0E09521000.title: "Help with an order"
+	task.0D0E0B0E09531000.title: "Recruit a resident"
+	task.0D0E0B0E09541000.title: "The militia is regrouping"
+	task.0D0E0B0E09551000.title: "The militia is organized"
+	task.0D0E0B0E09561000.title: "The militia is restored"
+	task.0D0E0B0E09571000.title: "The militia is mobilized"
+	task.0D0E0B0E0B641000.title: "Visit the Hole Tenements"
+	task.0D0E0B0E0B651000.title: "Visit the Hole Market Quarter"
+	task.0D0E0B0E0B661000.title: "Visit the Hole Foundries"
+	task.0D0E0B0E0B671000.title: "Visit the Hole Canalside"
+	task.0D0E0B0E0B681000.title: "Visit the Hole Burial Ground"
+	task.0D0E0B0E0B691000.title: "Visit the Hole Wastes"
+	task.0D0E0B0E0B6A1000.title: "Visit the Hole Outskirts"
+	task.0D0E0B0E0C6E1000.title: "Visit the Hole Snowfields"
+	task.0D0E0B0E0C6F1000.title: "Visit the Hole Dead Taiga"
+	task.0D0E0B0E0C701000.title: "Visit the Hole Dust Basin"
+	task.0D0E0B0E0C711000.title: "Visit the Hole Iron Badlands"
+	task.0D0E0B0E0C721000.title: "Visit the Hole Mountain Rim"
+	task.0D0E0B0E0C731000.title: "Visit the Hole Frozen Foundries"
+	task.0D0E0B0E0E821000.title: "Awkward Potion"
+	task.0D0E0B0E0E831000.title: "Potion of Strength"
+	task.0D0E0B0E0E841000.title: "Potion of Slowness"
+	task.0D0E0B0E0E851000.title: "Potion of Poison"
+	task.0D0E0B0E0E861000.title: "Potion of Harming"
+	task.0D0E0B0E0E871000.title: "Potion of Slow Falling"
+	task.0D0E0B0E0E881000.title: "Potion of the Turtle Master"
+	task.0D0E0B0E0E891000.title: "Splash Potion of Harming"
+	task.0D0E0B0E0E8A1000.title: "Long Potion of Strength"
+	task.0D0E0B0E0E8B1000.title: "Potion of Strength II"
+	task.0D0E0B0E0EFA1000.title: "Potion of Weakness"
+	task.0D0E0B0E0EFB1000.title: "Cure a zombie villager"
+	task.0D0E0B0E10A01000.title: "Visit the Plains"
+	task.0D0E0B0E10A11000.title: "Visit the Forest"
+	task.0D0E0B0E10A21000.title: "Visit the Taiga"
+	task.0D0E0B0E10A31000.title: "Visit the Snowy Plains"
+	task.0D0E0B0E10A41000.title: "Visit the Desert"
+	task.0D0E0B0E10A51000.title: "Visit the Savanna"
+	task.0D0E0B0E10A61000.title: "Visit the Jungle"
+	task.0D0E0B0E10A71000.title: "Visit the Swamp"
+	task.0D0E0B0E10A81000.title: "Visit the Badlands"
+	task.0D0E0B0E10A91000.title: "Visit the Cherry Grove"
+	task.0D0E0B0E10AA1000.title: "Visit the Jagged Peaks"
+	task.0D0E0B0E10AB1000.title: "Visit the Mushroom Fields"
+	task.0D0E0B0E10F21000.title: "Walk on powder snow"
+	task.0D0E0B0E10F31000.title: "Play a jukebox in a meadow"
+	task.0D0E0B0E10F71000.title: "Brush an armadillo"
+	task.0D0E0B0E11B41000.title: "Sleep in a bed"
+	task.0D0E0B0E11B51000.title: "Smelt an iron ingot"
+	task.0D0E0B0E11B61000.title: "Make an iron pickaxe"
+	task.0D0E0B0E11B71000.title: "Get a piece of iron armor"
+	task.0D0E0B0E11B81000.title: "Block a projectile with a shield"
+	task.0D0E0B0E11B91000.title: "Fill a bucket with lava"
+	task.0D0E0B0E11BA1000.title: "Mine a diamond"
+	task.0D0E0B0E11BB1000.title: "Make obsidian"
+	task.0D0E0B0E11BC1000.title: "Enchant an item"
+	task.0D0E0B0E11BD1000.title: "Get a piece of diamond armor"
+	task.0D0E0B0E11BE1000.title: "Plant a seed"
+	task.0D0E0B0E11BF1000.title: "Kill a monster"
+	task.0D0E0B0E11C01000.title: "Make a stone pickaxe"
+	task.0D0E0B0E11C11000.title: "Shoot an arrow"
+	task.0D0E0B0E11C21000.title: "Shoot a crossbow"
+	task.0D0E0B0E11C31000.title: "Catch a fish"
+	task.0D0E0B0E11C41000.title: "Breed two animals"
+	task.0D0E0B0E11C61000.title: "Tame an animal"
+	task.0D0E0B0E11C71000.title: "Harvest honey safely"
+	task.0D0E0B0E11F91000.title: "Catch a tadpole in a bucket"
+	task.0D0E0B0E11FC1000.title: "Throw a trident at something"
+	task.0D0E0B0E11FF1000.title: "Move a nest with three bees"
+	task.0D0E0B0E12C81000.title: "Stand at Hungry Bug"
+	task.0D0E0B0E12C91000.title: "Stand at the Central Hospital"
+	task.0D0E0B0E12CA1000.title: "Stand at the Central Department Store"
+	task.0D0E0B0E12CB1000.title: "Stand at the Neighborhood Council"
+	task.0D0E0B0E12CC1000.title: "Stand at Kasukabe's manor"
+	task.0D0E0B0E12CD1000.title: "Stand at a Lake of Refuse"
+	task.0D0E0B0E12CE1000.title: "Stand in the Torture Square"
+	task.0D0E0B0E12CF1000.title: "Stand in the militia's ruin"
+	task.0D0E0B0E12D01000.title: "Stand in a guard post"
+	task.0D0E0B0E12D11000.title: "Stand in a militia post"
+	task.0D0E0B0E12D21000.title: "Stand in a Cross-Eye camp"
+	task.0D0E0B0E12D31000.title: "Stand under the Migimaru-Hole gate"
+	task.0D0E0B0E13DC1000.title: "Enter a mineshaft"
+	task.0D0E0B0E13DD1000.title: "Enter the trial chambers"
+	task.0D0E0B0E13DE1000.title: "Enter a desert pyramid"
+	task.0D0E0B0E13DF1000.title: "Enter a jungle temple"
+	task.0D0E0B0E13E01000.title: "Enter a witch hut"
+	task.0D0E0B0E13E11000.title: "Enter an igloo"
+	task.0D0E0B0E13E21000.title: "Enter trail ruins"
+	task.0D0E0B0E13E31000.title: "Enter a woodland mansion"
+	task.0D0E0B0E13E41000.title: "Enter an ocean monument"
+	task.0D0E0B0E13E51000.title: "Enter an ancient city"
+	task.0D0E0B0E13E71000.title: "Open a vault"
+	task.0D0E0B0E13EA1000.title: "Brush up a pottery sherd"
+	task.0D0E0B0E13EB1000.title: "Make a pot from four sherds"
+	task.0D0E0B0E13EE1000.title: "Launch yourself 8 blocks up"
+	task.0D0E0B0E13F61000.title: "Trim a piece of armor"
+	task.0D0E0B0E13F81000.title: "Have an allay bring you an item"
 }

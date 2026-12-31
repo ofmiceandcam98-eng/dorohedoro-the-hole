@@ -1,0 +1,109 @@
+{
+  "phase": "restart",
+  "immersive_portals_loaded": true,
+  "links_after_restart": 6,
+  "failures": 0,
+  "checks_total": 20,
+  "checks": [
+    {
+      "name": "door still present after restart",
+      "passed": true,
+      "detail": "BlockPos{x\u003d24, y\u003d65, z\u003d24}"
+    },
+    {
+      "name": "link survives restart",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: both ends passable",
+      "passed": true,
+      "detail": "OPEN / OPEN"
+    },
+    {
+      "name": "open pair restored after restart: a front and a back portal on each side",
+      "passed": true,
+      "detail": "2 / 2"
+    },
+    {
+      "name": "open pair restored after restart: portal sits just inside the door\u0027s far face",
+      "passed": true,
+      "detail": "(24.40625, 66.0, 24.8125) vs (24.40625, 66.0, 24.8125)"
+    },
+    {
+      "name": "open pair restored after restart: portal maps aperture to aperture",
+      "passed": true,
+      "detail": "(1.40625, 66.0, 5.1875) vs (1.40625, 66.0, 5.1875)"
+    },
+    {
+      "name": "open pair restored after restart: portal faces the approaching player",
+      "passed": true,
+      "detail": "(0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "open pair restored after restart: walking in continues out of the exit",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0) vs (0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "open pair restored after restart: both doors can be entered from behind too",
+      "passed": true,
+      "detail": "DoorPortal{32,south,(minecraft:overworld 24.4 66.0 24.8)-\u003e(minecraft:the_nether 1.4 66.0 5.2)} / DoorPortal{26,north,(minecraft:the_nether 1.4 66.0 5.2)-\u003e(minecraft:overworld 24.4 66.0 24.8)}"
+    },
+    {
+      "name": "open pair restored after restart: the back portal faces someone behind the door",
+      "passed": true,
+      "detail": "(0.0, 0.0, 1.0)"
+    },
+    {
+      "name": "open pair restored after restart: walking in from behind continues out behind the far door",
+      "passed": true,
+      "detail": "(-0.0, -0.0, -1.0) vs (0.0, 0.0, -1.0)"
+    },
+    {
+      "name": "open pair restored after restart: the back portals map aperture to aperture",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: round trip returns to the start",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: portals lead to each other\u0027s dimension",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: no cross-door block interaction",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: open door lets players through",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "open pair restored after restart: aperture is 13/16 by 2 blocks",
+      "passed": true,
+      "detail": "0.8125 x 2.0"
+    },
+    {
+      "name": "restored pair closes cleanly",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sorcerers: still linked after restart",
+      "passed": true,
+      "detail": "BlockPos{x\u003d64, y\u003d79, z\u003d24}"
+    },
+    {
+      "name": "old gate: its doors are still joined after restart",
+      "passed": true,
+      "detail": "BlockPos{x\u003d20, y\u003d67, z\u003d-60}"
+    }
+  ]
+}

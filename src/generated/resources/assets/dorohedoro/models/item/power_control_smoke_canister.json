@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/power_control_smoke_canister"
+  }
+}

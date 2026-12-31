@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:mushroom_stew"
+    },
+    {
+      "item": "dorohedoro:rock_salt"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:mushroom_stew_special"
+  }
+}

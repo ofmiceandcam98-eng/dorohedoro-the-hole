@@ -18,6 +18,7 @@
               "condition": "minecraft:block_state_property",
               "block": "dorohedoro:sorcerers_door",
               "properties": {
+                "exit": "false",
                 "half": "lower"
               }
             }

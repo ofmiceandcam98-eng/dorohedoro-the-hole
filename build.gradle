@@ -27,7 +27,18 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // Modrinth's Maven endpoint serves the published Immersive Portals and Cloth Config jars.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 base {
@@ -86,6 +97,8 @@ neoForge {
             systemProperty 'dorohedoro.clientqa.visit', project.findProperty('qa_visit') ?: ''
             // -Pqa_mode=hazards (or another ClientQa mode) runs that script instead of the city tour.
             systemProperty 'dorohedoro.clientqa.mode', project.findProperty('qa_mode') ?: 'tour'
+            // -Pqa_walk=en,shin films only those characters in -Pqa_mode=walk.
+            systemProperty 'dorohedoro.clientqa.walk', project.findProperty('qa_walk') ?: ''
             // A 1600x900 window gives GUI scale 3, close to what players see, so HUD screenshots are representative.
             programArguments.addAll('--width', '1600', '--height', '900')
         }
@@ -111,6 +124,47 @@ neoForge {
             systemProperty 'dorohedoro.qa.dump', project.findProperty('qa_dump') ?: ''
             systemProperty 'dorohedoro.qa.structures', project.findProperty('qa_structures') ?: 'false'
             systemProperty 'java.awt.headless', 'true'
+        }
+
+        // Headless dimensional-door test on a real dedicated server. Driven by tools/door-qa.sh.
+        doorQaServer {
+            server()
+            gameDirectory = project.file(project.findProperty('qa_dir') ?: 'runs/doorqa/manual')
+            programArgument '--nogui'
+            systemProperty 'dorohedoro.doorqa', project.findProperty('doorqa_phase') ?: 'fresh'
+            systemProperty 'java.awt.headless', 'true'
+        }
+
+        // Graphical door test (tools/door-qa-client.sh): opens the QA world and drives a player through a door.
+        doorQaClient {
+            client()
+            gameDirectory = project.file(project.findProperty('qa_client_dir') ?: 'runs/doorqa-client')
+            programArguments.addAll '--quickPlaySingleplayer', 'doorqa', '--width', '1280', '--height', '720'
+            systemProperty 'dorohedoro.doorqa.client', project.findProperty('doorqa_door') ?: '24,69,24'
+        }
+
+        // Headless profiling harness (Phase 8). Driven by tools/soak.sh; see qa/SoakQa and docs/PERFORMANCE_PHASE8.md.
+        // -Pqa_mode=gen generates the same chunks in each realm and hashes them; -Pqa_mode=tick records the steady state.
+        qaSoak {
+            server()
+            gameDirectory = project.file(project.findProperty('qa_dir') ?: 'runs/soak/manual')
+            programArgument '--nogui'
+            systemProperty 'dorohedoro.soak', 'true'
+            systemProperty 'dorohedoro.soak.mode', project.findProperty('qa_mode') ?: 'tick'
+            systemProperty 'dorohedoro.soak.radius', project.findProperty('qa_radius') ?: '10'
+            systemProperty 'dorohedoro.soak.warmup', project.findProperty('qa_warmup') ?: '1200'
+            systemProperty 'dorohedoro.soak.measure', project.findProperty('qa_measure') ?: '6000'
+            systemProperty 'dorohedoro.soak.jfr', project.findProperty('qa_jfr') ?: 'true'
+            systemProperty 'dorohedoro.soak.dump', project.findProperty('qa_dump') ?: ''
+            // false generates with worldgen's Phase 8 memos off: the same build, timed as it was before them.
+            systemProperty 'dorohedoro.soak.memo', project.findProperty('qa_memo') ?: 'true'
+            // true also writes every generated block (soak/blocks-<site>.bin.gz) for tools/perf/diff-blocks.mjs.
+            systemProperty 'dorohedoro.soak.blocks', project.findProperty('qa_blocks') ?: 'false'
+            systemProperty 'java.awt.headless', 'true'
+            // Fewer worldgen workers than cores, so a run leaves the machine usable and runs compare like for like.
+            jvmArguments.add("-XX:ActiveProcessorCount=${project.findProperty('qa_cpus') ?: '6'}".toString())
+            // Deep enough that worldgen stacks keep their mod frames.
+            jvmArguments.add('-XX:FlightRecorderOptions:stackdepth=256')
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
@@ -155,7 +209,28 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// Datagen runs without Immersive Portals (see above), so its required-dependency check is lifted there only.
+def prepareDataRunConfig = tasks.register('prepareDataRunConfig', Copy) {
+    from 'tools/datagen-fml.toml'
+    rename { 'fml.toml' }
+    into 'runs/data/config'
+}
+tasks.matching { it.name == 'runData' }.configureEach { task ->
+    task.dependsOn prepareDataRunConfig
+    // Drop the Immersive Portals jar from the datagen classpath only. Every other run loads it.
+    def sources = new ArrayList(task.classpathProvider.from)
+    task.classpathProvider.setFrom(files(sources).filter { File f -> !f.name.startsWith('immersive-portals-neoforge') })
+}
+
 dependencies {
+    // Seamless dimensional doors run on Immersive Portals (Apache-2.0), the official NeoForge 1.21.1 build.
+    // It is a required runtime dependency, not bundled. See docs/portals/THIRD_PARTY_LICENSES.md.
+    // It is kept off the datagen run, where its client entry point crashes for lack of a Minecraft instance.
+    compileOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
+    runtimeOnly "maven.modrinth:immersive-portals-neoforge:${immersive_portals_version}"
+    // Immersive Portals requires Cloth Config at runtime.
+    runtimeOnly "maven.modrinth:cloth-config:${cloth_config_version}"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -191,6 +266,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            immersive_portals_version: immersive_portals_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

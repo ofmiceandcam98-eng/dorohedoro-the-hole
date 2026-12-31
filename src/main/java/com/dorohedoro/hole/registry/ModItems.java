@@ -46,6 +46,16 @@ public final class ModItems {
     public static final DeferredItem<Item> GYOZA = ITEMS.registerSimpleItem("gyoza",
             new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.75F).fast().build()));
     /**
+     * Mushroom stew special [AU, from the crafting seed: "mushrooms, bowl, spices; special food and minor buff"]: the
+     * Hungry Bug's gyoza is the Hole's dish [CANON]; this is a stall's mushroom stew salted with the Hole's rock salt.
+     * A stew as vanilla's are (the bowl comes back, it does not stack), two more hunger than mushroom stew and eight
+     * seconds of Regeneration, as a suspicious stew of an oxeye daisy gives.
+     */
+    public static final DeferredItem<Item> MUSHROOM_STEW_SPECIAL = ITEMS.registerSimpleItem("mushroom_stew_special",
+            new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.6F)
+                    .usingConvertsTo(net.minecraft.world.item.Items.BOWL)
+                    .effect(() -> new MobEffectInstance(MobEffects.REGENERATION, 160, 0), 1.0F).build()));
+    /**
      * Scavenged weapons and tools [AU, in the Hole's spirit: its people fight with whatever the junk heaps give them].
      * Damage counts the fist: a rusted pipe hits for 5 at 1.2 a second, the combat knife for 4 at 2.4, the pipe wrench
      * for 6 at 1.0, the industrial hatchet for 7 at 1.2 and chops like an iron axe. Swords take sword enchantments.
@@ -56,12 +66,29 @@ public final class ModItems {
             () -> net.minecraft.world.item.crafting.Ingredient.of(SCRAP_METAL.get()));
     public static final DeferredItem<SwordItem> RUSTED_PIPE = ITEMS.register("rusted_pipe",
             () -> new SwordItem(SCRAP_TIER, new Item.Properties().attributes(SwordItem.createAttributes(SCRAP_TIER, 3, -2.8F))));
-    public static final DeferredItem<SwordItem> COMBAT_KNIFE = ITEMS.register("combat_knife",
-            () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 1, -1.6F))));
-    public static final DeferredItem<SwordItem> PIPE_WRENCH = ITEMS.register("pipe_wrench",
-            () -> new SwordItem(Tiers.IRON, new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, 3, -3.0F))));
-    public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = ITEMS.register("industrial_hatchet",
-            () -> new AxeItem(Tiers.IRON, new Item.Properties().attributes(AxeItem.createAttributes(Tiers.IRON, 4.0F, -2.8F))));
+    /** The knife, the wrench and the hatchet in vanilla's five tiers ({@link TieredItems}); the iron ones keep their
+     *  first IDs, so older worlds keep them. Each tier hits one harder than the last, as vanilla's swords do. */
+    public static final TieredItems.Family<SwordItem> COMBAT_KNIVES = TieredItems.register(ITEMS, "combat_knife", TieredItems.Grade.IRON,
+            (tier, props) -> new SwordItem(tier, props.attributes(SwordItem.createAttributes(tier, 1, -1.6F))));
+    /** The pipe wrench also turns machines to face another way ({@link com.dorohedoro.hole.item.PipeWrenchItem}). */
+    public static final TieredItems.Family<com.dorohedoro.hole.item.PipeWrenchItem> PIPE_WRENCHES = TieredItems.register(ITEMS, "pipe_wrench", TieredItems.Grade.IRON,
+            (tier, props) -> new com.dorohedoro.hole.item.PipeWrenchItem(tier, props.attributes(SwordItem.createAttributes(tier, 3, -3.0F))));
+    public static final TieredItems.Family<AxeItem> INDUSTRIAL_HATCHETS = TieredItems.register(ITEMS, "industrial_hatchet", TieredItems.Grade.IRON,
+            (tier, props) -> new AxeItem(tier, props.attributes(AxeItem.createAttributes(tier, 4.0F, -2.8F))));
+    public static final DeferredItem<SwordItem> COMBAT_KNIFE = COMBAT_KNIVES.get(TieredItems.Grade.IRON);
+    /** Twin knives, born in five tiers: two of a tier's combat knives and a strap of leather. With the off hand empty
+     *  the second knife lands with the first ({@link com.dorohedoro.hole.item.TwinKnivesItem}). */
+    public static final TieredItems.Family<com.dorohedoro.hole.item.TwinKnivesItem> TWIN_KNIVES = TieredItems.register(ITEMS,
+            "twin_knives", TieredItems.Grade.IRON,
+            (tier, props) -> new com.dorohedoro.hole.item.TwinKnivesItem(tier, props.attributes(SwordItem.createAttributes(tier, 1, -2.2F))));
+    public static final DeferredItem<com.dorohedoro.hole.item.PipeWrenchItem> PIPE_WRENCH = PIPE_WRENCHES.get(TieredItems.Grade.IRON);
+    public static final DeferredItem<AxeItem> INDUSTRIAL_HATCHET = INDUSTRIAL_HATCHETS.get(TieredItems.Grade.IRON);
+    /** The frying pan in vanilla's five tiers: fries four of a food over heat in two seconds; the iron one (the bare
+     *  ID) hits for 5 at 1.1 a second, one more or less a tier as vanilla's swords climb. */
+    public static final TieredItems.Family<com.dorohedoro.hole.item.FryingPanItem> FRYING_PANS = TieredItems.register(ITEMS,
+            "frying_pan", TieredItems.Grade.IRON,
+            (tier, props) -> new com.dorohedoro.hole.item.FryingPanItem(tier, props.attributes(SwordItem.createAttributes(tier, 2, -2.9F))));
+    public static final DeferredItem<com.dorohedoro.hole.item.FryingPanItem> FRYING_PAN = FRYING_PANS.get(TieredItems.Grade.IRON);
     public static final DeferredItem<Item> MEDICAL_BANDAGE = ITEMS.register("medical_bandage",
             () -> new com.dorohedoro.hole.item.MedicalBandageItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> RAW_SULFUR = ITEMS.registerSimpleItem("raw_sulfur");
@@ -84,9 +111,11 @@ public final class ModItems {
     public static final DeferredItem<Item> LUMINOUS_SCALE = ITEMS.registerSimpleItem("luminous_scale");
     /** The Militia's spear, a head impaled on it [CANON: the Militia panel]: an iron sword's bite, slower; drawn back and
      *  let go, a longer stab ({@link com.dorohedoro.hole.item.MilitiaSpearItem}). */
-    public static final DeferredItem<Item> MILITIA_SPEAR = ITEMS.register("militia_spear",
-            () -> new com.dorohedoro.hole.item.MilitiaSpearItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
-                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.8F))));
+    public static final TieredItems.Family<com.dorohedoro.hole.item.MilitiaSpearItem> MILITIA_SPEARS = TieredItems.register(ITEMS,
+            "militia_spear", TieredItems.Grade.IRON, (tier, props) -> new com.dorohedoro.hole.item.MilitiaSpearItem(tier,
+                    props.attributes(net.minecraft.world.item.SwordItem.createAttributes(tier, 4, -2.8F))));
+    /** The iron spear, the militia's own: they carry it and sell it, and it is never crafted (the other tiers are). */
+    public static final DeferredItem<com.dorohedoro.hole.item.MilitiaSpearItem> MILITIA_SPEAR = MILITIA_SPEARS.get(TieredItems.Grade.IRON);
     /** One of the old militia's eight records, its number in custom_data ({@link com.dorohedoro.hole.militia.MilitiaRecords}). */
     public static final DeferredItem<Item> MILITIA_RECORD = ITEMS.register("militia_record",
             () -> new com.dorohedoro.hole.item.MilitiaRecordItem(new Item.Properties().stacksTo(16)));
@@ -123,12 +152,13 @@ public final class ModItems {
     public static final DeferredItem<Item> SMOKE_CONDUIT = ITEMS.registerSimpleItem("smoke_conduit");
     public static final DeferredItem<Item> PRESERVED_SMOKE_CONDUIT = ITEMS.registerSimpleItem("preserved_smoke_conduit");
     public static final DeferredItem<Item> DOOR_ACTIVATION_TOOL = ITEMS.registerSimpleItem("door_activation_tool", new Item.Properties().stacksTo(1));
-    public static final DeferredItem<Item> DOOR_LINKING_KEY = ITEMS.registerSimpleItem("door_linking_key", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> DEVIL_SIGIL = ITEMS.registerSimpleItem("devil_sigil", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> RITUAL_TOOL = ITEMS.registerSimpleItem("ritual_tool", new Item.Properties().stacksTo(1));
 
 
-    /** Finite stored smoke; each colored label identifies the ORIGINAL producer's magic. */
+    /** Finite stored smoke; each colored label identifies the ORIGINAL producer's magic. One flask per type, in
+     * {@link MagicType} order: the eight originals keep their named fields. */
+    private static final java.util.EnumMap<MagicType, DeferredItem<FilledSmokeFlaskItem>> SMOKE_FLASKS = new java.util.EnumMap<>(MagicType.class);
     public static final DeferredItem<EmptySmokeFlaskItem> EMPTY_SMOKE_FLASK = ITEMS.register("empty_smoke_flask",
             () -> new EmptySmokeFlaskItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<FilledSmokeFlaskItem> MUSHROOM_SMOKE_FLASK = registerSmokeFlask(MagicType.MUSHROOM);
@@ -139,22 +169,58 @@ public final class ModItems {
     public static final DeferredItem<FilledSmokeFlaskItem> PROTECTION_SMOKE_FLASK = registerSmokeFlask(MagicType.PROTECTION);
     public static final DeferredItem<FilledSmokeFlaskItem> TIME_SMOKE_FLASK = registerSmokeFlask(MagicType.TIME);
     public static final DeferredItem<FilledSmokeFlaskItem> DESTRUCTION_SMOKE_FLASK = registerSmokeFlask(MagicType.DESTRUCTION);
+    static {
+        for (MagicType type : MagicType.values()) if (!SMOKE_FLASKS.containsKey(type)) registerSmokeFlask(type);
+    }
     private static DeferredItem<FilledSmokeFlaskItem> registerSmokeFlask(MagicType type) {
-        return ITEMS.register(type.id() + "_smoke_flask",
+        DeferredItem<FilledSmokeFlaskItem> flask = ITEMS.register(type.id() + "_smoke_flask",
                 () -> new FilledSmokeFlaskItem(type, new Item.Properties().stacksTo(16)));
+        SMOKE_FLASKS.put(type, flask);
+        return flask;
     }
     public static Item smokeFlask(MagicType type) {
-        return switch (type) {
-            case MUSHROOM -> MUSHROOM_SMOKE_FLASK.get();
-            case REPTILE -> REPTILE_SMOKE_FLASK.get();
-            case DISMEMBERMENT -> DISMEMBERMENT_SMOKE_FLASK.get();
-            case HEALING -> HEALING_SMOKE_FLASK.get();
-            case CURSE -> CURSE_SMOKE_FLASK.get();
-            case PROTECTION -> PROTECTION_SMOKE_FLASK.get();
-            case TIME -> TIME_SMOKE_FLASK.get();
-            case DESTRUCTION -> DESTRUCTION_SMOKE_FLASK.get();
-        };
+        return SMOKE_FLASKS.get(type).get();
     }
+
+    /** A stoppered jar for refined smoke [AU, from the crafting seed: "glass bottle, clay, cork substitute"]. */
+    public static final DeferredItem<Item> REAGENT_JAR = ITEMS.registerSimpleItem("reagent_jar", new Item.Properties().stacksTo(16));
+    /** Smoke residue refined over heat in a Smoke Refinery. Its jar comes back when it goes into a recipe. */
+    public static final DeferredItem<Item> REFINED_SMOKE = ITEMS.register("refined_smoke",
+            () -> new Item(new Item.Properties().stacksTo(16).craftRemainder(REAGENT_JAR.get())));
+    /** Four charges of one sorcerer's smoke ({@link com.dorohedoro.hole.item.SmokeCanisterItem}); this one is empty. */
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem> SMOKE_CANISTER = ITEMS.register("smoke_canister",
+            () -> new com.dorohedoro.hole.item.SmokeCanisterItem(null, new Item.Properties().stacksTo(1)));
+    /**
+     * One filled canister per kind of magic, {@code <kind>_smoke_canister}, registered over {@link MagicType#values()}
+     * so a new kind gets its canister without a change here.
+     */
+    public static final java.util.Map<MagicType, DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem>> SMOKE_CANISTERS = registerSmokeCanisters();
+    private static java.util.Map<MagicType, DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem>> registerSmokeCanisters() {
+        var canisters = new java.util.EnumMap<MagicType, DeferredItem<com.dorohedoro.hole.item.SmokeCanisterItem>>(MagicType.class);
+        for (MagicType type : MagicType.values())
+            canisters.put(type, ITEMS.register(type.id() + "_smoke_canister",
+                    () -> new com.dorohedoro.hole.item.SmokeCanisterItem(type, new Item.Properties().stacksTo(1))));
+        return java.util.Collections.unmodifiableMap(canisters);
+    }
+    public static Item smokeCanister(MagicType type) {
+        return SMOKE_CANISTERS.get(type).get();
+    }
+
+    // Canon smoke goods (docs/MAGIC_CANON_COVERAGE.md). Their textures are vanilla placeholders until the owner
+    // approves art: see docs/evidence/magic/.
+    /** What Meat pie magic makes of a creature [CANON: Fukuyama]. */
+    public static final DeferredItem<Item> MEAT_PIE = ITEMS.registerSimpleItem("meat_pie",
+            new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.6f).build()));
+    /** Black Powder [CANON]: never crafted; the Cross-Eyes sell it and carry it. */
+    public static final DeferredItem<com.dorohedoro.hole.item.BlackPowderItem> BLACK_POWDER = ITEMS.register("black_powder_packet",
+            () -> new com.dorohedoro.hole.item.BlackPowderItem(true, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    /** Coal dust sold as Black Powder [CANON]: the same name and look; a Smoke Assay tells it apart. */
+    public static final DeferredItem<com.dorohedoro.hole.item.BlackPowderItem> FAKE_BLACK_POWDER = ITEMS.register("coal_dust_packet",
+            () -> new com.dorohedoro.hole.item.BlackPowderItem(false, new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeSuppressantItem> SMOKE_SUPPRESSANT = ITEMS.register("smoke_suppressant",
+            () -> new com.dorohedoro.hole.item.SmokeSuppressantItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<com.dorohedoro.hole.item.SmokeAssayItem> SMOKE_ASSAY = ITEMS.register("smoke_assay",
+            () -> new com.dorohedoro.hole.item.SmokeAssayItem(new Item.Properties().stacksTo(1)));
 
     /** Original owner-bound limbs can be surgically reattached using their item provenance. */
     public static final DeferredItem<com.dorohedoro.hole.item.SeveredLimbItem> SEVERED_LEFT_ARM = ITEMS.register(
@@ -228,9 +294,10 @@ public final class ModItems {
             "en_goon_spawn_egg", () -> new DeferredSpawnEggItem(
                     ModEntities.EN_GOON, 0x1F1D22, 0xE3DCCB, new Item.Properties()));
     /** Shin's claw hammer [CANON: his weapon of choice besides his magic]. */
-    public static final DeferredItem<net.minecraft.world.item.SwordItem> CLAW_HAMMER = ITEMS.register("claw_hammer",
-            () -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, new Item.Properties()
-                    .attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.9F))));
+    public static final TieredItems.Family<net.minecraft.world.item.SwordItem> CLAW_HAMMERS = TieredItems.register(ITEMS,
+            "claw_hammer", TieredItems.Grade.IRON, (tier, props) -> new net.minecraft.world.item.SwordItem(tier,
+                    props.attributes(net.minecraft.world.item.SwordItem.createAttributes(tier, 4, -2.9F))));
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> CLAW_HAMMER = CLAW_HAMMERS.get(TieredItems.Grade.IRON);
     /** A spawn egg for each of the cast, in their own colours. */
     public static final java.util.Map<com.dorohedoro.hole.entity.CastEntity.Who, DeferredItem<DeferredSpawnEggItem>> CAST_EGGS =
             new java.util.EnumMap<>(com.dorohedoro.hole.entity.CastEntity.Who.class);

@@ -139,6 +139,7 @@ final class CastClientQa {
         else if (phase == 760) look(server, true, hx + 24.5, hy + 1, hz + 23.5, Who.GURAGURA, 0F, 4F);
         else if (phase == 820) shot(mc, "hell-devils-hall-dance-floor");
         else if (phase == 830) server.execute(() -> strike(server));
+        else if (phase == 850) server.execute(() -> flicked(server));
     }
 
     private static void findHall(MinecraftServer server) {
@@ -194,13 +195,28 @@ final class CastClientQa {
                     + (d.getCustomName() == null ? "a Devil" : d.getCustomName().getString()) + " struck for 50, took it " + took + ", health " + fmt(before)
                     + " -> " + fmt(d.getHealth()) + ", turned on the striker " + (d.getTarget() == pl));
             d.setTarget(null);
+            // Within his reach: he flicks with a lazy hand, which lands a few ticks after the blow (read at phase 850).
+            CastEntity c = chid.get(0);
+            pl.teleportTo(hell, c.getX() + 2, c.getY(), c.getZ(), 90F, 0F);
             pl.setDeltaMovement(0, 0, 0);
-            boolean took2 = chid.get(0).hurt(pl.damageSources().playerAttack(pl), 50F);
-            double up = pl.getDeltaMovement().y;
-            boolean slow = pl.hasEffect(MobEffects.SLOW_FALLING);
-            log((!took2 && up > 1.5 && slow ? "PASS" : "FAIL") + " chidaruma_flicks: took it " + took2 + ", the striker sent up at " + fmt(up)
-                    + " with slow falling " + slow);
+            struckY = pl.getY();
+            tookFlickBlow = c.hurt(pl.damageSources().playerAttack(pl), 50F);
+            return;
         }
+        pl.removeAllEffects();
+        pl.setGameMode(GameType.SPECTATOR);
+    }
+
+    private static double struckY;
+    private static boolean tookFlickBlow;
+
+    /** After the flick has landed: the striker is up in the air and floating down. */
+    private static void flicked(MinecraftServer server) {
+        ServerPlayer pl = player(server);
+        double up = pl.getY() - struckY;
+        boolean slow = pl.hasEffect(MobEffects.SLOW_FALLING);
+        log((!tookFlickBlow && up > 1.5 && slow ? "PASS" : "FAIL") + " chidaruma_flicks: took it " + tookFlickBlow + ", the striker sent "
+                + fmt(up) + " blocks up with slow falling " + slow);
         pl.removeAllEffects();
         pl.setGameMode(GameType.SPECTATOR);
     }

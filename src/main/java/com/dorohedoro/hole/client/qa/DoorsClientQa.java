@@ -9,12 +9,10 @@ import com.dorohedoro.hole.character.CharacterNetwork;
 import com.dorohedoro.hole.config.SmokeWorldConfig;
 import com.dorohedoro.hole.magic.SmokeAttachments;
 import com.dorohedoro.hole.magic.SmokeEngine;
-import com.dorohedoro.hole.portal.PortalCoreBlockEntity;
 import com.dorohedoro.hole.portal.PortalKind;
 import com.dorohedoro.hole.portal.PortalService;
 import com.dorohedoro.hole.portal.SmokeDoors;
 import com.dorohedoro.hole.registry.ModBlocks;
-import com.dorohedoro.hole.registry.ModItems;
 import java.util.Locale;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
@@ -25,14 +23,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Phase 4 in the real client ({@code -Pqa_mode=doors}): Smoke Doors (refused when weak, opened when strong, travel,
- * arrival facing away, closing on time), the Door Linking Key joining two hand-built doors, and a door rebuilding its
- * far end after it was broken. Platforms are built high in the sky in both worlds so nothing generated is disturbed.
+ * closing on time). Platforms are built high in the sky in both worlds so nothing generated is disturbed.
  * Delete {@code runs/qaclient/saves/clientqa-<seed>} first.
  */
 final class DoorsClientQa {
@@ -42,13 +38,10 @@ final class DoorsClientQa {
     private static final ResourceKey<Level> SW =
             ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("dorohedoro", "sorcerers_world"));
     private static int bx, bz;
-    private static BlockPos doorA, doorB;
     /** The lowest block of the Smoke Door's opening, found after it opens. */
     private static BlockPos smokeOpening;
 
     private static final int SMOKE = 60;
-    private static final int LINK = SMOKE + 900;
-    private static final int REBUILD = LINK + 500;
 
     static void script(Minecraft mc, int t) {
         if (t == 2) PacketDistributor.sendToServer(new CharacterNetwork.Submit("fate", ""));
@@ -122,86 +115,20 @@ final class DoorsClientQa {
                 SmokeWorldConfig.SMOKE_DOOR_SECONDS.set(90);
             });
         }
-        // 2. The Door Linking Key joins two hand-built Artificial Doors, one in each world. Nobody stands in the Sorcerers'
-        // World now, so its test area is force-loaded first or nothing can be built there.
-        else if (t == LINK - 100) {
-            command(mc, String.format(Locale.ROOT, "execute in dorohedoro:sorcerers_world run forceload add %d %d %d %d", bx - 8, bz - 10, bx + 18, bz + 10));
-        } else if (t == LINK) {
-            platform(mc, "dorohedoro:sorcerers_world", bx, bz);
-            doorA = new BlockPos(bx + 10, Y, bz);
-            doorB = new BlockPos(bx + 10, Y, bz);
-            frame(mc, "minecraft:overworld", doorA);
-            frame(mc, "dorohedoro:sorcerers_world", doorB);
-        } else if (t == LINK + 40) {
-            server(mc, (server, player) -> {
-                ServerLevel hole = server.overworld(), sw = server.getLevel(SW);
-                ItemStack key = new ItemStack(ModItems.DOOR_LINKING_KEY.get());
-                // The key is used through the core block's own interaction, as a right-click would.
-                use(hole, doorA, key, player);
-                use(sw, doorB, key, player);
-                boolean a = hole.getBlockEntity(doorA) instanceof PortalCoreBlockEntity c && c.active() && doorB.equals(c.destinationCore());
-                boolean b = sw != null && sw.getBlockEntity(doorB) instanceof PortalCoreBlockEntity c2 && c2.active() && doorA.equals(c2.destinationCore());
-                check("linking_key_links_two_built_doors", a && b, "Hole door linked " + a + ", Sorcerers' World door linked " + b);
-            });
-        } else if (t == LINK + 60) command(mc, String.format(Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %d %.1f 0 0", doorA.getX() + 1.0, Y + 1, doorA.getZ() + 0.5));
-        else if (t == LINK + 200) {
-            server(mc, (server, player) -> {
-                boolean there = player.level().dimension().equals(SW) && player.blockPosition().distSqr(doorB) < 16;
-                check("linked_doors_travel", there, "player in " + player.level().dimension().location() + " at " + player.blockPosition().toShortString());
-                // The X-axis door's landings are south (+z, yaw 0) or north (-z, yaw 180); the player must face away from it.
-                int dz = Integer.signum(player.blockPosition().getZ() - doorB.getZ());
-                float yaw = net.minecraft.util.Mth.wrapDegrees(player.getYRot());
-                check("arrival_faces_away_from_door", dz > 0 ? Math.abs(yaw) < 1 : Math.abs(Math.abs(yaw) - 180) < 1,
-                        "landed on side " + dz + ", facing yaw " + Math.round(yaw));
-            });
-        } else if (t == LINK + 220) {
-            mc.options.hideGui = true;
-            command(mc, String.format(Locale.ROOT, "execute in dorohedoro:sorcerers_world run tp @a %.1f %d %.1f 180 10", doorB.getX() + 1.0, Y + 1, doorB.getZ() + 5.5));
-        } else if (t == LINK + 300) shot(mc, "door-03-linked-door-in-sorcerers-world");
-        // 3. A built door whose far end was destroyed opens a new far end the next time someone steps in.
-        else if (t == REBUILD) {
-            mc.options.hideGui = false;
-            command(mc, "execute in minecraft:overworld run tp @a " + bx + " " + (Y + 3) + " " + bz);
-        } else if (t == REBUILD + 20) {
-            // Break one frame block of the far door: its core stays, but it is no longer a door.
-            command(mc, String.format(Locale.ROOT, "execute in dorohedoro:sorcerers_world run setblock %d %d %d minecraft:air",
-                    doorB.getX() - 1, doorB.getY() + 2, doorB.getZ()));
-        } else if (t == REBUILD + 40) {
-            command(mc, String.format(Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %d %.1f 0 0", doorA.getX() + 1.0, Y + 1, doorA.getZ() + 0.5));
-        } else if (t == REBUILD + 200) {
-            server(mc, (server, player) -> {
-                ServerLevel hole = server.overworld();
-                BlockPos far = hole.getBlockEntity(doorA) instanceof PortalCoreBlockEntity c && c.active() ? c.destinationCore() : null;
-                check("door_reopens_after_far_end_lost", far != null && !far.equals(doorB) && player.level().dimension().equals(SW),
-                        "new far end " + (far == null ? "none" : far.toShortString()) + ", player in " + player.level().dimension().location());
-            });
-        } else if (t == REBUILD + 260) {
+        else if (t == SMOKE + 40 + 20 * 24 + 60) {
+            // The Door Linking Key and the frame gates it joined are gone (2026-12-18): frames take doors, and doors
+            // link themselves. The door tests are door-qa.sh, door-qa-client.sh, -Pqa_mode=realmdoors and -Pqa_mode=hell.
             log("tour complete, quitting");
             mc.stop();
         }
     }
 
-    private static void use(ServerLevel level, BlockPos core, ItemStack key, ServerPlayer player) {
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, key);
-        var state = level.getBlockState(core);
-        state.useItemOn(key, level, player, net.minecraft.world.InteractionHand.MAIN_HAND,
-                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(core), net.minecraft.core.Direction.SOUTH, core, false));
-    }
 
     private static void platform(Minecraft mc, String dimension, int x, int z) {
         command(mc, String.format(Locale.ROOT, "execute in %s run fill %d %d %d %d %d %d minecraft:air", dimension, x - 6, Y, z - 8, x + 16, Y + 8, z + 8));
         command(mc, String.format(Locale.ROOT, "execute in %s run fill %d %d %d %d %d %d minecraft:smooth_stone", dimension, x - 6, Y - 1, z - 8, x + 16, Y - 1, z + 8));
     }
 
-    /** A complete Artificial Door frame with its core at {@code core}, along the X axis. */
-    private static void frame(Minecraft mc, String dimension, BlockPos core) {
-        command(mc, String.format(Locale.ROOT, "execute in %s run fill %d %d %d %d %d %d dorohedoro:reinforced_door_frame", dimension,
-                core.getX() - 1, core.getY(), core.getZ(), core.getX() + 2, core.getY() + 4, core.getZ()));
-        command(mc, String.format(Locale.ROOT, "execute in %s run fill %d %d %d %d %d %d minecraft:air", dimension,
-                core.getX(), core.getY() + 1, core.getZ(), core.getX() + 1, core.getY() + 3, core.getZ()));
-        command(mc, String.format(Locale.ROOT, "execute in %s run setblock %d %d %d dorohedoro:artificial_door_core", dimension,
-                core.getX(), core.getY(), core.getZ()));
-    }
 
     private static void server(Minecraft mc, BiConsumer<MinecraftServer, ServerPlayer> action) {
         MinecraftServer server = mc.getSingleplayerServer();

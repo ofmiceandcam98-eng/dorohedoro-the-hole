@@ -2,6 +2,8 @@
 
 **Source checkpoint, NOT a verified playable release.** The user has approved continuing visual/world-generation work, but has **not approved** overall city quality. Fresh worlds use `world_detail_version: 7` with optional winter districts retained from Pass 17. Existing world versions 0–6 must remain backwards compatible; NEVER switch an existing save to version 7.
 
+**Doors (2026-12-18, branch `claude/seamless-dimensional-doors-wg81cx`).** No more portals, only doors: the Nether Door, the Sorcerers' World Door (the En Family Door is one, on its timetable) and the Hell Gate Door are seamless Immersive Portals doors, and old frame gates turn into joined doors. Immersive Portals is a required dependency. hell-integration (BETA 0.7.1) is merged into that branch. State, tests and open questions: `docs/portals/DOOR_TYPES_PLAN.md`; results: `docs/TEST_RESULTS.md`.
+
 ## User's required development order
 
 1. FIRST: visibly differentiate every Hole district via architecture, landmark forms, street layouts, materials and atmosphere; preserve playable rooms, terrain, survival resources, mine/sewer access and prior features. User will test after this quality phase is prepared.

@@ -36,7 +36,11 @@ final class FactionEvents {
         NeoForge.EVENT_BUS.addListener(FactionEvents::villagerTrades);
         NeoForge.EVENT_BUS.addListener(FactionEvents::wandererTrades);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) FactionStanding.sync(p);
+            if (e.getEntity() instanceof ServerPlayer p) {
+                FactionStanding.sync(p);
+                // The restoration stage is the world's; a player who was away when it rose still gets the quest marker.
+                com.dorohedoro.hole.progress.HoleAdvancements.awardMilitiaStage(p, com.dorohedoro.hole.militia.MilitiaState.get(p.server).stage());
+            }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) FactionStanding.sync(p);

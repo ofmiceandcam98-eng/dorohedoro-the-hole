@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/mask_blank",
+    "layer1": "dorohedoro:item/mask_blank_overlay"
+  }
+}

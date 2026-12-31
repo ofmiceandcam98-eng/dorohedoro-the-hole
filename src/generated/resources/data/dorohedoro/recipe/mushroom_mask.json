@@ -1,0 +1,22 @@
+{
+  "type": "dorohedoro:mask_bench",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "dorohedoro:mask_blank"
+    },
+    {
+      "item": "minecraft:red_mushroom"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    },
+    {
+      "item": "minecraft:white_dye"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:mushroom_mask"
+  }
+}

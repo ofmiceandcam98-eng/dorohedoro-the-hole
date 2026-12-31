@@ -25,8 +25,11 @@ public final class HoleAdvancements {
     public static final String DEVIL_GATE_OPENED = "doors/devil_gate_opened";
     public static final String TRAVELED_BY_DOOR = "doors/traveled_by_door";
     public static final String SMOKE_DOOR_OPENED = "doors/smoke_door_opened";
-    public static final String DOORS_LINKED = "doors/doors_linked";
     public static final String RETURNED_FROM_HELL = "realms/returned_from_hell";
+    public static final String MILITIA_ORDERS_HEARD = "militia/orders_heard";
+    public static final String MILITIA_RECORD_FILED = "militia/record_filed";
+    public static final String MILITIA_CONTRIBUTED = "militia/contributed";
+    public static final String MILITIA_RECRUITED = "militia/recruited";
 
     private HoleAdvancements() {}
 
@@ -43,6 +46,15 @@ public final class HoleAdvancements {
         for (String criterion : progress.getRemainingCriteria()) {
             player.getAdvancements().award(holder, criterion);
         }
+    }
+
+    /**
+     * The militia's restoration stage, shared by the whole world: {@code militia/stage_1} to {@code stage_4} for every
+     * stage reached so far. Granted to everyone online when a stage is reached, and on login, so players who were away
+     * (or played before these markers existed) are credited too.
+     */
+    public static void awardMilitiaStage(ServerPlayer player, int stage) {
+        for (int s = 1; s <= stage; s++) award(player, "militia/stage_" + s);
     }
 
     /** Origin markers, also granted on login so players who chose before these markers existed still get credit. */

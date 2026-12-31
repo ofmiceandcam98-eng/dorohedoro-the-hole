@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "dorohedoro:item/diamond_claw_hammer"
+  }
+}

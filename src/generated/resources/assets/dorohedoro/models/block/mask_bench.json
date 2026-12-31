@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "minecraft:block/oak_planks",
+    "east": "dorohedoro:block/mask_bench_side",
+    "north": "dorohedoro:block/mask_bench_front",
+    "particle": "dorohedoro:block/mask_bench_front",
+    "south": "dorohedoro:block/mask_bench_front",
+    "up": "dorohedoro:block/mask_bench_top",
+    "west": "dorohedoro:block/mask_bench_side"
+  }
+}

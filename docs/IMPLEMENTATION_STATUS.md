@@ -90,7 +90,7 @@ In new worlds the preset selects roughly 30% cave-leading long passages, while 5
 
 # Implementation status
 
-Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified`, `server_verified`. `server_verified` means a headless QA run measured it on a real dedicated server. Nothing here is `client_verified`, because the client has not been launched.
+Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, `client_verified`, `server_verified`. `server_verified` means a headless QA run measured it on a real dedicated server. `client_verified` means the graphical client test (`tools/door-qa-client.sh`, Mesa software GL in a headless container) measured or photographed it (other `runQaClient -Pqa_mode=...` client scripts count too). For the doors, see the Doors row and `docs/portals/DOOR_TYPES_PLAN.md`.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ Status values: `planned`, `implemented`, `build_verified`, `gametest_verified`, 
 | Headless QA harness | `server_verified` | |
 | GameTests | `planned` | None exist |
 | Sorcerers' World, Hell | `implemented` (source/data only) | Active codecs/dimensions/biomes/ore features. **Not runData/build/server/client verified**. |
-| Portals | `planned` | Design in `HANDOFF.md` |
+| Doors (Nether Door, Sorcerers' World Door, Hell Gate Door, En Family Door, Devil Church door; old frame gates turn into doors) | `server_verified`, `client_verified` | Seamless Immersive Portals doors, no frames. Requires Immersive Portals. State and tests in `docs/portals/DOOR_TYPES_PLAN.md` and `docs/TEST_RESULTS.md` (2026-12-18) |
 | Sorcerers, smoke, magic, masks | `planned` | `docs/spec/MAGIC_SYSTEM_DIRECTIVE.md` |
 | NPCs, factions, trading beyond vanilla villagers | `planned` | |
 | FTB Quests | `planned`, on hold | Owner asked not to start |

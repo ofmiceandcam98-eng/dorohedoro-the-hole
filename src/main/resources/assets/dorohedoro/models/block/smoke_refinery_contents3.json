@@ -1,0 +1,25 @@
+{
+  "textures": {
+    "particle": "dorohedoro:block/smoke_refinery_side",
+    "inside": "minecraft:block/gray_concrete_powder"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        12,
+        2
+      ],
+      "to": [
+        14,
+        12,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#inside"
+        }
+      }
+    }
+  ]
+}

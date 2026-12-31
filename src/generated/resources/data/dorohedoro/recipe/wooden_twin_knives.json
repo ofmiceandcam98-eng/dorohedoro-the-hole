@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "dorohedoro:wooden_combat_knife"
+    },
+    {
+      "item": "dorohedoro:wooden_combat_knife"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:wooden_twin_knives"
+  }
+}

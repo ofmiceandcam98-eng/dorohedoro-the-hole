@@ -27,6 +27,9 @@ public enum District {
     /** Cells kept free of outskirts around the origin, so every seed starts in a varied, built-up city. */
     private static final int OUTSKIRTS_CLEAR_CELLS = 6;
 
+    /** Remembered districts per cell (Phase 8): the same answer, without resampling the climate per column. */
+    private static final ClimateCells<District> CELLS = new ClimateCells<>(12, District::compute);
+
     public static int cellOf(int block) {
         return Math.floorDiv(block, CELL_SIZE);
     }
@@ -37,6 +40,10 @@ public enum District {
     }
 
     public static District ofCell(Climate.Sampler sampler, int cellX, int cellZ) {
+        return CELLS.get(sampler, cellX, cellZ);
+    }
+
+    private static District compute(Climate.Sampler sampler, int cellX, int cellZ) {
         // The four cells around the origin form the starting quarter on every seed.
         if (cellX >= -1 && cellX <= 0 && cellZ >= -1 && cellZ <= 0) {
             return MARKET;

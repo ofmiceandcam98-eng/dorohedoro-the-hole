@@ -1,0 +1,7 @@
+{
+  "parent": "dorohedoro:item/militia_spear_held",
+  "textures": {
+    "spear": "dorohedoro:item/stone_militia_spear",
+    "particle": "dorohedoro:item/stone_militia_spear"
+  }
+}

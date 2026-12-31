@@ -62,6 +62,24 @@ final class ModModels {
             simpleBlockWithItem(ModBlocks.ASH_SOIL.get(), cubeAll(ModBlocks.ASH_SOIL.get()));
             simpleBlockWithItem(ModBlocks.SEWER_BRICKWORK.get(), cubeAll(ModBlocks.SEWER_BRICKWORK.get()));
             ores();
+            // The smoke detector: a lamp under a copper grate, dark until it senses smoke (hand-written models).
+            var detectorOff = models().getExistingFile(modLoc("block/smoke_detector"));
+            var detectorOn = models().getExistingFile(modLoc("block/smoke_detector_on"));
+            getVariantBuilder(ModBlocks.SMOKE_DETECTOR.get()).forAllStates(state -> net.neoforged.neoforge.client.model.generators.ConfiguredModel.builder()
+                    .modelFile(state.getValue(com.dorohedoro.hole.machine.SmokeDetectorBlock.POWER) > 0 ? detectorOn : detectorOff).build());
+            simpleBlockItem(ModBlocks.SMOKE_DETECTOR.get(), detectorOff);
+            // The smoke refinery, like the composter: the vessel, and what is in it at each level (hand-written models).
+            var refinery = models().getExistingFile(modLoc("block/smoke_refinery"));
+            var refineryParts = getMultipartBuilder(ModBlocks.SMOKE_REFINERY.get()).part().modelFile(refinery).addModel().end();
+            for (int level = 1; level <= com.dorohedoro.hole.machine.SmokeRefineryBlock.READY; level++)
+                refineryParts.part().modelFile(models().getExistingFile(modLoc("block/smoke_refinery_contents" + level))).addModel()
+                        .condition(com.dorohedoro.hole.machine.SmokeRefineryBlock.LEVEL, level).end();
+            simpleBlockItem(ModBlocks.SMOKE_REFINERY.get(), refinery);
+            // The mask bench: a crafting table with masks hung where its tools hang (tools/art/author_masks.py).
+            var bench = models().cube("mask_bench", mcLoc("block/oak_planks"), modLoc("block/mask_bench_top"),
+                    modLoc("block/mask_bench_front"), modLoc("block/mask_bench_front"), modLoc("block/mask_bench_side"),
+                    modLoc("block/mask_bench_side")).texture("particle", modLoc("block/mask_bench_front"));
+            simpleBlockWithItem(ModBlocks.MASK_BENCH.get(), bench);
             simpleBlockWithItem(ModBlocks.LIMESTONE.get(), cubeAll(ModBlocks.LIMESTONE.get()));
             simpleBlockWithItem(ModBlocks.CHITIN_PLATING.get(), cubeAll(ModBlocks.CHITIN_PLATING.get()));
             simpleBlockWithItem(ModBlocks.GALVANIZED_PLATING.get(), cubeAll(ModBlocks.GALVANIZED_PLATING.get()));
@@ -98,18 +116,37 @@ final class ModModels {
         @Override
         protected void registerModels() {
             basicItem(ModItems.SCRAP_METAL.get());
+            basicItem(com.dorohedoro.hole.registry.ModDoors.NETHER_DOOR_ITEM.get());
             basicItem(ModItems.SCRAP_WOOD.get());
             basicItem(ModItems.GYOZA_WRAPPER.get());
             basicItem(ModItems.GYOZA_FILLING.get());
             basicItem(ModItems.RAW_GYOZA.get());
             basicItem(ModItems.GYOZA.get());
+            basicItem(modLoc("mushroom_stew_special"));
             handheldItem(ModItems.RUSTED_PIPE.get());
-            handheldItem(ModItems.COMBAT_KNIFE.get());
-            handheldItem(ModItems.PIPE_WRENCH.get());
-            handheldItem(ModItems.INDUSTRIAL_HATCHET.get());
+            // The pans' sprites come from tools/art/author_frying_pan.py.
+            for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values())
+                withExistingParent(ModItems.FRYING_PANS.id(grade), mcLoc("item/handheld"))
+                        .texture("layer0", modLoc("item/" + ModItems.FRYING_PANS.id(grade)));
+            // The knife, wrench, hatchet and claw hammer: each tier wears its own sprite (tools/art/author_tiers.py).
+            // The claw hammer's iron model, and every militia spear's (a 3D spear with poses), are written by hand in
+            // src/main/resources.
+            for (var family : java.util.List.of(ModItems.COMBAT_KNIVES, ModItems.PIPE_WRENCHES, ModItems.INDUSTRIAL_HATCHETS, ModItems.CLAW_HAMMERS))
+                for (var grade : com.dorohedoro.hole.registry.TieredItems.Grade.values()) {
+                    if (grade == family.original()) {
+                        if (family != ModItems.CLAW_HAMMERS) handheldItem(family.get(grade).get());
+                    } else withExistingParent(family.id(grade), mcLoc("item/handheld"))
+                            .texture("layer0", modLoc("item/" + family.id(grade)));
+                }
+            for (var twin : ModItems.TWIN_KNIVES.all())
+                withExistingParent(twin.getId().getPath(), mcLoc("item/handheld")).texture("layer0", modLoc("item/" + twin.getId().getPath()));
             basicItem(ModItems.MEDICAL_BANDAGE.get());
             basicItem(ModItems.MILITIA_RECORD.get());
             basicItem(com.dorohedoro.hole.registry.ModWearables.RESPIRATOR.get());
+            // The home-made masks: dyed leather underneath, the strap and painted design on top.
+            for (var mask : com.dorohedoro.hole.mask.HomeMadeMasks.MASKS)
+                withExistingParent(mask.getId().getPath(), mcLoc("item/generated"))
+                        .texture("layer0", modLoc("item/" + mask.getId().getPath())).texture("layer1", modLoc("item/" + mask.getId().getPath() + "_overlay"));
             basicItem(com.dorohedoro.hole.registry.ModWearables.RAIN_CLOAK.get());
             basicItem(ModItems.RAW_SULFUR.get());
             basicItem(ModItems.ROCK_SALT.get());
@@ -138,8 +175,12 @@ final class ModModels {
             basicItem(ModItems.SMOKE_CONDENSER.get());
             basicItem(ModItems.SMOKE_CONDUIT.get());
             basicItem(ModItems.PRESERVED_SMOKE_CONDUIT.get());
+            // The smoke still's goods; every canister's window is its flask's smoke (tools/art/author_still.py).
+            basicItem(ModItems.REAGENT_JAR.get());
+            basicItem(ModItems.REFINED_SMOKE.get());
+            basicItem(ModItems.SMOKE_CANISTER.get());
+            for (var type : com.dorohedoro.hole.character.MagicType.values()) basicItem(ModItems.smokeCanister(type));
             basicItem(ModItems.DOOR_ACTIVATION_TOOL.get());
-            basicItem(ModItems.DOOR_LINKING_KEY.get());
             basicItem(ModItems.DEVIL_SIGIL.get());
             basicItem(ModItems.RITUAL_TOOL.get());
             // The ash snowball model is hand-written: the vanilla snowball, tinted ash gray.

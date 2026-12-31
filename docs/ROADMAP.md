@@ -1,4 +1,18 @@
-# Roadmap (status as of BETA 0.6, 2026-12-04)
+# Roadmap (status as of the swarm merge, 2026-12-30)
+
+`hell-integration` now holds every finished branch: seamless doors, the quest book, canon magic, the crafting seed with
+its approved art, the sewers QA fixes, the walk checks and the performance pass. The jar's version is still BETA 0.7.1.
+
+**The owner's decisions (2026-12-30):**
+- Approved: the art previews (magic items and flasks, five-tier tools and pans, twin knives, masks and mask bench, smoke
+  still, stew special), all wired in, and the reed beds of world_detail_version 61.
+- The new city walls (world_detail_version 62) are to be redone in a rough block that ore and blob features cannot
+  replace, not polished andesite and tuff. The preset stays at 61 until then.
+- The rusted pipe stays a single scrap weapon, the one exception to the five tiers.
+- The frying pan shakes slightly while it fries.
+- The Hole's villagers become townsfolk, drawn from vanilla's villager skins. Preview first, before any texture is committed.
+- The Devil Exam is to be built. Its test without magic lasts 10 in-game days.
+- Unnamed hostile sorcerers are to be added to the world: generic enemies, no named original characters.
 
 The current handoffs are `docs/HANDOFF_NEXT_ASSISTANT.md` (start here) and `docs/PASS71_HANDOFF.md` (§18 to §21 cover the
 militia, headquarters, clothing, doors and the militia's restoration). Older checkpoint notes are under History at the end of this file.
@@ -8,31 +22,51 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project audit | Done, see `docs/PROJECT_AUDIT.md` |
-| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 60: v57 adds militia headquarters, v58 the Cross-Eyes headquarters, v60 the militia's ruined original headquarters beside the Torture Square; older worlds keep their own version. Continuing |
-| 2.5 | Sewer–cave hybrid | **Implemented only.** Still to verify in the real client (see below) |
+| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 61: v57 adds militia headquarters, v58 the Cross-Eyes headquarters, v60 the militia's ruined original headquarters beside the Torture Square, v61 sugar cane reed beds on the river banks; older worlds keep their own version. Continuing |
+| 2.5 | Sewer–cave hybrid | **client_verified** (2026-12-16, `-Pqa_mode=sewers`, seed 8675309): street kiosk and shaft, brick street sewer, junction, a cave-leading branch through lined, ruined and mined stages into a carved cavern joined to a vanilla lush cave; every vanilla ore and open natural caves below Y=24 around it. Evidence in `docs/evidence/sewers-2.5/` (see below) |
 | 3 | Sorcerers' World and Hell generation | Hell: **client_verified**. Sorcerers' World: vanilla Overworld terrain, never rains, its own cities, towns, hamlets and capitals in place of villages (16 building types, including the community-built Exchange). **server_verified** on two seeds, seen in the client. World seeds drive both realms |
-| 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). **En Family Door: planned** |
-| 5 | Resources, crafting, wood sources, gyoza | **Three batches client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel), the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug), the scavenged weapons (rusted pipe, combat knife, pipe wrench, industrial hatchet; 17 of 17 in game), and gear against the Hole (respirator, rain cloak, medical bandage; 19 of 19). See `docs/CRAFTING_RECIPES.md`. Open: the rest of the crafting seed (`docs/spec/CRAFTING_AND_ITEMS_SEED.csv`) |
+| 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). The seamless doors on Immersive Portals (a required mod) replaced the Nether-style ones and include the **En Family Door**. Open: the goons barring that door to a player they are fighting |
+| 5 | Resources, crafting, wood sources, gyoza | **Three batches client_verified** (2026-12-04): scrap wood (from debris and junk loot, into planks and sticks, a fuel), the gyoza chain (wrapper, filling, raw, cooked; stocked at the Hungry Bug), the scavenged weapons (rusted pipe, combat knife, pipe wrench, industrial hatchet; 17 of 17 in game), and gear against the Hole (respirator, rain cloak, medical bandage; 19 of 19). See `docs/CRAFTING_RECIPES.md`. Since then (2026-12-16 to 12-18): five tiers for the pan and the four weapons, the twin knives, the pipe wrench on machines, the smoke detector, the smoke still (refinery, reagent jar, smoke canister) and the mushroom stew special. Their art was approved and wired in on 2026-12-30. Open: the seed items that belong with the magic system, the doors or the quest book (listed item by item at the top of `docs/CRAFTING_RECIPES.md`) |
 | 6 | Structures, NPCs, trading, environment | **Mostly client_verified:** Cross-Eyes headquarters (gang of 6 to 8); the Hole Militia (5 ranks, patrols that grow with the restoration stage, headquarters with garrisons of 6 to 8); faction standing for residents, the Cross-Eyes and the militia, with opposed gains; trades that differ by rank and dealer role; faction clothing drops; a Factions tab in the menu. The militia's own content is **client_verified** (2026-12-04): world-shared orders that raise the restoration stage through play (three per stage, `-Pqa_mode=restoration`, 20 of 20), eight historical records read as books, the ruined original headquarters (`-Pqa_mode=hole:MILITIA_RUIN`, three ruins toured), and recruitment of jobless villagers with a militia spear. See `docs/PASS71_HANDOFF.md` §21 |
-| 7 | Combat, magic, masks, hostile sorcerers | **In progress** through the queued magic system. Open: sorcerer masks, hostile sorcerers, rare powers, smoke equipment, magic types beyond the first six |
-| 8 | Optimization and full survival testing | **Planned** |
+| 7 | Combat, magic, masks, hostile sorcerers | **In progress** through the queued magic system. The cast, goons, Cross-Eyes and militia fight like players and the cast use their canon magic (**client_verified**, `-Pqa_mode=fights`, `docs/CAST_COMBAT_AND_MAGIC.md`). 37 more canon magic types are in, three techniques each (45 types in all, `docs/MAGIC_CANON_COVERAGE.md`): **build_verified**, not yet run in the client. Open: the Devil Exam, the personality test for all 45 types, masks that help magic, hostile sorcerers, rare powers |
+| 8 | Optimization and full survival testing | **In progress**: the generation pass is done (`docs/PERFORMANCE_PHASE8.md`). Open: client frame time while exploring, two worlds in one session, the survival run |
 | Deferred | Ash-Snow, Sludge-Ice, environmental poisoning, faction and villager overhaul | **Implemented and client_verified** (Pass 78, `docs/PASS78_DEFERRED_FEATURES.md`) |
-| Deferred | FTB Quests integration | First batch (30 quests, 4 chapters) **client_verified**. Open: grow to about 150 to 200 quests in 15 chapters, including the militia restoration |
+| Deferred | FTB Quests integration | 215 quests. Open: chapters for Hell, the Devil Exam and the new magic |
 | Queued | Complete magic system. Expands Phase 7 | In progress |
 
 ## Open items, in rough order of size
 
 1. **Phase 5:** scrap wood, gyoza, the four scavenged weapons, and the respirator, rain cloak and bandage are in
-   (2026-12-04). Still open: the rest of the crafting seed (twin knives, the frying pan, the mask bench, the reagent
-   jar, the smoke detector), and the pipe wrench's machinery use.
-2. **Phase 7 / magic system:** sorcerer masks, hostile sorcerers, rare powers, smoke equipment and further magic types.
+   (2026-12-04). The frying pan is in, in all five tiers, on the shared five-tier pattern (2026-12-16). The combat
+   knife, pipe wrench, industrial hatchet, claw hammer and militia spear are on the five tiers. The pipe wrench turns
+   machines. The twin knives (born in five tiers) and the smoke detector are in (2026-12-18). So is the smoke still:
+   the smoke refinery, the reagent jar, refined smoke and the four-charge smoke canister (2026-12-18), and the mushroom
+   stew special (2026-12-18, seen in the real client 2026-12-19). The mask bench and its home-made masks (the mask
+   blank, heart mask and mushroom mask: cosmetic helmets, dyeable, nothing for magic) are in (2026-12-19). See
+   `docs/CRAFTING_RECIPES.md`. Still open:
+   - the devil training armor, with the Devil Exam;
+   - the pan's shake while it fries.
+2. **Phase 7 / magic system:** the Devil Exam, the personality test for all 45 types, client checks of the 37 new types,
+   masks that help magic, hostile sorcerers and rare powers.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
    in the militia chapter (they are tracked in the world state, so a quest can read them).
-4. **The quest book:** from 30 to about 150 to 200 quests.
-5. **The En Family Door.**
-6. **Phase 8:** optimization and a full survival playthrough.
-7. **Checks still owed:** verify Phase 2.5 in the real client. The server QA checks `multiple_districts` and
-   `resource_sugar_cane` have always failed on the small test map.
+4. **The quest book:** 215 quests; chapters for Hell, the Devil Exam and the new magic are still to come.
+5. **The En Family Door:** in, with the seamless doors; the goons do not bar it yet.
+6. **Phase 8:** the client checks and a full survival playthrough.
+7. **Checks still owed:** done (2026-12-16). Phase 2.5 is client_verified. `multiple_districts` was a test-map-size
+   artifact (districts are 128-block cells) and now counts the lots within 384 blocks of the test map.
+   `resource_sugar_cane` found a real gap: river channels (sewer_cavern_version 5) had dropped the reed beds, the only
+   wild sugar cane. world_detail_version 61 grows them again, and the check now counts the cane at the nearest canal.
+   Both pass on seeds 42, 12345 and 8675309.
+   2026-12-18: the server QA no longer hangs. `SorcererTownQa`'s village check passed a radius in chunks to
+   `findNearestMapStructure`, which counts placement-grid rings, so it probed region files ~3,500 chunks out; the report
+   is written again (seed 8675309: 2m20s). `no_ore_in_city` and `no_replaceable_rock_in_city` are a real generation
+   problem: the concrete palette (`HoleKit.concrete()`) weathers walls with raw andesite and tuff, which the vanilla ore
+   and blob features vein after the city is painted (seed 12345: 2,318 rock and 17 ore blocks, all in tenement, shop and
+   apartment lots). world_detail_version 62 draws polished andesite and tuff instead; at 62 the whole server QA passes
+   on all three seeds (0 failures). **The preset stays at 61:** on 2026-12-30 the owner
+   chose a rougher block instead (`docs/evidence/city-v62/tenement-gallery-v61-v62.png`: the polished blocks read as
+   framed panels rather than grime).
 
 ## Queued: complete magic system
 
@@ -56,7 +90,52 @@ See `docs/PHASE3_REALMS_IMPLEMENTATION.md` for the realm definitions. Pass 78 ve
 
 ### Phase 2.5: sewer–cave hybrid
 
-Source-integrated: shallow connected sewers and flood infrastructure, ordinary natural caves below Y=24, deliberately rare long branches into caverns. **Mining and Minecraft vanilla resource progression must remain intact.** Status is `implemented` only; see `docs/SEWER_UNDERWORLD.md`. Verify in actual Minecraft before closing this work item. Do not regress to the previous cave-suppression design.
+Source-integrated: shallow connected sewers and flood infrastructure, ordinary natural caves below Y=24, deliberately rare long branches into caverns. **Mining and Minecraft vanilla resource progression must remain intact.** See `docs/SEWER_UNDERWORLD.md`. Do not regress to the previous cave-suppression design.
+
+**client_verified 2026-12-16** with `./gradlew runQaClient -Pqa_mode=sewers` (`SewerClientQa`) on seed 8675309, a fresh
+world at sewer_cavern_version 5 and world_detail_version 61. From the world's plan it finds the nearest access shaft and
+the nearest cave-leading branch to spawn, then photographs them as a spectator. Cave-leading branches came up at 78 of 240 non-canal crossings
+near spawn (32.5%, design 30%). Below Y=24 in the 11 by 11 chunks around the cavern: coal 1,630, iron 5,932, copper
+2,904, gold 2,632, redstone 3,999, lapis 2,158, diamond 2,846, emerald 39, and 12.3 open cave blocks per column. Screenshots
+and the run log are in `docs/evidence/sewers-2.5/`. Notes from the run:
+- On a broad cavern the chamber's edge reaches back to about step 34 of the branch, so the "mined rock" stage between
+  the ruined masonry and the cavern is only a few blocks long there.
+- `docs/SEWER_CAVERN_TRAVERSAL.md` now has a dated section for versions 2 to 5 (2026-12-19). Its server check,
+  `sewer_cavern_walkable_descent`, had run at version 1 only and so never on new worlds; it now runs from version 1
+  and passes on seeds 42 and 8675309.
+- The same run walks the Sewer Cockroach and Scrap Rat past a low side camera. Both step at a rate tied to ground speed
+  (limb swing 4 times ground speed) and stop at rest; the roach uses a tripod gait, the rat a trot. A closer look on
+  2026-12-18 found the roach's leg lift on the wrong half of the stride: the three feet swinging forward dipped into the
+  floor while the three pushing back floated over it. Fixed in `SewerRoachModel` (lift on the forward swing, faster
+  cadence, full stride from half walking pace). `SewerClientQa` now traces every foot of the real model as the
+  renderer poses it, 4 samples a tick, and logs each sole's height and slip. Real client, seed 8675309: before, soles
+  down to 3.7 px into the floor and planted feet slipping 2.5 to 3.3 px a step; after, never below the rest pose, 0.9 to
+  1.2 px clear on the forward swing, 0.9 to 1.2 px of slip a step (the most the 6 px between its hips allows without
+  neighboring claw pads meeting). Zoomed frames: `roach-gait-before-frames-3-4.png`, `roach-gait-after-frames-3-4.png`.
+  The roach's soles also sat 2 px into the floor at rest. Its hips (leg pivots) moved from y 19.5 to 17.5, still on the
+  body's flank: the trace now reads +0.02 to +3.2 px with 0.8 px of slip a step, and the walk check shows the planted
+  pads on the floor (`roach-walk-check-hips-before-after.png`, `roach-standing-hips-before-after.png`).
+  Not changed, for the owner of `client/entity`: the rat's paw lift peaks when the paw is furthest back (it rises on
+  `sin`, in phase with its swing) instead of halfway through the forward swing, so a paw drags forward along the floor
+  for the second half of every swing. The trace confirms it: its paws never clear the floor (-1.0 to +0.1 px) and slip 2.2 to 2.7 px a step.
+- 2026-12-19: the walk check (`-Pqa_mode=walk`) has a flier mode. A bat, flying mob or flying animal flies free inside
+  the fence (now 5 blocks tall) while the camera follows it, level with the middle of its model and as far back as the
+  model is wide; its wing parts are traced through the model's own animation instead of its legs. Glow moth, real
+  client: forewings sweep 79 deg and hindwings 64 deg at 4 beats a second, left mirroring right exactly, and they
+  stay still at rest; 0 flagged (`glow-moth-walk-check.png`). Found, for the owner of `client/entity`: the moth rests
+  bat-style, with the top of its 0.45-block hitbox against the block above, but its model stays upright with the
+  folded wings raised, so the wings rise through the block it hangs from (`glow-moth-perch-clipping.png`).
+- The green sprite seen once beside the rat's head was the roach's Reinforced Chitin: the script killed each walker
+  with `/kill`, which drops its loot where the next one walks. It now clears dropped items after each kill.
+- 2026-12-18 reruns found `natural_caves_below_24` site-dependent. Spawn shifts a little between runs, so the "nearest"
+  cave branch is sometimes the one heading south to the cavern at 4531,953 (12.3 open blocks per column, PASS) and
+  sometimes the one heading north to 4531,694 (3.6 per column, under the check's 4, FAIL). Investigated 2026-12-19:
+  genuinely thin, not flooded, and not the Hole's doing. A survey of four caverns and two city blocks with no cavern
+  near compared what was generated with what the noise router alone leaves open (density below zero). They agree
+  everywhere: 4531,694 has 2.5 open per column where the noise leaves 1.6, the city block at 4599,700 has 3.1 where
+  it leaves 4.3, and the cavern at 4692,812 has 16.2 where it leaves 17.8. The Hole's cheese caves simply come and go
+  by region, and every cavern is carved. The check now compares the 11x11 chunks round the photographed cavern with
+  the noise (the Hole may fill at most 4 per column) instead of asking for a fixed 4, and the survey stays in the log.
 
 ## History: older checkpoint notes
 

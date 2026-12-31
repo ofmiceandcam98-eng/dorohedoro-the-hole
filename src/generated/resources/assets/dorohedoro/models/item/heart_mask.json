@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dorohedoro:item/heart_mask",
+    "layer1": "dorohedoro:item/heart_mask_overlay"
+  }
+}

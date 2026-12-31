@@ -1,5 +1,11 @@
 package com.dorohedoro.hole.entity;
 
+import com.dorohedoro.hole.entity.fight.FightAnim;
+import com.dorohedoro.hole.entity.fight.FightGoal;
+import com.dorohedoro.hole.entity.fight.FightStyle;
+import com.dorohedoro.hole.entity.fight.Fighter;
+import com.dorohedoro.hole.entity.fight.Gait;
+import com.dorohedoro.hole.entity.fight.Move;
 import com.dorohedoro.hole.faction.FactionStanding;
 import com.dorohedoro.hole.registry.ModItems;
 import javax.annotation.Nullable;
@@ -26,7 +32,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -57,7 +62,7 @@ import net.minecraft.world.phys.AABB;
  *   <li>They stay near their camp and never despawn.</li>
  * </ul>
  */
-public final class CrossEyesEntity extends Monster implements Merchant {
+public final class CrossEyesEntity extends Monster implements Merchant, Fighter {
     private static final int HOME_RADIUS = 14;
     /** How many vanilla default skins a member can wear (the renderer maps each to Alex, Ari and the rest; not Steve). */
     public static final int SKIN_COUNT = 8;
@@ -73,9 +78,19 @@ public final class CrossEyesEntity extends Monster implements Merchant {
         xpReward = 8;
     }
 
+    private static final EntityDataAccessor<Integer> FIGHT = SynchedEntityData.defineId(CrossEyesEntity.class, EntityDataSerializers.INT);
+    private final FightAnim fight = new FightAnim(this, FIGHT, 1.0F);
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (fight != null) fight.synced(key);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        FightAnim.define(builder, FIGHT);
         builder.define(SKIN, 0);
     }
 
@@ -96,7 +111,7 @@ public final class CrossEyesEntity extends Monster implements Merchant {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1D, false));
+        goalSelector.addGoal(2, new FightGoal<>(this, 1.1D));
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0D));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7D));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -133,12 +148,15 @@ public final class CrossEyesEntity extends Monster implements Merchant {
         return result;
     }
 
-    /** A gang member killed by a player may leave the gang's jacket behind. */
+    /** A gang member killed by a player may leave the gang's jacket behind, and now and then a packet of Black Powder. */
     @Override
     protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         if (source.getEntity() instanceof Player && getRandom().nextFloat() < 0.12F) {
             spawnAtLocation(new ItemStack(com.dorohedoro.hole.registry.ModWearables.CROSS_EYES_JACKET.get()));
+        }
+        if (source.getEntity() instanceof Player && getRandom().nextFloat() < 0.03F) {
+            spawnAtLocation(new ItemStack(ModItems.BLACK_POWDER.get()));
         }
     }
 
@@ -221,6 +239,10 @@ public final class CrossEyesEntity extends Monster implements Merchant {
                     offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 3), new ItemStack(ModItems.SMOKE_RESIDUE.get()), 4, 0, 0.05F));
                     offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 16), java.util.Optional.of(new ItemCost(Items.GOLD_INGOT, 1)),
                             new ItemStack(ModItems.DEVIL_SIGIL.get()), 1, 0, 0.05F));
+                    // Black Powder [CANON]: the Cross-Eyes' Boss makes it; some days the packet is only coal dust.
+                    boolean coalDust = new java.util.Random(getUUID().getMostSignificantBits() ^ day).nextInt(3) == 0;
+                    offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 24), new ItemStack(coalDust
+                            ? ModItems.FAKE_BLACK_POWDER.get() : ModItems.BLACK_POWDER.get()), 2, 0, 0.05F));
                 }
                 case 1 -> { // Fence: takes what was stolen, sells what was stolen.
                     offers.add(new MerchantOffer(new ItemCost(Items.GOLD_NUGGET, 12), new ItemStack(Items.EMERALD), 8, 0, 0.05F));
@@ -270,6 +292,7 @@ public final class CrossEyesEntity extends Monster implements Merchant {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        FightGoal.tickFighter(this);
         if (tradingPlayer != null) {
             getNavigation().stop();
             getLookControl().setLookAt(tradingPlayer);
@@ -305,5 +328,29 @@ public final class CrossEyesEntity extends Monster implements Merchant {
 
     public static boolean inCamp(ServerLevel level, BlockPos pos) {
         return !level.getEntitiesOfClass(CrossEyesEntity.class, new AABB(pos).inflate(HOME_RADIUS)).isEmpty();
+    }
+
+    // Fighting (entity.fight) -----------------------------------------------------------------------------------------
+
+    @Override
+    public FightAnim fight() {
+        return fight;
+    }
+
+    @Override
+    public FightStyle fightStyle() {
+        net.minecraft.world.item.ItemStack held = getMainHandItem();
+        if (held.isEmpty()) return FightStyle.FISTS;
+        return held.getItem() instanceof net.minecraft.world.item.AxeItem ? FightStyle.AXE : FightStyle.BLADE;
+    }
+
+    @Override
+    public Gait gait() {
+        return Gait.PLAIN;
+    }
+
+    @Override
+    public void impact(Move move, @Nullable net.minecraft.world.entity.LivingEntity target) {
+        FightGoal.strike(this, target, move);
     }
 }
