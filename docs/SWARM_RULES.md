@@ -43,8 +43,8 @@ working that have cost a session when missed.
 - Server world check: `QA_PORT=<your own port> bash tools/qa-world.sh <seed> 6`, seeds 12345 and 8675309. Since
   world_detail_version 62 (2026-12-30) both pass with 0 failures, so any failure is new.
 - Doors: `bash tools/door-qa.sh`. Two of its checks fail on a busy PC without anything being wrong: "does not stall the
-  server" (measured 2026-12-30 with the owner's game running: 270 to 880 ms on old and new code alike, 102 ms on a quiet
-  PC) and "open pair restored after restart" (it looks after 40 ticks; the far side's portals were seen loading at tick
+  server" (2026-12-30 with the owner's game running: 183 to 748 ms in four runs before the Devil Exam and city wall merge, 169
+  to 878 ms in six runs after it, 102 ms before it on a quiet PC; the quiet run after it is still owed) and "open pair restored after restart" (it looks after 40 ticks; the far side's portals were seen loading at tick
   37). Run it again on a quiet PC before calling either one a bug, or before calling it harmless.
 - Client: `./gradlew runQaClient -Pqa_mode=<mode>` opens a game window. **First check whether the owner is playing** (a
   running game such as Cyberpunk2077 or Minecraft). If so, do the headless work and leave the client check for later,
