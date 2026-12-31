@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "dorohedoro:hell_exam",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 44,
+    "separation": 20,
+    "salt": 66612021
+  }
+}

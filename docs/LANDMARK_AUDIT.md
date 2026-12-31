@@ -77,11 +77,22 @@ It is the Devils' social place: their parties and dancing are [CANON], the build
 **Gaps:**
 - The forecourt's edge meets Hell's natural overhangs.
 
+### The Devil Exam grounds: Built [RECON]
+
+Code: `worldgen/hell/HellExamGrounds.java`. The training is [CANON], the plan of the place is [RECON]. See
+`docs/DEVIL_EXAM.md`.
+
+**What it has:**
+- A yard with a track, weights and the rules on a notice board; a dormitory of ten beds; graves without names.
+- The giant bats' roost, open to the air, with beams low enough to reach.
+- A Devil Church as canon describes it: patched and mostly black, a steel wall in front with inverted crosses, and a
+  40-block climb to a terrace where the fruit trees grow.
+- The floor is level with the ground outside the gate, and the land round the walls is shaped to meet it.
+
 ### Not built yet
 
 - The Black House (moving).
 - Chidaruma's places.
-- The Devil Exam grounds.
 
 ## Sorcerers' World
 

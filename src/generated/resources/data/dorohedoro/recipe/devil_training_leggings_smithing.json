@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "minecraft:netherite_scrap"
+  },
+  "base": {
+    "item": "minecraft:iron_leggings"
+  },
+  "result": {
+    "count": 1,
+    "id": "dorohedoro:devil_training_leggings"
+  },
+  "template": {
+    "item": "dorohedoro:devil_sigil"
+  }
+}

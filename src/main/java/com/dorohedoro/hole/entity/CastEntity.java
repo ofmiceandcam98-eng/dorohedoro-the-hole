@@ -591,6 +591,7 @@ public final class CastEntity extends PathfinderMob implements Fighter {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (getTarget() == player) return InteractionResult.PASS;
+        if (com.dorohedoro.hole.devil.DevilExam.talk(this, player, hand)) return InteractionResult.SUCCESS;
         if (!level().isClientSide) {
             String[] lines = lines(who);
             String line = lines[Math.floorMod(lineIndex++, lines.length)];

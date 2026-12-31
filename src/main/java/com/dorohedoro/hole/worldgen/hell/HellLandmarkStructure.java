@@ -24,15 +24,18 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
+import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
 
 /**
  * One of Hell's landmarks as a structure. The {@code landmark} field picks which ({@link Landmark}); placement and
  * biomes are data ({@code worldgen/structure/hell_*.json}, {@code structure_set/hell_*.json} and the biome tags
  * {@code has_structure/hell_*}). The site is levelled at the average ground height of its corners and centre; every
- * column is founded down to rock, and spires and craters inside it are cleared.
+ * column is founded down to rock, and spires and craters inside it are cleared. The exam grounds differ: their gate
+ * sets the floor ({@link #gateFloor}), and the land round them is shaped to meet them ({@link Piece#getTerrainAdjustment}).
  */
 public final class HellLandmarkStructure extends Structure {
     /** The landmarks, their square size, and their painters. */
@@ -52,7 +55,9 @@ public final class HellLandmarkStructure extends Structure {
          */
         EN_MANSION("en_mansion", com.dorohedoro.hole.worldgen.sorcerer.EnMansion.CITY,
                 com.dorohedoro.hole.worldgen.sorcerer.EnMansion::paint, true, com.dorohedoro.hole.worldgen.sorcerer.EnMansion.HEIGHT + 2, 36,
-                com.dorohedoro.hole.worldgen.sorcerer.EnMansion.ORIGIN_OFFSET);
+                com.dorohedoro.hole.worldgen.sorcerer.EnMansion.ORIGIN_OFFSET),
+        /** The Devil Exam grounds: the yard, the bats' roost and a tall Devil Church. */
+        EXAM("exam", HellExamGrounds.SIZE, HellExamGrounds::paint, false, HellExamGrounds.HEIGHT, 24, 0);
 
         public final String id;
         public final int size;
@@ -89,6 +94,7 @@ public final class HellLandmarkStructure extends Structure {
     public static final ResourceKey<Structure> PARTY_KEY = key("hell_party");
     public static final ResourceKey<Structure> CHURCH_KEY = key("hell_church");
     public static final ResourceKey<Structure> EN_MANSION_KEY = key("en_mansion");
+    public static final ResourceKey<Structure> EXAM_KEY = key("hell_exam");
 
     private static ResourceKey<Structure> key(String name) {
         return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(Dorohedoro.MOD_ID, name));
@@ -127,20 +133,37 @@ public final class HellLandmarkStructure extends Structure {
             max = Math.max(max, h);
         }
         if (max - min > landmark.maxRise) return Optional.empty();
-        int floorY = sum / count;
+        int floorY = landmark == Landmark.EXAM ? gateFloor(context, x0 + HellExamGrounds.GATE, z0) : sum / count;
+        if (landmark == Landmark.EXAM && (floorY == Integer.MIN_VALUE || min < floorY - 14 || max > floorY + 16)) return Optional.empty();
         long seed = context.seed() ^ chunk.toLong() * 0x9E3779B97F4A7C15L;
         return Optional.of(new GenerationStub(new BlockPos(chunk.getMinBlockX(), floorY, chunk.getMinBlockZ()),
                 builder -> builder.addPiece(new Piece(landmark, x0, z0, floorY, seed))));
     }
 
     /**
-     * Hell's landmarks in order of precedence, with their placements: these mirror {@code structure_set/hell_*.json}.
-     * Vanilla allows one exclusion zone per set, so a later landmark (the Store, then the Devils' Hall) gives way here
-     * to any earlier one whose possible start would bring the two within {@link #CLEARANCE} blocks of each other.
+     * The floor of a landmark whose gate at {@code x} opens north: level with the ground outside, so nobody has to dig
+     * their way in. {@link Integer#MIN_VALUE} where the way up to the gate is too steep to walk.
      */
-    private static final Landmark[] PRECEDENCE = {Landmark.PRISON, Landmark.STORE, Landmark.PARTY};
+    private static int gateFloor(GenerationContext context, int x, int z0) {
+        int floor = 0;
+        for (int out : new int[]{6, 13, 20}) {
+            int h = context.chunkGenerator().getFirstOccupiedHeight(x, z0 - out, Heightmap.Types.WORLD_SURFACE_WG,
+                    context.heightAccessor(), context.randomState());
+            if (out == 6) floor = h;
+            else if (Math.abs(h - floor) > 4) return Integer.MIN_VALUE;
+        }
+        return floor;
+    }
+
+    /**
+     * Hell's landmarks in order of precedence, with their placements: these mirror {@code structure_set/hell_*.json}.
+     * Vanilla allows one exclusion zone per set, so a later landmark (the Store, then the Devils' Hall, then the exam
+     * grounds) gives way here to any earlier one whose possible start would bring the two within {@link #CLEARANCE}
+     * blocks of each other. A new landmark goes last, so the ones before it stay where every older version put them.
+     */
+    private static final Landmark[] PRECEDENCE = {Landmark.PRISON, Landmark.STORE, Landmark.PARTY, Landmark.EXAM};
     private static final RandomSpreadStructurePlacement[] PLACEMENTS = {
-            spread(40, 18, 66601234), spread(36, 16, 66601777), spread(40, 18, 66609413)};
+            spread(40, 18, 66601234), spread(36, 16, 66601777), spread(40, 18, 66609413), spread(44, 20, 66612021)};
     private static final int CLEARANCE = 12;
 
     private static RandomSpreadStructurePlacement spread(int spacing, int separation, int salt) {
@@ -170,7 +193,7 @@ public final class HellLandmarkStructure extends Structure {
     }
 
     /** The whole landmark as one piece; it paints only the part inside each chunk as that chunk generates. */
-    public static final class Piece extends StructurePiece {
+    public static final class Piece extends StructurePiece implements PieceBeardifierModifier {
         private final Landmark landmark;
         private final int x0, z0, floorY;
         private final long seed;
@@ -184,6 +207,25 @@ public final class HellLandmarkStructure extends Structure {
             this.floorY = floorY;
             this.seed = seed;
             setOrientation(null);
+        }
+
+        /**
+         * Only the exam grounds shape the land round them (the rest say "none" in {@code structure/hell_*.json}, as they
+         * always have): level with the floor for a few blocks past the walls and in front of the gate, then blending out.
+         */
+        @Override
+        public TerrainAdjustment getTerrainAdjustment() {
+            return landmark == Landmark.EXAM ? TerrainAdjustment.BEARD_BOX : TerrainAdjustment.NONE;
+        }
+
+        @Override
+        public BoundingBox getBeardifierBox() {
+            return new BoundingBox(x0, floorY + 1, z0 - 5, x0 + landmark.size - 1, floorY + landmark.height, z0 + landmark.size - 1);
+        }
+
+        @Override
+        public int getGroundLevelDelta() {
+            return 0;
         }
 
         public Landmark landmark() { return landmark; }

@@ -8,11 +8,12 @@ its approved art, the sewers QA fixes, the walk checks and the performance pass.
   still, stew special), all wired in, and the reed beds of world_detail_version 61.
 - The new city walls (world_detail_version 62) are to be redone in a rough block that ore and blob features cannot
   replace, not polished andesite and tuff. Redone the same day in cobblestone and cobbled deepslate (open item 7);
-  the preset stays at 61 until the owner has seen it.
+  the owner approved them the same day and new worlds use 62.
 - The rusted pipe stays a single scrap weapon, the one exception to the five tiers.
 - The frying pan shakes slightly while it fries. Done the same day.
 - The Hole's villagers become townsfolk, drawn from vanilla's villager skins. Preview first, before any texture is committed.
-- The Devil Exam is to be built. Its test without magic lasts 10 in-game days.
+- The Devil Exam is built (`docs/DEVIL_EXAM.md`). Its test without magic lasts 10 in-game days. The owner approved its
+  item, armor and horn art on 2026-12-30; vanilla stand-ins until it is wired in.
 - Unnamed hostile sorcerers are to be added to the world: generic enemies, no named original characters.
 
 The current handoffs are `docs/HANDOFF_NEXT_ASSISTANT.md` (start here) and `docs/PASS71_HANDOFF.md` (§18 to §21 cover the
@@ -23,7 +24,7 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project audit | Done, see `docs/PROJECT_AUDIT.md` |
-| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 61: v57 adds militia headquarters, v58 the Cross-Eyes headquarters, v60 the militia's ruined original headquarters beside the Torture Square, v61 sugar cane reed beds on the river banks; older worlds keep their own version. Continuing |
+| 2 | Hole sandbox foundation | **client_verified, server_verified.** The city is at world_detail_version 62 (v62 weathers walls in blocks ore cannot replace): v57 adds militia headquarters, v58 the Cross-Eyes headquarters, v60 the militia's ruined original headquarters beside the Torture Square, v61 sugar cane reed beds on the river banks; older worlds keep their own version. Continuing |
 | 2.5 | Sewer–cave hybrid | **client_verified** (2026-12-16, `-Pqa_mode=sewers`, seed 8675309): street kiosk and shaft, brick street sewer, junction, a cave-leading branch through lined, ruined and mined stages into a carved cavern joined to a vanilla lush cave; every vanilla ore and open natural caves below Y=24 around it. Evidence in `docs/evidence/sewers-2.5/` (see below) |
 | 3 | Sorcerers' World and Hell generation | Hell: **client_verified**. Sorcerers' World: vanilla Overworld terrain, never rains, its own cities, towns, hamlets and capitals in place of villages (16 building types, including the community-built Exchange). **server_verified** on two seeds, seen in the client. World seeds drive both realms |
 | 4 | Portals | **client_verified.** Craftable Sorcerers' World Door and Hell Gate Door, Nether-style: same coordinates, the far door is built if missing (`-Pqa_mode=realmdoors`, 5 of 5). Frame gates, Smoke Door, Door Linking Key and door reopening also work (`-Pqa_mode=doors`, 8 of 8). The seamless doors on Immersive Portals (a required mod) replaced the Nether-style ones and include the **En Family Door**. Open: the goons barring that door to a player they are fighting |
@@ -45,8 +46,8 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    stew special (2026-12-18, seen in the real client 2026-12-19). The mask bench and its home-made masks (the mask
    blank, heart mask and mushroom mask: cosmetic helmets, dyeable, nothing for magic) are in (2026-12-19). See
    `docs/CRAFTING_RECIPES.md`. Still open:
-   - the devil training armor, with the Devil Exam.
-2. **Phase 7 / magic system:** the Devil Exam, the personality test for all 45 types, client checks of the 37 new types,
+   - the devil training armor's own art (the armor is in, with the Devil Exam; art approved 2026-12-30).
+2. **Phase 7 / magic system:** the personality test for all 45 types, client checks of the 37 new types,
    masks that help magic, hostile sorcerers and rare powers.
 3. **The militia's own content:** done (2026-12-04, §21 of the handoff). The orders could later become FTB quests
    in the militia chapter (they are tracked in the world state, so a quest can read them).
@@ -69,8 +70,9 @@ The phase order comes from `docs/spec/SANDBOX_DIRECTIVE.md`. Status values are `
    framed panels rather than grime). 62 now draws cobblestone for the worn patches and cobbled deepslate for the
    rain streaks: neither is in `base_stone_overworld` or the two ore tags, so no ore, blob or spring feature replaces
    them. At 62 the server world check has 0 failures on seeds 42, 12345 and 8675309; at 61 all 169 chunk hashes on
-   12345 and 8675309 are what they were before. **The preset stays at 61** until the owner says yes to
-   `docs/evidence/city-v62/tenement-gallery-v61-v62-rough.png`.
+   12345 and 8675309 are what they were before. The owner approved the look on 2026-12-30
+   (`docs/evidence/city-v62/tenement-gallery-v61-v62-rough.png`), so **the preset is at 62**. Existing worlds keep the
+   version they were made with.
 
 ## Queued: complete magic system
 

@@ -40,4 +40,4 @@ This file shows what's finished and what's planned. The brief is `HELL_MASTER_SP
 | Devil Church | Planned | Canon: patched, black, a steel front of inverted crosses; trainees carry bats up Devil Churches to fruit trees at the top |
 | Black House | Planned | Canon: a living house with warped rooms that serves tea. Approach: a structure whose doors teleport between rooms |
 | Chidaruma's landmark | Planned | AU: a seat of power, never a casual boss |
-| Exam Grounds | Planned | Canon: training armour, bat-keeping, Devil meat |
+| Exam Grounds | Built, with a tall Devil Church, its bat roost and fruit trees | `worldgen/hell/HellExamGrounds.java`, `docs/DEVIL_EXAM.md`. Canon: training armour, bat-keeping, Devil meat |

@@ -162,6 +162,19 @@ final class ModRecipes extends RecipeProvider {
                         ModItems.TWIN_KNIVES.get(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE).get())
                 .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
                 .save(output, id(ModItems.TWIN_KNIVES.id(com.dorohedoro.hole.registry.TieredItems.Grade.NETHERITE) + "_smithing"));
+        // Devil Training Armor, for a candidate whose lent suit is gone: an iron piece, weighted with netherite scrap under
+        // a Devil Sigil.
+        for (var piece : com.dorohedoro.hole.devil.DevilContent.SUIT) {
+            var iron = switch (piece.get().getType()) {
+                case HELMET -> Items.IRON_HELMET;
+                case CHESTPLATE -> Items.IRON_CHESTPLATE;
+                case LEGGINGS -> Items.IRON_LEGGINGS;
+                default -> Items.IRON_BOOTS;
+            };
+            net.minecraft.data.recipes.SmithingTransformRecipeBuilder.smithing(Ingredient.of(ModItems.DEVIL_SIGIL.get()), Ingredient.of(iron),
+                            Ingredient.of(Items.NETHERITE_SCRAP), RecipeCategory.COMBAT, piece.get())
+                    .unlocks("has_devil_sigil", has(ModItems.DEVIL_SIGIL.get())).save(output, piece.getId().withSuffix("_smithing"));
+        }
         // The claw hammer (Shin's weapon, and anyone's tool): a head of three on a stick, an axe's material, every tier.
         tiered(output, ModItems.CLAW_HAMMERS, RecipeCategory.COMBAT, new String[]{"III", " S "});
         // The militia spear: the iron one stays the militia's own (they carry it and sell it), so it is never crafted;

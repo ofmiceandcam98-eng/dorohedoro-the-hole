@@ -57,7 +57,7 @@ final class WalkClientQa {
     static {
         String only = System.getProperty("dorohedoro.clientqa.walk", "");
         List<String> all = new ArrayList<>(List.of("sewer_roach", "scrap_rat", "sewer_leech", "glow_moth", "sludge_crawler",
-                "rust_eater_beetle", "cavern_burrower", "spore_crawler", "cross_eyes", "militia_member", "en_goon", "turkey_doll"));
+                "rust_eater_beetle", "cavern_burrower", "spore_crawler", "cross_eyes", "militia_member", "en_goon", "turkey_doll", "giant_bat"));
         for (CastEntity.Who who : CastEntity.Who.values()) all.add(who.id);
         for (String id : all) if (only.isBlank() || List.of(only.split(",")).contains(id)) IDS.add(id);
     }
@@ -241,6 +241,7 @@ final class WalkClientQa {
                     report(tag + "-still", subject);
                     shot(mc, tag + "-still");
                     if (subject instanceof Bat bat && !bat.isResting()) flag(id + ": did not hang from the perch");
+                    if (subject instanceof com.dorohedoro.hole.devil.GiantBatEntity bat && !bat.hanging()) flag(id + ": did not hang from the perch");
                     summariseWings(id, "rest");
                 }
                 if (k == 50) {
@@ -509,6 +510,7 @@ final class WalkClientQa {
             m.setDeltaMovement(Vec3.ZERO);
             m.moveTo(mid(), cy + CEILING - 0.9, lane(), m.getYRot(), 0F);
             if (m instanceof Bat bat) bat.setResting(true);
+            else if (m instanceof com.dorohedoro.hole.devil.GiantBatEntity bat) bat.home(net.minecraft.core.BlockPos.containing(mid(), cy + CEILING, lane()));
             else m.setNoAi(true);
         });
     }

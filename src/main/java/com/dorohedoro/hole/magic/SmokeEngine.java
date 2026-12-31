@@ -177,6 +177,7 @@ public final class SmokeEngine {
         update(p,s);
         com.dorohedoro.hole.progress.HoleAdvancements.award(p, com.dorohedoro.hole.progress.HoleAdvancements.FIRST_TECHNIQUE);
         com.dorohedoro.hole.magic.canon.SmokeBoost.afterCast(p);
+        com.dorohedoro.hole.devil.DevilExam.usedMagic(p);
     }
     private static boolean requiresMelee(SmokeSkill skill){return switch(skill){
         case SEVERING_TOUCH,TAIL_LASH,PRECISION_NERVE -> true;

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "dorohedoro:block/church_fruit_stage0"
+    },
+    "age=1": {
+      "model": "dorohedoro:block/church_fruit_stage1"
+    },
+    "age=2": {
+      "model": "dorohedoro:block/church_fruit_stage2"
+    }
+  }
+}

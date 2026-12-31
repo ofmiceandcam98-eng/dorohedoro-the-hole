@@ -137,6 +137,15 @@ neoForge {
             systemProperty 'java.awt.headless', 'true'
         }
 
+        // Headless test of the Devil Exam on a real dedicated server. Driven by tools/exam-qa.sh; see devil/DevilExamQa.
+        examQaServer {
+            server()
+            gameDirectory = project.file(project.findProperty('qa_dir') ?: 'runs/examqa/manual')
+            programArgument '--nogui'
+            systemProperty 'dorohedoro.examqa', project.findProperty('examqa_phase') ?: 'fresh'
+            systemProperty 'java.awt.headless', 'true'
+        }
+
         // Graphical door test (tools/door-qa-client.sh): opens the QA world and drives a player through a door.
         doorQaClient {
             client()

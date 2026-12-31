@@ -128,6 +128,7 @@ public final class SmokeDoors {
         data.doors.add(new Door(UUID.randomUUID(), player.getUUID(), here.getGameTime() + seconds * 20L, near, far));
         data.setDirty();
         SmokeEngine.spend(player, cost);
+        com.dorohedoro.hole.devil.DevilExam.usedMagic(player);
         COOLDOWNS.put(player.getUUID(), now + SmokeWorldConfig.SMOKE_DOOR_COOLDOWN.get() * 20L);
         here.playSound(null, near.base(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 0.6F);
         here.sendParticles(ParticleTypes.LARGE_SMOKE, near.base().getX() + 0.5, near.base().getY() + 1.5, near.base().getZ() + 0.5,
